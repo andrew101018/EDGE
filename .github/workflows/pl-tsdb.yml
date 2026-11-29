@@ -1,0 +1,35 @@
+name: pl-tsdb
+# Premier League fixtures and scores from TheSportsDB's free API, published to the `live` branch as pl-tsdb.json.
+# Not live: scheduled runs can start late, and the source updates in-play scores with some delay.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pl-tsdb
+  cancel-in-progress: false
+jobs:
+  pl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare live branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin live >/dev/null 2>&1; then
+            git fetch --depth 1 origin live
+            git worktree add /tmp/live FETCH_HEAD
+            git -C /tmp/live checkout -B live
+          else
+            git worktree add --detach /tmp/live
+            git -C /tmp/live checkout --orphan live
+            git -C /tmp/live rm -rf . -q
+          fi
+      - name: Fetch and publish
+        env:
+          TSDB_KEY: ${{ secrets.TSDB_KEY }}
+        run: python3 scripts/pl_tsdb.py /tmp/live 480 120
