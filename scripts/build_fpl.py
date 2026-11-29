@@ -76,7 +76,7 @@ def gw_page(gw, deadline, fixtures, updated, locked=False):
 {rows}
 <div class="sub" style="margin-top:16px;">المصدر: الموقع الرسمي لفانتازي الدوري الإنجليزي · آخر تحديث {updated}</div>
 </div>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
@@ -97,7 +97,7 @@ def index_page(gws, updated):
 """ + cards + f"""
 <div class="sub" style="margin-top:16px;">المصدر: الموقع الرسمي لفانتازي الدوري الإنجليزي · آخر تحديث {updated}</div>
 </div>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
