@@ -325,6 +325,7 @@ h2 { color: #eebf63; border-bottom-color: #eebf63; }
 
 @media (max-width: 768px) {
   body { padding-bottom: 62px; }
+  .share-wa { bottom: calc(74px + env(safe-area-inset-bottom, 0px)); left: 10px; width: 42px; height: 42px; font-size: 1.2em; opacity: .9; }
   header { padding: 12px 0 10px; }
   header h1 { font-size: 1.25em; }
   header img { height: 40px !important; width: 40px !important; }
