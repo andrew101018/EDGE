@@ -101,7 +101,7 @@ def hub_page(t, items, reviewed):
 {cards}
 <div class="sub" style="margin-top:16px;">المصدر: قناة EDGE - ايدج على يوتيوب · آخر مراجعة {reviewed}</div>
 </div>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
@@ -194,7 +194,7 @@ def video_page(v, reviewed, vertical=False, allv=None):
 {related_block(v, allv or [])}
 <div class="sub">المصدر: قناة EDGE - ايدج على يوتيوب · من مكتبة القناة · آخر مراجعة {reviewed}</div>
 </div>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
@@ -247,7 +247,7 @@ document.querySelectorAll('button.vd-chip').forEach(function(c){{
   }});
 }});
 </script>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
