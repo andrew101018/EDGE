@@ -24,3 +24,4 @@
   function add(){document.body.appendChild(bar);document.body.appendChild(t)}
   if(document.body)add();else document.addEventListener('DOMContentLoaded',add);
 })();
+(function(){var a=document.createElement('script');a.defer=true;a.src='https://andrew101018.github.io/EDGE/analytics.js';document.head.appendChild(a)})();
