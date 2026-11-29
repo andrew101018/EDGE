@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-11-28",
+ "reviewed": "2026-11-29",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -156,6 +156,20 @@
   }
  ],
  "shorts": [
+  {
+   "id": "f3Zjkm2aLc8",
+   "title": "ليستر سيتي | رانييري والموسم الخيالي | موسم 2015-16",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "eM5oZYRHJZo",
+   "title": "ليستر سيتي | ٥٠٠٠ لواحد على اللقب | موسم 2015-16",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "nYpXDMJL1P4",
    "title": "٨١ نقطة ومش كفاية: يونايتد وسيتي ٢٠١٧/١٨",
