@@ -40,11 +40,14 @@
         }
       });
     });
-    var note = '<div class="edge-mstatus" style="grid-column:1/-1;padding:8px 6px;color:#94a3b8;text-align:center">' +
+    var note = '<div class="edge-mstatus" style="padding:8px 6px;color:#94a3b8;text-align:center;white-space:normal;width:auto">' +
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من الموقع الرسمي لفانتازي الدوري الإنجليزي. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). النتيجة بتتحدث تلقائيًا كل نص دقيقة والصفحة مفتوحة، وممكن تتأخر دقيقة أو اتنين عن الماتش الفعلي. ') : '') +
       'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.</div>';
-    if (!out.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>' + note; return; }
-    el.innerHTML = out.join('') + note;
+    var nb = document.getElementById('plhomenote');
+    if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
+    nb.innerHTML = note;
+    if (!out.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
+    el.innerHTML = out.join('');
   }
 
   /* Honest status lines: the old "last check Nov 26 / matches update late" text describes the frozen ESPN/Kooora snapshot,
