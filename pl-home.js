@@ -46,6 +46,35 @@
     if (!out.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>' + note; return; }
     el.innerHTML = out.join('') + note;
   }
+
+  /* Honest status lines: the old "last check Nov 26 / matches update late" text describes the frozen ESPN/Kooora snapshot,
+     not the Premier League feed. Replace it with the real state of each. */
+  function hhmm(d) { try { return fS.format(new Date(d)); } catch (e) { return ''; } }
+  function fixStatus() {
+    var D = cur(); if (!D || !D.generated_at) return;
+    var age = Date.now() - new Date(D.generated_at).getTime();
+    var fresh = age < 15 * 60 * 1000;
+    var pl = '🏴 الدوري الإنجليزي: ' + (fresh ? 'بيتحدث تلقائيًا' : 'آخر فحص') + ' · ' + esc(hhmm(D.generated_at));
+    var other = 'باقي الدوريات: بياناتها متوقفة من ٢٦ نوفمبر';
+    var u = document.querySelector('.edge-hm-update');
+    var line = 'المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other;
+    if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
+    var lu = document.getElementById('lastUpdate');
+    if (lu) {
+      var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\/bdi>)?/) || [''])[0];
+      var html = (news ? news + '<br>' : '') + pl + '<br>' + other;
+      if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
+    }
+  }
+  var watched = false;
+  function watch() {
+    if (watched) return; watched = true;
+    var lu = document.getElementById('lastUpdate');
+    if (lu) new MutationObserver(function () { if (lu.dataset.plout && lu.innerHTML !== lu.dataset.plout) fixStatus(); }).observe(lu, { childList: true, characterData: true, subtree: true });
+    var u = document.querySelector('.edge-hm-update');
+    if (u) new MutationObserver(function () { if (u.dataset.plout && u.innerHTML !== u.dataset.plout) fixStatus(); }).observe(u, { childList: true, characterData: true, subtree: true });
+  }
+  var render0 = render; render = function () { render0(); fixStatus(); watch(); };
   window.renderHomeMatches = render; renderHomeMatches = render;
   function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 30000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
   setInterval(pollLive, 30000); pollLive();
