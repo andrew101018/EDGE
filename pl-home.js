@@ -1,8 +1,9 @@
 /* EDGE home: "today's matches" strip.
-   Shows Premier League fixtures/scores from pl-fixtures.json (official public FPL API, refreshed every few hours, NOT live)
+   Shows Premier League fixtures/scores from pl-fixtures.json (official public FPL API, live-ish: refreshed about every minute when a match is on, can lag)
    and only FINAL results from site/data.json. Unconfirmed old fixtures from the frozen Nov 26 snapshot are not shown as today's. */
 (function () {
-  var PL = null;
+  var PL = null, LIVE = null, LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-live.json';
+  function cur() { if (LIVE && LIVE.matches && (!PL || new Date(LIVE.generated_at) >= new Date(PL.generated_at))) return LIVE; return PL; }
   var cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
   var fT = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
   var fS = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
@@ -17,14 +18,17 @@
     var el = document.getElementById('homeMatches');
     if (!el || typeof edgeCairoDay !== 'function') return;
     var wanted = edgeCairoDay(edgeHomeDay), out = [];
-    ((PL && PL.matches) || []).forEach(function (m) {
+    var D = cur();
+    ((D && D.matches) || []).forEach(function (m) {
       var t = new Date(m.kickoff);
       if (cairo.format(t) !== wanted) return;
       var center;
-      if (m.finished && m.hs != null) center = '<div class="edge-mstatus">انتهت</div>';
+      var liveNow = !!m.live && m.hs != null;
+      if (liveNow) center = '<div class="edge-mstatus" style="color:#f87171;font-weight:800">🔴 جارية الآن</div>';
+      else if (m.finished && m.hs != null) center = '<div class="edge-mstatus">انتهت</div>';
       else if (t.getTime() <= Date.now()) center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div><div class="edge-mstatus">بدأت أو خلصت، النتيجة بتتحدث كل كام ساعة</div>';
       else center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div>';
-      out.push(card('🏴 الدوري الإنجليزي', m.home, m.away, center, m.finished ? m.hs : null, m.finished ? m.as : null));
+      out.push(card('🏴 الدوري الإنجليزي', m.home, m.away, center, (m.finished || liveNow) ? m.hs : null, (m.finished || liveNow) ? m.as : null));
     });
     var other = 0;
     if (typeof MATCHES !== 'undefined') MATCHES.forEach(function (g) {
@@ -37,12 +41,14 @@
       });
     });
     var note = '<div class="edge-mstatus" style="grid-column:1/-1;padding:8px 6px;color:#94a3b8;text-align:center">' +
-      (PL ? 'مواعيد ونتائج الدوري الإنجليزي من الموقع الرسمي لفانتازي الدوري الإنجليزي، بتتحدث كل كام ساعة (مش مباشر). ' : '') +
+      (D ? ('مواعيد ونتائج الدوري الإنجليزي من الموقع الرسمي لفانتازي الدوري الإنجليزي. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). النتيجة بتتحدث تلقائيًا كل نص دقيقة والصفحة مفتوحة، وممكن تتأخر دقيقة أو اتنين عن الماتش الفعلي. ') : '') +
       'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.</div>';
     if (!out.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>' + note; return; }
     el.innerHTML = out.join('') + note;
   }
   window.renderHomeMatches = render; renderHomeMatches = render;
+  function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 30000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
+  setInterval(pollLive, 30000); pollLive();
   fetch('pl-fixtures.json?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); }).then(function (d) { PL = d; render(); }).catch(function () { render(); });
   render();
 })();
