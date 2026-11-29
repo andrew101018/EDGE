@@ -45,6 +45,13 @@ HEAD = """<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta property="og:site_name" content="Edge Football">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="فانتازي الدوري الإنجليزي | Edge Football">
+<meta property="og:description" content="مواعيد غلق التعديلات وماتشات كل جولة بتوقيت القاهرة">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg">
+<meta name="twitter:card" content="summary">
 """
 
 def fetch(path):
@@ -66,7 +73,7 @@ def gw_page(gw, deadline, fixtures, updated, locked=False):
 <style>{STYLE}</style>
 </head>
 <body>
-<nav><a class="vd-back" href="index.html">🔮 كل الجولات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a><a class="vd-back" href="{BASE}#fantasy">🎮 فانتازي على الموقع</a></nav>
+<nav><a class="vd-back" href="index.html">🔮 كل الجولات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a><a class="vd-back" href="{BASE}#fantasy">🎮 فانتازي على الموقع</a><a class="vd-back" href="{BASE}store/">🛒 Edge Store</a></nav>
 <div class="wrap">
 <h1>🔮 الجولة {gw}</h1>
 <div class="sub">فانتازي الدوري الإنجليزي · المواعيد بتوقيت القاهرة</div>
