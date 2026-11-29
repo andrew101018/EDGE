@@ -58,11 +58,12 @@ def main():
     teams = {t['id']: t['name'] for t in fetch('/bootstrap-static/')['teams']}
     end = time.time() + run
     last = None
+    last_pub = 0
     while True:
         try:
             matches, active = build(teams)
-            if matches != last:
-                publish(d, matches); last = matches
+            if matches != last or time.time() - last_pub >= 110:
+                publish(d, matches); last = matches; last_pub = time.time()
             else:
                 print('no change', flush=True)
         except Exception as e:
