@@ -1,0 +1,276 @@
+{
+ "source": "Fantasy Premier League (official public API)",
+ "generated_at": "2026-11-29T12:53:01Z",
+ "matches": [
+  {
+   "kickoff": "2026-11-27T20:00:00Z",
+   "gw": 12,
+   "home": "Nott'm Forest",
+   "away": "Chelsea",
+   "hs": 3,
+   "as": 2,
+   "finished": true
+  },
+  {
+   "kickoff": "2026-11-28T15:00:00Z",
+   "gw": 12,
+   "home": "Leeds",
+   "away": "Coventry City",
+   "hs": 3,
+   "as": 0,
+   "finished": true
+  },
+  {
+   "kickoff": "2026-11-28T15:00:00Z",
+   "gw": 12,
+   "home": "Man Utd",
+   "away": "Brentford",
+   "hs": 0,
+   "as": 4,
+   "finished": true
+  },
+  {
+   "kickoff": "2026-11-28T17:30:00Z",
+   "gw": 12,
+   "home": "Ipswich Town",
+   "away": "Aston Villa",
+   "hs": 2,
+   "as": 2,
+   "finished": true
+  },
+  {
+   "kickoff": "2026-11-29T12:00:00Z",
+   "gw": 12,
+   "home": "Everton",
+   "away": "Liverpool",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-11-29T14:05:00Z",
+   "gw": 12,
+   "home": "Brighton",
+   "away": "Newcastle",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-11-29T14:05:00Z",
+   "gw": 12,
+   "home": "Crystal Palace",
+   "away": "Hull City",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-11-29T14:05:00Z",
+   "gw": 12,
+   "home": "Fulham",
+   "away": "Bournemouth",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-11-29T14:05:00Z",
+   "gw": 12,
+   "home": "Sunderland",
+   "away": "Spurs",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-11-29T16:30:00Z",
+   "gw": 12,
+   "home": "Arsenal",
+   "away": "Man City",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-01T20:00:00Z",
+   "gw": 13,
+   "home": "Coventry City",
+   "away": "Ipswich Town",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T19:30:00Z",
+   "gw": 13,
+   "home": "Chelsea",
+   "away": "Crystal Palace",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T19:30:00Z",
+   "gw": 13,
+   "home": "Hull City",
+   "away": "Nott'm Forest",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T19:30:00Z",
+   "gw": 13,
+   "home": "Liverpool",
+   "away": "Sunderland",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T19:30:00Z",
+   "gw": 13,
+   "home": "Man City",
+   "away": "Leeds",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T20:15:00Z",
+   "gw": 13,
+   "home": "Aston Villa",
+   "away": "Everton",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T20:15:00Z",
+   "gw": 13,
+   "home": "Bournemouth",
+   "away": "Brighton",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T20:15:00Z",
+   "gw": 13,
+   "home": "Brentford",
+   "away": "Arsenal",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-02T20:15:00Z",
+   "gw": 13,
+   "home": "Newcastle",
+   "away": "Man Utd",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-03T20:00:00Z",
+   "gw": 13,
+   "home": "Spurs",
+   "away": "Fulham",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T12:30:00Z",
+   "gw": 14,
+   "home": "Chelsea",
+   "away": "Liverpool",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T15:00:00Z",
+   "gw": 14,
+   "home": "Aston Villa",
+   "away": "Crystal Palace",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T15:00:00Z",
+   "gw": 14,
+   "home": "Bournemouth",
+   "away": "Hull City",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T15:00:00Z",
+   "gw": 14,
+   "home": "Leeds",
+   "away": "Ipswich Town",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T15:00:00Z",
+   "gw": 14,
+   "home": "Man Utd",
+   "away": "Coventry City",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T17:30:00Z",
+   "gw": 14,
+   "home": "Nott'm Forest",
+   "away": "Brighton",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-05T20:00:00Z",
+   "gw": 14,
+   "home": "Brentford",
+   "away": "Man City",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-06T14:00:00Z",
+   "gw": 14,
+   "home": "Everton",
+   "away": "Fulham",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-06T14:00:00Z",
+   "gw": 14,
+   "home": "Newcastle",
+   "away": "Sunderland",
+   "hs": null,
+   "as": null,
+   "finished": false
+  },
+  {
+   "kickoff": "2026-12-06T16:30:00Z",
+   "gw": 14,
+   "home": "Spurs",
+   "away": "Arsenal",
+   "hs": null,
+   "as": null,
+   "finished": false
+  }
+ ]
+}
