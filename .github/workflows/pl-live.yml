@@ -1,0 +1,34 @@
+name: pl-live
+# Near-live Premier League scores: polls the official public FPL fixtures API about every 40 seconds while a match is
+# on (or about to start) and publishes pl-live.json to the `live` branch. Free (public repo). Not guaranteed live:
+# GitHub scheduled runs can start late, and the source itself can lag by a minute or two.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pl-live
+  cancel-in-progress: false
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare live branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin live >/dev/null 2>&1; then
+            git fetch --depth 1 origin live
+            git worktree add /tmp/live FETCH_HEAD
+            git -C /tmp/live checkout -B live
+          else
+            git worktree add --detach /tmp/live
+            git -C /tmp/live checkout --orphan live
+            git -C /tmp/live rm -rf . -q
+          fi
+      - name: Poll
+        run: python3 scripts/pl_live.py /tmp/live 270 40
