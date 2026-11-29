@@ -1,6 +1,6 @@
 {
  "source": "Fantasy Premier League (official public API)",
- "generated_at": "2026-11-29T12:53:01Z",
+ "generated_at": "2026-11-29T15:51:04Z",
  "matches": [
   {
    "kickoff": "2026-11-27T20:00:00Z",
@@ -43,9 +43,9 @@
    "gw": 12,
    "home": "Everton",
    "away": "Liverpool",
-   "hs": null,
-   "as": null,
-   "finished": false
+   "hs": 1,
+   "as": 1,
+   "finished": true
   },
   {
    "kickoff": "2026-11-29T14:05:00Z",
