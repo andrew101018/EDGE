@@ -1,12 +1,19 @@
 name: pl-tsdb
 # Premier League fixtures and scores from TheSportsDB's free API, published to the `live` branch as pl-tsdb.json.
+# While a match is on (or starts within ~25 min) the run re-dispatches itself with the built-in token; it stops when no match is active.
 # Not live: scheduled runs can start late, and the source updates in-play scores with some delay.
 on:
   schedule:
     - cron: '*/10 * * * *'
   workflow_dispatch:
+    inputs:
+      test_chain:
+        description: 'true = dispatch exactly one follow-up run (tests the self-dispatch step)'
+        required: false
+        default: 'false'
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: pl-tsdb
   cancel-in-progress: false
@@ -30,6 +37,12 @@ jobs:
             git -C /tmp/live rm -rf . -q
           fi
       - name: Fetch and publish
+        id: pl
         env:
           TSDB_KEY: ${{ secrets.TSDB_KEY }}
-        run: python3 scripts/pl_tsdb.py /tmp/live 480 120
+        run: python3 scripts/pl_tsdb.py /tmp/live 270 120
+      - name: Continue only while a match is on or about to start
+        if: steps.pl.outputs.active == 'true' || github.event.inputs.test_chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false
