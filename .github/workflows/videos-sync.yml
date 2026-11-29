@@ -21,8 +21,6 @@ jobs:
           python-version: '3.12'
       - run: pip install yt-dlp
       - run: python3 scripts/build_videos.py --sync
-      - run: python3 scripts/build_fpl.py
-      - run: python3 scripts/build_pl_fixtures.py || true
       - name: Commit rebuilt library
         run: |
           git config user.name "edge-site-bot"
@@ -32,9 +30,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python3 scripts/build_videos.py --sync
-            python3 scripts/build_fpl.py
-            python3 scripts/build_pl_fixtures.py || true
-            git add videos/ fpl/ pl-fixtures.json
+            git add videos/
             if git diff --cached --quiet; then echo "no changes"; ok=done; break; fi
             git commit -m "videos: sync library with YouTube channel"
             if git push; then ok=done; break; fi
