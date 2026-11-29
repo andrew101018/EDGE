@@ -254,7 +254,7 @@ function matchRow(m) {{
   document.getElementById('nu').textContent = d.updated_at || '—';
 }})();
 </script>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
@@ -306,7 +306,7 @@ h2{{font-size:1.05em;color:#fbbf24;margin:18px 0 8px}}
 {eu_links}
 </div>
 </main>
-</body>
+<script src="../share-bar.js" defer></script>\n</body>
 </html>
 """
 
