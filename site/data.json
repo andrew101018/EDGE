@@ -1,7 +1,23 @@
 {
- "updated_at": "2026-11-25 08:55 AM",
+ "updated_at": "2026-11-30 08:19 PM",
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
+  {
+   "id": "ft-tur-2026-11-30-goztepe-trabzonspor",
+   "section": "news",
+   "t": "طرابزون سبور يفوز على غوزتيبه 1-0 | الدوري التركي، الجولة 13",
+   "full": "انتهت مباراة غوزتيبه وطرابزون سبور بفوز طرابزون سبور 1-0 في الجولة 13 من الدوري التركي.",
+   "img": "",
+   "source": "Hürriyet",
+   "url": "https://www.hurriyet.com.tr/sporarena/goztepe-0-1-trabzonspor-super-lig-maci-ozeti-43395844",
+   "sources": [
+    "https://www.hurriyet.com.tr/sporarena/goztepe-0-1-trabzonspor-super-lig-maci-ozeti-43395844",
+    "https://www.cnnturk.com/spor/futbol/trabzonspor-goztepe-deplasmaninda-kazandi-3499679",
+    "https://www.sabah.com.tr/spor/futbol/2026/11/30/son-dakika-trabzonspor-deplasmanda-galip-goztepeyi-devirdi-8-macta-8-zafer"
+   ],
+   "published_at": "2026-11-30",
+   "checked_at": "2026-11-30T20:19:00+02:00"
+  },
   {
    "id": "batch-ucl-2026-11-24-9m",
    "section": "news",
@@ -6739,7 +6755,8 @@
  "squads": {},
  "matches_updated_at": "2026-11-26 06:26 AM",
  "news_ids": [
-  "batch-ucl-2026-11-24-9m"
+  "batch-ucl-2026-11-24-9m",
+  "ft-tur-2026-11-30-goztepe-trabzonspor"
  ],
  "matches_checked_at": "2026-11-26 06:26 AM",
  "matches_checked_by_source": {
