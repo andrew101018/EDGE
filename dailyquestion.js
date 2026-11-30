@@ -43,7 +43,7 @@
 
     var card = document.createElement('div');
     card.id = 'edgeDailyQCard';
-    card.style.cssText = 'background:#16213a;border-right:4px solid #22c55e;border-radius:8px;padding:12px 14px;margin:0 0 16px;';
+    card.style.cssText = 'background:#111317;border-right:4px solid #22c55e;border-radius:8px;padding:12px 14px;margin:0 0 16px;';
 
     var head = document.createElement('div');
     head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
@@ -53,13 +53,13 @@
     head.appendChild(title);
     var streak = document.createElement('span');
     streak.id = 'edgeDailyQStreak';
-    streak.style.cssText = 'color:#fbbf24;font-size:.82em;font-weight:bold;';
+    streak.style.cssText = 'color:#ff8a1f;font-size:.82em;font-weight:bold;';
     streak.textContent = streakText(st.streak || 0);
     head.appendChild(streak);
     card.appendChild(head);
 
     var qEl = document.createElement('div');
-    qEl.style.cssText = 'color:#e2e8f0;font-weight:bold;font-size:.95em;padding:10px 0 8px;line-height:1.8;';
+    qEl.style.cssText = 'color:#f4f1ea;font-weight:bold;font-size:.95em;padding:10px 0 8px;line-height:1.8;';
     qEl.textContent = q.q;
     card.appendChild(qEl);
 
@@ -87,12 +87,12 @@
       line.style.cssText = 'color:' + (ok ? '#4ade80' : '#fca5a5') + ';font-weight:bold;font-size:.9em;';
       line.textContent = ok ? 'إجابة صح! ⚽' : ('غلط.. الإجابة الصح: ' + q.opts[q.correct]);
       var fact = document.createElement('div');
-      fact.style.cssText = 'color:#cbd5e1;font-size:.85em;padding-top:4px;line-height:1.8;';
+      fact.style.cssText = 'color:#d9d4ca;font-size:.85em;padding-top:4px;line-height:1.8;';
       fact.textContent = q.fact;
       var src = document.createElement('a');
       src.href = q.src; src.target = '_blank'; src.rel = 'noopener';
       src.textContent = 'المصدر: ' + q.srcn + ' ↗';
-      src.style.cssText = 'display:inline-block;margin-top:2px;color:#fbbf24;font-size:.8em;text-decoration:none;';
+      src.style.cssText = 'display:inline-block;margin-top:2px;color:#ff8a1f;font-size:.8em;text-decoration:none;';
       result.appendChild(line); result.appendChild(fact); result.appendChild(src);
     }
 
@@ -100,7 +100,7 @@
       var b = document.createElement('button');
       b.type = 'button';
       b.textContent = opt;
-      b.style.cssText = 'background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:9px 12px;font-family:inherit;font-size:.92em;text-align:right;cursor:pointer;';
+      b.style.cssText = 'background:#0b0d10;color:#f4f1ea;border:1px solid #2b2f36;border-radius:8px;padding:9px 12px;font-family:inherit;font-size:.92em;text-align:right;cursor:pointer;';
       b.onclick = function () {
         if (load().lastDate === dateStr(cairoParts())) return;
         var ok = i === q.correct;
@@ -117,7 +117,7 @@
     var share = document.createElement('button');
     share.type = 'button';
     share.textContent = '📤 شارك السؤال';
-    share.style.cssText = 'margin-top:10px;background:#0f172a;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:5px 12px;font-family:inherit;font-size:.8em;cursor:pointer;';
+    share.style.cssText = 'margin-top:10px;background:#0b0d10;color:#a8a29a;border:1px solid #2b2f36;border-radius:8px;padding:5px 12px;font-family:inherit;font-size:.8em;cursor:pointer;';
     share.onclick = function () {
       var text = 'سؤال اليوم من EDGE:\n' + q.q + '\n' + q.opts.map(function (o, i) { return (i + 1) + ') ' + o; }).join('\n') + '\nجاوب على الموقع 👇';
       if (typeof window.edgeShare === 'function') { window.edgeShare('❓ سؤال اليوم', text); return; }

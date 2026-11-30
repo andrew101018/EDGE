@@ -88,14 +88,14 @@
     }
     bar = document.createElement('div');
     bar.id = 'favBar';
-    bar.style.cssText = 'display:flex;align-items:center;gap:8px;background:#1e293b;border:1px solid #fbbf24;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:.9em;';
+    bar.style.cssText = 'display:flex;align-items:center;gap:8px;background:#1b1e24;border:1px solid #ff8a1f;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:.9em;';
     var label = document.createElement('span');
-    label.style.cssText = 'color:#fbbf24;font-weight:bold;white-space:nowrap;';
+    label.style.cssText = 'color:#ff8a1f;font-weight:bold;white-space:nowrap;';
     label.textContent = '⭐ فريقك المفضل';
     var sel = document.createElement('select');
     sel.id = 'favSelect';
     sel.setAttribute('aria-label', 'اختار فريقك المفضل');
-    sel.style.cssText = 'flex:1;min-width:0;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:8px;padding:6px;font-family:inherit;';
+    sel.style.cssText = 'flex:1;min-width:0;background:#0b0d10;color:#f4f1ea;border:1px solid #2b2f36;border-radius:8px;padding:6px;font-family:inherit;';
     fillOptions(sel);
     sel.addEventListener('change', function () {
       setFav(sel.value);

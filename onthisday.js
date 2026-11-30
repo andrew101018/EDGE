@@ -28,16 +28,16 @@
 
   function eventLine(e, showDate) {
     var row = document.createElement('div');
-    row.style.cssText = 'padding:8px 0;border-top:1px dashed #334155;';
+    row.style.cssText = 'padding:8px 0;border-top:1px dashed #2b2f36;';
     var txt = document.createElement('div');
-    txt.style.cssText = 'color:#e2e8f0;font-size:.93em;line-height:1.8;';
+    txt.style.cssText = 'color:#f4f1ea;font-size:.93em;line-height:1.8;';
     txt.textContent = (showDate ? (e.d + ' ' + MONTHS[e.m - 1] + ' ' + e.y + ' · ') : (e.y + ' · ')) + e.t;
     var src = document.createElement('a');
     src.href = e.src;
     src.target = '_blank';
     src.rel = 'noopener';
     src.textContent = 'المصدر: ' + e.srcn + ' ↗';
-    src.style.cssText = 'display:inline-block;margin-top:2px;color:#fbbf24;font-size:.8em;text-decoration:none;';
+    src.style.cssText = 'display:inline-block;margin-top:2px;color:#ff8a1f;font-size:.8em;text-decoration:none;';
     row.appendChild(txt);
     row.appendChild(src);
     return row;
@@ -53,19 +53,19 @@
 
     var card = document.createElement('div');
     card.id = 'edgeOtd';
-    card.style.cssText = 'background:#16213a;border-right:4px solid #f59e0b;border-radius:8px;padding:12px 14px;margin:14px 0 16px;';
+    card.style.cssText = 'background:#111317;border-right:4px solid #ff8a1f;border-radius:8px;padding:12px 14px;margin:14px 0 16px;';
 
     var head = document.createElement('div');
     head.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;';
     var title = document.createElement('span');
-    title.style.cssText = 'color:#fbbf24;font-weight:bold;font-size:.95em;';
+    title.style.cssText = 'color:#ff8a1f;font-weight:bold;font-size:.95em;';
     title.textContent = todays.length ? '📅 حدث في مثل اليوم' : '📅 من أرشيف الكورة';
     head.appendChild(title);
 
     var share = document.createElement('button');
     share.type = 'button';
     share.textContent = '📤 شارك';
-    share.style.cssText = 'background:#0f172a;color:#94a3b8;border:1px solid #334155;border-radius:8px;padding:4px 10px;font-family:inherit;font-size:.8em;cursor:pointer;';
+    share.style.cssText = 'background:#0b0d10;color:#a8a29a;border:1px solid #2b2f36;border-radius:8px;padding:4px 10px;font-family:inherit;font-size:.8em;cursor:pointer;';
     share.onclick = function () {
       var list = todays.length ? todays : [nearestUpcoming(events, t)];
       var text = list.map(function (e) { return e.d + ' ' + MONTHS[e.m - 1] + ' ' + e.y + ': ' + e.t; }).join('\n');
@@ -80,7 +80,7 @@
       todays.forEach(function (e) { card.appendChild(eventLine(e, false)); });
     } else {
       var note = document.createElement('div');
-      note.style.cssText = 'color:#64748b;font-size:.82em;padding:8px 0 0;';
+      note.style.cssText = 'color:#8a857c;font-size:.82em;padding:8px 0 0;';
       note.textContent = 'مفيش حدث مسجل النهاردة.. أقرب مناسبة جاية:';
       card.appendChild(note);
       var nx = nearestUpcoming(events, t);

@@ -8,22 +8,23 @@
 <link rel="icon" href="https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=11">
 <style>
-.eg-empty { background:#16213a; border-right:4px solid #64748b; border-radius:8px; padding:14px; color:#94a3b8; font-size:.9em; margin-bottom:16px; }
-.eg-stamp { color:#64748b; font-size:.8em; margin:-6px 0 16px; }
-.eg-mcard { background:#16213a; border-right:4px solid #22c55e; border-radius:8px; padding:12px 14px; margin-bottom:10px; }
+h1,h2,h3{font-family:'Bebas Neue','Cairo','Segoe UI',Tahoma,sans-serif;letter-spacing:.4px}
+.eg-empty { background:#111317; border-right:4px solid #8a857c; border-radius:8px; padding:14px; color:#a8a29a; font-size:.9em; margin-bottom:16px; }
+.eg-stamp { color:#8a857c; font-size:.8em; margin:-6px 0 16px; }
+.eg-mcard { background:#111317; border-right:4px solid #22c55e; border-radius:8px; padding:12px 14px; margin-bottom:10px; }
 .eg-teams { display:flex; align-items:center; justify-content:space-between; gap:8px; font-weight:bold; }
 .eg-team { display:flex; align-items:center; gap:8px; min-width:0; }
 .eg-team img { width:26px; height:26px; object-fit:contain; flex:0 0 auto; }
-.eg-vs { color:#64748b; font-size:.8em; flex:0 0 auto; }
-.eg-meta { color:#94a3b8; font-size:.82em; margin-top:6px; }
-.eg-score { color:#fbbf24; font-weight:bold; }
+.eg-vs { color:#8a857c; font-size:.8em; flex:0 0 auto; }
+.eg-meta { color:#a8a29a; font-size:.82em; margin-top:6px; }
+.eg-score { color:#ff8a1f; font-weight:bold; }
 .eg-live { color:#4ade80; font-weight:bold; }
-.eg-sb { background:#0f172a; border:1px solid #334155; border-radius:6px; padding:1px 8px; font-weight:bold; }
-.eg-sb.win { background:#fbbf24; color:#0f172a; border-color:#fbbf24; }
-.eg-back { display:inline-block; background:#16213a; border:1px solid #24344f; border-radius:20px; padding:8px 18px; color:#94a3b8; text-decoration:none; margin:14px 14px 4px; font-weight:bold; }
+.eg-sb { background:#0b0d10; border:1px solid #2b2f36; border-radius:6px; padding:1px 8px; font-weight:bold; }
+.eg-sb.win { background:#ff8a1f; color:#0b0d10; border-color:#ff8a1f; }
+.eg-back { display:inline-block; background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:8px 18px; color:#a8a29a; text-decoration:none; margin:14px 14px 4px; font-weight:bold; }
 </style>
 </head>
 <body>
@@ -119,7 +120,7 @@
     var box = document.getElementById('ntBox');
     if (NT_ESPN_PAUSED) {
       if (Date.now() < Date.UTC(2027, 2, 29)) {
-        box.innerHTML = '<div class="eg-mcard" style="border-right-color:#f59e0b;"><div class="eg-meta" style="margin-top:0;line-height:1.9;">أقرب ماتشات جاية للمنتخب حسب آخر بيانات ESPN المتاحة: أنجولا × مصر (24 مارس 2027) ومصر × جنوب السودان (28 مارس 2027) — المواعيد بالتوقيت لسه متحددة.<br>آخر مراجعة 25 نوفمبر 2026 · التحديث التلقائي متوقف مؤقتًا</div></div>';
+        box.innerHTML = '<div class="eg-mcard" style="border-right-color:#ff8a1f;"><div class="eg-meta" style="margin-top:0;line-height:1.9;">أقرب ماتشات جاية للمنتخب حسب آخر بيانات ESPN المتاحة: أنجولا × مصر (24 مارس 2027) ومصر × جنوب السودان (28 مارس 2027) — المواعيد بالتوقيت لسه متحددة.<br>آخر مراجعة 25 نوفمبر 2026 · التحديث التلقائي متوقف مؤقتًا</div></div>';
       } else {
         box.innerHTML = '<div class="eg-empty">مفيش بيانات مباريات متاحة للمنتخب حاليًا.</div>';
       }
@@ -141,7 +142,7 @@
       var cards = upcoming.slice(0, 3).map(function (e) { return ntCard(e, e.__comp); });
       if (!upcoming.length && Date.now() < Date.UTC(2027, 2, 29)) {
         /* Self-expiring (gone after 28 Mar 2027) and self-healing (gone once the API lists fixtures). */
-        cards.push('<div class="eg-mcard" style="border-right-color:#f59e0b;"><div class="eg-meta" style="margin-top:0;line-height:1.9;">أقرب ماتشات جاية للمنتخب حسب جدول ESPN: أنجولا × مصر (24 مارس 2027) ومصر × جنوب السودان (28 مارس 2027) — المواعيد بالتوقيت لسه متحددة.<br>المصدر: ESPN · آخر مراجعة 25 نوفمبر 2026</div></div>');
+        cards.push('<div class="eg-mcard" style="border-right-color:#ff8a1f;"><div class="eg-meta" style="margin-top:0;line-height:1.9;">أقرب ماتشات جاية للمنتخب حسب جدول ESPN: أنجولا × مصر (24 مارس 2027) ومصر × جنوب السودان (28 مارس 2027) — المواعيد بالتوقيت لسه متحددة.<br>المصدر: ESPN · آخر مراجعة 25 نوفمبر 2026</div></div>');
       }
       cards = cards.concat(played.slice(0, 4).map(function (e) { return ntCard(e, e.__comp); }));
       if (cards.length) {

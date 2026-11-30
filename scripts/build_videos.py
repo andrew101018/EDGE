@@ -14,23 +14,23 @@ OUT = os.path.join(ROOT, 'videos')
 BASE = 'https://andrew101018.github.io/EDGE/'
 
 STYLE = """
-body { background:#0b1220; color:#e2e8f0; font-family:'Segoe UI',Tahoma,sans-serif; direction:rtl; margin:0; padding-bottom:40px; }
+body { background:#0b0d10; color:#f4f1ea; font-family:'Segoe UI',Tahoma,sans-serif; direction:rtl; margin:0; padding-bottom:40px; }
 .wrap { max-width:760px; margin:0 auto; padding:0 14px; }
-h1 { color:#fbbf24; font-size:1.5em; margin:18px 0 4px; }
-.sub { color:#94a3b8; font-size:.85em; margin-bottom:18px; }
-.vd-back { display:inline-block; background:#16213a; border:1px solid #24344f; border-radius:20px; padding:8px 18px; color:#94a3b8; text-decoration:none; margin:14px 14px 4px; font-weight:bold; }
-.vd-card { background:#16213a; border:1px solid #24344f; border-radius:12px; padding:14px; margin-bottom:12px; display:flex; gap:12px; align-items:center; text-decoration:none; color:#e2e8f0; }
+h1 { color:#ff8a1f; font-size:1.5em; margin:18px 0 4px; }
+.sub { color:#a8a29a; font-size:.85em; margin-bottom:18px; }
+.vd-back { display:inline-block; background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:8px 18px; color:#a8a29a; text-decoration:none; margin:14px 14px 4px; font-weight:bold; }
+.vd-card { background:#111317; border:1px solid #2b2f36; border-radius:12px; padding:14px; margin-bottom:12px; display:flex; gap:12px; align-items:center; text-decoration:none; color:#f4f1ea; }
 .vd-card img { width:120px; height:68px; object-fit:cover; border-radius:8px; flex-shrink:0; }
 .vd-title { font-weight:bold; font-size:.95em; line-height:1.6; }
-.vd-meta { color:#64748b; font-size:.78em; margin-top:4px; }
+.vd-meta { color:#8a857c; font-size:.78em; margin-top:4px; }
 .vd-embed { position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; margin:14px 0; }
 .vd-embed.short { max-width:380px; margin:14px auto; aspect-ratio:9/16; }
 .vd-embed iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
 .vd-actions { display:flex; gap:10px; flex-wrap:wrap; margin:10px 0 20px; }
-.vd-btn { background:#fbbf24; color:#0f172a; border-radius:8px; padding:10px 18px; font-weight:bold; text-decoration:none; }
-.vd-btn.alt { background:#16213a; color:#e2e8f0; border:1px solid #24344f; }
+.vd-btn { background:#ff8a1f; color:#0b0d10; border-radius:8px; padding:10px 18px; font-weight:bold; text-decoration:none; }
+.vd-btn.alt { background:#111317; color:#f4f1ea; border:1px solid #2b2f36; }
 .vd-soc { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
-.vd-soc a { background:#16213a; border:1px solid #24344f; border-radius:20px; padding:7px 14px; color:#e2e8f0; font-size:.82em; font-weight:bold; text-decoration:none; }
+.vd-soc a { background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:7px 14px; color:#f4f1ea; font-size:.82em; font-weight:bold; text-decoration:none; }
 """
 SOCIAL_LINKS = [
     ('https://t.me/edgefootballplatform', '📲 تيليجرام'),
@@ -59,10 +59,10 @@ TOPICS = {
 TOPIC_ORDER = ['ucl', 'egy', 'epl', 'united', 'barca', 'madrid', 'legends', 'nt', 'misc']
 
 HUB_CSS = """
-.vd-topic { color:#fbbf24; text-decoration:none; font-weight:bold; }
-.vd-h2 { color:#fbbf24; font-size:1.1em; margin:22px 0 8px; }
+.vd-topic { color:#ff8a1f; text-decoration:none; font-weight:bold; }
+.vd-h2 { color:#ff8a1f; font-size:1.1em; margin:22px 0 8px; }
 .vd-rels { display:flex; flex-direction:column; gap:8px; }
-.vd-rel { background:#16213a; border:1px solid #24344f; border-radius:10px; padding:10px 14px; color:#e2e8f0; text-decoration:none; font-size:.9em; line-height:1.6; }
+.vd-rel { background:#111317; border:1px solid #2b2f36; border-radius:10px; padding:10px 14px; color:#f4f1ea; text-decoration:none; font-size:.9em; line-height:1.6; }
 """
 
 TOPIC_BLURB = {
@@ -107,8 +107,8 @@ def hub_page(t, items, reviewed):
 
 CHIP_CSS = """
 .vd-chips { display:flex; flex-wrap:wrap; gap:8px; margin:14px 0 18px; }
-.vd-chip { background:#16213a; border:1px solid #24344f; border-radius:20px; padding:7px 15px; color:#94a3b8; font-size:.82em; font-weight:bold; cursor:pointer; font-family:inherit; }
-.vd-chip.on { background:#fbbf24; color:#0f172a; border-color:#fbbf24; }
+.vd-chip { background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:7px 15px; color:#a8a29a; font-size:.82em; font-weight:bold; cursor:pointer; font-family:inherit; }
+.vd-chip.on { background:#ff8a1f; color:#0b0d10; border-color:#ff8a1f; }
 .vd-chip .n { opacity:.65; font-weight:normal; }
 """
 
@@ -226,7 +226,7 @@ def index_page(videos, shorts, reviewed):
 <div class="wrap">
 <h1>🎬 فيديوهات EDGE</h1>
 """ + '\n'.join(body) + f"""
-<div class="sub" style="margin-top:16px;">المصدر: <a style="color:#94a3b8;" href="https://www.youtube.com/@andygamall" target="_blank" rel="noopener">قناة EDGE - ايدج على يوتيوب</a> · آخر مراجعة {reviewed}</div>
+<div class="sub" style="margin-top:16px;">المصدر: <a style="color:#a8a29a;" href="https://www.youtube.com/@andygamall" target="_blank" rel="noopener">قناة EDGE - ايدج على يوتيوب</a> · آخر مراجعة {reviewed}</div>
 </div>
 <script>
 document.querySelectorAll('button.vd-chip').forEach(function(c){{

@@ -29,7 +29,7 @@
       var rows = ms.map(function (m) {
         var t = new Date(m.kickoff);
         var dl = fmtD.format(t), head = '';
-        if (dl !== day) { day = dl; head = '<div class="mstatus" style="padding:8px 12px;background:#16213a;color:#fbbf24">' + esc(dl) + '</div>'; }
+        if (dl !== day) { day = dl; head = '<div class="mstatus" style="padding:8px 12px;background:#111317;color:#ff8a1f">' + esc(dl) + '</div>'; }
         var hs = '', as = '', center;
         var liveNow = !!m.live && m.hs != null;
         if (liveNow || (m.finished && m.hs != null)) {

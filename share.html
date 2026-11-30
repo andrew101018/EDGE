@@ -6,18 +6,18 @@
 <title>Edge Football — كارت النتيجة</title>
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { background: #0b1220; color: #e2e8f0; font-family: 'Segoe UI', Tahoma, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 14px 60px; }
-  h1 { color: #fbbf24; font-size: 1.4em; margin-bottom: 6px; text-align: center; }
-  .hint { color: #94a3b8; font-size: 0.85em; margin-bottom: 16px; text-align: center; }
+  body { background: #0b0d10; color: #f4f1ea; font-family: 'Segoe UI', Tahoma, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 24px 14px 60px; }
+  h1 { color: #ff8a1f; font-size: 1.4em; margin-bottom: 6px; text-align: center; }
+  .hint { color: #a8a29a; font-size: 0.85em; margin-bottom: 16px; text-align: center; }
   .tools { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 16px; }
-  .tool-btn { background: #16213a; color: #94a3b8; border: 1px solid #24344f; border-radius: 20px; padding: 9px 18px; cursor: pointer; font-weight: bold; font-size: 0.9em; }
+  .tool-btn { background: #111317; color: #a8a29a; border: 1px solid #2b2f36; border-radius: 20px; padding: 9px 18px; cursor: pointer; font-weight: bold; font-size: 0.9em; }
   .tool-btn.active { background: #dc2626; border-color: #dc2626; color: #fff; }
   #card { max-width: 300px; width: 100%; border-radius: 14px; box-shadow: 0 10px 40px rgba(0,0,0,0.5); display: block; }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
   .act { display: inline-flex; align-items: center; gap: 8px; border: none; border-radius: 12px; padding: 13px 22px; font-weight: bold; cursor: pointer; font-size: 1em; min-height: 48px; text-decoration: none; }
-  .act.gold { background: linear-gradient(135deg, #b45309, #f59e0b); color: #111; }
+  .act.gold { background: linear-gradient(135deg, #b45309, #ff8a1f); color: #111; }
   .act.green { background: #25d366; color: #062012; }
-  .note { margin-top: 14px; color: #64748b; font-size: 0.78em; text-align: center; max-width: 420px; }
+  .note { margin-top: 14px; color: #8a857c; font-size: 0.78em; text-align: center; max-width: 420px; }
 </style>
 </head>
 <body>
@@ -127,7 +127,7 @@ function drawBrand(cx, cy, size) {
     ctx.restore();
     rrect(cx - size / 2, cy - size / 2, size, size, 26);
     ctx.lineWidth = 5;
-    ctx.strokeStyle = "#fbbf24";
+    ctx.strokeStyle = "#ff8a1f";
     ctx.stroke();
   } else {
     ctx.font = fontStr("bold", Math.round(size * 0.75));
@@ -144,7 +144,7 @@ function drawTeamLogo(img, name, cx, cy, r) {
   ctx.fillStyle = "#ffffff";
   ctx.fill();
   ctx.lineWidth = 5;
-  ctx.strokeStyle = "#fbbf24";
+  ctx.strokeStyle = "#ff8a1f";
   ctx.stroke();
   if (img) {
     ctx.beginPath();
@@ -156,7 +156,7 @@ function drawTeamLogo(img, name, cx, cy, r) {
     ctx.drawImage(img, cx - w / 2, cy - h / 2, w, h);
   } else {
     var ch = name ? name.trim().charAt(0) : "؟";
-    ctx.fillStyle = "#0b1220";
+    ctx.fillStyle = "#0b0d10";
     ctx.font = fontStr("bold", Math.round(r * 1.05));
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -173,7 +173,7 @@ function goldPill(text, y, size) {
   rrect(W / 2 - w / 2, y - h / 2, w, h, h / 2);
   var g = ctx.createLinearGradient(W / 2 - w / 2, y, W / 2 + w / 2, y);
   g.addColorStop(0, "#b45309");
-  g.addColorStop(1, "#f59e0b");
+  g.addColorStop(1, "#ff8a1f");
   ctx.fillStyle = g;
   ctx.fill();
   ctx.fillStyle = "#111827";
@@ -192,9 +192,9 @@ function statusPill(text, y, size) {
   ctx.fillStyle = "rgba(0,0,0,0.5)";
   ctx.fill();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = live ? "#ef4444" : "#24344f";
+  ctx.strokeStyle = live ? "#ef4444" : "#2b2f36";
   ctx.stroke();
-  ctx.fillStyle = live ? "#f87171" : "#e2e8f0";
+  ctx.fillStyle = live ? "#f87171" : "#f4f1ea";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText(text, W / 2, y + 2);
@@ -204,12 +204,12 @@ function statusPill(text, y, size) {
 function drawBackground() {
   var g = ctx.createLinearGradient(0, 0, W, H);
   g.addColorStop(0, "#7f1d1d");
-  g.addColorStop(1, "#0b1220");
+  g.addColorStop(1, "#0b0d10");
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, W, H);
 
   ctx.globalAlpha = 0.06;
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#ff8a1f";
   ctx.beginPath();
   ctx.arc(W * 0.14, H * 0.22, W * 0.4, 0, Math.PI * 2);
   ctx.fill();
@@ -227,31 +227,31 @@ function drawBackground() {
 
 function drawBrandBlock(L) {
   drawBrand(W / 2, L.brandY, L.brandSize);
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#ff8a1f";
   ctx.font = fontStr("bold", L.brandTextSize);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillText("EDGE FOOTBALL", W / 2, L.brandTextY);
-  ctx.fillStyle = "#e2e8f0";
+  ctx.fillStyle = "#f4f1ea";
   ctx.font = fontStr("bold", L.tagSize);
   ctx.fillText("الكورة بتبدأ من هنا ⚡", W / 2, L.tagY);
 }
 
 function drawFooter(L) {
-  ctx.strokeStyle = "rgba(251,191,36,0.45)";
+  ctx.strokeStyle = "rgba(255,138,31,0.45)";
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(W * 0.22, L.lineY);
   ctx.lineTo(W * 0.78, L.lineY);
   ctx.stroke();
   ctx.textAlign = "center";
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#ff8a1f";
   ctx.font = fontStr("bold", L.footSize);
   ctx.fillText("EDGE FOOTBALL · #EDGE", W / 2, L.footY);
-  ctx.fillStyle = "#94a3b8";
+  ctx.fillStyle = "#a8a29a";
   ctx.font = fontStr("bold", L.urlSize);
   ctx.fillText("andrew101018.github.io/EDGE", W / 2, L.urlY);
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#ff8a1f";
   ctx.font = fontStr("bold", L.tgSize);
   ctx.fillText("تيليجرام: \u2066@edgefootballplatform\u2069", W / 2, L.tgY);
 }
@@ -300,15 +300,15 @@ function draw() {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   if (hasScore) {
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.font = fontStr("bold", L.scoreSize);
     ctx.fillText(String(data.s1), W / 2 + L.scoreGap, L.scoreY);
     ctx.fillText(String(data.s2), W / 2 - L.scoreGap, L.scoreY);
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a8a29a";
     ctx.font = fontStr("bold", Math.round(L.scoreSize * 0.5));
     ctx.fillText("–", W / 2, L.scoreY + 6);
   } else {
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.font = fontStr("bold", Math.round(L.scoreSize * 0.75));
     ctx.fillText("VS", W / 2, L.scoreY);
   }
@@ -324,7 +324,7 @@ function draw() {
 
   statusPill(data.st, L.statusY, L.statusSize);
   if (!hasScore) {
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#f4f1ea";
     ctx.textAlign = "center";
     ctx.font = fontStr("bold", Math.round(L.statusSize * 0.78));
     ctx.fillText((data.dt ? data.dt + " · " : "") + "بتوقيت القاهرة — الموعد مبدئي وقابل للتغيير", W / 2, L.statusY + Math.round(L.statusSize * 1.9));
@@ -374,7 +374,7 @@ function topSuffix(total, shown) {
 function drawAltHeader(pill, updated, A) {
   goldPill(pill, A.pillY, A.pillSize);
   if (updated) {
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a8a29a";
     ctx.font = fontStr("bold", A.updSize);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -386,7 +386,7 @@ function drawTableBody(d, A) {
   drawAltHeader("📊 ترتيب " + d.lg + topSuffix(d.rows.length, Math.min(d.rows.length, A.maxRows)), d.updated, A);
   var y = A.hdrY;
   ctx.font = fontStr("bold", A.hdrSize);
-  ctx.fillStyle = "#fbbf24";
+  ctx.fillStyle = "#ff8a1f";
   ctx.textBaseline = "middle";
   ctx.textAlign = "right";
   ctx.fillText("#", 1000, y);
@@ -405,17 +405,17 @@ function drawTableBody(d, A) {
     var isTop = (Number(r.rank) === 1);
     ctx.textBaseline = "middle";
     ctx.font = fontStr("bold", A.rowSize);
-    ctx.fillStyle = isTop ? "#fbbf24" : "#e2e8f0";
+    ctx.fillStyle = isTop ? "#ff8a1f" : "#f4f1ea";
     ctx.textAlign = "right";
     ctx.fillText(String(r.rank), 1000, ry);
     fitText(String(r.team), 520, A.rowSize, 18, "bold");
-    ctx.fillStyle = isTop ? "#fbbf24" : "#ffffff";
+    ctx.fillStyle = isTop ? "#ff8a1f" : "#ffffff";
     ctx.fillText(String(r.team), 905, ry);
     ctx.font = fontStr("bold", A.rowSize);
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a8a29a";
     ctx.textAlign = "center";
     ctx.fillText(String(r.gp), 330, ry);
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.fillText(String(r.pts), 150, ry);
   }
 }
@@ -433,17 +433,17 @@ function drawScorerBody(d, A) {
     }
     ctx.textBaseline = "middle";
     ctx.font = fontStr("bold", A.rowSize);
-    ctx.fillStyle = i === 0 ? "#fbbf24" : "#e2e8f0";
+    ctx.fillStyle = i === 0 ? "#ff8a1f" : "#f4f1ea";
     ctx.textAlign = "right";
     ctx.fillText(String(i + 1), 1000, ry);
     fitText(String(p.name), 520, A.rowSize, 18, "bold");
-    ctx.fillStyle = i === 0 ? "#fbbf24" : "#ffffff";
+    ctx.fillStyle = i === 0 ? "#ff8a1f" : "#ffffff";
     ctx.fillText(String(p.name), 905, ry - A.rowSize * 0.35);
     ctx.font = fontStr("normal", A.subSize);
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a8a29a";
     ctx.fillText(String(p.team || ""), 905, ry + A.subSize * 0.9);
     ctx.font = fontStr("bold", A.rowSize);
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.textAlign = "center";
     ctx.fillText(String(p.value), 150, ry);
   }
@@ -453,7 +453,7 @@ function drawPredictBody(d, A) {
   drawAltHeader("🔮 توقعاتي للجولة" + topSuffix(d.items.length, Math.min(d.items.length, A.maxRows)), d.updated, A);
   var startY = A.hdrY + 20;
   if (d.pts > 0) {
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.font = fontStr("bold", A.hdrSize + 4);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -475,26 +475,26 @@ function drawPredictBody(d, A) {
     ctx.textAlign = "right";
     ctx.fillText(String(p.home), 1005, ry - A.rowSize * 0.35);
     ctx.font = fontStr("bold", A.rowSize + 4);
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.fillText(String(p.ph), 1005, ry + A.subSize * 0.95);
     fitText(String(p.away), 330, A.rowSize, 16, "bold");
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "left";
     ctx.fillText(String(p.away), 95, ry - A.rowSize * 0.35);
     ctx.font = fontStr("bold", A.rowSize + 4);
-    ctx.fillStyle = "#fbbf24";
+    ctx.fillStyle = "#ff8a1f";
     ctx.fillText(String(p.pa), 95, ry + A.subSize * 0.95);
     ctx.font = fontStr("normal", A.subSize);
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a8a29a";
     ctx.textAlign = "center";
     fitText(String(p.league || ""), 300, A.subSize, 14, "normal");
-    ctx.fillStyle = "#94a3b8";
+    ctx.fillStyle = "#a8a29a";
     ctx.fillText(String(p.league || ""), W / 2, ry);
   }
 }
 
 function drawErrBody(d) {
-  ctx.fillStyle = "#e2e8f0";
+  ctx.fillStyle = "#f4f1ea";
   ctx.font = fontStr("bold", 44);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -537,7 +537,7 @@ function drawQR(cx, cy, size, url) {
     ctx.fillStyle = "#ffffff";
     rrect(x0, y0, size, size, Math.max(8, size * 0.09));
     ctx.fill();
-    ctx.fillStyle = "#0b1220";
+    ctx.fillStyle = "#0b0d10";
     var off = cell * 2;
     for (var r = 0; r < n; r++) {
       for (var c = 0; c < n; c++) {

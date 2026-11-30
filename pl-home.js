@@ -41,7 +41,7 @@
         }
       });
     });
-    var note = '<div class="edge-mstatus" style="padding:8px 6px;color:#94a3b8;text-align:center;white-space:normal;width:auto">' +
+    var note = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (stale0() ? 'ملحوظة: التحديث واقف دلوقتي، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ') + '') : '') +
       'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.</div>';
     var nb = document.getElementById('plhomenote');

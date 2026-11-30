@@ -14,9 +14,9 @@
   /* ---------- التنسيقات ---------- */
   var st = document.createElement("style");
   st.textContent =
-    ".edge-fab{position:fixed;right:18px;z-index:75;width:52px;height:52px;border-radius:50%;border:1px solid #24344f;background:#16213a;color:#e2e8f0;cursor:pointer;font-size:1.35em;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .15s,box-shadow .15s,background .15s;}" +
-    ".edge-fab:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.5);border-color:#f59e0b;}" +
-    ".edge-fab.on{background:linear-gradient(135deg,#b45309,#f59e0b);border-color:#f59e0b;}" +
+    ".edge-fab{position:fixed;right:18px;z-index:75;width:52px;height:52px;border-radius:50%;border:1px solid #2b2f36;background:#111317;color:#f4f1ea;cursor:pointer;font-size:1.35em;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.4);transition:transform .15s,box-shadow .15s,background .15s;}" +
+    ".edge-fab:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.5);border-color:#ff8a1f;}" +
+    ".edge-fab.on{background:linear-gradient(135deg,#b45309,#ff8a1f);border-color:#ff8a1f;}" +
     "#themeFab{bottom:18px;}" +
     "#bellFab{bottom:82px;}";
   document.head.appendChild(st);

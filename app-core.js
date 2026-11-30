@@ -117,13 +117,13 @@ document.addEventListener('click', function (e) {
   if (!document.getElementById('teamModal')) {
     const b = document.createElement('div');
     b.id = 'teamModal';
-    b.innerHTML = '<div><div style="display:flex;justify-content:space-between;font-weight:bold;color:#fbbf24;font-size:1.2em;margin-bottom:12px;"><span id="teamModalTitle"></span><button onclick="closeTeam()" style="background:none;border:none;color:#ef4444;font-size:1.3em;cursor:pointer;">✖</button></div><div id="teamModalBody"></div></div>';
+    b.innerHTML = '<div><div style="display:flex;justify-content:space-between;font-weight:bold;color:#ff8a1f;font-size:1.2em;margin-bottom:12px;"><span id="teamModalTitle"></span><button onclick="closeTeam()" style="background:none;border:none;color:#ef4444;font-size:1.3em;cursor:pointer;">✖</button></div><div id="teamModalBody"></div></div>';
     document.body.appendChild(b);
   }
   if (!document.getElementById('matchModal')) {
     const b = document.createElement('div');
     b.id = 'matchModal';
-    b.innerHTML = '<div><div style="display:flex;justify-content:space-between;font-weight:bold;color:#fbbf24;font-size:1.2em;margin-bottom:12px;"><span id="matchModalTitle"></span><button onclick="closeMatch()" style="background:none;border:none;color:#ef4444;font-size:1.3em;cursor:pointer;">✖</button></div><div id="matchModalBody"></div></div>';
+    b.innerHTML = '<div><div style="display:flex;justify-content:space-between;font-weight:bold;color:#ff8a1f;font-size:1.2em;margin-bottom:12px;"><span id="matchModalTitle"></span><button onclick="closeMatch()" style="background:none;border:none;color:#ef4444;font-size:1.3em;cursor:pointer;">✖</button></div><div id="matchModalBody"></div></div>';
     document.body.appendChild(b);
   }
 })();
@@ -143,14 +143,14 @@ function edgeToast(msg) {
   let t = document.getElementById('edgeToast');
   if (!t) {
     t = document.createElement('div'); t.id = 'edgeToast';
-    t.style.cssText = 'display:none;position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#16213a;color:#fbbf24;border:1px solid #fbbf24;padding:8px 16px;border-radius:20px;font-size:.85em;z-index:9999;';
+    t.style.cssText = 'display:none;position:fixed;bottom:96px;right:50%;transform:translateX(50%);background:#111317;color:#ff8a1f;border:1px solid #ff8a1f;padding:8px 16px;border-radius:20px;font-size:.85em;z-index:9999;';
     document.body.appendChild(t);
   }
   t.textContent = msg; t.style.display = 'block';
   clearTimeout(t._h); t._h = setTimeout(function(){ t.style.display = 'none'; }, 1800);
 }
 function edgeShareBtn(title, text, url) {
-  return `<button type="button" class="edge-share" onclick="event.stopPropagation();edgeShare(this.dataset.t,this.dataset.x,this.dataset.u)" data-t="${esc(title||'')}" data-x="${esc(text||'')}" data-u="${esc(url||location.href)}" style="background:none;border:1px solid #334155;border-radius:8px;color:#fbbf24;font-size:.78em;padding:2px 8px;cursor:pointer;font-family:inherit;">📤 شارك</button>`;
+  return `<button type="button" class="edge-share" onclick="event.stopPropagation();edgeShare(this.dataset.t,this.dataset.x,this.dataset.u)" data-t="${esc(title||'')}" data-x="${esc(text||'')}" data-u="${esc(url||location.href)}" style="background:none;border:1px solid #2b2f36;border-radius:8px;color:#ff8a1f;font-size:.78em;padding:2px 8px;cursor:pointer;font-family:inherit;">📤 شارك</button>`;
 }
 
 /* ===== تنسيق طابع زمني "YYYY-MM-DD HH:MM AM/PM" (بتوقيت القاهرة) بصيغة عربية واضحة ===== */

@@ -10,7 +10,7 @@
     var p = document.createElement('p');
     p.id = 'edge-privacy';
     p.style.cssText = 'text-align:center;font:12px/1.6 system-ui,sans-serif;color:#8a94a8;margin:18px 12px 80px;direction:rtl';
-    p.innerHTML = 'الموقع بيعدّ الزيارات بشكل مجهول: من غير كوكيز ولا بيانات شخصية. <a href="https://andrew101018.github.io/EDGE/about.html#privacy" style="color:#fbbf24">التفاصيل</a>';
+    p.innerHTML = 'الموقع بيعدّ الزيارات بشكل مجهول: من غير كوكيز ولا بيانات شخصية. <a href="https://andrew101018.github.io/EDGE/about.html#privacy" style="color:#ff8a1f">التفاصيل</a>';
     document.body.appendChild(p);
   }
   if (document.body) line(); else document.addEventListener('DOMContentLoaded', line);

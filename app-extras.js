@@ -48,7 +48,7 @@ async function showNational(en, ar, flag) {
   const box = document.getElementById('teamModal');
   if (!box) return;
   box.style.cssText = 'display:block;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;';
-  if (box.firstElementChild) box.firstElementChild.style.cssText = 'max-width:720px;margin:40px auto;background:#1e293b;border-radius:12px;padding:20px;';
+  if (box.firstElementChild) box.firstElementChild.style.cssText = 'max-width:720px;margin:40px auto;background:#1b1e24;border-radius:12px;padding:20px;';
   document.getElementById('teamModalTitle').textContent = flag + ' منتخب ' + ar;
   document.getElementById('teamModalBody').innerHTML = 'ثانية بنحمل البيانات... ⏳';
   const get = async u => { try { return JSON.parse(await (await fetch(u)).text()); } catch (e) { return {}; } };
@@ -58,15 +58,15 @@ async function showNational(en, ar, flag) {
     if (team) {
       const next = team.next || [], last = team.last || [], squad = team.squad || [];
       if (next.length) {
-        html += '<h3 style="color:#fbbf24;margin:12px 0 8px;">🕐 المباريات القادمة</h3>';
-        html += next.slice(0, 6).map(e => `<div class="live-card" style="margin-bottom:8px;"><div class="live-teams"><span>${e.h}</span><span class="live-score" style="color:#94a3b8;">${tsdbDate(e.d, e.t)}</span><span>${e.a}</span></div><div class="live-meta">🏆 ${e.lg || 'مباراة دولية'}</div></div>`).join('');
+        html += '<h3 style="color:#ff8a1f;margin:12px 0 8px;">🕐 المباريات القادمة</h3>';
+        html += next.slice(0, 6).map(e => `<div class="live-card" style="margin-bottom:8px;"><div class="live-teams"><span>${e.h}</span><span class="live-score" style="color:#a8a29a;">${tsdbDate(e.d, e.t)}</span><span>${e.a}</span></div><div class="live-meta">🏆 ${e.lg || 'مباراة دولية'}</div></div>`).join('');
       }
       if (last.length) {
-        html += '<h3 style="color:#fbbf24;margin:14px 0 8px;">🏁 آخر النتائج</h3>';
+        html += '<h3 style="color:#ff8a1f;margin:14px 0 8px;">🏁 آخر النتائج</h3>';
         html += last.slice(0, 6).map(e => `<div class="result-item">🏁 ${e.h} ${e.hs} - ${e.as} ${e.a}</div>`).join('');
       }
       if (squad.length) {
-        html += '<h3 style="color:#fbbf24;margin:14px 0 8px;">👥 القائمة</h3><div style="overflow-x:auto;"><table class="stand"><tr><th style="text-align:right;">اللاعب</th><th>المركز</th><th>الجنسية</th></tr>' +
+        html += '<h3 style="color:#ff8a1f;margin:14px 0 8px;">👥 القائمة</h3><div style="overflow-x:auto;"><table class="stand"><tr><th style="text-align:right;">اللاعب</th><th>المركز</th><th>الجنسية</th></tr>' +
           squad.slice(0, 30).map(p => `<tr><td style="text-align:right;">${tsdbImg(p.img, p.credit) || '👤'} ${p.n}</td><td>${p.pos || '-'}</td><td>${p.nat || '-'}</td></tr>`).join('') + '</table></div>' + tsdbCredit(squad);
       }
       if (next.length || last.length || squad.length) {
@@ -101,7 +101,7 @@ function renderChampions() {
       <tr><th>#</th><th>النادي</th><th>الألقاب</th></tr>
       ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${r[0]}</td>
         <td><div style="display:flex;align-items:center;gap:8px;"><span class="pts">${r[1]} 🏆</span>
-        <div style="flex:1;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;"><div style="width:${(r[1] / max * 100).toFixed(0)}%;height:100%;background:linear-gradient(90deg,#fbbf24,#f59e0b);"></div></div></div></td></tr>`).join('')}
+        <div style="flex:1;height:8px;background:#1b1e24;border-radius:4px;overflow:hidden;"><div style="width:${(r[1] / max * 100).toFixed(0)}%;height:100%;background:linear-gradient(90deg,#ff8a1f,#ff8a1f);"></div></div></div></td></tr>`).join('')}
       </table></div>`;
   }).join('');
 }
@@ -131,7 +131,7 @@ function renderStats() {
     html += `<div class="table-box"><h3>🏆 ${league}</h3><div class="grid">${cards.map(c => `
       <div class="tv-card" style="text-align:center;">
         <div style="font-size:2em;">${c[0]}</div>
-        <div style="font-weight:bold;color:#fbbf24;margin:6px 0;">${c[1]}</div>
+        <div style="font-weight:bold;color:#ff8a1f;margin:6px 0;">${c[1]}</div>
         <div style="font-size:1.1em;font-weight:bold;">${c[2]}</div>
         <div style="opacity:.7;font-size:.85em;">${c[3]}</div>
       </div>`).join('')}</div></div>`;
@@ -157,7 +157,7 @@ function gsHl(text, q) {
   try {
     const i = String(text).toLowerCase().indexOf(String(q).toLowerCase());
     if (i < 0) return text;
-    return text.slice(0, i) + '<b style="color:#fbbf24;">' + text.slice(i, i + q.length) + '</b>' + text.slice(i + q.length);
+    return text.slice(0, i) + '<b style="color:#ff8a1f;">' + text.slice(i, i + q.length) + '</b>' + text.slice(i + q.length);
   } catch (e) { return text; }
 }
 
@@ -243,7 +243,7 @@ function runGlobalSearch(q) {
   });
   const total = groups.reduce((s, g) => s + g.items.length, 0);
   if (!total) {
-    el.innerHTML = '<div style="background:#1e293b;border-radius:10px;padding:12px;opacity:.7;">مفيش نتايج لـ "' + q + '" 🔍 جرب اسم تاني أو اختصر البحث</div>';
+    el.innerHTML = '<div style="background:#1b1e24;border-radius:10px;padding:12px;opacity:.7;">مفيش نتايج لـ "' + q + '" 🔍 جرب اسم تاني أو اختصر البحث</div>';
     return;
   }
   const PER_GROUP = 6;
@@ -251,13 +251,13 @@ function runGlobalSearch(q) {
   groups.forEach(g => g.items.slice(0, PER_GROUP).forEach(it => flat.push(it)));
   window._gsResults = flat;
   let idx = 0;
-  let html = '<div style="background:#1e293b;border:1px solid #334155;border-radius:12px;max-height:340px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.4);">';
+  let html = '<div style="background:#1b1e24;border:1px solid #2b2f36;border-radius:12px;max-height:340px;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.4);">';
   groups.forEach(g => {
     if (!g.items.length) return;
     const extra = g.items.length > PER_GROUP ? ' <span style="opacity:.6;font-weight:normal;">+ ' + (g.items.length - PER_GROUP) + ' زيادة</span>' : '';
-    html += `<div style="position:sticky;top:0;background:#0f172a;padding:7px 12px;font-weight:bold;color:#fbbf24;font-size:.9em;border-bottom:1px solid #334155;">${g.icon} ${g.title} <span style="opacity:.7;font-weight:normal;">(${g.items.length})</span>${extra}</div>`;
+    html += `<div style="position:sticky;top:0;background:#0b0d10;padding:7px 12px;font-weight:bold;color:#ff8a1f;font-size:.9em;border-bottom:1px solid #2b2f36;">${g.icon} ${g.title} <span style="opacity:.7;font-weight:normal;">(${g.items.length})</span>${extra}</div>`;
     g.items.slice(0, PER_GROUP).forEach(it => {
-      html += `<div style="padding:9px 12px;border-bottom:1px solid #24344f;cursor:pointer;display:flex;gap:10px;align-items:center;" onclick="if(window._gsResults[${idx}])window._gsResults[${idx}].fn()" onmouseover="this.style.background='#28354b'" onmouseout="this.style.background='transparent'">
+      html += `<div style="padding:9px 12px;border-bottom:1px solid #2b2f36;cursor:pointer;display:flex;gap:10px;align-items:center;" onclick="if(window._gsResults[${idx}])window._gsResults[${idx}].fn()" onmouseover="this.style.background='#28354b'" onmouseout="this.style.background='transparent'">
         <span style="font-size:1.15em;">${g.icon}</span>
         <div style="flex:1;min-width:0;">
           <div style="font-weight:bold;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${gsHl(it.text, q)}</div>
@@ -500,10 +500,10 @@ function buildEditorialCard(n, opts) {
     btn.className = 'edge-ndetails-btn';
     btn.textContent = 'عرض التفاصيل كاملة';
     btn.setAttribute('aria-expanded', 'false');
-    btn.style.cssText = 'display:inline-block;min-height:44px;padding:8px 12px;margin-top:6px;background:none;border:1px solid #334155;border-radius:8px;color:#fbbf24;font-size:.85em;cursor:pointer;font-family:inherit;';
+    btn.style.cssText = 'display:inline-block;min-height:44px;padding:8px 12px;margin-top:6px;background:none;border:1px solid #2b2f36;border-radius:8px;color:#ff8a1f;font-size:.85em;cursor:pointer;font-family:inherit;';
     const det = document.createElement('div');
     det.className = 'edge-ndetails';
-    det.style.cssText = 'display:none;margin-top:8px;border-top:1px solid #1e293b;padding-top:8px;';
+    det.style.cssText = 'display:none;margin-top:8px;border-top:1px solid #1b1e24;padding-top:8px;';
     full.split('\n').forEach(line => {
       if (!line.trim()) return;
       const p = document.createElement('p');
@@ -515,13 +515,13 @@ function buildEditorialCard(n, opts) {
     if (checkedStr) {
       const chk = document.createElement('p');
       chk.dir = 'auto';
-      chk.style.cssText = 'margin:10px 0 0;font-size:.78em;color:#94a3b8;';
+      chk.style.cssText = 'margin:10px 0 0;font-size:.78em;color:#a8a29a;';
       chk.textContent = 'آخر فحص للمصادر: ' + checkedStr;
       det.appendChild(chk);
     }
     if (srcs.length) {
       const sh = document.createElement('p');
-      sh.style.cssText = 'margin:8px 0 2px;font-size:.78em;color:#94a3b8;';
+      sh.style.cssText = 'margin:8px 0 2px;font-size:.78em;color:#a8a29a;';
       sh.textContent = 'مصادر التحقق:';
       det.appendChild(sh);
       srcs.forEach(u => {

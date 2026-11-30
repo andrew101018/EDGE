@@ -22,22 +22,22 @@ MONTHS_AR = {'01': 'يناير', '02': 'فبراير', '03': 'مارس', '04': '
              '07': 'يوليو', '08': 'أغسطس', '09': 'سبتمبر', '10': 'أكتوبر', '11': 'نوفمبر', '12': 'ديسمبر'}
 
 STYLE = """
-body { background:#0b1220; color:#e2e8f0; font-family:'Segoe UI',Tahoma,sans-serif; direction:rtl; margin:0; padding-bottom:40px; }
+body { background:#0b0d10; color:#f4f1ea; font-family:'Segoe UI',Tahoma,sans-serif; direction:rtl; margin:0; padding-bottom:40px; }
 .wrap { max-width:760px; margin:0 auto; padding:0 14px; }
-h1 { color:#fbbf24; font-size:1.5em; margin:18px 0 4px; }
-.sub { color:#94a3b8; font-size:.85em; margin-bottom:18px; }
+h1 { color:#ff8a1f; font-size:1.5em; margin:18px 0 4px; }
+.sub { color:#a8a29a; font-size:.85em; margin-bottom:18px; }
 .vd-soc { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
-.vd-soc a { background:#16213a; border:1px solid #24344f; border-radius:20px; padding:7px 14px; color:#e2e8f0; font-size:.82em; font-weight:bold; text-decoration:none; }
-.vd-back { display:inline-block; background:#16213a; border:1px solid #24344f; border-radius:20px; padding:8px 18px; color:#94a3b8; text-decoration:none; margin:14px 14px 4px; font-weight:bold; }
-.fpl-deadline { background:#3b2f0b; border:1px solid #fbbf24; border-radius:12px; padding:14px 16px; margin:16px 0; }
-.fpl-deadline .t { color:#fbbf24; font-weight:bold; font-size:1.05em; }
+.vd-soc a { background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:7px 14px; color:#f4f1ea; font-size:.82em; font-weight:bold; text-decoration:none; }
+.vd-back { display:inline-block; background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:8px 18px; color:#a8a29a; text-decoration:none; margin:14px 14px 4px; font-weight:bold; }
+.fpl-deadline { background:#3b2f0b; border:1px solid #ff8a1f; border-radius:12px; padding:14px 16px; margin:16px 0; }
+.fpl-deadline .t { color:#ff8a1f; font-weight:bold; font-size:1.05em; }
 .fpl-deadline .d { color:#fde68a; font-size:.9em; margin-top:4px; }
-.fpl-match { background:#16213a; border:1px solid #24344f; border-radius:12px; padding:12px 14px; margin-bottom:10px; }
-.fpl-when { color:#fbbf24; font-size:.8em; font-weight:bold; margin-bottom:4px; }
+.fpl-match { background:#111317; border:1px solid #2b2f36; border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+.fpl-when { color:#ff8a1f; font-size:.8em; font-weight:bold; margin-bottom:4px; }
 .fpl-teams { font-weight:bold; font-size:.98em; line-height:1.6; }
-.fpl-gw { background:#16213a; border:1px solid #24344f; border-radius:12px; padding:14px; margin-bottom:12px; display:block; text-decoration:none; color:#e2e8f0; }
+.fpl-gw { background:#111317; border:1px solid #2b2f36; border-radius:12px; padding:14px; margin-bottom:12px; display:block; text-decoration:none; color:#f4f1ea; }
 .fpl-gw .t { font-weight:bold; }
-.fpl-gw .m { color:#64748b; font-size:.8em; margin-top:4px; }
+.fpl-gw .m { color:#8a857c; font-size:.8em; margin-top:4px; }
 """
 
 HEAD = """<!DOCTYPE html>

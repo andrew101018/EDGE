@@ -160,8 +160,8 @@ function renderHomeMatches() {
       center = `<div class="edge-mstatus">انتهت ${m.dateAr || ''}</div>`;
     } else if (m._stale && m.hs != null && m.as != null) {
       const ck = lastKnownCheck(m);
-      homeRow = `<div class="edge-mrow" style="color:#94a3b8;">${teamLogo(m.homeLogo)} ${m.home}${sc(m.hs)}</div>`;
-      awayRow = `<div class="edge-mrow" style="color:#94a3b8;">${teamLogo(m.awayLogo)} ${m.away}${sc(m.as)}</div>`;
+      homeRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.homeLogo)} ${m.home}${sc(m.hs)}</div>`;
+      awayRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.awayLogo)} ${m.away}${sc(m.as)}</div>`;
       center = `<div class="edge-mstatus">⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}</div>`;
     } else {
       const tstr = fmtCairoTime(m);
@@ -260,14 +260,14 @@ function matchRow(m) {
   const timeStr = fmtCairoTime(m);
   const staleKnown = m._stale && m.hs != null && m.as != null;
   const scored = (m.detail === 'FT' && m.hs != null) || staleKnown;
-  const scStyle = scored && staleKnown ? ' style="font-weight:800;color:#94a3b8;"' : ' style="font-weight:800;"';
+  const scStyle = scored && staleKnown ? ' style="font-weight:800;color:#a8a29a;"' : ' style="font-weight:800;"';
   const hSc = scored ? `<bdi dir="ltr"${scStyle}>${m.hs}</bdi>` : '';
   const aSc = scored ? `<bdi dir="ltr"${scStyle}>${m.as}</bdi>` : '';
   const center = (m.detail === 'FT' && m.hs != null)
-    ? `<span class="live-score" style="font-size:.8em;color:#94a3b8;">FT</span>`
+    ? `<span class="live-score" style="font-size:.8em;color:#a8a29a;">FT</span>`
     : (staleKnown
-      ? `<span class="live-score" style="font-size:.8em;color:#94a3b8;">⏳</span>`
-      : `<span class="live-score" style="color:#94a3b8;font-size:1.05em;">${timeStr}</span>`);
+      ? `<span class="live-score" style="font-size:.8em;color:#a8a29a;">⏳</span>`
+      : `<span class="live-score" style="color:#a8a29a;font-size:1.05em;">${timeStr}</span>`);
   const ck = staleKnown ? lastKnownCheck(m) : '';
   const meta = staleKnown ? `⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}` : `${statusNote(m)}${m.dateAr ? ' — ' + m.dateAr : ''}`;
   const shareTxt = (m.detail === 'FT' && m.hs != null) ? `النتيجة: ${m.home} ${m.hs} - ${m.as} ${m.away}` : `${m.home} × ${m.away} — ${statusNote(m)}`;

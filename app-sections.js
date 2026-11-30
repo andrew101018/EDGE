@@ -15,7 +15,7 @@ function renderMatches() {
     html += '<div class="live-block"><div class="live-title">🔴 مباشر الآن</div>' + liveItems.map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${m.home} <bdi dir="ltr" style="font-weight:800;">${m.hs}</bdi></span><span class="live-score" style="font-size:.9em;">⏱️ ${m.detail}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}"><bdi dir="ltr" style="font-weight:800;">${m.as}</bdi> ${m.away} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${m.league}</div></div>`).join('') + '</div>';
   }
   if (preItems.length) {
-    html += '<div class="live-block" style="background:linear-gradient(135deg,#0f172a,#1e293b);border:1px solid #334155;"><div class="live-title" style="color:#fbbf24;animation:none;">🕐 مباريات خلال 24 ساعة</div>' + preItems.slice(0, 6).map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${m.home}</span><span class="live-score" style="color:#94a3b8;font-size:1.05em;">${fmtCairoTime(m)}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${m.away} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">🏆 ${m.league}</div></div>`).join('') + '</div>';
+    html += '<div class="live-block" style="background:linear-gradient(135deg,#0b0d10,#1b1e24);border:1px solid #2b2f36;"><div class="live-title" style="color:#ff8a1f;animation:none;">🕐 مباريات خلال 24 ساعة</div>' + preItems.slice(0, 6).map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${m.home}</span><span class="live-score" style="color:#a8a29a;font-size:1.05em;">${fmtCairoTime(m)}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${m.away} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">🏆 ${m.league}</div></div>`).join('') + '</div>';
   }
   html += MATCHES.map(g => {
     const items = g.items.filter(m => matchState(m) !== 'in');
@@ -23,9 +23,9 @@ function renderMatches() {
     const byState = { pre: [], post: [] };
     items.forEach(m => { const s = matchState(m); if (byState[s]) byState[s].push(m); });
     return `<div class="league-box"><div class="league-title">🏆 ${g.league}</div>` +
-      (g.slug === 'egy.1' ? `<div style="padding:6px 10px;font-size:.72em;color:#eebf63;background:#0f172a;">المصدر: كورة (محدّث تلقائيًا). القائمة قد لا تشمل كل مباريات الجولة، والنتائج النهائية مأخوذة من مصدر واحد.</div>` : '') +
-      (byState.post.length ? `<div style="padding:6px 10px;font-size:.75em;opacity:.6;background:#0f172a;">🏁 مباريات انتهت</div>` + byState.post.map(matchRow).join('') : '') +
-      (byState.pre.length ? `<div style="padding:6px 10px;font-size:.75em;opacity:.6;background:#0f172a;">🕐 مباريات مجدولة</div>` + byState.pre.map(matchRow).join('') : '') +
+      (g.slug === 'egy.1' ? `<div style="padding:6px 10px;font-size:.72em;color:#ffb454;background:#0b0d10;">المصدر: كورة (محدّث تلقائيًا). القائمة قد لا تشمل كل مباريات الجولة، والنتائج النهائية مأخوذة من مصدر واحد.</div>` : '') +
+      (byState.post.length ? `<div style="padding:6px 10px;font-size:.75em;opacity:.6;background:#0b0d10;">🏁 مباريات انتهت</div>` + byState.post.map(matchRow).join('') : '') +
+      (byState.pre.length ? `<div style="padding:6px 10px;font-size:.75em;opacity:.6;background:#0b0d10;">🕐 مباريات مجدولة</div>` + byState.pre.map(matchRow).join('') : '') +
       `</div>`;
   }).join('');
   // نتائج موثقة فقط: القائمة النصية القديمة DATA.results لا تُعرض لأنها غير قابلة للتحقق؛
@@ -44,7 +44,7 @@ function renderLeaders() {
   let h = '';
   Object.entries(L).forEach(([league, cats]) => {
     const hasGoals = Object.keys(cats || {}).some(k => (k || '').includes('الهداف'));
-    h += `<h3 style="margin:18px 0 8px;color:#fbbf24;">${league}</h3>`;
+    h += `<h3 style="margin:18px 0 8px;color:#ff8a1f;">${league}</h3>`;
     if (hasGoals) h += `<a class="btn" style="display:flex;justify-content:center;align-items:center;margin:0 0 8px;" target="_blank" rel="noopener" href="share.html?type=scorer&lg=${encodeURIComponent(league)}">🖼️ شارك كارت الهدافين</a>`;
     Object.entries(cats).forEach(([label, items]) => {
       h += `<h4 style="margin:8px 0 6px;opacity:.8;">${label}</h4><div class="grid">`;
@@ -53,7 +53,7 @@ function renderLeaders() {
           ${p.face ? `<img loading="lazy" src="${p.face}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" onerror="this.style.display='none'">` : '<div style="font-size:1.8em;">👤</div>'}
           <div style="font-weight:bold;">${i + 1}. ${p.name}</div>
           <div style="opacity:.7;font-size:.82em;">${p.team}</div>
-          <div style="color:#fbbf24;font-weight:bold;margin-top:4px;">${p.value}</div>
+          <div style="color:#ff8a1f;font-weight:bold;margin-top:4px;">${p.value}</div>
         </div>`;
       });
       h += '</div>';
@@ -81,7 +81,7 @@ function renderPlayers() {
     ${p.face ? `<img loading="lazy" src="${p.face}" style="width:52px;height:52px;border-radius:50%;object-fit:cover;margin:0 auto 6px;display:block;" onerror="this.style.display='none'">` : '<div style="font-size:1.8em;">👤</div>'}
     <div style="font-weight:bold;">${p.name}</div>
     <div style="opacity:.7;font-size:.82em;">${p.team} | ${p.league}</div>
-    <div style="color:#fbbf24;font-weight:bold;margin-top:4px;">⭐ ${p.value}</div>
+    <div style="color:#ff8a1f;font-weight:bold;margin-top:4px;">⭐ ${p.value}</div>
   </div>`).join('') : '<div class="card">مفيش لاعب بالاسم ده 🔍</div>';
 }
 
@@ -131,14 +131,14 @@ function renderPredictArchive() {
   };
   html += log.slice(0, 30).map(p => {
     let res;
-    if (p.status === 'pending') res = '<span style="color:#94a3b8;">⏳ بانتظار الماتش</span>';
+    if (p.status === 'pending') res = '<span style="color:#a8a29a;">⏳ بانتظار الماتش</span>';
     else if (p.status === 'exact') res = '<span style="color:#4ade80;">✓ النتيجة بالظبط</span>';
     else if (p.status === 'direction') res = '<span style="color:#4ade80;">✓ الاتجاه صح</span>';
     else res = '<span style="color:#f87171;">✗ غلط</span>';
     const actual = Array.isArray(p.actual) ? ' · طلعت <bdi dir="ltr">' + p.actual[0] + '-' + p.actual[1] + '</bdi>' : '';
     const note = p.note ? '<div style="margin-top:2px;font-size:.85em;color:#b6c2d2;">' + esc(p.note) + '</div>' : '';
     return '<div class="card"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;"><span>' + esc(p.home) + ' × ' + esc(p.away) + '</span>' + res + '</div>' +
-      '<div style="margin-top:4px;font-size:.9em;color:#e2e8f0;line-height:1.8;">توقعنا <bdi dir="ltr">' + esc(String(p.pick[0])) + '-' + esc(String(p.pick[1])) + '</bdi>' + actual + '</div>' +
+      '<div style="margin-top:4px;font-size:.9em;color:#f4f1ea;line-height:1.8;">توقعنا <bdi dir="ltr">' + esc(String(p.pick[0])) + '-' + esc(String(p.pick[1])) + '</bdi>' + actual + '</div>' +
       '<div style="font-size:.85em;color:#b6c2d2;line-height:1.8;">الماتش: ' + esc(fmtKo(p.kickoff)) + (p.ingested_at ? ' · سُجل: ' + esc(fmtKo(p.ingested_at)) : '') + '</div>' + note + '</div>';
   }).join('');
   el.innerHTML = html;
@@ -265,11 +265,11 @@ function renderFantasy() {
     return p ? `<span class="p-card">${p.face ? `<img loading="lazy" class="p-face" src="${p.face}" onerror="this.style.display='none'">` : '👤'} ${p.name} <small>💰${p.price}</small></span>` : '';
   }).join('') : '';
   document.getElementById('fantasyPool').innerHTML = pool.sort((a, b) => b.val - a.val).slice(0, 100).map(p => `
-    <div class="tv-card" style="cursor:pointer;${chosen.includes(p.name) ? 'border-color:#fbbf24;' : ''}" onclick="toggleFantasy('${p.name.replace(/'/g, '')}')">
+    <div class="tv-card" style="cursor:pointer;${chosen.includes(p.name) ? 'border-color:#ff8a1f;' : ''}" onclick="toggleFantasy('${p.name.replace(/'/g, '')}')">
       ${p.face ? `<img loading="lazy" class="p-face" style="width:42px;height:42px;" src="${p.face}" onerror="this.style.display='none'">` : '👤'}
       <div class="tv-teams" style="margin-top:6px;">${p.name}</div>
       <div class="tv-info">${p.team} | ${p.cat}: ${p.val}</div>
-      <div style="color:#fbbf24;font-weight:bold;">💰 ${p.price}</div>
+      <div style="color:#ff8a1f;font-weight:bold;">💰 ${p.price}</div>
     </div>`).join('');
 }
 
@@ -400,7 +400,7 @@ function showNewsDetail(title, full, img) {
   const box = document.getElementById('teamModal');
   if (!box) return;
   box.style.cssText = 'display:block;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;';
-  if (box.firstElementChild) box.firstElementChild.style.cssText = 'max-width:680px;margin:40px auto;background:#1e293b;border-radius:12px;padding:20px;';
+  if (box.firstElementChild) box.firstElementChild.style.cssText = 'max-width:680px;margin:40px auto;background:#1b1e24;border-radius:12px;padding:20px;';
   document.getElementById('teamModalTitle').textContent = '📰 خبر';
   
   // تنظيف التكرار: لو النص بيبدأ بنفس العنوان، نشيله من أول النص
@@ -412,7 +412,7 @@ function showNewsDetail(title, full, img) {
   
   document.getElementById('teamModalBody').innerHTML =
     (img ? `<img loading="lazy" src="${img}" style="width:100%;max-height:320px;object-fit:cover;border-radius:10px;margin-bottom:14px;" onerror="this.style.display='none'">` : '') +
-    '<h3 style="color:#fbbf24;margin-bottom:12px;">' + title + '</h3>' +
+    '<h3 style="color:#ff8a1f;margin-bottom:12px;">' + title + '</h3>' +
     '<div style="line-height:2;white-space:pre-wrap;font-size:1.05em;">' + (clean || t) + '</div>' +
     (clean && clean.length < 50 ? '<div style="opacity:.6;font-size:.85em;margin-top:14px;">💡 التفاصيل الكاملة متاحة من المصدر — البيانات بتتحسن مع المصادر الجديدة</div>' : '');
 }
@@ -451,7 +451,7 @@ function renderCompare() {
     const na = Number(va) || 0, nb = Number(vb) || 0;
     const ca = lowerBetter ? (na < nb ? '#4ade80' : na > nb ? '#f87171' : '#fff') : (na > nb ? '#4ade80' : na < nb ? '#f87171' : '#fff');
     const cb = lowerBetter ? (nb < na ? '#4ade80' : nb > na ? '#f87171' : '#fff') : (nb > na ? '#4ade80' : nb < na ? '#f87171' : '#fff');
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0f172a;border-radius:10px;margin-bottom:8px;">
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0b0d10;border-radius:10px;margin-bottom:8px;">
       <b style="color:${ca};flex:1;text-align:right;">${va}</b>
       <span style="opacity:.8;flex:1;text-align:center;">${label}</span>
       <b style="color:${cb};flex:1;text-align:left;">${vb}</b>
@@ -463,7 +463,7 @@ function renderCompare() {
     <div style="text-align:center;flex:1;">${tb.logo ? `<img loading="lazy" src="${tb.logo}" style="width:48px;height:48px;object-fit:contain;display:block;margin:0 auto 6px;">` : ''}<b>${tb.team}</b><div style="opacity:.7;font-size:.8em;">${tb.league}</div></div>
   </div>`;
   const pa = Number(ta.pts) || 0, pb = Number(tb.pts) || 0;
-  const verdict = pa === pb ? '' : `<div class="card" style="text-align:center;font-weight:bold;color:#fbbf24;">${pa > pb ? ta.team : tb.team} الأعلى نقاطاً 🔥</div>`;
+  const verdict = pa === pb ? '' : `<div class="card" style="text-align:center;font-weight:bold;color:#ff8a1f;">${pa > pb ? ta.team : tb.team} الأعلى نقاطاً 🔥</div>`;
   document.getElementById('compareContainer').innerHTML = head +
     row('النقاط', ta.pts, tb.pts) + row('المركز', ta.rank, tb.rank, true) +
     row('لعب', ta.gp, tb.gp) + row('فوز', ta.w, tb.w) +
@@ -521,7 +521,7 @@ function renderPlayerCompare() {
     <div style="font-size:1.6em;">⚖️</div>
     <div style="text-align:center;flex:1;"><b>${pb.name}</b><div style="opacity:.7;font-size:.8em;">${pb.team}</div></div>
   </div>`;
-  const row = `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0f172a;border-radius:10px;margin-bottom:8px;">
+  const row = `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#0b0d10;border-radius:10px;margin-bottom:8px;">
       <b style="color:${ca};flex:1;text-align:right;">${cell(ga)}</b>
       <span style="opacity:.8;flex:1;text-align:center;">الأهداف</span>
       <b style="color:${cb};flex:1;text-align:left;">${cell(gb)}</b>
@@ -585,7 +585,7 @@ async function showTeam(slug, teamId, teamName) {
   const box = document.getElementById('teamModal');
   if (!box) return;
   box.style.cssText = 'display:block;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;';
-  if (box.firstElementChild) box.firstElementChild.style.cssText = 'max-width:800px;margin:40px auto;background:#1e293b;border-radius:12px;padding:20px;';
+  if (box.firstElementChild) box.firstElementChild.style.cssText = 'max-width:800px;margin:40px auto;background:#1b1e24;border-radius:12px;padding:20px;';
   document.getElementById('teamModalTitle').textContent = '👥 ' + teamName;
   document.getElementById('teamModalBody').innerHTML = 'ثانية بنحمل القائمة... ⏳';
   const get = async u => { try { return JSON.parse(await (await fetch(u)).text()); } catch (e) { return {}; } };
@@ -616,7 +616,7 @@ async function showTeam(slug, teamId, teamName) {
   if (squad.length) {
     squad.sort((a, b) => (order[a.pos] ?? 5) - (order[b.pos] ?? 5));
     document.getElementById('teamModalBody').innerHTML = `<div style="text-align:center;margin-bottom:12px;"><div style="font-size:2.6em;">⚽</div><div style="font-weight:bold;font-size:1.25em;">${teamName}</div><div style="opacity:.7;">✅ بيانات رسمية من API-Football</div></div><div style="overflow-x:auto;"><table class="stand">${headRow}` +
-      squad.map(p => `<tr><td style="text-align:right;">${p.face ? `<img loading="lazy" class="p-face" style="width:24px;height:24px;vertical-align:middle;margin-left:5px;" src="${p.face}" onerror="this.style.display='none'">` : '👤'} ${p.name}</td><td>${p.age}</td><td>${p.nat}</td><td>${p.pos}</td><td>${p.apps}</td><td class="pts">${p.goals}</td><td>${p.assists}</td><td style="color:#fbbf24;font-weight:bold;">${p.rating}</td></tr>`).join('') + `</table></div>`;
+      squad.map(p => `<tr><td style="text-align:right;">${p.face ? `<img loading="lazy" class="p-face" style="width:24px;height:24px;vertical-align:middle;margin-left:5px;" src="${p.face}" onerror="this.style.display='none'">` : '👤'} ${p.name}</td><td>${p.age}</td><td>${p.nat}</td><td>${p.pos}</td><td>${p.apps}</td><td class="pts">${p.goals}</td><td>${p.assists}</td><td style="color:#ff8a1f;font-weight:bold;">${p.rating}</td></tr>`).join('') + `</table></div>`;
     return;
   }
   try {
@@ -628,7 +628,7 @@ async function showTeam(slug, teamId, teamName) {
       }));
       const rows = team.squad.map(p => {
         const s = statsOf(p.n);
-        return `<tr><td style="text-align:right;">${tsdbImg(p.img, p.credit) || '👤'} ${p.n}</td><td>${ageFrom(p.born)}</td><td>${p.nat || '-'}</td><td>${p.pos || '-'}</td><td>${gp || '-'}</td><td class="pts">${s ? s[0] : '-'}</td><td>${s ? s[1] : '-'}</td><td style="color:#fbbf24;font-weight:bold;">${s ? s[2] : '-'}</td></tr>`;
+        return `<tr><td style="text-align:right;">${tsdbImg(p.img, p.credit) || '👤'} ${p.n}</td><td>${ageFrom(p.born)}</td><td>${p.nat || '-'}</td><td>${p.pos || '-'}</td><td>${gp || '-'}</td><td class="pts">${s ? s[0] : '-'}</td><td>${s ? s[1] : '-'}</td><td style="color:#ff8a1f;font-weight:bold;">${s ? s[2] : '-'}</td></tr>`;
       }).join('');
       document.getElementById('teamModalBody').innerHTML = `<div style="text-align:center;margin-bottom:12px;"><div style="font-size:2.6em;">⚽</div><div style="font-weight:bold;font-size:1.25em;">${teamName}</div><div style="opacity:.7;">${team.name || ''}</div></div><div style="overflow-x:auto;"><table class="stand">${headRow}${rows}</table></div>${tsdbCredit(team.squad)}`;
       return;
@@ -642,7 +642,7 @@ async function showTeam(slug, teamId, teamName) {
       return Object.assign({}, p, { g: g, a: a, r: (6 + Math.min(3.5, g * 0.25 + a * 0.2)).toFixed(1) });
     }).sort((x, y) => (y.g + y.a) - (x.g + x.a));
     document.getElementById('teamModalBody').innerHTML = `<div style="text-align:center;margin-bottom:12px;"><div style="font-size:2.6em;">⚽</div><div style="font-weight:bold;font-size:1.25em;">${teamName}</div></div><div style="overflow-x:auto;"><table class="stand"><tr><th style="text-align:right;">اللاعب</th><th>⚽</th><th>🅰️</th><th>⭐</th></tr>` +
-      rows.map(p => `<tr><td style="text-align:right;">${p.name}</td><td class="pts">${p.g}</td><td>${p.a}</td><td style="color:#fbbf24;font-weight:bold;">${p.r}</td></tr>`).join('') + `</table></div>`;
+      rows.map(p => `<tr><td style="text-align:right;">${p.name}</td><td class="pts">${p.g}</td><td>${p.a}</td><td style="color:#ff8a1f;font-weight:bold;">${p.r}</td></tr>`).join('') + `</table></div>`;
   } else {
     document.getElementById('teamModalBody').innerHTML = '<div class="card">مفيش بيانات كافية للفريق ده 🙏</div>';
   }
@@ -745,7 +745,7 @@ const ESPN_DETAILS_PAUSED = true;
 async function showMatch(slug, eid, title) {
   const box = document.getElementById('matchModal');
   box.style.cssText = 'display:block;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;overflow:auto;';
-  box.firstElementChild.style.cssText = 'max-width:640px;margin:40px auto;background:#1e293b;border-radius:12px;padding:20px;';
+  box.firstElementChild.style.cssText = 'max-width:640px;margin:40px auto;background:#1b1e24;border-radius:12px;padding:20px;';
   document.getElementById('matchModalTitle').textContent = '⚽ ' + title;
   document.getElementById('matchModalBody').innerHTML = 'جاري تحميل التفاصيل...';
   const shareHtml = matchShareButton(slug, eid, title) + icsButton(eid);
