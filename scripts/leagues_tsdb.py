@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""EDGE - leagues_tsdb.py
+Fixtures and scores for La Liga, Serie A, Bundesliga, Ligue 1, Champions League and the Egyptian league from
+TheSportsDB's free API (official endpoints; terms: https://www.thesportsdb.com/docs_terms_of_use.php).
+One paced pass per run (about 4 s between calls, well under the free rate limit). Publishes leagues-tsdb.json to the
+`live-leagues` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source's community-fed scores lag.
+Usage: python3 scripts/leagues_tsdb.py <worktree_dir_on_live-leagues_branch>"""
+import json, os, subprocess, sys, time, urllib.request
+from datetime import datetime, timedelta, timezone
+
+KEY = (os.environ.get('TSDB_KEY') or '123').strip()
+BASE = 'https://www.thesportsdb.com/api/v1/json/%s/' % KEY
+LEAGUES = [('laliga', '4335'), ('seriea', '4332'), ('bundesliga', '4331'), ('ligue1', '4334'), ('ucl', '4480'), ('egypt', '4829')]
+DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
+NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None}
+PAUSE = 4
+
+def get(path):
+    for attempt in range(2):
+        try:
+            req = urllib.request.Request(BASE + path, headers={'User-Agent': 'EDGE site (free API, paced)'})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return json.load(r).get('events') or []
+        except Exception as ex:
+            print('request failed', path, str(ex)[:80], flush=True)
+            time.sleep(20)
+    return None
+
+def to_int(v):
+    try: return int(v)
+    except Exception: return None
+
+def ts(e):
+    try: return datetime.fromisoformat(e['strTimestamp']).replace(tzinfo=timezone.utc)
+    except Exception: return None
+
+def league(lid, now, lo, hi):
+    evs, rounds, ok = {}, set(), False
+    for path in ('eventspastleague.php?id=' + lid, 'eventsnextleague.php?id=' + lid):
+        r = get(path)
+        time.sleep(PAUSE)
+        if r is None: continue
+        ok = True
+        for e in r: evs[e['idEvent']] = e
+    for e in list(evs.values()):
+        k = ts(e)
+        if k and e.get('intRound') and e.get('strSeason'):
+            rounds.add((int(e['intRound']), e['strSeason']))
+    for r, s in sorted(rounds)[:2]:
+        rr = get('eventsround.php?id=%s&r=%s&s=%s' % (lid, r, s))
+        time.sleep(PAUSE)
+        if rr is None: continue
+        for e in rr: evs[e['idEvent']] = e
+    out = []
+    for e in evs.values():
+        k = ts(e)
+        if not k or not (lo <= k <= hi) or e.get('strStatus') == 'PST': continue
+        st = e.get('strStatus')
+        hs, as_ = to_int(e.get('intHomeScore')), to_int(e.get('intAwayScore'))
+        done = st in DONE
+        live = (st not in NOT_PLAYING) and hs is not None
+        out.append({'kickoff': k.strftime('%Y-%m-%dT%H:%M:%SZ'), 'round': to_int(e.get('intRound')),
+                    'home': e.get('strHomeTeam'), 'away': e.get('strAwayTeam'),
+                    'hs': hs if (done or live) else None, 'as': as_ if (done or live) else None,
+                    'finished': done, 'live': live})
+    out.sort(key=lambda m: (m['kickoff'], m['home'] or ''))
+    return out, ok
+
+def git(d, *a):
+    return subprocess.run(['git', '-C', d, *a], capture_output=True, text=True)
+
+def main():
+    d = sys.argv[1]
+    now = datetime.now(timezone.utc)
+    lo, hi = now - timedelta(days=4), now + timedelta(days=8)
+    prev = {}
+    p = os.path.join(d, 'leagues-tsdb.json')
+    if os.path.exists(p):
+        try: prev = {x['key']: x for x in json.load(open(p, encoding='utf-8')).get('leagues', [])}
+        except Exception: prev = {}
+    leagues, any_ok = [], False
+    for key, lid in LEAGUES:
+        m, ok = league(lid, now, lo, hi)
+        any_ok = any_ok or ok
+        if not ok and key in prev:   # keep the last good data for a league whose requests failed
+            leagues.append(prev[key]); continue
+        leagues.append({'key': key, 'matches': m, 'updated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ')})
+    if not any_ok:
+        print('all requests failed; not publishing'); return
+    data = {'source': 'TheSportsDB (free API)', 'generated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'window_start': lo.strftime('%Y-%m-%dT%H:%M:%SZ'), 'leagues': leagues}
+    open(p, 'w', encoding='utf-8').write(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
+    git(d, 'add', 'leagues-tsdb.json')
+    if git(d, 'rev-parse', '--verify', 'HEAD').returncode == 0: git(d, 'commit', '--amend', '-m', 'live', '--quiet')
+    else: git(d, 'commit', '-m', 'live', '--quiet')
+    r = git(d, 'push', '--force', 'origin', 'HEAD:refs/heads/live-leagues')
+    print('published', sum(len(x['matches']) for x in leagues), 'matches, push rc', r.returncode, r.stderr.strip()[:200], flush=True)
+
+if __name__ == '__main__':
+    main()
