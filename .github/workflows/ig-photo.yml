@@ -1,0 +1,91 @@
+name: Publish feed photo to Instagram
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: draft release NAME holding photo.jpg (4:5 or 1:1 image)
+        required: true
+      caption:
+        description: caption (use \n for new lines)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      IG_ID: "17841433464530081"
+      REL: ${{ inputs.release_tag }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: Download asset
+        run: |
+          set -e
+          echo "::add-mask::$FB_PAGE_TOKEN"
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name|test("^photo\\.(png|jpg)$")) | .url' | head -1)
+          test -n "$ASSET_API"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o photo.bin "$ASSET_API"
+          stat -c 'size=%s' photo.bin
+      - name: Publish
+        run: |
+          python3 - <<'PY'
+          import os, json, uuid, time, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          cap = os.environ["CAPTION"].replace("\\n", "\n")
+          G = "https://graph.facebook.com/v21.0"
+          def safe(t):
+              try:
+                  d = json.loads(t)
+              except Exception:
+                  return {"raw": "non-json"}
+              out = {k: d[k] for k in ("id", "post_id", "success", "status_code", "permalink") if isinstance(d, dict) and isinstance(d.get(k), (str, int, bool))}
+              e = d.get("error") if isinstance(d, dict) else None
+              if isinstance(e, dict):
+                  out["error"] = {"code": e.get("code"), "subcode": e.get("error_subcode"), "type": e.get("type")}
+              return out
+          def call(url, params=None, body=None, headers=None):
+              req = urllib.request.Request(url, data=body if params is None else urllib.parse.urlencode(params).encode(), headers=headers or {}, method="POST")
+              try:
+                  t = urllib.request.urlopen(req, timeout=120).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              s = safe(t); print(url.split("?")[0][:70], "->", json.dumps(s)); return s
+          def get(path, params):
+              url = G + "/" + path + "?" + urllib.parse.urlencode(params)
+              try:
+                  return json.loads(urllib.request.urlopen(url, timeout=60).read().decode())
+              except urllib.error.HTTPError as e:
+                  print("GET error", e.code); return {}
+          pages = get("me/accounts", {"fields": "id,access_token", "access_token": tok}).get("data", [])
+          assert pages, "no page"
+          pid = pages[0]["id"]; ptok = pages[0]["access_token"]
+          print("::add-mask::" + ptok)
+          data = open("photo.bin", "rb").read()
+          b = uuid.uuid4().hex
+          def part(n, v): return ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (b, n, v)).encode()
+          body = part("access_token", ptok) + part("published", "false")
+          body += ("--%s\r\nContent-Disposition: form-data; name=\"source\"; filename=\"photo\"\r\nContent-Type: application/octet-stream\r\n\r\n" % b).encode() + data + ("\r\n--%s--\r\n" % b).encode()
+          s = call(G + "/" + pid + "/photos", body=body, headers={"Content-Type": "multipart/form-data; boundary=" + b})
+          assert s.get("id"), "photo upload failed"
+          img = get(s["id"], {"fields": "images", "access_token": ptok}).get("images", [])
+          assert img, "no image url"
+          c = call(G + "/" + os.environ["IG_ID"] + "/media", params={"image_url": img[0]["source"], "caption": cap, "access_token": tok})
+          assert c.get("id"), "ig container failed"
+          for i in range(20):
+              st = get(c["id"], {"fields": "status_code", "access_token": tok}).get("status_code")
+              print("status", st)
+              if st == "FINISHED": break
+              assert st != "ERROR", "container error; NOT publishing"
+              time.sleep(5)
+          assert st == "FINISHED", "not finished; NOT publishing"
+          p = call(G + "/" + os.environ["IG_ID"] + "/media_publish", params={"creation_id": c["id"], "access_token": tok})
+          if p.get("id"):
+              print("permalink", get(p["id"], {"fields": "permalink", "access_token": tok}).get("permalink"))
+          print("DONE")
+          PY
