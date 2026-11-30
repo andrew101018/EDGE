@@ -2,7 +2,7 @@
    Shows Premier League fixtures/scores from the live-branch pl-tsdb.json (TheSportsDB free API, NOT live: refreshed every few minutes by a scheduled job, can lag)
    and only FINAL results from site/data.json. Unconfirmed old fixtures from the frozen Nov 26 snapshot are not shown as today's. */
 (function () {
-  var PL = null, LIVE = null, LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json';
+  var PL = null, LIVE = null, LG = null, LG_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json', LG_NAMES = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري' }, LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json';
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   function cur() { if (LIVE && LIVE.matches && (!PL || new Date(LIVE.generated_at) >= new Date(PL.generated_at))) return LIVE; return PL; }
   var cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -31,11 +31,23 @@
       else center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div>';
       out.push(card('🏴 الدوري الإنجليزي', m.home, m.away, center, (m.finished || liveNow) ? m.hs : null, (m.finished || liveNow) ? m.as : null));
     });
+    var lgOk = !!(LG && LG.leagues);
+    if (lgOk) LG.leagues.forEach(function (L) {
+      (L.matches || []).forEach(function (m) {
+        var t = new Date(m.kickoff); if (cairo.format(t) !== wanted) return;
+        var center, liveNow = !!m.live && m.hs != null;
+        if (liveNow) center = '<div class="edge-mstatus" style="color:#f87171;font-weight:800">⚽ جارية (النتيجة ممكن تتأخر)</div>';
+        else if (m.finished && m.hs != null) center = '<div class="edge-mstatus">انتهت</div>';
+        else if (t.getTime() <= Date.now()) center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div><div class="edge-mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
+        else center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div>';
+        out.push(card(LG_NAMES[L.key] || L.key, m.home, m.away, center, (m.finished || liveNow) ? m.hs : null, (m.finished || liveNow) ? m.as : null));
+      });
+    });
     var other = 0;
     if (typeof MATCHES !== 'undefined') MATCHES.forEach(function (g) {
       if (/الإنجليزي/.test(g.league || '')) return;
       (g.items || []).forEach(function (m) {
-        var t = Date.parse(m.date || ''); if (isNaN(t) || cairo.format(new Date(t)) !== wanted) return;
+        var t = Date.parse(m.date || ''); if (isNaN(t) || cairo.format(new Date(t)) !== wanted) return; if (lgOk && t >= Date.parse(LG.window_start)) return;
         if (m.detail === 'FT' && m.hs != null && m.as != null) {
           out.push(card(g.league, m.home, m.away, '<div class="edge-mstatus">نتيجة نهائية ' + esc(m.dateAr || '') + '</div>', m.hs, m.as)); other++;
         }
@@ -43,7 +55,7 @@
     });
     var note = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (stale0() ? 'ملحوظة: التحديث واقف دلوقتي، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ') + '') : '') +
-      'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.</div>';
+      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، آخر تحديث: ' + esc(fS.format(new Date(LG.generated_at))) + '. ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
     var nb = document.getElementById('plhomenote');
     if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
     nb.innerHTML = note;
@@ -59,7 +71,7 @@
     var age = Date.now() - new Date(D.generated_at).getTime();
     var fresh = age < 40 * 60 * 1000;
     var pl = '🏴 الدوري الإنجليزي: ' + (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'التحديث واقف، آخر تحديث ') + esc(hhmm(D.generated_at));
-    var other = 'باقي الدوريات: بياناتها متوقفة من ٢٦ نوفمبر';
+    var other = (LG && LG.generated_at) ? (('باقي الدوريات: ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ')) + esc(hhmm(LG.generated_at))) : 'باقي الدوريات: بياناتها متوقفة من ٢٦ نوفمبر';
     var u = document.querySelector('.edge-hm-update');
     var line = 'المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other;
     if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
@@ -81,6 +93,7 @@
   var render0 = render; render = function () { render0(); fixStatus(); watch(); };
   window.renderHomeMatches = render; renderHomeMatches = render;
   function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
-  setInterval(pollLive, 60000); pollLive();
+  function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LG_URL + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LG = d; render(); } }).catch(function () {}); }
+  setInterval(pollLive, 60000); pollLive(); setInterval(pollLg, 600000); pollLg();
     render();
 })();
