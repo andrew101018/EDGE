@@ -53,4 +53,50 @@
   }
     function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; show(); } }).catch(function () {}); }
   setInterval(pollLive, 60000); pollLive();
+
+  /* Other leagues (La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Egyptian league) from live-leagues/leagues-tsdb.json.
+     Replaces the frozen Nov 26 snapshot blocks of the same leagues. Not live: refreshed a few times a day. */
+  var LGU = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json';
+  var LGN = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري' };
+  var LGRE = /الإسباني|الإيطالي|الألماني|الفرنسي|أبطال|المصري/;
+  var lbox = document.createElement('div'); lbox.id = 'lground'; box.parentNode.insertBefore(lbox, box.nextSibling);
+  var LGD = null;
+  function cd(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
+  function dropOldLeagues() {
+    if (!LGD) return;
+    [].forEach.call(round.querySelectorAll('.league-block'), function (b) {
+      var n = b.querySelector('.league-name'); if (n && LGRE.test(n.textContent) && !/الإنجليزي/.test(n.textContent)) b.remove();
+    });
+  }
+  new MutationObserver(dropOldLeagues).observe(round, { childList: true });
+  function showLg() {
+    if (!LGD || !LGD.leagues) return;
+    var now = Date.now(), a = cd(new Date(now - 2 * 86400000)), z = cd(new Date(now + 5 * 86400000));
+    var fmtD = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' });
+    var fmtT = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
+    var old = (now - new Date(LGD.generated_at).getTime()) > 43200000;
+    var html = LGD.leagues.map(function (L) {
+      var ms = (L.matches || []).filter(function (m) { var c = cd(new Date(m.kickoff)); return c >= a && c <= z; });
+      if (!ms.length) return '';
+      var day = '';
+      var rows = ms.map(function (m) {
+        var t = new Date(m.kickoff), dl = fmtD.format(t), head = '';
+        if (dl !== day) { day = dl; head = '<div class="mstatus" style="padding:8px 12px;background:#111317;color:#ff8a1f">' + esc(dl) + '</div>'; }
+        var hs = '', as = '', center;
+        var liveNow = !!m.live && m.hs != null;
+        if (liveNow || (m.finished && m.hs != null)) {
+          hs = '<b class="g' + (m.hs > m.as ? ' win' : '') + '">' + m.hs + '</b>'; as = '<b class="g' + (m.as > m.hs ? ' win' : '') + '">' + m.as + '</b>';
+          center = liveNow ? '<div class="mstatus" style="color:#f87171;font-weight:800">⚽ جارية (النتيجة ممكن تتأخر)</div>' : '<div class="mstatus">انتهت</div>';
+        } else if (t.getTime() <= now) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
+        else center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div>';
+        return head + '<div class="mrow"><div class="team home"><span>' + esc(m.home) + '</span>' + hs + '</div><div class="center">' + center + '</div><div class="team away"><span>' + esc(m.away) + '</span>' + as + '</div></div>';
+      }).join('');
+      return '<div class="league-block"><div class="league-name">' + esc(LGN[L.key] || L.key) + '</div>' + rows + '</div>';
+    }).join('');
+    var g = new Date(LGD.generated_at);
+    lbox.innerHTML = html + '<div class="mstatus" style="padding:10px 12px;text-align:center;color:#a8a29a">باقي الدوريات من TheSportsDB. ' + (old ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت. ' : 'بتتحدث كام مرة في اليوم (مش لحظي) والنتيجة ممكن تتأخر. ') + 'آخر تحديث: ' + esc(fmtD.format(g) + ' ' + fmtT.format(g)) + ' (بتوقيت القاهرة)</div>';
+    dropOldLeagues();
+  }
+  function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LGU + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LGD = d; showLg(); } }).catch(function () {}); }
+  setInterval(pollLg, 600000); pollLg();
 })();
