@@ -392,3 +392,8 @@ html, body { overflow-x: hidden; max-width: 100%; }
 .news-title, .edge-nexcerpt, .edge-nmeta { overflow-wrap: break-word; max-width: 100%; }
 .news-card a, .edge-nwrap a { color: #ffb454; }
 .news-card { max-width: 100%; overflow: hidden; }
+
+/* ---------- Brand: black + orange (header and light-mode readability) ---------- */
+header { background: linear-gradient(135deg, #1b1e24, #0b0d10); }
+[data-theme="light"] header { background: linear-gradient(135deg, #111317, #1b1e24); }
+[data-theme="light"] header .last-update { color: #a8a29a; }
