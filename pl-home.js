@@ -77,7 +77,7 @@
     if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
     var lu = document.getElementById('lastUpdate');
     if (lu) {
-      var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\/bdi>)?/) || [''])[0];
+      var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\/bdi>)?/) || [''])[0]; if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';
       var html = (news ? news + '<br>' : '') + pl + '<br>' + other;
       if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
     }
@@ -90,6 +90,21 @@
     var u = document.querySelector('.edge-hm-update');
     if (u) new MutationObserver(function () { if (u.dataset.plout && u.innerHTML !== u.dataset.plout) fixStatus(); }).observe(u, { childList: true, characterData: true, subtree: true });
   }
+  function latest() {
+    var el = document.getElementById('homeMatches'); if (!el) return;
+    var all = [], D = cur();
+    ((D && D.matches) || []).forEach(function (m) { if (m.finished && m.hs != null) all.push({ l: '🏴 الدوري الإنجليزي', m: m }); });
+    ((LG && LG.leagues) || []).forEach(function (L) { (L.matches || []).forEach(function (m) { if (m.finished && m.hs != null) all.push({ l: LG_NAMES[L.key] || L.key, m: m }); }); });
+    all.sort(function (a, b) { return a.m.kickoff < b.m.kickoff ? 1 : -1; });
+    all = all.slice(0, 8);
+    var box = document.getElementById('edgeLatest');
+    if (!box) { box = document.createElement('div'); box.id = 'edgeLatest'; var n = document.getElementById('plhomenote'); (n || el).parentNode.insertBefore(box, n ? n.nextSibling : el.nextSibling); }
+    if (!all.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="card" style="padding:12px 14px"><h3 style="margin:0 0 8px;font-size:1em">📋 آخر النتائج المسجلة</h3>' +
+      all.map(function (x) { return '<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0;border-top:1px solid #2b2f36;font-size:.88em"><span>' + esc(x.m.home) + ' <bdi dir="ltr" style="font-weight:800">' + x.m.hs + ' - ' + x.m.as + '</bdi> ' + esc(x.m.away) + '</span><span style="color:#a8a29a;white-space:nowrap">' + esc(x.l) + '</span></div>'; }).join('') +
+      '<div style="color:#a8a29a;font-size:.78em;margin-top:6px">من TheSportsDB. مش لحظية، والتحديث بيتأخر أحياناً.</div></div>';
+  }
+  var render1 = render; render = function () { render1(); latest(); };
   var render0 = render; render = function () { render0(); fixStatus(); watch(); };
   window.renderHomeMatches = render; renderHomeMatches = render;
   function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
