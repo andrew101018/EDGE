@@ -397,3 +397,9 @@ html, body { overflow-x: hidden; max-width: 100%; }
 header { background: linear-gradient(135deg, #1b1e24, #0b0d10); }
 [data-theme="light"] header { background: linear-gradient(135deg, #111317, #1b1e24); }
 [data-theme="light"] header .last-update { color: #a8a29a; }
+
+/* ---------- Tap targets: at least 44px tall on touch screens ---------- */
+.edge-hm-more { display: inline-block; padding: 10px 12px; min-height: 44px; box-sizing: border-box; }
+.edge-bottombar .ebb { min-height: 44px; }
+p > a, .last-update a { display: inline-block; padding: 10px 4px; line-height: 1.5; }
+button:not([class]) { min-height: 44px; }
