@@ -1,0 +1,25 @@
+name: add-nav
+# One-off: adds the Edge Store and all-channels links to subpage navs (see scripts/add_nav.py).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: add-nav
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/add_nav.py
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Nav: add Edge Store and all-channels links on subpages"
+          git pull --rebase -q && git push
