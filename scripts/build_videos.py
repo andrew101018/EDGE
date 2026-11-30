@@ -94,7 +94,7 @@ def hub_page(t, items, reviewed):
 <style>{STYLE}{CHIP_CSS}{HUB_CSS}</style>
 </head>
 <body>
-<nav><a class="vd-back" href="index.html">🎬 كل الفيديوهات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a></nav>
+<nav><a class="vd-back" href="index.html">🎬 كل الفيديوهات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <div class="wrap">
 <h1>🏷️ {TOPICS[t]}</h1>
 <div class="sub">{TOPIC_BLURB[t]} ({len(items)})</div>
@@ -180,7 +180,7 @@ def video_page(v, reviewed, vertical=False, allv=None):
 <style>{STYLE}{HUB_CSS}</style>
 </head>
 <body>
-<nav><a class="vd-back" href="index.html">🎬 كل الفيديوهات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a></nav>
+<nav><a class="vd-back" href="index.html">🎬 كل الفيديوهات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <div class="wrap">
 <h1>{v['title']}</h1>
 <div class="sub">{meta}</div>
@@ -222,7 +222,7 @@ def index_page(videos, shorts, reviewed):
 <style>""" + STYLE + CHIP_CSS + """</style>
 </head>
 <body>
-<nav><a class="vd-back" href=\"""" + BASE + """\">⚽ الصفحة الرئيسية</a></nav>
+<nav><a class="vd-back" href=\"""" + BASE + """\">⚽ الصفحة الرئيسية</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <div class="wrap">
 <h1>🎬 فيديوهات EDGE</h1>
 """ + '\n'.join(body) + f"""

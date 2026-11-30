@@ -73,7 +73,7 @@ def gw_page(gw, deadline, fixtures, updated, locked=False):
 <style>{STYLE}</style>
 </head>
 <body>
-<nav><a class="vd-back" href="index.html">🔮 كل الجولات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a><a class="vd-back" href="{BASE}#fantasy">🎮 فانتازي على الموقع</a><a class="vd-back" href="{BASE}store/">🛒 Edge Store</a></nav>
+<nav><a class="vd-back" href="index.html">🔮 كل الجولات</a><a class="vd-back" href="{BASE}">⚽ الصفحة الرئيسية</a><a class="vd-back" href="{BASE}#fantasy">🎮 فانتازي على الموقع</a><a class="vd-back" href="{BASE}store/">🛒 Edge Store</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <div class="wrap">
 <h1>🔮 الجولة {gw}</h1>
 <div class="sub">فانتازي الدوري الإنجليزي · المواعيد بتوقيت القاهرة</div>
@@ -96,7 +96,7 @@ def index_page(gws, updated):
 <style>""" + STYLE + """</style>
 </head>
 <body>
-<nav><a class="vd-back" href=\"""" + BASE + """">⚽ الصفحة الرئيسية</a><a class="vd-back" href=\"""" + BASE + """#fantasy">🎮 فانتازي على الموقع</a></nav>
+<nav><a class="vd-back" href=\"""" + BASE + """">⚽ الصفحة الرئيسية</a><a class="vd-back" href=\"""" + BASE + """#fantasy">🎮 فانتازي على الموقع</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a><a class="vd-back" href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <div class="wrap">
 <h1>🔮 فانتازي الدوري الإنجليزي</h1>
 <div class="sub">صفحة ثابتة لكل جولة · المواعيد بتوقيت القاهرة</div>

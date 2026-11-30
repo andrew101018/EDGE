@@ -81,7 +81,7 @@ nav a{{font-weight:bold;text-decoration:none}}
 </style>
 </head>
 <body>
-<nav><a href="{site}/">Edge Football ⚽ الصفحة الرئيسية</a> · <a href="{site}/teams/">كل الفرق</a></nav>
+<nav><a href="{site}/">Edge Football ⚽ الصفحة الرئيسية</a> · <a href="{site}/teams/">كل الفرق</a> · <a href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a> · <a href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <main>
 <div class="team-head">
   <img id="teamLogo" alt="شعار {name}" style="display:none">
@@ -293,7 +293,7 @@ h2{{font-size:1.05em;color:#ff8a1f;margin:18px 0 8px}}
 </style>
 </head>
 <body>
-<nav><a href="{site}/">Edge Football ⚽ الصفحة الرئيسية</a></nav>
+<nav><a href="{site}/">Edge Football ⚽ الصفحة الرئيسية</a> · <a href="https://andrew101018.github.io/EDGE/store/">🛒 Edge Store</a> · <a href="https://andrew101018.github.io/EDGE/links.html">🔗 كل قنواتنا</a></nav>
 <main>
 <h1>صفحات الفرق</h1>
 <p style="opacity:.75;font-size:.9em;">كل فريق ليه صفحة ثابتة فيها نتائجه وماتشاته الجاية وترتيبه، بتتحدث تلقائيًا مع كل ماتش.</p>
