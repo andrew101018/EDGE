@@ -1,0 +1,39 @@
+name: rebrand
+# One-off: black + orange colour migration for the whole site (colours and the Bebas Neue heading font only).
+# mode=apply runs scripts/rebrand.py. mode=<commit sha> restores every file except .github/ to that commit (undo).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'apply, or a commit sha to restore the site files to (undo)'
+        required: false
+        default: 'apply'
+permissions:
+  contents: write
+concurrency:
+  group: rebrand
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply or undo
+        env:
+          MODE: ${{ github.event.inputs.mode }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ "$MODE" = "apply" ] || [ -z "$MODE" ]; then
+            python3 scripts/rebrand.py
+            msg="Brand: black + orange palette (colours only)"
+          else
+            git checkout "$MODE" -- . ':!.github' ':!scripts/rebrand.py'
+            msg="Brand: undo palette change"
+          fi
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "$msg"
+          git pull --rebase -q && git push
