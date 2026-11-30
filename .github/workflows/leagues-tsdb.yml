@@ -1,0 +1,35 @@
+name: leagues-tsdb
+# La Liga, Serie A, Bundesliga, Ligue 1, Champions League and the Egyptian league from TheSportsDB's free API,
+# published to the `live-leagues` branch as leagues-tsdb.json. One paced pass per run. Not live.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: leagues-tsdb
+  cancel-in-progress: false
+jobs:
+  leagues:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare live-leagues branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin live-leagues >/dev/null 2>&1; then
+            git fetch --depth 1 origin live-leagues
+            git worktree add /tmp/live FETCH_HEAD
+            git -C /tmp/live checkout -B live-leagues
+          else
+            git worktree add --detach /tmp/live
+            git -C /tmp/live checkout --orphan live-leagues
+            git -C /tmp/live rm -rf . -q
+          fi
+      - name: Fetch and publish
+        env:
+          TSDB_KEY: ${{ secrets.TSDB_KEY }}
+        run: python3 scripts/leagues_tsdb.py /tmp/live
