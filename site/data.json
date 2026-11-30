@@ -1,7 +1,23 @@
 {
- "updated_at": "2026-11-30 11:46 PM",
+ "updated_at": "2026-12-01 12:07 AM",
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
+  {
+   "id": "ft-esp-2026-11-30-espanyol-getafe",
+   "section": "news",
+   "t": "إسبانيول 0-0 خيتافي | الدوري الإسباني، الجولة 14",
+   "full": "انتهت مباراة إسبانيول وخيتافي بالتعادل السلبي 0-0 في الجولة 14 من الدوري الإسباني.",
+   "img": "",
+   "source": "Europa Press",
+   "url": "https://www.europapress.es/deportes/estadisticas-deportivas/noticia-espanyol-getafe-resumen-goles-resultado-partido-hoy-20261130225911.html",
+   "sources": [
+    "https://www.europapress.es/deportes/estadisticas-deportivas/noticia-espanyol-getafe-resumen-goles-resultado-partido-hoy-20261130225911.html",
+    "https://www.elperiodico.com/es/deportes/20261130/espanyol-espeso-topa-muro-getafe-137038983",
+    "https://www.sport-express.net/football/spain/news/espanol-hetafe-schet-i-rezultat-matcha-14-tura-la-ligi-30-noyabrya-2026-2480948/"
+   ],
+   "published_at": "2026-11-30",
+   "checked_at": "2026-12-01T00:07:00+02:00"
+  },
   {
    "id": "ft-ita-2026-11-30-cagliari-milan",
    "section": "news",
@@ -6821,6 +6837,7 @@
  "news_ids": [
   "batch-ucl-2026-11-24-9m",
   "batch-uel-2026-11-26-18m",
+  "ft-esp-2026-11-30-espanyol-getafe",
   "ft-ita-2026-11-30-cagliari-milan",
   "ft-ita-2026-11-30-lecce-atalanta",
   "ft-tur-2026-11-30-besiktas-galatasaray",
