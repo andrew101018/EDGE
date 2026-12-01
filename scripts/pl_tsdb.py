@@ -52,7 +52,7 @@ def build():
         hs, as_ = to_int(e.get('intHomeScore')), to_int(e.get('intAwayScore'))
         done = st in DONE
         live = (st not in NOT_PLAYING) and hs is not None
-        if live or (not done and timedelta(minutes=-25) <= k - now <= timedelta(0)) or (not done and timedelta(0) < now - k < timedelta(hours=3)):
+        if live or (not done and timedelta(minutes=-25) <= now - k < timedelta(hours=3)):
             active = True
         if not (lo <= k <= hi): continue
         h, a = e.get('strHomeTeam'), e.get('strAwayTeam')
