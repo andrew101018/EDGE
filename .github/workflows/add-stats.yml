@@ -1,0 +1,25 @@
+name: add-stats
+# One-off: adds the anonymous GoatCounter loader to all pages and generators (see scripts/add_stats.py).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: add-stats
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/add_stats.py
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Stats: anonymous counter on all pages"
+          git pull --rebase -q && git push
