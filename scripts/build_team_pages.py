@@ -62,7 +62,7 @@ body{{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Cairo','Segoe UI',T
 main{{max-width:760px;margin:0 auto;padding:20px 16px 48px}}
 a{{color:#ff8a1f}}
 nav{{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}}
-nav a{{font-weight:bold;text-decoration:none}}
+nav a{{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}}
 .team-head{{display:flex;align-items:center;gap:14px;margin-bottom:18px}}
 .team-head img{{width:56px;height:56px;object-fit:contain;background:#fff;border-radius:12px;padding:4px}}
 .team-head h1{{font-size:1.5em;margin:0;color:#ff8a1f}}
@@ -284,7 +284,7 @@ body{{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Cairo','Segoe UI',T
 main{{max-width:760px;margin:0 auto;padding:20px 16px 48px}}
 a{{color:#ff8a1f;text-decoration:none}}
 nav{{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}}
-nav a{{font-weight:bold}}
+nav a{{font-weight:bold;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}}
 h1{{font-size:1.4em;color:#ff8a1f}}
 h2{{font-size:1.05em;color:#ff8a1f;margin:18px 0 8px}}
 .grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}}
