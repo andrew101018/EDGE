@@ -19,7 +19,7 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 50
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
@@ -75,18 +75,27 @@ jobs:
               print(url.split("?")[0].split("/v")[0][:60], "->", safe(t))
               return json.loads(t)
           if plat == "ig":
-              r = call(f"{G}/{os.environ['IG_ID']}/media", {"media_type":"REELS","upload_type":"resumable","caption":cap,"is_ai_generated":"true","access_token":tok})
-              cid, uri = r["id"], r["uri"]
-              call(uri, method="POST", headers={"Authorization":"OAuth "+tok,"offset":"0","file_size":str(size)}, body=data)
-              ok = False
-              for i in range(30):
-                  s = call(f"{G}/{cid}?fields=status_code,status&access_token={tok}", method="GET")
-                  if s.get("status_code") == "FINISHED": ok = True; break
-                  if s.get("status_code") == "ERROR": break
-                  time.sleep(10)
-              assert ok, "container not FINISHED; NOT publishing"
-              p = call(f"{G}/{os.environ['IG_ID']}/media_publish", {"creation_id":cid,"access_token":tok})
-              mid = p["id"]
+              mid = None
+              for attempt in range(2):
+                  r = call(f"{G}/{os.environ['IG_ID']}/media", {"media_type":"REELS","upload_type":"resumable","caption":cap,"is_ai_generated":"true","access_token":tok})
+                  cid, uri = r["id"], r["uri"]
+                  call(uri, method="POST", headers={"Authorization":"OAuth "+tok,"offset":"0","file_size":str(size)}, body=data)
+                  ok = False
+                  for i in range(75):
+                      s = call(f"{G}/{cid}?fields=status_code,status&access_token={tok}", method="GET")
+                      if s.get("status_code") == "FINISHED": ok = True; break
+                      if s.get("status_code") == "ERROR": break
+                      time.sleep(10 if i < 30 else 15)
+                  if not ok:
+                      print("container not FINISHED on attempt", attempt + 1)
+                      continue
+                  for j in range(6):
+                      p = call(f"{G}/{os.environ['IG_ID']}/media_publish", {"creation_id":cid,"access_token":tok})
+                      if p.get("id"):
+                          mid = p["id"]; break
+                      time.sleep(20)
+                  if mid: break
+              assert mid, "container not FINISHED or publish failed after retries; nothing published"
               call(f"{G}/{mid}?fields=permalink,media_product_type&access_token={tok}", method="GET")
           else:
               pid = os.environ["FB_PAGE_ID"]
