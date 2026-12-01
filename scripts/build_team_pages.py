@@ -254,7 +254,8 @@ function matchRow(m) {{
   document.getElementById('nu').textContent = d.updated_at || '—';
 }})();
 </script>
-<script src="../share-bar.js" defer></script>\n</body>
+<script src="../share-bar.js" defer></script>\n<script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
+</body>
 </html>
 """
 
@@ -306,7 +307,8 @@ h2{{font-size:1.05em;color:#ff8a1f;margin:18px 0 8px}}
 {eu_links}
 </div>
 </main>
-<script src="../share-bar.js" defer></script>\n</body>
+<script src="../share-bar.js" defer></script>\n<script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
+</body>
 </html>
 """
 
