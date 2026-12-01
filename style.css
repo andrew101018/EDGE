@@ -403,3 +403,8 @@ header { background: linear-gradient(135deg, #1b1e24, #0b0d10); }
 .edge-bottombar .ebb { min-height: 44px; }
 p > a, .last-update a { display: inline-block; padding: 10px 4px; line-height: 1.5; }
 button:not([class]) { min-height: 44px; }
+
+/* ---------- Tap targets, round 2: remaining small links on the home page ---------- */
+p > a, .last-update a, #edge-privacy a, footer a { display: inline-block; padding: 12px 6px; min-height: 44px; box-sizing: border-box; line-height: 1.5; }
+.socials a { min-height: 44px; box-sizing: border-box; }
+div > a[href*="fifa"] { display: inline-block; padding: 12px 6px; min-height: 44px; box-sizing: border-box; }
