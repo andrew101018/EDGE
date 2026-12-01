@@ -1,0 +1,25 @@
+name: tap-nav
+# One-off: 44px tap targets for subpage navs and store + channels links on the 404 page (see scripts/tap_nav.py).
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tap-nav
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/tap_nav.py
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Tap targets: 44px subpage navs, 404 links"
+          git pull --rebase -q && git push
