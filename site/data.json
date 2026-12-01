@@ -1,7 +1,22 @@
 {
- "updated_at": "2026-12-01 07:06 PM",
+ "updated_at": "2026-12-02 12:08 AM",
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
+  {
+   "id": "ft-ita-2026-12-01-inter-genoa",
+   "section": "news",
+   "t": "إنتر يفوز على جنوى 1-0 | كأس إيطاليا، دور الـ16",
+   "full": "فاز إنتر على جنوى 1-0 في دور الـ16 من كأس إيطاليا وتأهل إلى ربع النهائي.",
+   "img": "",
+   "source": "ANSA",
+   "url": "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/01/coppa-italia-inter-genoa-1-0-nerazzurri-ai-quarti_c74b3cc1-8db1-404d-a83e-359624b98fdc.html",
+   "sources": [
+    "https://www.ansa.it/sito/notizie/sport/calcio/2026/12/01/coppa-italia-inter-genoa-1-0-nerazzurri-ai-quarti_c74b3cc1-8db1-404d-a83e-359624b98fdc.html",
+    "https://www.tuttomercatoweb.com/serie-a/pavard-provedel-regalano-quarti-coppa-italia-inter-1-0-genoa-rigore-parato-93-2299597"
+   ],
+   "published_at": "2026-12-01",
+   "checked_at": "2026-12-02T00:08:00+02:00"
+  },
   {
    "id": "ft-u17wc-2026-12-01-egypt-colombia",
    "section": "news",
@@ -6856,6 +6871,7 @@
   "ft-esp-2026-11-30-espanyol-getafe",
   "ft-ita-2026-11-30-cagliari-milan",
   "ft-ita-2026-11-30-lecce-atalanta",
+  "ft-ita-2026-12-01-inter-genoa",
   "ft-tur-2026-11-30-besiktas-galatasaray",
   "ft-tur-2026-11-30-goztepe-trabzonspor",
   "ft-u17wc-2026-12-01-egypt-colombia"
