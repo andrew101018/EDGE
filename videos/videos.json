@@ -1,8 +1,15 @@
 {
- "reviewed": "2026-12-01",
+ "reviewed": "2026-12-02",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
+  {
+   "id": "LJa6x4RieOo",
+   "title": "فانتازي الجولة 13: الغيابات والكابتن قبل الديدلاين | رأي EDGE",
+   "topics": [
+    "epl"
+   ]
+  },
   {
    "id": "6icWS8DlqlY",
    "title": "معجزة اليونان: إزاي منتخب غير مصنف فاز بيورو 2004",
