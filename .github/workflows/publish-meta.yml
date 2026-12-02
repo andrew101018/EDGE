@@ -33,6 +33,7 @@ jobs:
         run: |
           set -e
           echo "::add-mask::$FB_PAGE_TOKEN"
+          echo DIAGSTEP; gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | "\(.name)|draft=\(.draft)|\(.created_at)|" + ([.assets[]|"\(.name):\(.state)"]|join(","))' | head -n 60 || true
           ASSET_API=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|test(\"reel\\\\.mp4$\")) | .url" | head -n1)
           test -n "$ASSET_API"
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o reel.mp4 "$ASSET_API"
