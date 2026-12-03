@@ -1,0 +1,46 @@
+name: product pages
+
+# Regenerates store/p/<slug>.html (one page per design) from store/all.html.
+# Deterministic and idempotent: it only commits when the output changes.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'store/all.html'
+      - 'scripts/build_product_pages.py'
+      - '.github/workflows/product-pages.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: product-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Generate product pages
+        run: python3 scripts/build_product_pages.py
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add store/p
+          if git diff --cached --quiet; then echo "already up to date"; exit 0; fi
+          git commit -m "store: regenerate product pages"
+          for i in 1 2 3; do
+            git fetch origin main && git rebase origin/main || true
+            if git push; then exit 0; fi
+            sleep 5
+          done
+          echo "push failed"; exit 1
