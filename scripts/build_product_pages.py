@@ -6,6 +6,7 @@ returns, FAQ) with a single design section, its own title, meta description,
 canonical URL and og tags. Deterministic: running it twice changes nothing.
 Run from the repo root: python3 scripts/build_product_pages.py
 """
+import json
 import os
 import re
 
@@ -66,6 +67,29 @@ def main():
                             f'<meta property="og:title" content="{name} | Edge Store">', 1)
         page = re.sub(r'<meta property="og:description" content="[^"]*">',
                       f'<meta property="og:description" content="{desc}">', page, count=1)
+        prices = sorted({int(x) for x in re.findall(r'data-p="(\d+)"', block)})
+        ld = {
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": name,
+            "image": [f"{SITE}/store/og/{sl}.jpg"],
+            "description": desc,
+            "brand": {"@type": "Brand", "name": "EDGE"},
+            "url": url,
+        }
+        if prices:
+            ld["offers"] = {
+                "@type": "AggregateOffer",
+                "priceCurrency": "EGP",
+                "lowPrice": prices[0],
+                "highPrice": prices[-1],
+                "offerCount": max(1, len(re.findall(r'class="card', block))),
+                "availability": "https://schema.org/InStock",
+                "url": url,
+            }
+        ld_tag = ('<script type="application/ld+json">'
+                  + json.dumps(ld, ensure_ascii=False, separators=(",", ":"))
+                  + "</script>\n")
         og_img = f"{SITE}/store/og/{sl}.jpg"
         page = page.replace(
             f'<meta property="og:image" content="{SITE}/store/og.jpg">',
@@ -75,6 +99,7 @@ def main():
             f'<meta property="og:image:alt" content="{name}">', 1)
         page = page.replace('<meta name="twitter:card" content="summary_large_image">',
                             '<meta name="twitter:card" content="summary_large_image">', 1)
+        page = page.replace("</head>", ld_tag + "</head>", 1)
         page = page.replace("</head>",
                             f'<link rel="canonical" href="{url}">\n'
                             f'<meta property="og:url" content="{url}">\n</head>', 1)
