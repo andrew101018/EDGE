@@ -87,8 +87,20 @@ def main():
                 "availability": "https://schema.org/InStock",
                 "url": url,
             }
+        bc = {
+            "@context": "https://schema.org",
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Edge Store", "item": f"{SITE}/store/"},
+                {"@type": "ListItem", "position": 2, "name": "كل التصميمات", "item": f"{SITE}/store/all.html"},
+                {"@type": "ListItem", "position": 3, "name": name, "item": url},
+            ],
+        }
         ld_tag = ('<script type="application/ld+json">'
                   + json.dumps(ld, ensure_ascii=False, separators=(",", ":"))
+                  + "</script>\n"
+                  + '<script type="application/ld+json">'
+                  + json.dumps(bc, ensure_ascii=False, separators=(",", ":"))
                   + "</script>\n")
         og_img = f"{SITE}/store/og/{sl}.jpg"
         page = page.replace(
