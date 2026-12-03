@@ -1,7 +1,23 @@
 {
- "updated_at": "2026-12-02 12:08 AM",
+ "updated_at": "2026-12-03 08:18 AM",
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
+  {
+   "id": "ft-eng-2026-12-02-liverpool-sunderland",
+   "section": "news",
+   "t": "ليفربول يفوز على سندرلاند 2-1 | الدوري الإنجليزي، الجولة 13",
+   "full": "فاز ليفربول على سندرلاند 2-1 في الجولة 13 من الدوري الإنجليزي.",
+   "img": "",
+   "source": "BBC Sport",
+   "url": "https://www.bbc.com/sport/football/articles/cm36gzl6g5p1o",
+   "sources": [
+    "https://www.bbc.com/sport/football/articles/cm36gzl6g5p1o",
+    "https://www.theguardian.com/football/2026/dec/02/liverpool-sunderland-premier-league-match-report",
+    "https://www.skysports.com/football/news/13618373/liverpool-2-1-sunderland-bradley-barcolas-first-premier-league-goal-is-a-dramatic-95th-minute-winner-at-anfield"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
   {
    "id": "ft-eng-2026-12-01-coventry-ipswich",
    "section": "news",
@@ -6884,6 +6900,7 @@
   "batch-ucl-2026-11-24-9m",
   "batch-uel-2026-11-26-18m",
   "ft-eng-2026-12-01-coventry-ipswich",
+  "ft-eng-2026-12-02-liverpool-sunderland",
   "ft-esp-2026-11-30-espanyol-getafe",
   "ft-ita-2026-11-30-cagliari-milan",
   "ft-ita-2026-11-30-lecce-atalanta",
