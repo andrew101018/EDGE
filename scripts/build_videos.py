@@ -79,7 +79,7 @@ TOPIC_BLURB = {
 
 def hub_page(t, items, reviewed):
     cards = ''.join(f'''<a class="vd-card" href="{v['id']}.html">
-<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="{esc(v['title'])}" width="480" height="360" loading="lazy" onerror="this.style.display='none'">
+<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="{esc(v['title'])}" width="480" height="360" loading="lazy" onerror="if(!this.dataset.f){{this.dataset.f=1;this.src='https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg'}}else{{this.style.display='none'}}">
 <div><div class="vd-title">{esc(v['title'])}</div><div class="vd-meta">{v.get('published') or ('شورت' if v.get('_short') else 'فيديو')}</div></div>
 </a>''' for v in items)
     desc = f"{TOPIC_BLURB[t]} {len(items)} فيديو في القسم."
@@ -225,7 +225,7 @@ def index_page(videos, shorts, reviewed):
         meta = 'شورت' if short else (f"{v['published']} · {dur_ar(v['duration'])}" if v.get('published') and v.get('duration') else 'فيديو')
         topics = ' '.join(v.get('topics', []))
         return f"""<a class="vd-card" data-topics="{topics}" href="{v['id']}.html">
-<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="{esc(v['title'])}" width="480" height="360" loading="lazy" onerror="this.style.display='none'">
+<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="{esc(v['title'])}" width="480" height="360" loading="lazy" onerror="if(!this.dataset.f){{this.dataset.f=1;this.src='https://i.ytimg.com/vi/{v['id']}/mqdefault.jpg'}}else{{this.style.display='none'}}">
 <div><div class="vd-title">{v['title']}</div><div class="vd-meta">{meta}</div></div>
 </a>"""
     sub = f"كل فيديوهات قناة EDGE - ايدج على يوتيوب ({len(videos)} فيديو)"
@@ -318,6 +318,11 @@ def main():
         items = [v for v in allv if t in v.get('topics', [])]
         if items:
             open(os.path.join(OUT, f'topic-{t}.html'), 'w', encoding='utf-8').write(hub_page(t, items, reviewed))
+    keep = {v['id'] + '.html' for v in allv} | {'index.html'} | {f'topic-{t}.html' for t in TOPIC_ORDER}
+    for f in sorted(os.listdir(OUT)):
+        if f.endswith('.html') and f not in keep:
+            os.remove(os.path.join(OUT, f))
+            print('pruned', f)
     print(f"built {len(videos) + len(shorts)} video pages + index (reviewed {reviewed})")
 
 
