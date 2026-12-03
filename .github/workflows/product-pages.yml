@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'store/all.html'
+      - 'store/_designs.html'
       - 'scripts/build_product_pages.py'
       - '.github/workflows/product-pages.yml'
 
