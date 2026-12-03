@@ -1,15 +1,16 @@
-name: og-images
+name: share images
 
-# Isolated, website-only job for idea #6: regenerate per-article og:image
-# cards when article pages change. No secrets, no other workflow touched.
+# One share image per design (store/og/<slug>.jpg) built from the design photos
+# in store/c/*.json. Runs when the design source or the builder changes.
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
-      - 'articles/*.html'
+      - 'store/_designs.html'
       - 'scripts/build_og_images.py'
-  workflow_dispatch:
+      - '.github/workflows/og-images.yml'
 
 permissions:
   contents: write
@@ -23,32 +24,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.x'
-      - name: Install Pillow (fails loudly without libraqm for Arabic shaping)
-        run: |
-          pip install pillow
-          python3 -c "from PIL import features; assert features.check('raqm'), 'libraqm missing'"
-      - name: Fetch Arabic font
-        run: |
-          mkdir -p scripts/assets
-          curl -sL -o scripts/assets/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf"
-          test -s scripts/assets/Cairo.ttf
-      - name: Build og images
+      - name: Install Pillow
+        run: python3 -m pip install --quiet pillow
+      - name: Build share images
         run: python3 scripts/build_og_images.py
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          ok=""
+          git add store/og
+          if git diff --cached --quiet; then echo "already up to date"; exit 0; fi
+          git commit -m "store: build per-design share images"
           for i in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-            python3 scripts/build_og_images.py
-            git add 'articles/og-*.jpg'
-            if git diff --cached --quiet; then echo "already up to date"; ok=done; break; fi
-            git commit -m "og images: rebuild article cards"
-            if git push; then ok=done; break; fi
+            git fetch origin main && git rebase origin/main || true
+            if git push; then exit 0; fi
+            sleep 5
           done
-          if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
+          echo "push failed"; exit 1
