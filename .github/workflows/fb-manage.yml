@@ -1,0 +1,64 @@
+name: FB Manage (list or delete one Page post)
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "list or delete"
+        required: true
+      post_id:
+        description: "post id for delete"
+        required: false
+jobs:
+  fb-manage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Run
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          ACTION: ${{ inputs.action }}
+          POST_ID: ${{ inputs.post_id }}
+          PAGE_ID: "412961341902191"
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          print("::add-mask::" + tok)
+          page = os.environ["PAGE_ID"]
+          def call(url, data=None, method=None):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, data=data, method=method), timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {}
+          g = "https://graph.facebook.com/v21.0/"
+          code, d = call(g + "me/accounts?" + urllib.parse.urlencode({"fields": "id,access_token", "access_token": tok}))
+          ptok = None
+          for p in (d.get("data", []) if code == 200 else []):
+              if p.get("id") == page:
+                  ptok = p.get("access_token")
+          if not ptok:
+              print("no page token, http", code)
+              raise SystemExit(1)
+          print("::add-mask::" + ptok)
+          if os.environ["ACTION"] == "list":
+              code, d = call(g + page + "/posts?" + urllib.parse.urlencode({"fields": "id,created_time,message,attachments{title,description,type}", "limit": "100", "access_token": ptok}))
+              er = d.get("error")
+              if isinstance(er, dict):
+                  print("list failed http", code, "code", er.get("code"), er.get("message"))
+                  raise SystemExit(1)
+              for p in d.get("data", []):
+                  m = (p.get("message") or "").replace("\n", " ")[:70]
+                  a = json.dumps(p.get("attachments", {}), ensure_ascii=False)[:160]
+                  print("POST", p.get("id"), p.get("created_time"), "|", m, "|", a)
+          elif os.environ["ACTION"] == "delete":
+              pid = os.environ["POST_ID"].strip()
+              if not pid.startswith(page + "_"):
+                  print("refusing: id not on this page")
+                  raise SystemExit(1)
+              code, d = call(g + pid + "?" + urllib.parse.urlencode({"access_token": ptok}), method="DELETE")
+              print("delete http", code, json.dumps(d)[:200])
+          PY
