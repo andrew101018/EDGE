@@ -114,6 +114,7 @@ def main():
             f'<meta property="og:image:alt" content="{name}">', 1)
         page = page.replace('<meta name="twitter:card" content="summary_large_image">',
                             '<meta name="twitter:card" content="summary_large_image">', 1)
+        page = page.replace("</head>", '<style>.ds-head h1{font-size:1.15em;font-weight:900;margin:0;color:inherit}</style>\n</head>', 1)
         page = page.replace("</head>", ld_tag + "</head>", 1)
         page = page.replace("</head>",
                             f'<link rel="canonical" href="{url}">\n'
@@ -122,6 +123,7 @@ def main():
         crumb = ('<div style="padding:16px 18px 0"><a href="../all.html" '
                  'style="color:#FF8A1F;font-weight:700;text-decoration:none">← كل التصميمات</a></div>\n')
         block_p = block.replace('href="p/', 'href="')
+        block_p = re.sub(r'(<div class="ds-head">)<h2>(.*?)</h2>', r'\1<h1>\2</h1>', block_p, count=1, flags=re.S)
         page = page + crumb + '<div id="all">' + block_p + "</div>" + tail
         page = page.replace('fetch("c/"', 'fetch("../c/"')
         page = page.replace("viewer/index.html", "../viewer/index.html")
