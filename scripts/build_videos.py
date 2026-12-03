@@ -169,6 +169,21 @@ def video_page(v, reviewed, vertical=False, allv=None):
     else:
         meta = 'شورت من قناة EDGE - ايدج على يوتيوب'
     article_btn = (f'<a class="vd-btn alt" href="../articles/{v["article"]}">📄 المقال المصاحب</a>' if v.get('article') else '')
+    _vd = {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "name": v['title'],
+        "description": describe(v, vertical),
+        "thumbnailUrl": [f"https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg"],
+        "embedUrl": f"https://www.youtube-nocookie.com/embed/{v['id']}",
+        "contentUrl": f"https://www.youtube.com/watch?v={v['id']}",
+    }
+    if v.get('published'):
+        _vd["uploadDate"] = v['published']
+    if isinstance(v.get('duration'), (int, float)) and v.get('duration'):
+        _s = int(v['duration'])
+        _vd["duration"] = f"PT{_s // 60}M{_s % 60}S"
+    _vd_json = json.dumps(_vd, ensure_ascii=False, separators=(",", ":"))
     return HEAD + f"""<title>{esc(v['title'])} | EDGE</title>
 <meta name="description" content="{esc(describe(v, vertical))}">
 <link rel="canonical" href="{BASE}videos/{v['id']}.html">
@@ -178,6 +193,7 @@ def video_page(v, reviewed, vertical=False, allv=None):
 <meta property="og:description" content="{esc(describe(v, vertical))}">
 <meta property="og:url" content="{BASE}videos/{v['id']}.html">
 <meta property="og:image" content="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg">
+<script type="application/ld+json">{_vd_json}</script>
 <style>{STYLE}{HUB_CSS}</style>
 </head>
 <body>
