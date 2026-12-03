@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-02",
+ "reviewed": "2026-12-03",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -170,6 +170,27 @@
   }
  ],
  "shorts": [
+  {
+   "id": "jBVi_9QarjM",
+   "title": "هدف واحد عدّى اليونان من الدور الأول 😬",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "jiIdjnYOnn4",
+   "title": "فرنسا بطلة أوروبا وخسرت من اليونان 😮",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "0AKdQVUt9lA",
+   "title": "الهدف الفضي الوحيد في تاريخ اليورو 🔥",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "f3Zjkm2aLc8",
    "title": "ليستر سيتي | رانييري والموسم الخيالي | موسم 2015-16",
