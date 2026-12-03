@@ -4,6 +4,13 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "dGdSa1vt6mc",
+   "title": "أغرب 5 نتايج في تاريخ كأس العالم",
+   "topics": [
+    "nt"
+   ]
+  },
+  {
    "id": "LJa6x4RieOo",
    "title": "فانتازي الجولة 13: الغيابات والكابتن قبل الديدلاين | رأي EDGE",
    "topics": [
@@ -170,6 +177,20 @@
   }
  ],
  "shorts": [
+  {
+   "id": "Su8o9dTjegQ",
+   "title": "نتائج كأس عاصمة مصر، الجولة الثالثة",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "1gDDsm8C41s",
+   "title": "نتائج الأربعاء",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "jBVi_9QarjM",
    "title": "هدف واحد عدّى اليونان من الدور الأول 😬",
