@@ -15,6 +15,7 @@ workflow, `scripts/build_articles.py`). It takes about a minute.
 | The og:image card (1200x630, Arabic, brand style) | `articles/og-<slug>.jpg` |
 | An RSS item | `feed.xml` |
 | A sitemap entry | `sitemap.xml` |
+| A card in the article archive (every article, newest first) | `articles/index.html` |
 
 ## File name
 
