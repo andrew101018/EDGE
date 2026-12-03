@@ -5,6 +5,10 @@ on:
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:
+  push:
+    paths:
+      - scripts/build_videos.py
+      - .github/workflows/videos-sync.yml
 permissions:
   contents: write
 concurrency:
