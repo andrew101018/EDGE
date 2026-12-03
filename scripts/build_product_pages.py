@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate one product page per design in store/p/ from store/all.html.
+"""Generate one product page per design in store/p/ from store/_designs.html.
 
 Each page is the store shell (styles, scripts, size chart, shipping, payment,
 returns, FAQ) with a single design section, its own title, meta description,
@@ -10,7 +10,7 @@ import os
 import re
 
 SITE = "https://andrew101018.github.io/EDGE"
-SRC = "store/all.html"
+SRC = "store/_designs.html"
 OUT = "store/p"
 
 SLUG_FIX = {"d23": "edge-minimal", "d24": "edge-logo-tee"}
