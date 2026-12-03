@@ -3,6 +3,22 @@
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
   {
+   "id": "ft-eng-2026-12-02-chelsea-crystalpalace",
+   "section": "news",
+   "t": "تشيلسي يفوز على كريستال بالاس 2-1 | الدوري الإنجليزي، الجولة 13",
+   "full": "فاز تشيلسي على كريستال بالاس 2-1 في الجولة 13 من الدوري الإنجليزي.",
+   "img": "",
+   "source": "Sky Sports",
+   "url": "https://www.skysports.com/football/news/13618364/chelsea-2-1-crystal-palace-levi-colwill-and-estevao-strike-in-stoppage-time-to-clinch-comeback-win",
+   "sources": [
+    "https://www.skysports.com/football/news/13618364/chelsea-2-1-crystal-palace-levi-colwill-and-estevao-strike-in-stoppage-time-to-clinch-comeback-win",
+    "https://www.theguardian.com/football/2026/dec/02/chelsea-crystal-palace-premier-league-match-report",
+    "https://www.beinsports.com/en-nz/football/premier-league/articles/chelsea-2-1-crystal-palace-estevao-completes-stunning-stoppage-time-turnaround-2026-12-02"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
+  {
    "id": "ft-eng-2026-12-02-mancity-leeds",
    "section": "news",
    "t": "مانشستر سيتي يفوز على ليدز يونايتد 2-0 | الدوري الإنجليزي، الجولة 13",
@@ -6916,6 +6932,7 @@
   "batch-ucl-2026-11-24-9m",
   "batch-uel-2026-11-26-18m",
   "ft-eng-2026-12-01-coventry-ipswich",
+  "ft-eng-2026-12-02-chelsea-crystalpalace",
   "ft-eng-2026-12-02-liverpool-sunderland",
   "ft-eng-2026-12-02-mancity-leeds",
   "ft-esp-2026-11-30-espanyol-getafe",
