@@ -315,7 +315,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid #ff8a1f; outline-offs
 .edge-bottombar { display: none; position: fixed; bottom: 0; right: 0; left: 0; z-index: 80; background: #0e1420; border-top: 1px solid #1d2530; padding: 4px 4px 10px; justify-content: space-around; }
 .ebb { background: none; border: none; color: #8b93a1; font-family: inherit; font-size: 12px; font-weight: 700; padding: 8px 10px 4px; border-top: 2px solid transparent; cursor: pointer; touch-action: manipulation; }
 .ebb.active { color: #ffb454; border-top-color: #ffb454; }
-.install-mobile { margin: 10px auto 0; background: #ffb454; color: #0b0f16; border: none; border-radius: 20px; padding: 8px 18px; font-weight: 800; font-size: 0.85em; font-family: inherit; cursor: pointer; }
+.install-mobile { margin: 12px auto 0; display: block; background: transparent; color: #ffb454; border: 1px solid #4a3a20; border-radius: 20px; padding: 7px 16px; font-weight: 700; font-size: 0.8em; font-family: inherit; cursor: pointer; transition: border-color .15s, color .15s; }
+.install-mobile:hover { border-color: #ff8a1f; color: #ff8a1f; }
 .edge-video-link { display: block; text-decoration: none; color: #f4f1ea; }
 
 /* توحيد الهوية مع التصور: ذهبي أساسي بدل الأحمر للعناوين والتمييز */
