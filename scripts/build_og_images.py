@@ -1,60 +1,80 @@
 #!/usr/bin/env python3
-"""Generate per-article og:image cards (1200x630) with Pillow.
-Arabic shaping via Pillow libraqm (direction=rtl). Run from repo root:
-    python3 scripts/build_og_images.py
+"""Build one share image (1200x630 JPEG) per design into store/og/.
 
-Template identity comes from scripts/brand.py (idea #39).
+The design photos live in store/c/<id>.json as base64 webp keyed by hash; this
+takes the first photo of each design from store/_designs.html and writes
+store/og/<slug>.jpg. Slugs come from build_product_pages so a design's page and
+its share image always match. Idempotent: existing files are left alone unless
+--force is passed.
 """
-import glob
-import html as htmlmod
+import base64
+import io
+import json
 import os
 import re
 import sys
 
-from PIL import Image, ImageDraw
+from PIL import Image
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brand import (BG_TOP, BG_BOT, GOLD, TEXT, SUB, RTL,  # noqa: F401
-                   font, gradient, bottom_bar, brand_row, wrap)
+BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(BASE, "scripts"))
 
+from build_product_pages import SLUG_FIX, slugify  # noqa: E402
+
+SRC = os.path.join(BASE, "store/_designs.html")
+BUNDLES = os.path.join(BASE, "store/c")
+OUT = os.path.join(BASE, "store/og")
 W, H = 1200, 630
 
 
-def card(title, out_path):
-    img = Image.new("RGB", (W, H))
-    d = ImageDraw.Draw(img)
-    gradient(img)
-    bottom_bar(d, W, H)
-
-    font_title = font(64)
-    font_sub = font(30)
-
-    # brand row (top-left): logo + name
-    brand_row(img, d, x=64, y=48, logo_px=64, name_size=34)
-
-    # title, right-aligned, wrapped
-    lines = wrap(d, title, font_title, W - 160)
-    y = 200 if len(lines) > 1 else 240
-    for line in lines:
-        w_ = d.textlength(line, font=font_title, **RTL)
-        d.text((W - 72 - w_, y), line, font=font_title, fill=TEXT, **RTL)
-        y += 88
-
-    sub = "مقال من إيدج · نتائج وأخبار الكورة"
-    d.text((W - 72 - d.textlength(sub, font=font_sub, **RTL), y + 24), sub, font=font_sub, fill=SUB, **RTL)
-    img.save(out_path, "JPEG", quality=85)
-    print("wrote", out_path)
+def cover(img):
+    img = img.convert("RGB")
+    ratio = max(W / img.width, H / img.height)
+    nw, nh = int(img.width * ratio + 0.5), int(img.height * ratio + 0.5)
+    img = img.resize((nw, nh), Image.LANCZOS)
+    left = (nw - W) // 2
+    top = (nh - H) // 2
+    return img.crop((left, top, left + W, top + H))
 
 
 def main():
-    os.makedirs("articles", exist_ok=True)
-    for path in sorted(glob.glob("articles/*.html")):
-        c = open(path, encoding="utf-8").read()
-        m = re.search(r'<meta property="og:title" content="([^"]+)"', c)
-        if not m:
+    force = "--force" in sys.argv
+    with open(SRC, encoding="utf-8") as fh:
+        src = fh.read()
+    starts = [(m.start(), m.group(1), m.group(2)) for m in
+              re.finditer(r'<section class="ds" id="(d\d+)" data-design="([^"]*)"', src)]
+    last = starts[-1][0]
+    close = src.index("</section>", last) + len("</section>")
+    bounds = [s[0] for s in starts] + [close]
+
+    os.makedirs(OUT, exist_ok=True)
+    used = set()
+    made = 0
+    for i, (pos, sid, name) in enumerate(starts):
+        block = src[pos:bounds[i + 1]]
+        sl = slugify(name, sid, used)
+        out = os.path.join(OUT, sl + ".jpg")
+        if os.path.exists(out) and not force:
             continue
-        slug = os.path.basename(path).replace(".html", "")
-        card(htmlmod.unescape(m.group(1)), f"articles/og-{slug}.jpg")
+        m = re.search(r'<img data-k="([0-9a-f]+)"', block)
+        if not m:
+            print(f"{sid} {sl}: no image hash, skipped")
+            continue
+        bundle_path = os.path.join(BUNDLES, sid + ".json")
+        if not os.path.exists(bundle_path):
+            print(f"{sid} {sl}: no bundle, skipped")
+            continue
+        with open(bundle_path, encoding="utf-8") as fh:
+            bundle = json.load(fh)
+        data = bundle.get(m.group(1))
+        if not data:
+            print(f"{sid} {sl}: hash missing from bundle, skipped")
+            continue
+        b64 = data.split(",", 1)[1] if data.startswith("data:") else data
+        img = Image.open(io.BytesIO(base64.b64decode(b64)))
+        cover(img).save(out, "JPEG", quality=82, optimize=True, progressive=True)
+        made += 1
+    print(f"{len(starts)} designs, {made} share images written")
 
 
 if __name__ == "__main__":
