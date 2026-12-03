@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Generate one product page per design in store/p/ from store/all.html.
+
+Each page is the store shell (styles, scripts, size chart, shipping, payment,
+returns, FAQ) with a single design section, its own title, meta description,
+canonical URL and og tags. Deterministic: running it twice changes nothing.
+Run from the repo root: python3 scripts/build_product_pages.py
+"""
+import os
+import re
+
+SITE = "https://andrew101018.github.io/EDGE"
+SRC = "store/all.html"
+OUT = "store/p"
+
+SLUG_FIX = {"d23": "edge-minimal", "d24": "edge-logo-tee"}
+
+
+def slugify(name, sid, used):
+    if sid in SLUG_FIX:
+        base = SLUG_FIX[sid]
+    else:
+        base = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+        if len(base) < 3:
+            base = sid
+    sl, n = base, 2
+    while sl in used:
+        sl = f"{base}-{n}"
+        n += 1
+    used.add(sl)
+    return sl
+
+
+def main():
+    with open(SRC, encoding="utf-8") as fh:
+        src = fh.read()
+
+    part_a = src[: src.index('<section class="hero"')]
+    tail = src[src.index('<section class="how"'):]
+
+    starts = [(m.start(), m.group(1), m.group(2)) for m in
+              re.finditer(r'<section class="ds" id="(d\d+)" data-design="([^"]*)"', src)]
+    last = starts[-1][0]
+    close = src.index("</section>", last) + len("</section>")
+    bounds = [s[0] for s in starts] + [close]
+
+    os.makedirs(OUT, exist_ok=True)
+    used = set()
+    made = 0
+    for i, (pos, sid, name) in enumerate(starts):
+        block = src[pos:bounds[i + 1]]
+        sl = slugify(name, sid, used)
+        url = f"{SITE}/store/p/{sl}.html"
+        title = f"{name} — تيشيرت وهودي | Edge Store"
+        desc = (f"{name} من EDGE: تيشيرت وهودي أوفر سايز بخامة قطنية، بتصميم أصلي. "
+                "شوف الألوان والمقاسات والأسعار واطلب على تليجرام.")
+        page = part_a
+        page = page.replace("<title>Edge Store — تيشيرتات وهوديز</title>",
+                            f"<title>{title}</title>", 1)
+        page = re.sub(r'<meta name="description" content="[^"]*">',
+                      f'<meta name="description" content="{desc}">', page, count=1)
+        page = page.replace('<meta property="og:title" content="Edge Store">',
+                            f'<meta property="og:title" content="{name} | Edge Store">', 1)
+        page = re.sub(r'<meta property="og:description" content="[^"]*">',
+                      f'<meta property="og:description" content="{desc}">', page, count=1)
+        page = page.replace("</head>",
+                            f'<link rel="canonical" href="{url}">\n'
+                            f'<meta property="og:url" content="{url}">\n</head>', 1)
+        page = page.replace('href="./"', 'href="../"')
+        crumb = ('<div style="padding:16px 18px 0"><a href="../all.html" '
+                 'style="color:#FF8A1F;font-weight:700;text-decoration:none">← كل التصميمات</a></div>\n')
+        page = page + crumb + '<div id="all">' + block + "</div>" + tail
+        page = page.replace('fetch("c/"', 'fetch("../c/"')
+        page = page.replace("viewer/index.html", "../viewer/index.html")
+        page = page.replace("all.html", "../all.html")
+        path = os.path.join(OUT, sl + ".html")
+        old = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as fh:
+                old = fh.read()
+        if old != page:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
+                fh.write(page)
+            made += 1
+    print(f"{len(starts)} designs, {made} pages written")
+
+
+if __name__ == "__main__":
+    main()
