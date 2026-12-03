@@ -3,6 +3,22 @@
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
   {
+   "id": "ft-egy-2026-12-02-suez-abuqir",
+   "section": "news",
+   "t": "أبو قير للأسمدة يفوز على منتخب السويس 2-0 | كأس عاصمة مصر",
+   "full": "فاز أبو قير للأسمدة على منتخب السويس 2-0 في كأس عاصمة مصر.",
+   "img": "",
+   "source": "اليوم السابع",
+   "url": "https://www.youm7.com/story/2026/12/2/%D8%A3%D8%A8%D9%88-%D9%82%D9%8A%D8%B1-%D9%84%D9%84%D8%A3%D8%B3%D9%85%D8%AF%D8%A9-%D9%8A%D9%87%D8%B2%D9%85-%D9%85%D9%86%D8%AA%D8%AE%D8%A8-%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3-%D8%A8%D8%AA%D8%B1%D9%88%D8%AC%D8%AA-%D8%A8%D8%AB%D9%86%D8%A7%D8%A6%D9%8A%D8%A9-%D9%81%D9%8A-%D9%83%D8%A3%D8%B3/7641218",
+   "sources": [
+    "https://www.youm7.com/story/2026/12/2/%D8%A3%D8%A8%D9%88-%D9%82%D9%8A%D8%B1-%D9%84%D9%84%D8%A3%D8%B3%D9%85%D8%AF%D8%A9-%D9%8A%D9%87%D8%B2%D9%85-%D9%85%D9%86%D8%AA%D8%AE%D8%A8-%D8%A7%D9%84%D8%B3%D9%88%D9%8A%D8%B3-%D8%A8%D8%AA%D8%B1%D9%88%D8%AC%D8%AA-%D8%A8%D8%AB%D9%86%D8%A7%D8%A6%D9%8A%D8%A9-%D9%81%D9%8A-%D9%83%D8%A3%D8%B3/7641218",
+    "https://www.elbalad.news/7203367",
+    "https://www.newsroom.info/491439"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
+  {
    "id": "ft-egy-2026-12-02-zed-wadidegla",
    "section": "news",
    "t": "زد يتعادل مع وادي دجلة 1-1 | كأس عاصمة مصر",
@@ -6981,6 +6997,7 @@
   "batch-uel-2026-11-26-18m",
   "ft-egy-2026-12-02-ceramica-ghazl",
   "ft-egy-2026-12-02-enppi-gouna",
+  "ft-egy-2026-12-02-suez-abuqir",
   "ft-egy-2026-12-02-zed-wadidegla",
   "ft-eng-2026-12-01-coventry-ipswich",
   "ft-eng-2026-12-02-chelsea-crystalpalace",
