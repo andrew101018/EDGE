@@ -4,13 +4,6 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
-   "id": "dGdSa1vt6mc",
-   "title": "أغرب 5 نتايج في تاريخ كأس العالم",
-   "topics": [
-    "nt"
-   ]
-  },
-  {
    "id": "LJa6x4RieOo",
    "title": "فانتازي الجولة 13: الغيابات والكابتن قبل الديدلاين | رأي EDGE",
    "topics": [
@@ -82,115 +75,9 @@
    "topics": [
     "misc"
    ]
-  },
-  {
-   "id": "eGiiSHivw5I",
-   "title": "ليلة الحسم في أبطال أوروبا: قمة باريس وبرشلونة واختبار آرسنال الصعب!",
-   "published": "2026-10-19",
-   "duration": "PT4M53S",
-   "topics": [
-    "ucl"
-   ]
-  },
-  {
-   "id": "MRlXNBYxG5Q",
-   "title": "اسبانيا بطل العالم 🔥",
-   "published": "2026-07-20",
-   "duration": "PT1M42S",
-   "topics": [
-    "nt"
-   ]
-  },
-  {
-   "id": "K3W9yHGzYSo",
-   "title": "يا مصر بتعمليها ازاي ❤️❤️❤️",
-   "published": "2026-06-22",
-   "duration": "PT9M9S",
-   "topics": [
-    "nt"
-   ]
-  },
-  {
-   "id": "nQYlg07Ofyo",
-   "title": "الحقيقة الكاملة وراء أزمة برشلونة المالية — أرقام بتخوف",
-   "published": "2026-04-27",
-   "duration": "PT0M50S",
-   "topics": [
-    "barca"
-   ]
-  },
-  {
-   "id": "nd0wYbx-7uE",
-   "title": "من اين لنا بمثلك رسام مهما طال الزمان ♥️",
-   "published": "2026-03-08",
-   "duration": "PT1M9S",
-   "topics": [
-    "barca",
-    "legends"
-   ]
-  },
-  {
-   "id": "vI1ltn-WCdc",
-   "title": "الأسطورة البرازيلية رونالدينيو | The Brazilian Legend Ronaldinho",
-   "published": "2026-02-25",
-   "duration": "PT9M39S",
-   "topics": [
-    "legends"
-   ]
-  },
-  {
-   "id": "Vet-R3ZvCLs",
-   "title": "The real goat 🐐♥️ @LeoMessi @FCBarcelona",
-   "published": "2026-02-23",
-   "duration": "PT0M30S",
-   "topics": [
-    "barca",
-    "legends"
-   ]
-  },
-  {
-   "id": "uC8joh2qkPk",
-   "title": "ڤسكا برسا الي الابد ❤️💙 Visca Barca @FCBarcelona",
-   "published": "2026-02-13",
-   "duration": "PT0M30S",
-   "topics": [
-    "barca"
-   ]
-  },
-  {
-   "id": "0DdclpSGDqk",
-   "title": "تعالي وانا أعلمك تكسب ازاي ♥️ @realmadrid",
-   "published": "2026-01-29",
-   "duration": "PT0M22S",
-   "topics": [
-    "madrid"
-   ]
-  },
-  {
-   "id": "ZHnab-nxRcs",
-   "title": "الجنرال كوندي والقاضية ممكن ❤️💙",
-   "published": "2026-01-18",
-   "duration": "PT0M24S",
-   "topics": [
-    "barca"
-   ]
   }
  ],
  "shorts": [
-  {
-   "id": "Su8o9dTjegQ",
-   "title": "نتائج كأس عاصمة مصر، الجولة الثالثة",
-   "topics": [
-    "misc"
-   ]
-  },
-  {
-   "id": "1gDDsm8C41s",
-   "title": "نتائج الأربعاء",
-   "topics": [
-    "misc"
-   ]
-  },
   {
    "id": "jBVi_9QarjM",
    "title": "هدف واحد عدّى اليونان من الدور الأول 😬",
@@ -490,14 +377,6 @@
    "title": "عودة المقاتل جافي",
    "topics": [
     "barca"
-   ]
-  },
-  {
-   "id": "EF-LM7HHI50",
-   "title": "the real goat 🐐♥️ @FCBarcelona @LeoMessi",
-   "topics": [
-    "barca",
-    "legends"
    ]
   },
   {
