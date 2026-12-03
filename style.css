@@ -408,3 +408,6 @@ button:not([class]) { min-height: 44px; }
 p > a, .last-update a, #edge-privacy a, footer a { display: inline-block; padding: 12px 6px; min-height: 44px; box-sizing: border-box; line-height: 1.5; }
 .socials a { min-height: 44px; box-sizing: border-box; }
 div > a[href*="fifa"] { display: inline-block; padding: 12px 6px; min-height: 44px; box-sizing: border-box; }
+
+/* احترام تفضيل تقليل الحركة */
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
