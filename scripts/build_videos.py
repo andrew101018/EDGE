@@ -243,7 +243,7 @@ def index_page(videos, shorts, reviewed):
     search_html = '<div class="vd-search"><input id="vdq" type="search" placeholder="دوّر على فيديو بالاسم…" aria-label="ابحث في الفيديوهات"></div>'
     body = [f'<div class="sub">{sub}</div>', socials(), chips_html, search_html] + [card(v) for v in videos]
     if shorts:
-        body.append('<h1 style="margin-top:22px;">📱 الشورتس</h1>')
+        body.append('<h2 style="margin-top:22px;">📱 الشورتس</h2>')
         body += [card(v, short=True) for v in shorts]
     return HEAD + """<title>فيديوهات EDGE | Edge Football</title>
 <meta name="description" content="كل فيديوهات قناة EDGE - ايدج على يوتيوب في مكان واحد">
@@ -281,7 +281,7 @@ function vdApply(){{
     if(vis) shown++;
   }});
   var em=document.getElementById('vdEmpty'); if(em) em.style.display = shown ? 'none' : 'block';
-  document.querySelectorAll('h1').forEach(function(h){{
+  document.querySelectorAll('h1,h2').forEach(function(h){{
     if(h.textContent.indexOf('الشورتس')>-1){{
       var anyVisible=false, el=h.nextElementSibling;
       while(el && el.classList && el.classList.contains('vd-card')){{ if(el.style.display!=='none') anyVisible=true; el=el.nextElementSibling; }}
