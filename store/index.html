@@ -52,7 +52,7 @@ h2.sec{font-size:clamp(1.3em,3.4vw,1.9em);margin:34px 0 6px;font-weight:900}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s,box-shadow .18s}
 .card:hover{transform:translateY(-3px);border-color:#33404f;box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .ph{position:relative;background:#000;aspect-ratio:4/3;overflow:hidden}
-.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.ph .mock{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.72);color:#fff;font-size:.68em;font-weight:700;padding:3px 8px;border-radius:6px;z-index:2}.shot .mock{position:absolute;bottom:10px;right:10px;background:rgba(0,0,0,.72);color:#fff;font-size:.7em;font-weight:700;padding:3px 9px;border-radius:6px;z-index:2}
 .card.big .ph,.card.feat .ph{aspect-ratio:16/11}
 .meta{padding:13px 14px 15px;display:flex;flex-direction:column;gap:9px}
 .meta h3{margin:0;font-size:.98em;font-weight:800}
@@ -64,7 +64,7 @@ h2.sec{font-size:clamp(1.3em,3.4vw,1.9em);margin:34px 0 6px;font-weight:900}
 .buy{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:2px}
 .price{color:var(--o);font-weight:900;font-size:1.05em}
 .ob{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.ob a{flex:1;text-align:center;padding:11px 4px;border-radius:10px;font-weight:800;font-size:.85em;text-decoration:none;color:#fff;cursor:pointer}.ob .ob-wa{background:#1fa855}.ob .ob-ig{background:linear-gradient(45deg,#f09433,#dc2743,#bc1888)}.ob .ob-fb{background:#1877f2}.ob .ob-tg{background:#229ED9;flex:1 1 100%}
-.faq details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--panel)}.faq summary{cursor:pointer;font-weight:800}.faq details p{margin:8px 0 0;color:#cbd5e1}.rv-empty{color:var(--muted)}.rv-note a{color:var(--o);text-decoration:underline}.cardlink{display:block;text-align:center;margin-top:10px;font-size:.78em;color:var(--muted);text-decoration:underline}
+.faq details{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0;background:var(--panel)}.faq summary{cursor:pointer;font-weight:800}.faq details p{margin:8px 0 0;color:#cbd5e1}.rv-empty{color:var(--muted)}.rv-note a{color:var(--o);text-decoration:underline}.cardlink{display:block;text-align:center;margin-top:10px;font-size:.78em;color:var(--muted);text-decoration:underline}.fit{color:var(--muted);font-size:.78em;margin:6px 0 0}.how h3{font-size:.95em;margin:14px 0 4px;color:var(--txt)}.sz{width:100%;border-collapse:collapse;font-size:.84em;margin:6px 0 4px}.sz th,.sz td{border:1px solid var(--line);padding:6px 8px;text-align:center}.sz th{background:#171b21;color:var(--txt);font-weight:800}
 .bundles{padding:26px 0 8px}.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
 .bun{background:var(--panel);border:1px solid var(--o);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px}
 .bun .bh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.bun h3{margin:0;font-size:1.35em;letter-spacing:.5px;direction:ltr}.bar-ar{font-size:.82em;color:var(--muted)}.bun .bd{margin:0;color:#cbd5e1;font-size:.9em}
@@ -135,15 +135,38 @@ footer a{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color
   <section class="how" id="how"><h2>إزاي تطلب في ٣ خطوات</h2>
   <p>١. اختار التصميم واللون والمقاس.</p>
   <p>٢. اضغط واتساب والرسالة بتتكتب لوحدها بالتصميم واللون والمقاس. على إنستجرام أو فيسبوك أو تليجرام النص بيتنسخ والصقه في الرسايل.</p>
-  <p>٣. هنرد عليك بالسعر الكلي مع الشحن وطريقة الدفع، وبعد تأكيد التحويل بنبدأ الطباعة.</p>
-  <p>التجهيز لحد ٣ أيام، والتوصيل ١-٥ أيام عمل بعدها. الأسعار بالجنيه المصري ومش شاملة الشحن.</p>
-  <p>خصم 10% لو طلبك قطعتين أو أكتر، بيتطبق وقت تأكيد الطلب في الرسايل.</p>
-  <p><b>المقاس:</b> لو مقاسك بين مقاسين، خد المقاس الأكبر. ولو محتاج تتأكد، ابعتلنا في الرسايل قبل ما تطلب.</p></section>
+  <p>٣. هنرد عليك بالسعر الكلي مع الشحن، وبعد تأكيد الدفع بنبدأ الطباعة.</p>
+  <p><b>الشحن:</b> قطعة واحدة بسعر محافظتك. قطعتين أو أكتر ٧٥ جنيه لكل الطلب. المناطق البعيدة ١٢٠ جنيه.</p>
+  <p><b>الدفع:</b> فودافون كاش أو إنستاباي. بتدفع الأول وبعدها بنطبع. أرقام الدفع بنبعتها في الرسايل بس.</p>
+  <p>التجهيز لحد ٣ أيام، والتوصيل ١-٥ أيام عمل بعدها.</p>
+  <p>خصم 10% لو طلبت قطعتين أو أكتر.</p>
+  <p><b>الاسترجاع:</b> إحنا بنتحمل مصاريف شحن الاسترجاع. استرجاع أو استبدال خلال ١٤ يوم لو القطعة ما اتلبستش، و٣٠ يوم لو فيها عيب. الفلوس بترجع خلال ٣ أيام عمل من استلام القطعة، والإلغاء مجاني قبل الطباعة.</p>
+  <p><b>المقاس:</b> جدول المقاسات بالسنتيمتر تحت.</p></section>
+  <section class="how" id="sizes"><h2>جدول المقاسات والخامات</h2>
+  <p>المقاسات بالسنتيمتر: نصف عرض الصدر × الطول. القياس من ناحية واحدة، وممكن يفرق ١-٢ سم. القصة أوفر سايز، ولو عايز قصة أضيق خد مقاس أصغر.</p>
+  <h3>تيشيرت — أوفر سايز</h3>
+  <table class="sz"><thead><tr><th>المقاس</th><th>نصف الصدر × الطول (سم)</th><th>الوزن (كجم)</th></tr></thead><tbody>
+  <tr><td>S</td><td>56 × 70</td><td>55-65</td></tr>
+  <tr><td>M</td><td>59 × 72</td><td>65-75</td></tr>
+  <tr><td>L</td><td>62 × 73</td><td>75-85</td></tr>
+  <tr><td>XL</td><td>65 × 75</td><td>85-95</td></tr>
+  <tr><td>2XL</td><td>67 × 77</td><td>95-110</td></tr>
+  </tbody></table>
+  <p><b>الخامة:</b> قطن پاراسولا، كتف مسدول (drop shoulder)، خفيف ومناسب للصيف.</p>
+  <h3>هودي — أوفر سايز</h3>
+  <table class="sz"><thead><tr><th>المقاس</th><th>نصف الصدر × الطول (سم)</th><th>الوزن (كجم)</th></tr></thead><tbody>
+  <tr><td>S</td><td>56 × 69</td><td>50-65</td></tr>
+  <tr><td>M</td><td>58 × 70</td><td>65-75</td></tr>
+  <tr><td>L</td><td>62 × 73</td><td>75-85</td></tr>
+  <tr><td>XL</td><td>64 × 74</td><td>85-95</td></tr>
+  <tr><td>2XL</td><td>66 × 76</td><td>95-105</td></tr>
+  </tbody></table>
+  <p><b>الخامة:</b> قطن ١٠٠٪، أوفر سايز، قصة مرتاحة.</p></section>
   <section class="how faq" id="faq"><h2>أسئلة شائعة</h2>
-<details><summary>أختار أنهي مقاس؟</summary><p>لو مقاسك بين مقاسين، خد المقاس الأكبر. ولو محتاج تتأكد، ابعتلنا في الرسايل ونساعدك تختار.</p></details>
-<details><summary>الشحن بكام؟</summary><p>الشحن بيتحسب لكل طلب في الرسايل، وبنقولك السعر قبل ما تأكد.</p></details>
-<details><summary>أدفع إزاي؟</summary><p>فودافون كاش أو إنستاباي. بنبعتلك الرقم في الرسايل بعد ما تأكد الطلب، وبنبدأ الطباعة بعد تأكيد التحويل.</p></details>
-<details><summary>الطلب بيوصل في قد إيه؟</summary><p>التجهيز لحد ٣ أيام، والتوصيل ١-٥ أيام عمل بعدها.</p></details></section><section class="how reviews" id="reviews"><h2>آراء العملاء</h2>
+<details><summary>أختار أنهي مقاس؟</summary><p>المقاسات كلها في جدول المقاسات فوق (نصف الصدر × الطول + الوزن). القصة أوفر سايز: خد المقاس الأكبر لو بين مقاسين، أو أصغر لو عايز قصة أضيق.</p></details>
+<details><summary>الشحن بكام؟</summary><p>قطعة واحدة بسعر محافظتك، قطعتين أو أكتر ٧٥ جنيه لكل الطلب، والمناطق البعيدة ١٢٠ جنيه. بنأكد الرقم النهائي في الرسايل قبل ما تدفع.</p></details>
+<details><summary>أدفع إزاي؟</summary><p>فودافون كاش أو إنستاباي. بتدفع الأول وبعدها بنبدأ الطباعة. أرقام الدفع بنبعتها في الرسايل بس.</p></details>
+<details><summary>الطلب بيوصل في قد إيه؟</summary><p>التجهيز لحد ٣ أيام، والتوصيل ١-٥ أيام عمل بعدها.</p></details><details><summary>أرجع أو أستبدل إزاي؟</summary><p>إحنا بنتحمل مصاريف شحن الاسترجاع. استرجاع أو استبدال خلال ١٤ يوم لو القطعة ما اتلبستش، و٣٠ يوم لو فيها عيب. الفلوس بترجع خلال ٣ أيام عمل من استلام القطعة، والإلغاء مجاني قبل الطباعة.</p></details></section><section class="how reviews" id="reviews"><h2>آراء العملاء</h2>
 <div id="reviews-list"><p class="rv-empty">لسه مفيش آراء منشورة. هننشر هنا آراء عملائنا الحقيقيين أول ما توصلنا.</p></div>
 <p class="rv-note">اشتريت منا؟ ابعتلنا رأيك على <a href="https://ig.me/m/edge_footballl" target="_blank" rel="noopener">إنستجرام</a>.</p></section>
 
@@ -169,11 +192,15 @@ document.querySelectorAll('.order').forEach(function(btn){
   w.innerHTML='<a class="ob-wa" target="_blank" rel="noopener">واتساب</a><a class="ob-ig" target="_blank" rel="noopener">إنستجرام</a><a class="ob-fb" target="_blank" rel="noopener">فيسبوك</a><a class="ob-tg" target="_blank" rel="noopener" href="'+CONTACT.telegram+'">اطلب على تليجرام</a>';
   w.querySelector('.ob-ig').href=CONTACT.instagram;w.querySelector('.ob-fb').href=CONTACT.facebook;
   const buy=btn.closest('.buy');btn.remove();buy.parentNode.insertBefore(w,buy.nextSibling);
-  if(document.getElementById('faq')){const fl=document.createElement('a');fl.className='cardlink';fl.href='#faq';fl.textContent='المقاسات والشحن والدفع';card.querySelector('.meta').appendChild(fl);}
+  if(document.getElementById('faq')){const fl=document.createElement('a');fl.className='cardlink';fl.href='#sizes';fl.textContent='المقاسات والشحن والدفع';card.querySelector('.meta').appendChild(fl);}
+  const mt=card.querySelector('.meta');if(mt&&!mt.querySelector('.fit')){const ft=document.createElement('div');ft.className='fit';ft.textContent='أوفر سايز، قصة واسعة. شوف جدول المقاسات تحت.';mt.appendChild(ft);}
   updWA(card);
+  w.querySelector('.ob-tg').addEventListener('click',function(){const sz=(card.querySelector('.sizes .on')||{}).textContent||'L';this.href=CONTACT.telegram+'?text='+encodeURIComponent('عايز '+w.dataset.n+' '+w.dataset.ka+' لون '+w.dataset.c+' مقاس '+sz);});
   w.querySelector('.ob-wa').addEventListener('click',function(){updWA(card)});
   ['.ob-ig','.ob-fb','.ob-tg'].forEach(function(q){w.querySelector(q).addEventListener('click',function(){const m=orderMsg(w);(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(function(){toast('اتنسخ نص الطلب، الصقه في الرسايل')},function(){toast(m)});});});
 });
+document.querySelectorAll('.ph').forEach(function(p){if(!p.querySelector('.mock')){var s=document.createElement('span');s.className='mock';s.textContent='تصميم توضيحي';p.appendChild(s);}});
+var __hero=document.querySelector('.hero .shot');if(__hero&&!__hero.querySelector('.mock')){var hs=document.createElement('span');hs.className='mock';hs.textContent='تصميم توضيحي';__hero.appendChild(hs);}
 document.querySelectorAll('.bar button').forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll('.bar button').forEach(function(x){x.classList.toggle('on',x===b)});
@@ -229,6 +256,7 @@ document.querySelectorAll('.bun').forEach(function(box){
     oEl.className='bo'+(done?'':' off');
     oEl.dataset.msg=done?msg(ps,sum):'';
     const wa=oEl.querySelector('.ob-wa');if(wa)wa.href=done?CONTACT.whatsapp+'?text='+encodeURIComponent(oEl.dataset.msg):'#';
+    const tg=oEl.querySelector('.ob-tg');if(tg)tg.href=done?CONTACT.telegram+'?text='+encodeURIComponent(oEl.dataset.msg):CONTACT.telegram;
   }
   function msg(ps,sum){return 'أهلا EDGE، عايز أطلب '+cfg.ar+' ('+cfg.en+'): '+ps.map(function(p,i){return (i+1)+') '+KA[p.k]+' - '+p.n+' - '+p.c+' - مقاس '+p.s+' - '+p.p+' جنيه'}).join(' ، ')+'. الإجمالي بعد خصم 10%: '+Math.round(sum*0.9)+' جنيه. ابعتولي السعر مع الشحن وطريقة الدفع.'}
   oEl.innerHTML='<a class="ob-wa" target="_blank" rel="noopener">واتساب</a><a class="ob-ig" target="_blank" rel="noopener" href="'+CONTACT.instagram+'">إنستجرام</a><a class="ob-fb" target="_blank" rel="noopener" href="'+CONTACT.facebook+'">فيسبوك</a><a class="ob-tg" target="_blank" rel="noopener" href="'+CONTACT.telegram+'">اطلب على تليجرام</a>';
