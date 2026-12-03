@@ -1,0 +1,80 @@
+name: articles-build
+
+# Route 2 article generator (idea: long original articles without hand-editing
+# HTML). Every articles-src/<slug>.json becomes articles/<slug>.html, a card in
+# the home-page article list, an og:image card, a feed.xml item and a sitemap
+# entry. Website-only: no secrets, no external accounts, no extra tracking.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'articles-src/**'
+      - 'scripts/build_articles.py'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: articles-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build article pages from articles-src
+        run: python3 scripts/build_articles.py
+
+      - name: Commit pages and home cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ok=""
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 scripts/build_articles.py || exit 1
+            git add -A articles index.html
+            if git diff --cached --quiet; then echo "pages already up to date"; ok=done; break; fi
+            git commit -m "articles: build pages from articles-src"
+            if git push; then ok=done; break; fi
+          done
+          if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
+
+      - name: Install Pillow (fails loudly without libraqm for Arabic shaping)
+        run: |
+          pip install pillow
+          python3 -c "from PIL import features; assert features.check('raqm'), 'libraqm missing'"
+
+      - name: Fetch Arabic font
+        run: |
+          mkdir -p scripts/assets
+          curl -sL -o scripts/assets/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf"
+          test -s scripts/assets/Cairo.ttf
+
+      - name: Build og cards, feed and sitemap
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ok=""
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 scripts/build_og_images.py
+            python3 scripts/build_feed.py
+            python3 scripts/build_sitemap.py
+            git add 'articles/og-*.jpg' feed.xml sitemap.xml
+            if git diff --cached --quiet; then echo "og/feed/sitemap already up to date"; ok=done; break; fi
+            git commit -m "articles: og card, feed and sitemap for new pages"
+            if git push; then ok=done; break; fi
+          done
+          if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
