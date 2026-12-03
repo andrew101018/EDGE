@@ -1,0 +1,389 @@
+#!/usr/bin/env python3
+"""Build EDGE article pages from articles-src/*.json.
+
+Each JSON file in articles-src/ becomes articles/<slug>.html using the same
+template as the hand-written articles (RTL Arabic, same head, nav, social row,
+card blocks, sources footer), and the home-page article list between the
+EDGE:ARTICLES markers is rebuilt from the same files, newest first.
+
+Plain text only: every string is HTML-escaped. No markdown, no raw HTML.
+
+Run from the repo root:
+    python3 scripts/build_articles.py
+
+Deleting an articles-src/<slug>.json removes its generated page on the next
+run. Hand-written pages (no generated marker) are never touched.
+"""
+import glob
+import html
+import json
+import os
+import re
+import sys
+from datetime import date
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC_DIR = os.path.join(ROOT, "articles-src")
+OUT_DIR = os.path.join(ROOT, "articles")
+INDEX = os.path.join(ROOT, "index.html")
+
+SITE = "https://andrew101018.github.io/EDGE"
+BRAND = "Edge Football"
+LOGO = "https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg"
+
+NAV = ('<nav><a href="{s}/">Edge Football \u26bd الصفحة الرئيسية</a> · '
+       '<a href="{s}/#articles">كل المقالات</a> · '
+       '<a href="{s}/store/">🛒 Edge Store</a> · '
+       '<a href="{s}/links.html">🔗 كل قنواتنا</a></nav>')
+
+SOCIAL_LINKS = [
+    ("https://t.me/edgefootballplatform", "📲 تيليجرام"),
+    ("https://youtube.com/@andygamall", "📺 يوتيوب"),
+    ("https://www.facebook.com/share/1Gohnia7GU/", "📘 فيسبوك"),
+    ("https://www.tiktok.com/@andr8w_10?_r=1&_t=ZS-99DBAk3ILae", "🎵 تيك توك"),
+    ("https://www.instagram.com/edge_footballl?igsi=cHU5dGY0ZTZvdmN4", "📸 إنستجرام"),
+    ("https://www.threads.com/@edge_footballl", "🧵 ثريدز"),
+]
+
+MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+          "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+
+SLUG_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
+MARKER_RE = re.compile(r"<!-- edge:generated from articles-src/([a-z0-9-]+)\.json -->")
+START = "<!-- EDGE:ARTICLES:START -->"
+END = "<!-- EDGE:ARTICLES:END -->"
+
+PROBLEMS = []
+WARNINGS = []
+
+
+def esc(value):
+    return html.escape(str(value), quote=True)
+
+
+def ar_date(iso):
+    d = date.fromisoformat(iso)
+    return "%d %s %d" % (d.day, MONTHS[d.month - 1], d.year)
+
+
+def clean(value, field, limit=None):
+    text = " ".join(str(value).split())
+    if "<" in text or ">" in text:
+        WARNINGS.append("%s: contains < or > — escaped as text, plain text only is better" % field)
+    if limit and len(text) > limit:
+        WARNINGS.append("%s: %d chars (soft limit %d)" % (field, len(text), limit))
+    return text
+
+
+def validate(slug, data):
+    problems = []
+
+    def need(key):
+        if data.get(key) in (None, "", [], {}):
+            problems.append("%s: missing required field '%s'" % (slug, key))
+            return None
+        return data[key]
+
+    if data.get("slug") and data["slug"] != slug:
+        problems.append("%s: 'slug' field '%s' does not match the file name" % (slug, data["slug"]))
+
+    title, description = need("title"), need("description")
+    published, lead, blocks, sources = need("date"), need("lead"), need("blocks"), need("sources")
+    if problems:
+        return None
+
+    if not 15 <= len(title) <= 110:
+        WARNINGS.append("%s: title is %d chars (aim 30-90)" % (slug, len(title)))
+    if not 60 <= len(description) <= 200:
+        WARNINGS.append("%s: description is %d chars (aim 80-200; it is the meta description)" % (slug, len(description)))
+    try:
+        date.fromisoformat(str(published))
+    except ValueError:
+        problems.append("%s: date must be YYYY-MM-DD, got %r" % (slug, published))
+    if data.get("updated"):
+        try:
+            date.fromisoformat(str(data["updated"]))
+        except ValueError:
+            problems.append("%s: updated must be YYYY-MM-DD, got %r" % (slug, data["updated"]))
+    if not isinstance(lead, str) or len(lead) < 40:
+        problems.append("%s: lead must be a real intro paragraph (40+ chars)" % slug)
+
+    if not isinstance(blocks, list) or not blocks:
+        problems.append("%s: blocks must be a non-empty list" % slug)
+        blocks = []
+    for i, block in enumerate(blocks, 1):
+        if not isinstance(block, dict):
+            problems.append("%s: block %d must be an object" % (slug, i))
+            continue
+        if not [k for k in ("h", "p", "list", "quote", "table") if k in block]:
+            problems.append("%s: block %d has none of h/p/list/quote/table" % (slug, i))
+        if "h" in block and not [k for k in ("p", "list", "table") if k in block]:
+            problems.append("%s: block %d has a heading but no p, list or table under it" % (slug, i))
+        if "table" in block:
+            table = block["table"]
+            if not isinstance(table, dict) or not table.get("head") or not table.get("rows"):
+                problems.append("%s: block %d table needs 'head' and 'rows'" % (slug, i))
+
+    if not isinstance(sources, list) or len(sources) < 2:
+        problems.append("%s: needs at least 2 sources (site rule: every claim verifiable)" % slug)
+        sources = []
+    for i, src in enumerate(sources, 1):
+        if not isinstance(src, dict) or not src.get("name") or not src.get("url"):
+            problems.append("%s: source %d needs 'name' and 'url'" % (slug, i))
+        elif not re.match(r"^https?://", str(src["url"])):
+            problems.append("%s: source %d url must start with http:// or https://" % (slug, i))
+
+    for key in ("video", "image"):
+        if data.get(key) and not re.match(r"^https?://", str(data[key])):
+            problems.append("%s: %s must be a full http(s) URL" % (slug, key))
+
+    chars = len(lead) + sum(len(str(b.get("p", ""))) + len(str(b.get("h", "")))
+                            + len(" ".join(map(str, b.get("list") or [])))
+                            for b in blocks if isinstance(b, dict))
+    if chars < 1200:
+        WARNINGS.append("%s: body is %d chars — the long pieces run 2,500+" % (slug, chars))
+    if len(blocks) > 24:
+        WARNINGS.append("%s: %d blocks is a lot (12-18 reads best)" % (slug, len(blocks)))
+
+    if problems:
+        PROBLEMS.extend(problems)
+        return None
+    return data
+
+
+CARD_OPEN = ('<div style="background:#111317;border:1px solid #2b2f36;border-radius:12px;'
+             'padding:16px;margin-bottom:12px;">')
+H3 = '<h3 style="color:#ff8a1f;margin-bottom:6px;font-size:1.05em;">'
+P = '<p style="line-height:1.9;">'
+
+
+def render_blocks(blocks):
+    out = []
+    for block in blocks:
+        head = H3 + esc(clean(block["h"], "heading")) + "</h3>" if block.get("h") else ""
+        if block.get("p"):
+            body = P + esc(clean(block["p"], "paragraph")) + "</p>"
+        elif block.get("list"):
+            items = "".join("<li>%s</li>" % esc(clean(x, "list item")) for x in block["list"])
+            body = '<ul style="margin:0;padding-inline-start:22px;line-height:1.9;">%s</ul>' % items
+        elif block.get("table"):
+            table = block["table"]
+            thead = "".join('<th style="text-align:right;padding:6px 8px;border-bottom:1px solid #2b2f36;">%s</th>'
+                            % esc(clean(c, "table head")) for c in table["head"])
+            rows = ""
+            for row in table["rows"]:
+                cells = "".join('<td style="padding:6px 8px;border-bottom:1px solid #1b1e23;">%s</td>'
+                                % esc(clean(c, "table cell")) for c in row)
+                rows += "<tr>%s</tr>" % cells
+            body = ('<table style="width:100%;border-collapse:collapse;font-size:.95em;margin-top:6px;">'
+                    "<thead><tr>" + thead + "</tr></thead><tbody>" + rows + "</tbody></table>")
+        else:
+            body = ""
+        if head or body:
+            out.append(CARD_OPEN + head + body + "</div>")
+        if block.get("quote"):
+            out.append('<blockquote style="border-inline-start:3px solid #ff8a1f;margin:0 0 12px;'
+                       'padding:6px 14px;opacity:.9;line-height:1.9;">%s</blockquote>'
+                       % esc(clean(block["quote"], "quote")))
+    return "\n".join(out)
+
+
+def render_page(slug, data):
+    title = clean(data["title"], "title")
+    description = clean(data["description"], "description")
+    lead = clean(data["lead"], "lead")
+    published = str(data["date"])
+    updated = str(data.get("updated") or "")
+    url = "%s/articles/%s.html" % (SITE, slug)
+    image = str(data.get("image") or "%s/articles/og-%s.jpg" % (SITE, slug))
+    modified = updated if updated and updated != published else ""
+
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": title,
+        "description": description,
+        "inLanguage": "ar",
+        "datePublished": published,
+        "author": {"@type": "Organization", "name": BRAND},
+        "publisher": {"@type": "Organization", "name": BRAND,
+                      "logo": {"@type": "ImageObject", "url": LOGO}},
+        "mainEntityOfPage": {"@type": "WebPage", "@id": url},
+        "image": image,
+    }
+    if modified:
+        ld["dateModified"] = modified
+
+    video = ""
+    if data.get("video"):
+        video = ('    <p style="font-size:.85em;margin-top:10px;"><a href="%s" style="color:#ff8a1f;">'
+                 "🎬 شاهد الفيديو المرتبط ↗</a></p>\n" % esc(data["video"]))
+
+    updated_line = ""
+    if modified:
+        updated_line = ('    <p style="opacity:.7;font-size:.8em;margin:-10px 0 14px;">آخر تحديث: %s</p>\n'
+                        % esc(ar_date(modified)))
+
+    sources = " · ".join(
+        '<a href="%s" style="color:#ff8a1f;" rel="noopener">%s</a>'
+        % (esc(s["url"]), esc(clean(s["name"], "source name"))) for s in data["sources"])
+
+    socials = "".join(
+        '<a href="%s" target="_blank" rel="noopener" style="background:#111317;border:1px solid #2b2f36;'
+        'border-radius:20px;padding:7px 14px;color:#f4f1ea;font-size:.82em;font-weight:bold;'
+        'text-decoration:none;">%s</a>' % (u, t) for u, t in SOCIAL_LINKS)
+
+    head = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>%(title)s | %(brand)s</title>
+<meta name="description" content="%(desc)s">
+<link rel="canonical" href="%(url)s">
+<meta property="og:site_name" content="%(brand)s">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:type" content="article">
+<meta property="og:title" content="%(title)s">
+<meta property="og:description" content="%(desc)s">
+<meta property="og:url" content="%(url)s">
+<meta property="og:image" content="%(image)s">
+<meta name="theme-color" content="#ff8a1f">
+<style>
+body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.8}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+a{color:#ff8a1f}
+nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
+nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}
+</style>
+<script type="application/ld+json">
+%(ld)s
+</script>
+</head>
+<body>
+%(nav)s
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
+<main>
+<article>
+<!-- edge:generated from articles-src/%(slug)s.json -->
+    <h1 style="font-size:1.35em;margin-bottom:6px;">%(title)s</h1>
+    <p style="opacity:.7;font-size:.85em;margin-bottom:14px;">%(date)s · إيدج</p>
+%(updated)s    <p style="margin-bottom:14px;line-height:1.9;">%(lead)s</p>
+%(blocks)s
+%(video)s<p style="opacity:.7;font-size:.8em;margin-top:10px;">المصادر: %(sources)s.</p>
+    </article>
+</main>
+<script src="../share-bar.js" defer></script>
+<script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
+</body>
+</html>
+"""
+    return head % {
+        "title": esc(title), "brand": BRAND, "desc": esc(description), "url": url,
+        "image": esc(image), "ld": json.dumps(ld, ensure_ascii=False, indent=2),
+        "nav": NAV.format(s=SITE), "socials": socials, "slug": slug,
+        "date": esc(ar_date(published)), "updated": updated_line, "lead": esc(lead),
+        "blocks": render_blocks(data["blocks"]), "video": video, "sources": sources,
+    }
+
+
+def render_home_card(slug, data):
+    return ('    <article data-edge-article="%s">\n'
+            '    <h3 style="font-size:1.35em;margin-bottom:6px;">%s</h3>\n'
+            '    <p style="margin:-2px 0 10px;font-size:.8em;"><a href="articles/%s.html" '
+            'style="color:#ff8a1f;">رابط المقال الدائم ↗</a></p>\n'
+            '    <p style="opacity:.7;font-size:.85em;margin-bottom:14px;">%s · إيدج</p>\n'
+            '    <p style="margin-bottom:14px;line-height:1.9;">%s</p>\n'
+            '    <p style="font-size:.85em;margin-top:10px;"><a href="articles/%s.html" '
+            'style="color:#ff8a1f;">اقرأ المقال كامل ↗</a></p>\n'
+            '    </article>'
+            % (slug, esc(clean(data["title"], "title")), slug,
+               esc(ar_date(str(data["date"]))), esc(clean(data["lead"], "lead")), slug))
+
+
+def update_index(built):
+    if not os.path.exists(INDEX):
+        WARNINGS.append("index.html not found — home list skipped")
+        return
+    with open(INDEX, encoding="utf-8") as f:
+        page = f.read()
+    if START not in page or END not in page:
+        WARNINGS.append("index.html has no EDGE:ARTICLES markers — home list skipped")
+        return
+    ordered = sorted(built, key=lambda item: (str(item[1]["date"]), item[0]), reverse=True)
+    cards = "\n".join(render_home_card(slug, data) for slug, data in ordered)
+    head, rest = page.split(START, 1)
+    _, tail = rest.split(END, 1)
+    new_page = head + START + "\n" + cards + "\n    " + END + tail
+    if new_page != page:
+        with open(INDEX, "w", encoding="utf-8") as f:
+            f.write(new_page)
+        print("index.html: %d article cards" % len(ordered))
+
+
+def main():
+    os.makedirs(OUT_DIR, exist_ok=True)
+    built = []
+    for path in sorted(glob.glob(os.path.join(SRC_DIR, "*.json"))):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        name = os.path.basename(path)
+        if not SLUG_RE.match(slug):
+            PROBLEMS.append("%s: slug must be lowercase a-z, 0-9 and dashes" % name)
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+        except json.JSONDecodeError as exc:
+            PROBLEMS.append("%s: invalid JSON (%s)" % (name, exc))
+            continue
+        if not isinstance(data, dict):
+            PROBLEMS.append("%s: top level must be an object" % name)
+            continue
+        valid = validate(slug, data)
+        if valid:
+            built.append((slug, valid))
+
+    if PROBLEMS:
+        print("ERRORS:")
+        for problem in PROBLEMS:
+            print("  -", problem)
+        print("\nNothing written. Fix the files above and run again.")
+        return 1
+
+    for slug, data in built:
+        out = os.path.join(OUT_DIR, slug + ".html")
+        text = render_page(slug, data)
+        old = ""
+        if os.path.exists(out):
+            with open(out, encoding="utf-8") as f:
+                old = f.read()
+        if old != text:
+            with open(out, "w", encoding="utf-8") as f:
+                f.write(text)
+            print("wrote articles/%s.html" % slug)
+        else:
+            print("unchanged articles/%s.html" % slug)
+
+    keep = set(slug for slug, _ in built)
+    for path in glob.glob(os.path.join(OUT_DIR, "*.html")):
+        with open(path, encoding="utf-8") as f:
+            match = MARKER_RE.search(f.read())
+        if not match or match.group(1) in keep:
+            continue
+        slug = match.group(1)
+        os.remove(path)
+        og = os.path.join(OUT_DIR, "og-%s.jpg" % slug)
+        if os.path.exists(og):
+            os.remove(og)
+        print("removed articles/%s.html (no articles-src/%s.json)" % (slug, slug))
+
+    update_index(built)
+
+    for warning in WARNINGS:
+        print("WARN:", warning)
+    print("%d article(s) built from articles-src/" % len(built))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
