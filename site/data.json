@@ -3,6 +3,22 @@
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
   {
+   "id": "ft-egy-2026-12-02-ceramica-ghazl",
+   "section": "news",
+   "t": "سيراميكا كليوباترا يفوز على غزل المحلة 3-0 | كأس عاصمة مصر",
+   "full": "فاز سيراميكا كليوباترا على غزل المحلة 3-0 في كأس عاصمة مصر.",
+   "img": "",
+   "source": "اليوم السابع",
+   "url": "https://www.youm7.com/story/2026/12/2/%D8%B3%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%D9%83%D8%A7-%D9%8A%D9%81%D9%88%D8%B2-%D8%B9%D9%84%D9%89-%D8%BA%D8%B2%D9%84-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A9-%D8%A8%D8%AB%D9%84%D8%A7%D8%AB%D9%8A%D8%A9-%D9%86%D8%B8%D9%8A%D9%81%D8%A9-%D9%81%D9%8A-%D9%83%D8%A3%D8%B3-%D8%B9%D8%A7%D8%B5%D9%85%D8%A9/7641065",
+   "sources": [
+    "https://www.youm7.com/story/2026/12/2/%D8%B3%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%D9%83%D8%A7-%D9%8A%D9%81%D9%88%D8%B2-%D8%B9%D9%84%D9%89-%D8%BA%D8%B2%D9%84-%D8%A7%D9%84%D9%85%D8%AD%D9%84%D8%A9-%D8%A8%D8%AB%D9%84%D8%A7%D8%AB%D9%8A%D8%A9-%D9%86%D8%B8%D9%8A%D9%81%D8%A9-%D9%81%D9%8A-%D9%83%D8%A3%D8%B3-%D8%B9%D8%A7%D8%B5%D9%85%D8%A9/7641065",
+    "https://www.almasryalyoum.com/news/details/4426989",
+    "https://www.elbalad.news/7203130"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
+  {
    "id": "ft-eng-2026-12-02-chelsea-crystalpalace",
    "section": "news",
    "t": "تشيلسي يفوز على كريستال بالاس 2-1 | الدوري الإنجليزي، الجولة 13",
@@ -6931,6 +6947,7 @@
  "news_ids": [
   "batch-ucl-2026-11-24-9m",
   "batch-uel-2026-11-26-18m",
+  "ft-egy-2026-12-02-ceramica-ghazl",
   "ft-eng-2026-12-01-coventry-ipswich",
   "ft-eng-2026-12-02-chelsea-crystalpalace",
   "ft-eng-2026-12-02-liverpool-sunderland",
