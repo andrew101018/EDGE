@@ -32,7 +32,7 @@ BRAND = "Edge Football"
 LOGO = "https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg"
 
 NAV = ('<nav><a href="{s}/">Edge Football \u26bd الصفحة الرئيسية</a> · '
-       '<a href="{s}/#articles">كل المقالات</a> · '
+       '<a href="{s}/articles/">كل المقالات</a> · '
        '<a href="{s}/store/">🛒 Edge Store</a> · '
        '<a href="{s}/links.html">🔗 كل قنواتنا</a></nav>')
 
@@ -321,6 +321,127 @@ def update_index(built):
         print("index.html: %d article cards" % len(ordered))
 
 
+INDEX_PAGE = os.path.join(OUT_DIR, "index.html")
+DATE_RE = re.compile(r">(\d{1,2})\s+([^\s<>]+)\s+(\d{4})\s*·\s*إيدج")
+H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
+LEAD_RE = re.compile(r'<p style="margin-bottom:14px;line-height:1\.9;">(.*?)</p>', re.S)
+
+
+def article_meta(path):
+    """Read title, date and lead straight from a built article page."""
+    with open(path, encoding="utf-8") as f:
+        page = f.read()
+    h1 = H1_RE.search(page)
+    date_m = DATE_RE.search(page)
+    lead = LEAD_RE.search(page)
+    if not h1 or not date_m:
+        return None
+    day, month, year = int(date_m.group(1)), date_m.group(2), int(date_m.group(3))
+    if month not in MONTHS:
+        return None
+    iso = "%04d-%02d-%02d" % (year, MONTHS.index(month) + 1, day)
+    return {
+        "title": html.unescape(h1.group(1)).strip(),
+        "date": iso,
+        "lead": html.unescape(lead.group(1)).strip() if lead else "",
+    }
+
+
+def build_index_page():
+    """articles/index.html — every article page in one list, newest first."""
+    entries = []
+    for path in glob.glob(os.path.join(OUT_DIR, "*.html")):
+        slug = os.path.splitext(os.path.basename(path))[0]
+        if slug == "index":
+            continue
+        meta = article_meta(path)
+        if not meta:
+            WARNINGS.append("articles/%s.html: could not read title/date for the archive" % slug)
+            continue
+        meta["slug"] = slug
+        entries.append(meta)
+    entries.sort(key=lambda e: (e["date"], e["slug"]), reverse=True)
+
+    cards = []
+    for entry in entries:
+        og = "og-%s.jpg" % entry["slug"]
+        thumb = ""
+        if os.path.exists(os.path.join(OUT_DIR, og)):
+            thumb = ('<img src="%s" alt="%s" loading="lazy" style="width:100%%;max-width:220px;'
+                     'border-radius:10px;border:1px solid #2b2f36;display:block;margin-bottom:10px;">'
+                     % (og, esc(entry["title"])))
+        lead = entry["lead"][:170] + ("…" if len(entry["lead"]) > 170 else "")
+        cards.append(
+            '<article style="background:#111317;border:1px solid #2b2f36;border-radius:12px;'
+            'padding:16px;margin-bottom:14px;">' + thumb
+            + '<h2 style="font-size:1.1em;margin:0 0 6px;"><a href="%s.html" '
+            'style="color:#f4f1ea;text-decoration:none;">%s</a></h2>'
+            % (entry["slug"], esc(entry["title"]))
+            + '<p style="opacity:.7;font-size:.8em;margin:0 0 8px;">%s · إيدج</p>'
+            % esc(ar_date(entry["date"]))
+            + '<p style="margin:0 0 10px;line-height:1.9;font-size:.92em;">%s</p>' % esc(lead)
+            + '<p style="font-size:.85em;margin:0;"><a href="%s.html" style="color:#ff8a1f;">'
+            'اقرأ المقال كامل ↗</a></p></article>' % entry["slug"])
+
+    socials = "".join(
+        '<a href="%s" target="_blank" rel="noopener" style="background:#111317;border:1px solid #2b2f36;'
+        'border-radius:20px;padding:7px 14px;color:#f4f1ea;font-size:.82em;font-weight:bold;'
+        'text-decoration:none;">%s</a>' % (u, t) for u, t in SOCIAL_LINKS)
+
+    title = "كل مقالات إيدج"
+    description = "كل مقالات Edge Football في صفحة واحدة: تحليلات ونتائج وأدلة، مرتبة من الأحدث."
+    url = "%s/articles/" % SITE
+    page = """<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>%(title)s | Edge Football</title>
+<meta name="description" content="%(desc)s">
+<link rel="canonical" href="%(url)s">
+<meta property="og:site_name" content="Edge Football">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="%(title)s">
+<meta property="og:description" content="%(desc)s">
+<meta property="og:url" content="%(url)s">
+<meta property="og:image" content="%(logo)s">
+<meta name="theme-color" content="#ff8a1f">
+<style>
+body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.8}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+a{color:#ff8a1f}
+nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
+nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}
+h1{font-size:1.5em;margin:0 0 4px;}
+</style>
+</head>
+<body>
+<nav><a href="%(site)s/">Edge Football ⚽ الصفحة الرئيسية</a> · <a href="%(site)s/store/">🛒 Edge Store</a> · <a href="%(site)s/links.html">🔗 كل قنواتنا</a></nav>
+<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
+<main>
+<h1>كل مقالات إيدج</h1>
+<p style="opacity:.7;font-size:.85em;margin:0 0 18px;">%(count)s مقال، مرتبين من الأحدث.</p>
+%(cards)s
+</main>
+<script src="../share-bar.js" defer></script>
+<script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
+</body>
+</html>
+""" % {"title": title, "desc": description, "url": url, "logo": LOGO, "site": SITE,
+       "socials": socials, "count": len(entries), "cards": "\n".join(cards)}
+    old = ""
+    if os.path.exists(INDEX_PAGE):
+        with open(INDEX_PAGE, encoding="utf-8") as f:
+            old = f.read()
+    if old != page:
+        with open(INDEX_PAGE, "w", encoding="utf-8") as f:
+            f.write(page)
+        print("wrote articles/index.html (%d articles)" % len(entries))
+    else:
+        print("unchanged articles/index.html")
+
+
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     built = []
@@ -378,6 +499,7 @@ def main():
         print("removed articles/%s.html (no articles-src/%s.json)" % (slug, slug))
 
     update_index(built)
+    build_index_page()
 
     for warning in WARNINGS:
         print("WARN:", warning)
