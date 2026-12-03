@@ -70,6 +70,13 @@ def main():
             continue
         entries.append(url(f"{SITE}/{path}", "0.5", lastmod(path)))
 
+    if os.path.exists("store/index.html"):
+        entries.append(url(SITE + "/store/", "0.9", lastmod("store/index.html")))
+    for path in sorted(glob.glob("store/*.html")):
+        if path.endswith("index.html"):
+            continue
+        entries.append(url(f"{SITE}/{path}", "0.6", lastmod(path)))
+
     if os.path.exists("players/index.html"):
         entries.append(url(SITE + "/players/", "0.8", lastmod("players/index.html")))
     for path in sorted(glob.glob("players/*.html")):
