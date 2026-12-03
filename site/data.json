@@ -3,6 +3,38 @@
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
   {
+   "id": "ft-egy-2026-12-02-zed-wadidegla",
+   "section": "news",
+   "t": "زد يتعادل مع وادي دجلة 1-1 | كأس عاصمة مصر",
+   "full": "تعادل زد مع وادي دجلة 1-1 في كأس عاصمة مصر.",
+   "img": "",
+   "source": "المصري اليوم",
+   "url": "https://www.almasryalyoum.com/news/details/4427207",
+   "sources": [
+    "https://www.almasryalyoum.com/news/details/4427207",
+    "https://www.elbalad.news/7203370",
+    "https://elhasel.com/en/sports/5973"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
+  {
+   "id": "ft-egy-2026-12-02-enppi-gouna",
+   "section": "news",
+   "t": "الشرقية إنبي يفوز على الجونة 2-0 | كأس عاصمة مصر",
+   "full": "فاز الشرقية إنبي على الجونة 2-0 في كأس عاصمة مصر.",
+   "img": "",
+   "source": "المصري اليوم",
+   "url": "https://www.almasryalyoum.com/news/details/4427014",
+   "sources": [
+    "https://www.almasryalyoum.com/news/details/4427014",
+    "https://www.elbalad.news/7203145",
+    "https://www.cairo24.com/2539982"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
+  {
    "id": "ft-egy-2026-12-02-ceramica-ghazl",
    "section": "news",
    "t": "سيراميكا كليوباترا يفوز على غزل المحلة 3-0 | كأس عاصمة مصر",
@@ -6948,6 +6980,8 @@
   "batch-ucl-2026-11-24-9m",
   "batch-uel-2026-11-26-18m",
   "ft-egy-2026-12-02-ceramica-ghazl",
+  "ft-egy-2026-12-02-enppi-gouna",
+  "ft-egy-2026-12-02-zed-wadidegla",
   "ft-eng-2026-12-01-coventry-ipswich",
   "ft-eng-2026-12-02-chelsea-crystalpalace",
   "ft-eng-2026-12-02-liverpool-sunderland",
