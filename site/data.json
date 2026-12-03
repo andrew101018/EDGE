@@ -3,6 +3,22 @@
  "world_updated_at": "2026-11-23 06:53 PM",
  "news": [
   {
+   "id": "ft-eng-2026-12-02-mancity-leeds",
+   "section": "news",
+   "t": "مانشستر سيتي يفوز على ليدز يونايتد 2-0 | الدوري الإنجليزي، الجولة 13",
+   "full": "فاز مانشستر سيتي على ليدز يونايتد 2-0 في الجولة 13 من الدوري الإنجليزي.",
+   "img": "",
+   "source": "BBC Sport",
+   "url": "https://www.bbc.com/sport/football/articles/c5n4el4kj237o",
+   "sources": [
+    "https://www.bbc.com/sport/football/articles/c5n4el4kj237o",
+    "https://www.theguardian.com/football/2026/dec/02/manchester-city-leeds-premier-league-match-report",
+    "https://www.skysports.com/football/news/13618369/man-city-2-0-leeds-enzo-fernandez-and-erling-haaland-score-to-end-winless-run-as-elliot-anderson-limps-off-injured"
+   ],
+   "published_at": "2026-12-02",
+   "checked_at": "2026-12-03T08:18:00+02:00"
+  },
+  {
    "id": "ft-eng-2026-12-02-liverpool-sunderland",
    "section": "news",
    "t": "ليفربول يفوز على سندرلاند 2-1 | الدوري الإنجليزي، الجولة 13",
@@ -6901,6 +6917,7 @@
   "batch-uel-2026-11-26-18m",
   "ft-eng-2026-12-01-coventry-ipswich",
   "ft-eng-2026-12-02-liverpool-sunderland",
+  "ft-eng-2026-12-02-mancity-leeds",
   "ft-esp-2026-11-30-espanyol-getafe",
   "ft-ita-2026-11-30-cagliari-milan",
   "ft-ita-2026-11-30-lecce-atalanta",
