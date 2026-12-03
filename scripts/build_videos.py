@@ -91,6 +91,11 @@ def hub_page(t, items, reviewed):
 <meta property="og:title" content="فيديوهات {esc(TOPICS[t])} | EDGE">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}videos/topic-{t}.html">
+<meta property="og:image" content="https://i.ytimg.com/vi/{items[0]['id']}/hqdefault.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="فيديوهات {esc(TOPICS[t])} | EDGE">
+<meta name="twitter:description" content="{esc(desc)}">
+<meta name="twitter:image" content="https://i.ytimg.com/vi/{items[0]['id']}/hqdefault.jpg">
 <style>{STYLE}{CHIP_CSS}{HUB_CSS}</style>
 </head>
 <body>
@@ -242,6 +247,17 @@ def index_page(videos, shorts, reviewed):
         body += [card(v, short=True) for v in shorts]
     return HEAD + """<title>فيديوهات EDGE | Edge Football</title>
 <meta name="description" content="كل فيديوهات قناة EDGE - ايدج على يوتيوب في مكان واحد">
+<link rel="canonical" href="https://andrew101018.github.io/EDGE/videos/">
+<meta property="og:site_name" content="Edge Football">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:type" content="website">
+<meta property="og:title" content="فيديوهات EDGE | Edge Football">
+<meta property="og:description" content="كل فيديوهات قناة EDGE - ايدج على يوتيوب في مكان واحد">
+<meta property="og:url" content="https://andrew101018.github.io/EDGE/videos/">
+<meta property="og:image" content="https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="فيديوهات EDGE | Edge Football">
+<meta name="twitter:image" content="https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg">
 <style>""" + STYLE + CHIP_CSS + """</style>
 </head>
 <body>
