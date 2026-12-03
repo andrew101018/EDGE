@@ -12,6 +12,7 @@ on:
       - 'players/**'
       - 'index.html'
       - '*.html'
+      - 'store/**'
       - 'scripts/build_sitemap.py'
   workflow_dispatch:
 
