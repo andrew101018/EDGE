@@ -79,7 +79,7 @@ TOPIC_BLURB = {
 
 def hub_page(t, items, reviewed):
     cards = ''.join(f'''<a class="vd-card" href="{v['id']}.html">
-<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="{esc(v['title'])}" width="480" height="360" loading="lazy" onerror="this.style.display='none'">
 <div><div class="vd-title">{esc(v['title'])}</div><div class="vd-meta">{v.get('published') or ('شورت' if v.get('_short') else 'فيديو')}</div></div>
 </a>''' for v in items)
     desc = f"{TOPIC_BLURB[t]} {len(items)} فيديو في القسم."
@@ -111,6 +111,10 @@ CHIP_CSS = """
 .vd-chip { background:#111317; border:1px solid #2b2f36; border-radius:20px; padding:7px 15px; color:#a8a29a; font-size:.82em; font-weight:bold; cursor:pointer; font-family:inherit; }
 .vd-chip.on { background:#ff8a1f; color:#0b0d10; border-color:#ff8a1f; }
 .vd-chip .n { opacity:.65; font-weight:normal; }
+.vd-search { margin:0 0 16px; }
+.vd-search input { width:100%; box-sizing:border-box; background:#111317; border:1px solid #2b2f36; border-radius:12px; padding:12px 16px; color:#f4f1ea; font-family:inherit; font-size:.95em; }
+.vd-search input:focus { outline:none; border-color:#ff8a1f; box-shadow:0 0 0 3px rgba(255,138,31,.15); }
+.vd-empty { color:#a8a29a; text-align:center; padding:26px 10px; display:none; }
 """
 
 HEAD = """<!DOCTYPE html>
@@ -221,7 +225,7 @@ def index_page(videos, shorts, reviewed):
         meta = 'شورت' if short else (f"{v['published']} · {dur_ar(v['duration'])}" if v.get('published') and v.get('duration') else 'فيديو')
         topics = ' '.join(v.get('topics', []))
         return f"""<a class="vd-card" data-topics="{topics}" href="{v['id']}.html">
-<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="" loading="lazy" onerror="this.style.display='none'">
+<img src="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg" alt="{esc(v['title'])}" width="480" height="360" loading="lazy" onerror="this.style.display='none'">
 <div><div class="vd-title">{v['title']}</div><div class="vd-meta">{meta}</div></div>
 </a>"""
     sub = f"كل فيديوهات قناة EDGE - ايدج على يوتيوب ({len(videos)} فيديو)"
@@ -231,7 +235,8 @@ def index_page(videos, shorts, reviewed):
     chips = [f'<button class="vd-chip on" data-t="">الكل <span class="n">{len(allv)}</span></button>']
     chips += [f'<a class="vd-chip" style="text-decoration:none;" href="topic-{t}.html">{TOPICS[t]} <span class="n">{counts[t]}</span></a>' for t in TOPIC_ORDER if counts[t]]
     chips_html = '<div class="vd-chips">' + ''.join(chips) + '</div>'
-    body = [f'<div class="sub">{sub}</div>', socials(), chips_html] + [card(v) for v in videos]
+    search_html = '<div class="vd-search"><input id="vdq" type="search" placeholder="دوّر على فيديو بالاسم…" aria-label="ابحث في الفيديوهات"></div>'
+    body = [f'<div class="sub">{sub}</div>', socials(), chips_html, search_html] + [card(v) for v in videos]
     if shorts:
         body.append('<h1 style="margin-top:22px;">📱 الشورتس</h1>')
         body += [card(v, short=True) for v in shorts]
@@ -244,26 +249,40 @@ def index_page(videos, shorts, reviewed):
 <div class="wrap">
 <h1>🎬 فيديوهات EDGE</h1>
 """ + '\n'.join(body) + f"""
+<div class="vd-empty" id="vdEmpty">مفيش فيديو بالاسم ده — جرّب كلمة تانية.</div>
 <div class="sub" style="margin-top:16px;">المصدر: <a style="color:#a8a29a;" href="https://www.youtube.com/@andygamall" target="_blank" rel="noopener">قناة EDGE - ايدج على يوتيوب</a> · آخر مراجعة {reviewed}</div>
 </div>
 <script>
+var vdTopic='', vdQuery='';
+function vdApply(){{
+  var q=vdQuery.trim().toLowerCase(), shown=0;
+  document.querySelectorAll('.vd-card').forEach(function(card){{
+    var okT = !vdTopic || (card.getAttribute('data-topics')||'').split(' ').indexOf(vdTopic)>-1;
+    var t = (card.querySelector('.vd-title')||card).textContent.toLowerCase();
+    var okQ = !q || t.indexOf(q)>-1;
+    var vis = okT && okQ;
+    card.style.display = vis ? '' : 'none';
+    if(vis) shown++;
+  }});
+  var em=document.getElementById('vdEmpty'); if(em) em.style.display = shown ? 'none' : 'block';
+  document.querySelectorAll('h1').forEach(function(h){{
+    if(h.textContent.indexOf('الشورتس')>-1){{
+      var anyVisible=false, el=h.nextElementSibling;
+      while(el && el.classList && el.classList.contains('vd-card')){{ if(el.style.display!=='none') anyVisible=true; el=el.nextElementSibling; }}
+      h.style.display = anyVisible ? '' : 'none';
+    }}
+  }});
+}}
 document.querySelectorAll('button.vd-chip').forEach(function(c){{
   c.addEventListener('click',function(){{
     document.querySelectorAll('.vd-chip').forEach(function(x){{x.classList.remove('on');}});
     c.classList.add('on');
-    var t=c.getAttribute('data-t');
-    document.querySelectorAll('.vd-card').forEach(function(card){{
-      card.style.display = (!t || (card.getAttribute('data-topics')||'').split(' ').indexOf(t)>-1) ? '' : 'none';
-    }});
-    document.querySelectorAll('h1').forEach(function(h){{
-      if(h.textContent.indexOf('الشورتس')>-1){{
-        var anyVisible=false, el=h.nextElementSibling;
-        while(el && el.classList && el.classList.contains('vd-card')){{ if(el.style.display!=='none') anyVisible=true; el=el.nextElementSibling; }}
-        h.style.display = anyVisible ? '' : 'none';
-      }}
-    }});
+    vdTopic=c.getAttribute('data-t')||'';
+    vdApply();
   }});
 }});
+var vq=document.getElementById('vdq');
+if(vq){{ vq.addEventListener('input',function(){{ vdQuery=vq.value; vdApply(); }}); }}
 </script>
 <script src="../share-bar.js" defer></script>\n<script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
 </body>
