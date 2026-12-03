@@ -59,6 +59,9 @@ def main():
         desc = (f"{name} من EDGE: {kind} بتصميم أصلي. "
                 "شوف الألوان والمقاسات والأسعار واطلب على تليجرام.")
         page = part_a
+        # روابط القالب من store/all.html تصبح نسبية من store/p/
+        page = page.replace('all.html', '../all.html')
+        page = page.replace('href="p/', 'href="')
         page = page.replace("<title>Edge Store — تيشيرتات وهوديز</title>",
                             f"<title>{title}</title>", 1)
         page = re.sub(r'<meta name="description" content="[^"]*">',
@@ -118,10 +121,10 @@ def main():
         page = page.replace('href="./"', 'href="../"')
         crumb = ('<div style="padding:16px 18px 0"><a href="../all.html" '
                  'style="color:#FF8A1F;font-weight:700;text-decoration:none">← كل التصميمات</a></div>\n')
-        page = page + crumb + '<div id="all">' + block + "</div>" + tail
+        block_p = block.replace('href="p/', 'href="')
+        page = page + crumb + '<div id="all">' + block_p + "</div>" + tail
         page = page.replace('fetch("c/"', 'fetch("../c/"')
         page = page.replace("viewer/index.html", "../viewer/index.html")
-        page = page.replace("all.html", "../all.html")
         path = os.path.join(OUT, sl + ".html")
         old = None
         if os.path.exists(path):
