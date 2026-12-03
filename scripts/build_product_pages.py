@@ -51,8 +51,11 @@ def main():
         block = src[pos:bounds[i + 1]]
         sl = slugify(name, sid, used)
         url = f"{SITE}/store/p/{sl}.html"
-        title = f"{name} — تيشيرت وهودي | Edge Store"
-        desc = (f"{name} من EDGE: تيشيرت وهودي أوفر سايز بخامة قطنية، بتصميم أصلي. "
+        caps = block.count('data-k="cap"')
+        tees = block.count('data-k="tee"') + block.count('data-k="hoodie"')
+        kind = "كاب" if caps and not tees else "تيشيرت وهودي"
+        title = f"{name} — {kind} | Edge Store"
+        desc = (f"{name} من EDGE: {kind} بتصميم أصلي. "
                 "شوف الألوان والمقاسات والأسعار واطلب على تليجرام.")
         page = part_a
         page = page.replace("<title>Edge Store — تيشيرتات وهوديز</title>",
