@@ -66,6 +66,15 @@ def main():
                             f'<meta property="og:title" content="{name} | Edge Store">', 1)
         page = re.sub(r'<meta property="og:description" content="[^"]*">',
                       f'<meta property="og:description" content="{desc}">', page, count=1)
+        og_img = f"{SITE}/store/og/{sl}.jpg"
+        page = page.replace(
+            f'<meta property="og:image" content="{SITE}/store/og.jpg">',
+            f'<meta property="og:image" content="{og_img}">\n'
+            '<meta property="og:image:width" content="1200">\n'
+            '<meta property="og:image:height" content="630">\n'
+            f'<meta property="og:image:alt" content="{name}">', 1)
+        page = page.replace('<meta name="twitter:card" content="summary_large_image">',
+                            '<meta name="twitter:card" content="summary_large_image">', 1)
         page = page.replace("</head>",
                             f'<link rel="canonical" href="{url}">\n'
                             f'<meta property="og:url" content="{url}">\n</head>', 1)
