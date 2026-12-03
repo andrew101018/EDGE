@@ -1,6 +1,9 @@
 /* EDGE: anonymous visit counter (GoatCounter). No cookies, no personal data, no cross-site tracking. */
 (function () {
   if (window.__edgeStats) return; window.__edgeStats = 1;
+  // Count the page path only: query strings (e.g. ?v=2) must not split one page into many.
+  window.goatcounter = window.goatcounter || {};
+  window.goatcounter.path = function (p) { return String(p || location.pathname).replace(/[?#].*$/, ''); };
   var s = document.createElement('script');
   s.async = true; s.src = 'https://gc.zgo.at/count.js';
   s.setAttribute('data-goatcounter', 'https://edgefootball.goatcounter.com/count');
