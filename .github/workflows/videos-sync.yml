@@ -8,6 +8,7 @@ on:
   push:
     paths:
       - scripts/build_videos.py
+      - videos/videos.json
       - .github/workflows/videos-sync.yml
 permissions:
   contents: write
