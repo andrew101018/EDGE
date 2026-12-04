@@ -412,3 +412,15 @@ div > a[href*="fifa"] { display: inline-block; padding: 12px 6px; min-height: 44
 
 /* احترام تفضيل تقليل الحركة */
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+
+/* ---------- شريط المباريات: حالة مباشرة، تنبيه تغيّر النتيجة، ووصول بالكيبورد ---------- */
+.edge-msc { float: left; font-weight: 800; font-variant-numeric: tabular-nums; }
+.edge-mcard:focus-visible { outline: 2px solid #ff8a1f; outline-offset: 2px; }
+.edge-mcard.edge-live { border-color: #7f2d2d; box-shadow: 0 0 0 1px rgba(239,68,68,.15), 0 8px 20px -14px rgba(239,68,68,.6); }
+.edge-mstatus.edge-live { color: #ef4444; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 5px; }
+.edge-mstatus.edge-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; animation: edgePulseDot 1.4s ease-in-out infinite; }
+@keyframes edgePulseDot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .35; transform: scale(.75); } }
+.edge-mcard.edge-flash { animation: edgeScoreFlash 1.9s ease-out; }
+@keyframes edgeScoreFlash { 0% { background: #3a2a10; border-color: #ffb454; } 70% { background: #241c10; } 100% { background: #111317; } }
+.edge-mday-note { color: #ffb454; font-size: .72em; margin: -4px 0 8px; }
+.edge-mlrow { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid #2b2f36; font-size: .88em; }
