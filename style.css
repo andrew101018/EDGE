@@ -424,3 +424,12 @@ div > a[href*="fifa"] { display: inline-block; padding: 12px 6px; min-height: 44
 @keyframes edgeScoreFlash { 0% { background: #3a2a10; border-color: #ffb454; } 70% { background: #241c10; } 100% { background: #111317; } }
 .edge-mday-note { color: #ffb454; font-size: .72em; margin: -4px 0 8px; }
 .edge-mlrow { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid #2b2f36; font-size: .88em; }
+
+/* ---------- آخر النتائج: سطر واحد على الديسكتوب، وسطرين مرتبين على الموبايل ---------- */
+.edge-mlrow > span { min-width: 0; }
+.edge-mlrow > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 560px) {
+  .edge-mlrow { flex-direction: column; align-items: stretch; gap: 1px; padding: 7px 0; }
+  .edge-mlrow > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .edge-mlrow > span:last-child { font-size: .82em; }
+}
