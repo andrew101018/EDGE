@@ -3,13 +3,23 @@
    Network-First: التحديثات بتظهر فورًا لكل الزوار
    والكاش بيشتغل كخطة احتياطية لما النت مقطوع
    ===================================================== */
-const CACHE = 'edge-football-v1';
+const CACHE = 'edge-football-v2';
 
-const CORE = ['./', 'index.html'];
+/* الأساسيات اللي بتتحمّل مقدمًا عشان الموقع يفتح أوفلاين */
+const CORE = [
+  './', 'index.html', 'offline.html', 'style.css',
+  'app-core.js', 'app-matches.js', 'app-sections.js', 'app-extras.js',
+  'mobile.js', 'pl-home.js', 'badges.js', 'favorite.js',
+  'onthisday.js', 'dailyquestion.js', 'site/data.json',
+  'round.html', 'egypt.html', 'articles/index.html',
+  'photo_2024-09-05_19-57-28.jpg'
+];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting())
+    caches.open(CACHE)
+      .then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -21,7 +31,8 @@ self.addEventListener('activate', (e) => {
   );
 });
 
-/* ⚡ شبكة أولًا → كاش احتياطي (بمفتاح نظيف بدون query عشان الكاش ميتكدسش) */
+/* شبكة أولًا (المحتوى دايمًا الأحدث). لو النت مقطوع أو أبطأ من 6 ثواني
+   في تصفّح الصفحات، بنفتح النسخة المحفوظة. ولو الصفحة مش محفوظة: صفحة أوفلاين. */
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
@@ -29,16 +40,22 @@ self.addEventListener('fetch', (e) => {
   const clean = new URL(e.request.url);
   clean.search = '';
   const cacheKey = clean.toString();
+  const isNav = e.request.mode === 'navigate';
+  const fallback = () => caches.match(cacheKey).then((r) => r || (isNav ? caches.match('offline.html') : undefined)).then((r) => r || Response.error());
+  const net = fetch(e.request).then((res) => {
+    if (res && res.ok) {
+      const copy = res.clone();
+      caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
+    }
+    return res;
+  });
+  if (!isNav) { e.respondWith(net.catch(fallback)); return; }
+  const slow = new Promise((resolve) => setTimeout(() => {
+    caches.match(cacheKey).then((r) => resolve(r || null));
+  }, 6000));
   e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
-        }
-        return res;
-      })
-      .catch(() => caches.match(cacheKey).then((r) => r || caches.match('./')))
+    Promise.race([net.catch(() => null), slow.then((r) => r || new Promise(() => {}))])
+      .then((r) => r || fallback())
   );
 });
 
