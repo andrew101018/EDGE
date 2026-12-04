@@ -117,15 +117,25 @@
     var D = cur(); if (!D || !D.generated_at) return;
     var age = Date.now() - new Date(D.generated_at).getTime();
     var fresh = age < 40 * 60 * 1000;
-    var pl = '🏴 الدوري الإنجليزي: ' + (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'التحديث واقف، آخر تحديث ') + esc(hhmm(D.generated_at));
-    var other = (LG && LG.generated_at) ? (('باقي الدوريات: ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ')) + esc(hhmm(LG.generated_at))) : 'باقي الدوريات: بياناتها متوقفة من ٢٦ نوفمبر';
+    var small = window.innerWidth <= 640;
+    var lgOld = !!(LG && LG.generated_at) && (Date.now() - new Date(LG.generated_at).getTime()) > 43200000;
+    /* Phones get the same facts on fewer lines: every timestamp stays, the "not live" warning stays. */
+    var pl = small
+      ? 'إنجلترا ' + esc(hhmm(D.generated_at)) + (fresh ? '' : ' (التحديث واقف)')
+      : '🏴 الدوري الإنجليزي: ' + (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'التحديث واقف، آخر تحديث ') + esc(hhmm(D.generated_at));
+    var other = (LG && LG.generated_at)
+      ? (small ? 'باقي الدوريات ' + esc(hhmm(LG.generated_at)) + (lgOld ? ' (التحديث واقف)' : '')
+               : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(LG.generated_at))))
+      : 'باقي الدوريات: بياناتها متوقفة من ٢٦ نوفمبر';
     var u = document.querySelector('.edge-hm-update');
-    var line = 'المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other;
+    var line = small ? ('آخر تحديث · ' + pl + ' · ' + other + ' — مش لحظي') : ('المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other);
     if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
     var lu = document.getElementById('lastUpdate');
     if (lu) {
       var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\/bdi>)?/) || [''])[0]; if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';
-      var html = (news ? news + '<br>' : '') + pl + '<br>' + other;
+      var html = small
+        ? ((news ? news + ' · ' : '') + pl + ' · ' + other + '<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.')
+        : ((news ? news + '<br>' : '') + pl + '<br>' + other);
       if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
     }
   }
