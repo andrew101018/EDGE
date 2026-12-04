@@ -433,3 +433,13 @@ div > a[href*="fifa"] { display: inline-block; padding: 12px 6px; min-height: 44
   .edge-mlrow > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .edge-mlrow > span:last-child { font-size: .82em; }
 }
+
+/* ---------- الموبايل: روابط المتابعة في صف واحد بيتزحلق، وزر المتجر بعرض الشاشة ---------- */
+header .hd-shop { display: inline-block; }
+@media (max-width: 768px) {
+  .socials { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; gap: 8px; padding: 2px 2px 6px; scrollbar-width: none; -ms-overflow-style: none; }
+  .socials::-webkit-scrollbar { display: none; }
+  .socials a { flex: 0 0 auto; }
+  header .hd-shop { display: block; text-align: center; padding: 13px 16px; font-size: 1em; }
+  header .last-update { font-size: .7em; margin-top: 6px; line-height: 1.7; }
+}
