@@ -12,6 +12,7 @@ on:
       - 'articles-src/**'
       - 'scripts/build_articles.py'
       - 'scripts/fix_article_og.py'
+      - 'scripts/build_article_og.py'
   workflow_dispatch:
 
 permissions:
@@ -72,6 +73,7 @@ jobs:
             git fetch origin main
             git reset --hard origin/main
             python3 scripts/build_og_images.py
+            python3 scripts/build_article_og.py
             python3 scripts/build_feed.py
             python3 scripts/build_sitemap.py
             git add 'articles/og-*.jpg' feed.xml sitemap.xml
