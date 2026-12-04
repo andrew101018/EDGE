@@ -248,6 +248,13 @@ def render_page(slug, data):
 <meta property="og:description" content="%(desc)s">
 <meta property="og:url" content="%(url)s">
 <meta property="og:image" content="%(image)s">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="%(title)s">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="%(title)s">
+<meta name="twitter:description" content="%(desc)s">
+<meta name="twitter:image" content="%(image)s">
 <meta name="theme-color" content="#ff8a1f">
 <style>
 body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.8}
