@@ -1,0 +1,38 @@
+name: home share card
+
+# Decodes the home-page social card (site/og-home.jpg) from its base64 source,
+# then removes the base64 file so the repo keeps only the real JPEG.
+# Binary-safe: the image never passes through a text editor.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/og-home.jpg.b64'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: home-card
+
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode the card
+        run: |
+          base64 -d site/og-home.jpg.b64 > site/og-home.jpg
+          ls -l site/og-home.jpg
+          python3 -c "d=open('site/og-home.jpg','rb').read(); assert d[:2]==b'\xff\xd8' and d[-2:]==b'\xff\xd9', 'not a complete JPEG'; print('jpeg ok', len(d), 'bytes')"
+      - name: Commit the image and drop the base64 source
+        run: |
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          rm -f site/og-home.jpg.b64
+          git add -A site/og-home.jpg site/og-home.jpg.b64
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "site: home share card image"
+          git push
