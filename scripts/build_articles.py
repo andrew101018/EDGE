@@ -428,9 +428,25 @@ h1{font-size:1.5em;margin:0 0 4px;}
 <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
 <main>
 <h1>كل مقالات إيدج</h1>
-<p style="opacity:.7;font-size:.85em;margin:0 0 18px;">%(count)s مقال، مرتبين من الأحدث.</p>
+<p style="opacity:.7;font-size:.85em;margin:0 0 12px;">%(count)s مقال، مرتبين من الأحدث.</p>
+<input id="q" type="search" placeholder="🔍 ابحث في المقالات: الأهلي، سيتي، دوري الأبطال..." aria-label="ابحث في المقالات" autocomplete="off" style="width:100%%;box-sizing:border-box;min-height:48px;background:#111317;color:#f4f1ea;border:1px solid #2b2f36;border-radius:12px;padding:10px 14px;font:inherit;margin:0 0 16px;">
+<p id="none" hidden style="opacity:.75;text-align:center;margin:24px 0;">مفيش مقال بالاسم ده. جرّب كلمة تانية.</p>
+<div id="list">
 %(cards)s
+</div>
 </main>
+<script>
+(function(){
+  var q=document.getElementById('q'),none=document.getElementById('none'),cards=[].slice.call(document.querySelectorAll('#list article'));
+  function norm(t){return (t||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[\u0623\u0625\u0622]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');}
+  var idx=cards.map(function(c){return norm(c.textContent+' '+(c.querySelector('img')?c.querySelector('img').alt:''));});
+  q.addEventListener('input',function(){
+    var v=norm(q.value).trim(),shown=0;
+    cards.forEach(function(c,i){var ok=!v||idx[i].indexOf(v)>-1;c.style.display=ok?'':'none';if(ok)shown++;});
+    none.hidden=shown>0;
+  });
+})();
+</script>
 <script src="../share-bar.js" defer></script>
 <script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
 </body>
