@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-03",
+ "reviewed": "2026-12-04",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -85,6 +85,27 @@
   }
  ],
  "shorts": [
+  {
+   "id": "jXN4L6smw0s",
+   "title": "مين هيكسب ديربي شمال لندن؟",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "qov5PV6dIdQ",
+   "title": "نتائج الخميس | ملخص إيدج اليومي",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "U8F6K2AhVWg",
+   "title": "يونايتد: 11 ماتش من غير فوز",
+   "topics": [
+    "united"
+   ]
+  },
   {
    "id": "wR16DutsuAs",
    "title": "نتائج الدوري الإنجليزي، الجولة 13",
