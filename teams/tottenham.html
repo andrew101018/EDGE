@@ -3,15 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نتائج وماتشات توتنهام وترتيبه | Edge Football</title>
-<meta name="description" content="نتائج توتنهام وماتشاته الجاية وترتيبه وهدافيه على Edge Football، مع تنبيه واضح على الصفحة لو البيانات متأخرة.">
+<title>نتائج وماتشات توتنهام | Edge Football</title>
+<meta name="description" content="نتائج توتنهام وماتشاته الجاية على Edge Football، مع تنبيه واضح على الصفحة لو البيانات متأخرة.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://andrew101018.github.io/EDGE/teams/tottenham.html">
 <meta property="og:site_name" content="Edge Football">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:type" content="website">
-<meta property="og:title" content="توتنهام: النتائج والمباريات القادمة والترتيب">
-<meta property="og:description" content="كل ماتشات ونتائج وترتيب توتنهام في مكان واحد.">
+<meta property="og:title" content="توتنهام: النتائج والمباريات القادمة">
+<meta property="og:description" content="نتائج وماتشات توتنهام في مكان واحد.">
 <meta property="og:url" content="https://andrew101018.github.io/EDGE/teams/tottenham.html">
 <meta property="og:image" content="https://cdn.jsdelivr.net/gh/andrew101018/EDGE@main/photo_2024-09-05_19-57-28.jpg">
 <meta name="twitter:card" content="summary">
@@ -21,7 +21,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
 <style>
-h1,h2,h3{font-family:'Bebas Neue','Cairo','Segoe UI',Tahoma,sans-serif;letter-spacing:.4px}
 body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Cairo','Segoe UI',Tahoma,sans-serif;line-height:1.8}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 a{color:#ff8a1f}
@@ -51,7 +50,7 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
   <img id="teamLogo" alt="شعار توتنهام" style="display:none">
   <div>
     <h1>توتنهام</h1>
-    <p>النتائج والماتشات الجاية والترتيب — مع تنبيه واضح لو البيانات متأخرة</p>
+    <p>النتائج والماتشات الجاية، مع تنبيه واضح لو البيانات متأخرة</p>
   </div>
 </div>
 
@@ -74,84 +73,74 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
   <div id="results"><p class="empty">بنحمّل البيانات...</p></div>
 </div>
 
-<div class="card">
-  <h2>الترتيب</h2>
-  <div id="tables"><p class="empty">بنحمّل البيانات...</p></div>
-</div>
-
-<div class="card">
-  <h2>هدافو الفريق</h2>
-  <div id="scorers"><p class="empty">بنحمّل البيانات...</p></div>
-</div>
-
-<p class="note">آخر تحديث للماتشات: <span id="mu">...</span> · الأخبار: <span id="nu"></span> (بتوقيت القاهرة)</p>
-<p class="note">مصدر البيانات: ESPN وKooora — الصفحة بتقرأ البيانات مباشرة وبتتحدث لوحدها مع كل ماتش.</p>
+<p class="note">آخر تحديث للماتشات: <span id="mu">...</span> (بتوقيت القاهرة)</p>
+<p class="note">المواعيد والنتائج من TheSportsDB. مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر، وبتظهر تنبيه لو التحديث واقف.</p>
 </main>
 <script>
 const TEAM = {"name": "توتنهام", "slug": "tottenham", "aliases": ["توتنهام", "Tottenham", "Tottenham Hotspur", "Spurs"]};
-const norm = s => (s || '').trim().replace(/[أإآ]/g, 'ا').toLowerCase();
+const norm = s => (s || '').trim().replace(/[أإآ]/g, 'ا').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const ALIASES = new Set(TEAM.aliases.map(norm));
 const isUs = n => ALIASES.has(norm(n));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const fmtD = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' });
+const fmtT = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false });
+const fmtS = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
 
 function matchRow(m) {
   const homeUs = isUs(m.home), awayUs = isUs(m.away);
   const h = homeUs ? `<span class="us">${esc(m.home)}</span>` : esc(m.home);
   const a = awayUs ? `<span class="us">${esc(m.away)}</span>` : esc(m.away);
+  const k = new Date(m.kickoff), ok = !isNaN(k.getTime());
+  const when = ok ? `${fmtD.format(k)} · ${fmtT.format(k)}` : '';
+  const score = `<span class="sc" dir="ltr">${esc(m.hs ?? '-')} - ${esc(m.as ?? '-')}</span>`;
   let mid, meta;
-  if (m.state === 'post') {
-    mid = `${h} <span class="sc" dir="ltr">${esc(m.hs)} - ${esc(m.as)}</span> ${a}`;
-    meta = `انتهت · ${esc(m.dateAr || '')}`;
-  } else if (m.state === 'in') {
-    mid = `${h} <span class="sc" dir="ltr">${esc(m.hs)} - ${esc(m.as)}</span> ${a}`;
-    meta = window.__feedStale ? `آخر نتيجة مسجلة · ${esc(m.detail || '')} ${esc(m.dateAr || '')}` : `<span class="badge">لايف</span> ${esc(m.detail || '')}`;
+  if (m.finished) {
+    mid = `${h} ${score} ${a}`;
+    meta = `انتهت · ${esc(when)}`;
+  } else if (m.live) {
+    mid = `${h} ${score} ${a}`;
+    meta = m.__stale ? `آخر نتيجة مسجلة · ${esc(when)}` : `<span class="badge">جارية</span> ${esc(when)}`;
   } else {
     mid = `${h} × ${a}`;
-    meta = `${esc(m.day || '')} ${esc(m.dateAr || '')} · ${esc(m.time || '')}`;
+    meta = esc(when);
   }
-  const tv = m.tv ? ` · 📺 ${esc(m.tv)}` : '';
-  return `<div class="row"><span class="mt">${mid}<br><span class="meta">${esc(m.league || '')}${tv}</span></span><span class="meta">${meta}</span></div>`;
+  return `<div class="row"><span class="mt">${mid}<br><span class="meta">${esc(m.league || '')}</span></span><span class="meta">${meta}</span></div>`;
 }
 
+const LG_NAMES = { laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', bundesliga: 'الدوري الألماني', ligue1: 'الدوري الفرنسي', ucl: 'دوري أبطال أوروبا', egypt: 'الدوري المصري' };
+const RAW = 'https://raw.githubusercontent.com/andrew101018/EDGE/';
+const getJ = async u => { try { const r = await fetch(u + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch (e) { return null; } };
+
 (async () => {
-  let d;
-  try {
-    const r = await fetch('../site/data.json?t=' + Date.now(), { cache: 'no-store' });
-    d = await r.json();
-  } catch (e) {
-    for (const id of ['upcoming', 'results', 'tables', 'scorers'])
+  const [pl, lg] = await Promise.all([getJ(RAW + 'live/pl-tsdb.json'), getJ(RAW + 'live-leagues/leagues-tsdb.json')]);
+  if (!pl && !lg) {
+    for (const id of ['upcoming', 'results'])
       document.getElementById(id).innerHTML = '<p class="empty">مقدرناش نحمّل البيانات دلوقتي، جرّب تاني بعد شوية.</p>';
     return;
   }
-
+  const PL_STALE = 40 * 60 * 1000, LG_STALE = 12 * 3600 * 1000;
+  const age = f => f && f.generated_at ? Date.now() - new Date(f.generated_at).getTime() : Infinity;
   const all = [];
-  for (const lg of (d.matches || []))
-    for (const m of (lg.items || []))
-      if (isUs(m.home) || isUs(m.away)) all.push({ ...m, league: lg.league });
-
-  // freshness: matches_updated_at is Cairo wall time written by the refresh job
-  let feedStale = true;
-  const muRaw = d.matches_updated_at || '';
-  const pm = muRaw.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/);
-  if (pm) {
-    let hh = (+pm[4]) % 12 + (pm[6] === 'PM' ? 12 : 0);
-    const feedUtc = Date.UTC(+pm[1], +pm[2] - 1, +pm[3], hh - 2, +pm[5]);
-    feedStale = (Date.now() - feedUtc) > 30 * 60 * 1000;
-  }
-  window.__feedStale = feedStale;
-  if (feedStale) {
+  let usedPl = false, usedLg = false, stale = false, oldest = null;
+  for (const m of ((pl && pl.matches) || []))
+    if (isUs(m.home) || isUs(m.away)) { all.push({ ...m, league: 'الدوري الإنجليزي', __stale: age(pl) > PL_STALE }); usedPl = true; }
+  for (const L of ((lg && lg.leagues) || []))
+    for (const m of (L.matches || []))
+      if (isUs(m.home) || isUs(m.away)) { all.push({ ...m, league: LG_NAMES[L.key] || L.key, __stale: age(lg) > LG_STALE }); usedLg = true; }
+  if (usedPl && age(pl) > PL_STALE) { stale = true; oldest = pl.generated_at; }
+  if (usedLg && age(lg) > LG_STALE) { stale = true; oldest = oldest || lg.generated_at; }
+  if (stale) {
     document.getElementById('staleCard').style.display = '';
-    document.getElementById('staleTs').textContent = muRaw || 'غير معروف';
+    document.getElementById('staleTs').textContent = fmtS.format(new Date(oldest));
     document.getElementById('liveTitle').textContent = '⏸️ آخر حالة مسجلة (التحديث متوقف حاليًا)';
   }
 
-  const now = Date.now();
-  const recent = m => m.date && (now - new Date(m.date).getTime()) < 3 * 60 * 60 * 1000;
-  const live = all.filter(m => m.state === 'in' && !feedStale && recent(m));
-  const staleLive = all.filter(m => m.state === 'in' && (feedStale || !recent(m)));
-  const up = all.filter(m => m.state === 'pre').sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-  const post = all.filter(m => m.state === 'post').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
-
+  const ts = m => new Date(m.kickoff).getTime() || 0;
+  const live = all.filter(m => m.live && !m.finished && !m.__stale);
+  const staleLive = all.filter(m => m.live && !m.finished && m.__stale);
+  const up = all.filter(m => !m.live && !m.finished).sort((a, b) => ts(a) - ts(b));
+  const post = all.filter(m => m.finished).sort((a, b) => ts(b) - ts(a));
   if (live.length || staleLive.length) {
     document.getElementById('liveCard').style.display = '';
     document.getElementById('liveList').innerHTML = live.concat(staleLive).map(matchRow).join('');
@@ -163,59 +152,30 @@ function matchRow(m) {
     ? post.map(matchRow).join('')
     : '<p class="empty">مفيش نتائج حديثة في البيانات الحالية.</p>';
 
-  // structured data: SportsEvent JSON-LD for the matches rendered on this page (facts visible here only)
-  const evs = all.filter(m => m.date && !isNaN(new Date(m.date).getTime())).map(m => {
+  const evs = all.filter(m => !isNaN(ts(m)) && ts(m)).map(m => {
     const e = {
       '@type': 'SportsEvent',
       name: m.home + ' × ' + m.away,
       sport: 'Soccer',
-      startDate: m.date,
+      startDate: m.kickoff,
       homeTeam: { '@type': 'SportsTeam', name: m.home },
       awayTeam: { '@type': 'SportsTeam', name: m.away }
     };
-    // only assert EventScheduled for a genuinely upcoming match; never assert a completed/unknown state
-    if (m.state === 'pre' && new Date(m.date).getTime() > Date.now()) e.eventStatus = 'https://schema.org/EventScheduled';
+    if (!m.finished && !m.live && ts(m) > Date.now()) e.eventStatus = 'https://schema.org/EventScheduled';
     if (m.league) e.isPartOf = { '@type': 'SportsLeague', name: m.league };
     return e;
   });
   if (evs.length) {
-    const s = document.createElement('script');
-    s.type = 'application/ld+json';
-    s.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': evs });
-    document.head.appendChild(s);
+    const sj = document.createElement('script');
+    sj.type = 'application/ld+json';
+    sj.textContent = JSON.stringify({ '@context': 'https://schema.org', '@graph': evs });
+    document.head.appendChild(sj);
   }
 
-  let logo = '';
-  for (const lg of (d.matches || []))
-    for (const m of (lg.items || [])) {
-      if (isUs(m.home) && m.homeLogo) { logo = logo || m.homeLogo; }
-      if (isUs(m.away) && m.awayLogo) { logo = logo || m.awayLogo; }
-    }
-  if (logo) {
-    const img = document.getElementById('teamLogo');
-    img.src = logo; img.style.display = '';
-  }
-
-  const trows = [];
-  for (const [league, rows] of Object.entries(d.tables || {}))
-    for (const r of (rows || []))
-      if (isUs(r.team))
-        trows.push(`<div class="row"><span class="mt">${esc(league)}</span><span class="meta">المركز <span class="us">${r.rank}</span> · ${r.pts} نقطة (لعب ${r.gp} · فاز ${r.w} · تعادل ${r.d} · خسر ${r.l})</span></div>`);
-  document.getElementById('tables').innerHTML = trows.length
-    ? trows.join('')
-    : '<p class="empty">مفيش ترتيب متاح للفريق في البيانات الحالية.</p>';
-
-  const srows = [];
-  for (const [league, groups] of Object.entries(d.leaders || {}))
-    for (const p of ((groups || {})['الهدافون 🏆'] || []))
-      if (isUs(p.team))
-        srows.push(`<div class="row"><span class="mt">${esc(p.name)}</span><span class="meta">${esc(p.value)} · ${esc(league)}</span></div>`);
-  document.getElementById('scorers').innerHTML = srows.length
-    ? srows.join('')
-    : '<p class="empty">مفيش هدافين من الفريق في القوائم الحالية.</p>';
-
-  document.getElementById('mu').textContent = d.matches_updated_at || '—';
-  document.getElementById('nu').textContent = d.updated_at || '—';
+  const parts = [];
+  if (usedPl) parts.push('الدوري الإنجليزي: ' + fmtS.format(new Date(pl.generated_at)));
+  if (usedLg) parts.push('باقي البطولات: ' + fmtS.format(new Date(lg.generated_at)));
+  document.getElementById('mu').textContent = parts.join(' · ') || '—';
 })();
 </script>
 <script src="../share-bar.js" defer></script>
