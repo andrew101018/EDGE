@@ -45,4 +45,10 @@ jobs:
         if: steps.pl.outputs.active == 'true' || github.event.inputs.test_chain == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false
+        run: |
+          # GitHub's API sometimes answers 502/5xx for a second; retry so one blip cannot end the chain.
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false; then exit 0; fi
+            echo "dispatch attempt $i failed, retrying"; sleep $((i * 8))
+          done
+          exit 1
