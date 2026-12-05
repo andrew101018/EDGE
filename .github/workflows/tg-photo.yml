@@ -3,31 +3,36 @@ name: TG Photo
 on:
   workflow_dispatch:
     inputs:
-      image_url:
-        description: "Public https image URL"
+      image_b64_path:
+        description: "Repo path to a base64-encoded PNG"
         required: true
       caption:
         description: "Arabic caption (optional)"
         required: false
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   photo:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+      - name: Decode image
+        run: |
+          base64 -d "${{ inputs.image_b64_path }}" > /tmp/card.png
+          ls -l /tmp/card.png
       - name: Send photo to channel
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
-          IMAGE_URL: ${{ inputs.image_url }}
           CAPTION: ${{ inputs.caption }}
         run: |
           code=$(curl -s -o /tmp/resp.json -w "%{http_code}" -X POST \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
-            --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
-            --data-urlencode "photo=${IMAGE_URL}" \
-            --data-urlencode "caption=${CAPTION}")
+            -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            -F "photo=@/tmp/card.png" \
+            -F "caption=${CAPTION}")
           echo "http=$code"
-          python3 -c "import json;r=json.load(open('/tmp/resp.json'));print('ok=',r.get('ok'),'message_id=',(r.get('result') or {}).get('message_id'),'err=',r.get('description'))"
+          cat /tmp/resp.json
