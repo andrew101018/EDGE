@@ -30,10 +30,11 @@ jobs:
           CAPTION: ${{ inputs.caption }}
         run: |
           CAP=$(printf '%b' "${CAPTION}")
-          code=$(curl -s -o /tmp/resp.json -w "%{http_code}" -X POST \
-            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" \
-            -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
-            -F "photo=@/tmp/card.png" \
-            -F "caption=${CAP}")
+          ls -l /tmp/card.png
+          code=$(curl -s -o /tmp/resp.json -w "%{http_code}" \
+            --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            --form-string "caption=${CAP}" \
+            -F "photo=@-" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" < /tmp/card.png)
           echo "http=$code"
           cat /tmp/resp.json
