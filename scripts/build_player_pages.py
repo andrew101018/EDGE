@@ -60,10 +60,25 @@ def collect_players(data):
                 nm = (p.get("name") or "").strip()
                 if not nm:
                     continue
-                e = players.setdefault(nm, {"teams": [], "first_league": league})
+                e = players.setdefault(nm, {"teams": [], "first_league": league, "values": 0})
                 t = (p.get("team") or "").strip()
                 if t and t not in e["teams"]:
                     e["teams"].append(t)
+                if p.get("value") not in (None, ""):
+                    e["values"] += 1
+    return players
+
+
+def drop_thin(players):
+    """Keep only players the site has real data for: a team and at least one
+    leader value. A name with nothing behind it is not worth a URL."""
+    thin = [n for n, e in players.items() if not e["teams"] or not e["values"]]
+    for n in thin:
+        players.pop(n)
+    if thin:
+        print("skipped thin (no team or no value): %d" % len(thin))
+        for n in thin[:20]:
+            print("  -", n)
     return players
 
 
@@ -75,17 +90,23 @@ WITHHOLD = {
 }
 
 
-def render_page(name, slug, big_teams_json):
+def render_page(name, slug, big_teams_json, team=""):
     player_json = json.dumps(
         {"name": name, "slug": slug, "hide": WITHHOLD.get(name, [])},
         ensure_ascii=False)
     esc_name = name.replace("{", "{{").replace("}", "}}")
+    ld = {"@context": "https://schema.org", "@type": "Person", "name": name,
+          "url": "%s/players/%s.html" % (SITE, slug)}
+    if team:
+        ld["affiliation"] = {"@type": "SportsTeam", "name": team}
+    player_ld = json.dumps(ld, ensure_ascii=False, separators=(",", ":"))
     return PAGE.format(
         name=esc_name,
         slug=slug,
         site=SITE,
         player_json=player_json,
         big_teams_json=big_teams_json,
+        player_ld=player_ld,
     )
 
 
@@ -93,7 +114,7 @@ def main():
     data_path = sys.argv[1] if len(sys.argv) > 1 else "site/data.json"
     with open(data_path, encoding="utf-8") as f:
         data = json.load(f)
-    players = collect_players(data)
+    players = drop_thin(collect_players(data))
 
     slugs = {}
     used = set()
@@ -111,14 +132,14 @@ def main():
 
     os.makedirs("players", exist_ok=True)
     for name, slug in slugs.items():
-        html = render_page(name, slug, big_json)
+        html = render_page(name, slug, big_json, (players[name]["teams"] or [""])[0])
         with open(os.path.join("players", slug + ".html"), "w", encoding="utf-8") as f:
             f.write(html)
 
     known = {norm(name): slug for name, slug in slugs.items()}
     with open(os.path.join("players", "index.html"), "w", encoding="utf-8") as f:
         f.write(INDEX.format(site=SITE, known_json=json.dumps(known, ensure_ascii=False)))
-    print(f"wrote {len(slugs)} player pages + players/index.html")
+    print(f"wrote {len(slugs)} player pages + players/index.html (published={len(slugs)})")
     for n in list(slugs)[:5]:
         print(" ", slugs[n], "<-", n)
 
