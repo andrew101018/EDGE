@@ -23,22 +23,6 @@ jobs:
           python-version: "3.11"
       - name: Refresh matches from public ESPN scoreboards
         run: python refresh_matches.py
-      - name: Fill the match blocks from the site's own feeds
-        run: |
-          git config user.name "edge-matches"
-          git config user.email "edge-matches@users.noreply.github.com"
-          ok=""
-          for i in 1 2 3; do
-            git fetch origin main
-            git reset --hard origin/main
-            python3 scripts/build_matches_block.py || exit 1
-            git add site/data.json
-            if git diff --cached --quiet; then echo "match blocks already up to date"; ok=done; break; fi
-            git commit -m "matches: fill blocks from the site's own feeds"
-            if git push; then ok=done; break; fi
-          done
-          if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
-
       - name: Commit site/data.json if changed
         run: |
           git config user.name "edge-matches"
