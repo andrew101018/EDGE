@@ -88,9 +88,17 @@ def hub_page(t, items, reviewed):
 <div><div class="vd-title">{esc(v['title'])}</div><div class="vd-meta">{v.get('published') or ('شورت' if v.get('_short') else 'فيديو')}</div></div>
 </a>''' for v in items)
     desc = f"{TOPIC_BLURB[t]} {len(items)} فيديو في القسم."
+    _ld = {"@context":"https://schema.org","@type":"CollectionPage",
+           "name":f"فيديوهات {TOPICS[t]} | EDGE","url":f"{BASE}videos/topic-{t}.html","inLanguage":"ar",
+           "isPartOf":{"@type":"WebSite","name":"Edge Football","url":BASE},
+           "mainEntity":{"@type":"ItemList","numberOfItems":len(items),
+                         "itemListElement":[{"@type":"ListItem","position":i+1,"name":v['title'],
+                                             "url":f"{BASE}videos/{v['id']}.html"} for i,v in enumerate(items)]}}
+    ld = json.dumps(_ld, ensure_ascii=False, separators=(',',':'))
     return HEAD + f"""<title>فيديوهات {TOPICS[t]} | EDGE</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}videos/topic-{t}.html">
+<script type="application/ld+json">{ld}</script>
 <meta property="og:site_name" content="Edge Football">
 <meta property="og:type" content="website">
 <meta property="og:title" content="فيديوهات {esc(TOPICS[t])} | EDGE">
