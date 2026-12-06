@@ -1,0 +1,43 @@
+name: TG Photo URL
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release name holding photo.png"
+        required: true
+      caption:
+        description: "Telegram caption (use \n for new lines)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+jobs:
+  photo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REL: ${{ inputs.release_tag }}
+        run: |
+          set -e
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name|test("^photo\\.(png|jpg)$")) | .url' | head -1)
+          test -n "$ASSET_API"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/card.png "$ASSET_API"
+          ls -l /tmp/card.png
+      - name: Send photo
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          CAPTION: ${{ inputs.caption }}
+        run: |
+          CAP=$(printf '%b' "${CAPTION}")
+          code=$(curl -s -o /tmp/resp.json -w "%{http_code}" \
+            --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            --form-string "caption=${CAP}" \
+            -F "photo=@/tmp/card.png" \
+            "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto")
+          echo "http=$code"
+          cat /tmp/resp.json
+          test "$code" = "200"
