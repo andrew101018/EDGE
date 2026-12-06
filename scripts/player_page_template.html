@@ -57,10 +57,6 @@ nav a{{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6
   </div>
 </div>
 
-<div class="card" id="staleCard" style="display:none;border-color:#b45309">
-  <p style="margin:0;color:#ff8a1f;font-size:.9em;">⚠️ بيانات الماتشات مش محدثة دلوقتي — آخر تحديث وصل للموقع: <span id="staleTs"></span> بتوقيت القاهرة. نتايج الفريق المعروضة تحت ممكن تكون اتغيرت من ساعتها.</p>
-</div>
-
 <div class="card">
   <h2>الإحصائيات في قوائم المتصدرين</h2>
   <div id="stats"><p class="empty">بنحمّل البيانات...</p></div>
@@ -70,6 +66,10 @@ nav a{{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6
 <div class="card" id="teamCard" style="display:none">
   <h2>فريقه</h2>
   <div id="teamLinks"></div>
+</div>
+
+<div id="staleCard" style="display:none;margin:14px 0 10px">
+  <p class="note" style="margin:0;color:#ff8a1f;font-size:.9em;">⚠️ نتايج وماتشات الفريق هنا من آخر تحديث وصل للموقع: <span id="staleTs"></span> بتوقيت القاهرة، فممكن تكون اتغيرت من ساعتها. الأرقام اللي فوق من قوائم الهدافين ومش متأثرة بالتأخير ده.</p>
 </div>
 
 <div class="card">
