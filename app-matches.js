@@ -1,10 +1,16 @@
 /* أسماء الأندية بالعربي: الخريطة من أسماء الفرق المعتمدة على الموقع. أي نادٍ مش في الخريطة
    يظهر باسمه الإنجليزي زي ما هو، وعمره ما يظهر فاضي. */
 const CLUB_AR = {"manchester city":"مانشستر سيتي","man city":"مانشستر سيتي","man. city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","man utd":"مانشستر يونايتد","man united":"مانشستر يونايتد","manchester utd":"مانشستر يونايتد","liverpool":"ليفربول","liverpool fc":"ليفربول","chelsea":"تشيلسي","chelsea fc":"تشيلسي","arsenal":"أرسنال","arsenal fc":"أرسنال","tottenham":"توتنهام","tottenham hotspur":"توتنهام","spurs":"توتنهام","real madrid":"ريال مدريد","real madrid cf":"ريال مدريد","barcelona":"برشلونة","fc barcelona":"برشلونة","atletico":"أتلتيكو مدريد","atletico madrid":"أتلتيكو مدريد","atletico de madrid":"أتلتيكو مدريد","bayern":"بايرن ميونخ","bayern munich":"بايرن ميونخ","fc bayern":"بايرن ميونخ","bayern munchen":"بايرن ميونخ","borussia dortmund":"بوروسيا دورتموند","dortmund":"بوروسيا دورتموند","bvb":"بوروسيا دورتموند","juventus":"يوفنتوس","juve":"يوفنتوس","inter":"إنتر ميلان","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","inter milano":"إنتر ميلان","milan":"ميلان","ac milan":"ميلان","napoli":"نابولي","ssc napoli":"نابولي","psg":"باريس سان جيرمان","paris saint germain":"باريس سان جيرمان","paris saint-germain":"باريس سان جيرمان","al ahly":"الأهلي","al-ahly":"الأهلي","zamalek":"الزمالك","pyramids":"بيراميدز","pyramids fc":"بيراميدز"};
+let CLUB_AR_FULL = CLUB_AR;
 function arClub(n) {
   const k = String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  return CLUB_AR[k] || n;
+  return CLUB_AR_FULL[k] || CLUB_AR[k] || n;
 }
+fetch('site/club-ar.json').then(r => r.ok ? r.json() : null).then(d => {
+  if (!d) return;
+  CLUB_AR_FULL = Object.assign({}, CLUB_AR, d);
+  if (typeof renderHomeMatches === 'function') { try { renderHomeMatches(); } catch (e) {} }
+}).catch(() => {});
 /* Edge Football - split of app.js (item 10), part: app-matches.js.
    Classic script, load order: app-core.js -> app-matches.js -> app-sections.js -> app-extras.js.
    No logic changes vs app.js; keep app.js in repo as fallback. */
