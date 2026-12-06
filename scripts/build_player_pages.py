@@ -44,6 +44,16 @@ BIG_TEAMS = [
 CLUB_AR = {'manchester city': 'مانشستر سيتي', 'man city': 'مانشستر سيتي', 'man. city': 'مانشستر سيتي', 'manchester united': 'مانشستر يونايتد', 'man utd': 'مانشستر يونايتد', 'man united': 'مانشستر يونايتد', 'manchester utd': 'مانشستر يونايتد', 'liverpool': 'ليفربول', 'liverpool fc': 'ليفربول', 'chelsea': 'تشيلسي', 'chelsea fc': 'تشيلسي', 'arsenal': 'أرسنال', 'arsenal fc': 'أرسنال', 'tottenham': 'توتنهام', 'tottenham hotspur': 'توتنهام', 'spurs': 'توتنهام', 'real madrid': 'ريال مدريد', 'real madrid cf': 'ريال مدريد', 'barcelona': 'برشلونة', 'fc barcelona': 'برشلونة', 'atletico': 'أتلتيكو مدريد', 'atletico madrid': 'أتلتيكو مدريد', 'atletico de madrid': 'أتلتيكو مدريد', 'bayern': 'بايرن ميونخ', 'bayern munich': 'بايرن ميونخ', 'fc bayern': 'بايرن ميونخ', 'bayern munchen': 'بايرن ميونخ', 'borussia dortmund': 'بوروسيا دورتموند', 'dortmund': 'بوروسيا دورتموند', 'bvb': 'بوروسيا دورتموند', 'juventus': 'يوفنتوس', 'juve': 'يوفنتوس', 'inter': 'إنتر ميلان', 'inter milan': 'إنتر ميلان', 'internazionale': 'إنتر ميلان', 'inter milano': 'إنتر ميلان', 'milan': 'ميلان', 'ac milan': 'ميلان', 'napoli': 'نابولي', 'ssc napoli': 'نابولي', 'psg': 'باريس سان جيرمان', 'paris saint germain': 'باريس سان جيرمان', 'paris saint-germain': 'باريس سان جيرمان', 'al ahly': 'الأهلي', 'al-ahly': 'الأهلي', 'zamalek': 'الزمالك', 'pyramids': 'بيراميدز', 'pyramids fc': 'بيراميدز'}
 
 
+def load_club_ar():
+    """English club name -> Arabic, from the shared map the site ships."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "club-ar.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return CLUB_AR
+
+
 def team_alias_map():
     """Arabic club name (and every alias) -> the English names the feeds use."""
     out = {}
@@ -121,7 +131,7 @@ def render_page(name, slug, big_teams_json, team="", aliases=None):
         player_json=player_json,
         big_teams_json=big_teams_json,
         player_ld=player_ld,
-        club_ar_json=json.dumps(CLUB_AR, ensure_ascii=False, separators=(",", ":")),
+        club_ar_json=json.dumps(load_club_ar(), ensure_ascii=False, separators=(",", ":")),
     )
 
 
