@@ -74,6 +74,44 @@ def slugify(name):
     return s or "player"
 
 
+# A national team is never a player's club. The Nations League leaders block
+# carries a country in its team field (correct for that competition, wrong the
+# moment it is reused as a club), so the value stays available for the leaders
+# display but is never shown as a club on a player page.
+COUNTRY_TEAMS = {c.lower() for c in [
+    "Albania","Algeria","Andorra","Angola","Argentina","Armenia","Australia","Austria","Azerbaijan",
+    "Belarus","Belgium","Bolivia","Bosnia-Herzegovina","Bosnia and Herzegovina","Brazil","Bulgaria",
+    "Burkina Faso","Cameroon","Canada","Cape Verde","Chile","China","Colombia","Congo","Costa Rica",
+    "Croatia","Cyprus","Czech Republic","Czechia","Denmark","Ecuador","Egypt","England","Estonia",
+    "Faroe Islands","Finland","France","Georgia","Germany","Ghana","Greece","Guinea","Honduras",
+    "Hungary","Iceland","Iran","Iraq","Ireland","Republic of Ireland","Israel","Italy","Ivory Coast",
+    "Jamaica","Japan","Kazakhstan","Kenya","Kosovo","Latvia","Lebanon","Lithuania","Luxembourg",
+    "Mali","Malta","Mexico","Moldova","Montenegro","Morocco","Mozambique","Netherlands","New Zealand",
+    "Nigeria","North Macedonia","Northern Ireland","Norway","Panama","Paraguay","Peru","Poland",
+    "Portugal","Qatar","Romania","Russia","Saudi Arabia","Scotland","Senegal","Serbia","Slovakia",
+    "Slovenia","South Africa","South Korea","Spain","Sweden","Switzerland","Tunisia","Turkey",
+    "Ukraine","United States","USA","Uruguay","Uzbekistan","Venezuela","Wales","Zambia","Zimbabwe",
+]}
+
+
+def is_country_team(name):
+    t = (name or "").strip().lower()
+    if not t:
+        return False
+    if "national" in t:
+        return True
+    return t in COUNTRY_TEAMS
+
+
+def display_club(teams):
+    """The first real club in a player's team list, or '' when every value is a
+    national team. Never invents a club."""
+    for t in teams or []:
+        if not is_country_team(t):
+            return t
+    return ""
+
+
 def collect_players(data):
     """name -> {'teams': [...], 'first_league': str} preserving data order."""
     players = {}
@@ -159,10 +197,13 @@ def main():
     os.makedirs("players", exist_ok=True)
     for name, slug in slugs.items():
         _teams = players[name]["teams"] or [""]
+        _club = display_club(_teams)
         _al = []
         for _t in _teams:
+            if is_country_team(_t):
+                continue
             _al.extend(ALIASES.get(norm(_t), [_t]))
-        html = render_page(name, slug, big_json, _teams[0], _al)
+        html = render_page(name, slug, big_json, _club, _al)
         with open(os.path.join("players", slug + ".html"), "w", encoding="utf-8") as f:
             f.write(html)
 
