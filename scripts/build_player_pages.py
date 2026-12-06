@@ -168,6 +168,7 @@ WITHHOLD = {
 def render_page(name, slug, big_teams_json, team="", aliases=None):
     player_json = json.dumps(
         {"name": name, "slug": slug, "hide": WITHHOLD.get(name, []),
+         "club": team or "",
          "teamAliases": sorted({a for a in (aliases or []) if a})},
         ensure_ascii=False)
     esc_name = name.replace("{", "{{").replace("}", "}}")
