@@ -37,10 +37,10 @@ GROUPS = [
     ("الدوري الألماني", "ger.1", "leagues", "bundesliga"),
     ("الدوري الفرنسي", "fra.1", "leagues", "ligue1"),
     ("كأس الكونفدرالية الأفريقية", "caf.confed", None, None),
-    ("الدوري الأمريكي", "usa.1", None, None),
-    ("الدوري المكسيكي", "mex.1", None, None),
-    ("الدوري الهولندي", "ned.1", None, None),
-    ("الدوري التركي", "tur.1", None, None),
+    ("الدوري الأمريكي", "usa.1", "leagues", "mls"),
+    ("الدوري المكسيكي", "mex.1", "leagues", "ligamx"),
+    ("الدوري الهولندي", "ned.1", "leagues", "eredivisie"),
+    ("الدوري التركي", "tur.1", "leagues", "superlig"),
     ("الدوري المصري", "egy.1", "leagues", "egypt"),
 ]
 
