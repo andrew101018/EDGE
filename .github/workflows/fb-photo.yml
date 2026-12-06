@@ -31,8 +31,11 @@ jobs:
       - name: Download asset
         run: |
           set -e
-          echo "::add-mask::$FB_PAGE_TOKEN"
+          echo "rel=[$REL]"
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq '.[] | "\(.name)|draft=\(.draft)|\([.assets[].name]|join(","))"' | head -10
+          echo "asset_check_done"
           ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name|test("^photo\\.(png|jpg)$")) | .url' | head -1)
+          echo "asset=[$ASSET_API]"
           test -n "$ASSET_API"
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o photo.bin "$ASSET_API"
           stat -c 'size=%s' photo.bin; sha256sum photo.bin
