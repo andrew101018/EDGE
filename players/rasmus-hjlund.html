@@ -102,8 +102,8 @@ const norm = s => (s || '').trim().replace(/[أإآ]/g, 'ا').toLowerCase();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function matchRow(m, isUs) {
-  const h = isUs(m.home) ? `<span class="us">${esc(arClub(m.home))}</span>` : esc(m.home);
-  const a = isUs(m.away) ? `<span class="us">${esc(arClub(m.away))}</span>` : esc(m.away);
+  const h = isUs(m.home) ? `<span class="us">${esc(arClub(m.home))}</span>` : esc(arClub(m.home));
+  const a = isUs(m.away) ? `<span class="us">${esc(arClub(m.away))}</span>` : esc(arClub(m.away));
   let mid, meta;
   if (m.state === 'post') {
     mid = `${h} <span class="sc" dir="ltr">${esc(m.hs)} - ${esc(m.as)}</span> ${a}`;
