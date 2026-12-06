@@ -98,6 +98,13 @@
   [data-theme="light"] .nav-dd-menu { background: #eef2f7; }
 }
 </style>
+<style>
+/* شريط المباريات: ما فيش بطاقة مقطوعة عند الحافة، والتلاشي بيوضح إن فيه مباريات أكتر */
+#homeMatches{scroll-snap-type:x mandatory;scroll-padding-inline:4px;padding-inline:4px;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 30px);
+  mask-image:linear-gradient(to right,transparent 0,#000 30px);}
+#homeMatches>.edge-mcard{scroll-snap-align:start;}
+</style>
 </head>
 <body>
 <header>
