@@ -15,6 +15,7 @@
   var fS = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
   var fD = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' });
   var fDS = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' });
+  function arC(n) { return (typeof window.arClub === 'function') ? window.arClub(n) : n; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function sc(v) { return '<bdi class="edge-msc" dir="ltr">' + v + '</bdi>'; }
   function dayKey(d) { return cairo.format(new Date(d)); }
@@ -53,14 +54,14 @@
 
   function card(o) {
     var m = o.m, key = m.kickoff + '|' + m.home + '|' + m.away, score = o.hs != null ? (o.hs + '-' + o.as) : '';
-    var label = 'مباراة ' + m.home + ' ضد ' + m.away + (o.hs != null ? '، النتيجة ' + o.hs + ' مقابل ' + o.as : '');
+    var label = 'مباراة ' + arC(m.home) + ' ضد ' + arC(m.away) + (o.hs != null ? '، النتيجة ' + o.hs + ' مقابل ' + o.as : '');
     return '<div class="edge-mcard' + (o.live ? ' edge-live' : '') + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' +
       ' data-key="' + esc(key) + '" data-score="' + score + '"' +
       ' onclick="goMulti([\'matches\',\'tv\'], null)"' +
       ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goMulti([\'matches\',\'tv\'],null);}">' +
       '<div class="edge-mleague">' + esc(o.league) + '</div>' +
-      '<div class="edge-mrow">' + esc(m.home) + (o.hs != null ? sc(o.hs) : '') + '</div>' +
-      '<div class="edge-mrow">' + esc(m.away) + (o.as != null ? sc(o.as) : '') + '</div>' + o.center + '</div>';
+      '<div class="edge-mrow">' + esc(arC(m.home)) + (o.hs != null ? sc(o.hs) : '') + '</div>' +
+      '<div class="edge-mrow">' + esc(arC(m.away)) + (o.as != null ? sc(o.as) : '') + '</div>' + o.center + '</div>';
   }
 
   /* A score that changed since the last paint gets one amber flash, so a returning visitor sees what moved. */
@@ -160,7 +161,7 @@
     box.innerHTML = '<div class="card" style="padding:12px 14px"><h3 style="margin:0 0 8px;font-size:1em">📋 آخر النتائج المسجلة</h3>' +
       all.map(function (x) {
         var d = new Date(x.m.kickoff), ds = isNaN(d.getTime()) ? '' : fDS.format(d);
-        return '<div class="edge-mlrow"><span>' + esc(x.m.home) + ' <bdi dir="ltr" style="font-weight:800">' + x.m.hs + ' - ' + x.m.as + '</bdi> ' + esc(x.m.away) + '</span>' +
+        return '<div class="edge-mlrow"><span>' + esc(arC(x.m.home)) + ' <bdi dir="ltr" style="font-weight:800">' + x.m.hs + ' - ' + x.m.as + '</bdi> ' + esc(arC(x.m.away)) + '</span>' +
           '<span style="color:#a8a29a;white-space:nowrap">' + (ds ? esc(ds) + ' · ' : '') + esc(x.l) + '</span></div>';
       }).join('') +
       '<div style="color:#a8a29a;font-size:.78em;margin-top:6px">من TheSportsDB. مش لحظية، والتحديث بيتأخر أحياناً.</div></div>';
