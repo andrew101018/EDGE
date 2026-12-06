@@ -94,7 +94,7 @@ nav a{{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6
 const PLAYER = {player_json};
 const CLUB_AR = {club_ar_json};
 function arClub(n) {{
-  const k = String(n || '').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ç/g,'c').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g, ' ').trim();
+  const k = String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   return CLUB_AR[k] || n;
 }}
 const BIG_TEAMS = {big_teams_json};
@@ -164,7 +164,9 @@ function matchRow(m, isUs) {{
   const natTeams = new Set(myEntries.filter(e => NATIONAL.has(e.league)).map(e => e.team));
   const teamLabel = t => t + (natTeams.has(t) ? ' (منتخب)' : '');
   const teams = [...new Set(myEntries.map(e => e.team).filter(Boolean))];
-  if (teams.length) document.getElementById('pTeams').textContent = teams.map(teamLabel).join(' · ');
+  const clubLabel = PLAYER.club ? arClub(PLAYER.club) : '';
+  const teamLine = teams.filter(t => t !== PLAYER.club).map(teamLabel).join(' · ');
+  if (clubLabel || teamLine) document.getElementById('pTeams').textContent = [clubLabel, teamLine].filter(Boolean).join(' · ');
 
   document.getElementById('stats').innerHTML = myEntries.length
     ? myEntries.map(e => `<div class="row"><span class="mt">${{esc(e.league)}}<br><span class="meta">${{esc(e.label)}}${{e.team ? ' · ' + esc(teamLabel(e.team)) : ''}}</span></span><span class="us">${{esc(e.value)}}</span></div>`).join('')
