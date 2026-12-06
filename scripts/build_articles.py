@@ -398,6 +398,23 @@ def build_index_page():
     title = "كل مقالات إيدج"
     description = "كل مقالات Edge Football في صفحة واحدة: تحليلات ونتائج وأدلة، مرتبة من الأحدث."
     url = "%s/articles/" % SITE
+    ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": title,
+        "url": url,
+        "inLanguage": "ar",
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(entries),
+            "itemListElement": [
+                {"@type": "ListItem", "position": i + 1,
+                 "url": "%s/articles/%s.html" % (SITE, e["slug"]), "name": e["title"]}
+                for i, e in enumerate(entries)
+            ],
+        },
+    }
+    ldjson = json.dumps(ld, ensure_ascii=False)
     page = """<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -453,6 +470,10 @@ h1{font-size:1.5em;margin:0 0 4px;}
 </html>
 """ % {"title": title, "desc": description, "url": url, "logo": LOGO, "site": SITE,
        "socials": socials, "count": len(entries), "cards": "\n".join(cards)}
+    page = page.replace(
+        '<meta name="theme-color" content="#ff8a1f">',
+        '<meta name="theme-color" content="#ff8a1f">\n<script type="application/ld+json">'
+        + ldjson + '</script>', 1)
     old = ""
     if os.path.exists(INDEX_PAGE):
         with open(INDEX_PAGE, encoding="utf-8") as f:
