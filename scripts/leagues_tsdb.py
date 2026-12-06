@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """EDGE - leagues_tsdb.py
-Fixtures and scores for La Liga, Serie A, Bundesliga, Ligue 1, Champions League and the Egyptian league from
+Fixtures and scores for La Liga, Serie A, Bundesliga, Ligue 1, Champions League, the Egyptian league,
+Eredivisie, the Turkish Super Lig, MLS and Liga MX from
 TheSportsDB's free API (official endpoints; terms: https://www.thesportsdb.com/docs_terms_of_use.php).
 One paced pass per run (about 4 s between calls, well under the free rate limit). Publishes leagues-tsdb.json to the
 `live-leagues` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source's community-fed scores lag.
@@ -10,7 +11,9 @@ from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
 BASE = 'https://www.thesportsdb.com/api/v1/json/%s/' % KEY
-LEAGUES = [('laliga', '4335'), ('seriea', '4332'), ('bundesliga', '4331'), ('ligue1', '4334'), ('ucl', '4480'), ('egypt', '4829')]
+LEAGUES = [('laliga', '4335'), ('seriea', '4332'), ('bundesliga', '4331'), ('ligue1', '4334'),
+           ('ucl', '4480'), ('egypt', '4829'), ('eredivisie', '4337'), ('superlig', '4339'),
+           ('mls', '4346'), ('ligamx', '4350')]
 DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
 NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None}
 PAUSE = 4
