@@ -179,6 +179,8 @@ function matchRow(m, isUs) {{
 
   // team matches: any of the player's teams appearing in the feed
   const teamNorms = new Set(teams.map(norm));
+  // the feeds name clubs in English; match those too, never guess beyond the known aliases
+  for (const a of (PLAYER.teamAliases || [])) teamNorms.add(norm(a));
   const isMine = n => teamNorms.has(norm(n));
   const all = [];
   for (const lg of (d.matches || []))
