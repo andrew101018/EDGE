@@ -5,7 +5,7 @@
 (function () {
   var PL = null, LIVE = null, LG = null,
     LG_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json',
-    LG_NAMES = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري' },
+    LG_NAMES = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري', eredivisie: '🇳🇱 الدوري الهولندي', superlig: '🇹🇷 الدوري التركي', mls: '🇺🇸 الدوري الأمريكي', ligamx: '🇲🇽 الدوري المكسيكي' },
     LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json',
     PL_NAME = '🏴 الدوري الإنجليزي';
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
