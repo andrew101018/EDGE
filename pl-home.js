@@ -5,9 +5,9 @@
 (function () {
   var PL = null, LIVE = null, LG = null,
     LG_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json',
-    LG_NAMES = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري', eredivisie: '🇳🇱 الدوري الهولندي', superlig: '🇹🇷 الدوري التركي', mls: '🇺🇸 الدوري الأمريكي', ligamx: '🇲🇽 الدوري المكسيكي' },
+    LG_NAMES = { laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', bundesliga: 'الدوري الألماني', ligue1: 'الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: 'الدوري المصري', eredivisie: 'الدوري الهولندي', superlig: 'الدوري التركي', mls: 'الدوري الأمريكي', ligamx: 'الدوري المكسيكي' },
     LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json',
-    PL_NAME = '🏴 الدوري الإنجليزي';
+    PL_NAME = 'الدوري الإنجليزي';
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   function cur() { if (LIVE && LIVE.matches && (!PL || new Date(LIVE.generated_at) >= new Date(PL.generated_at))) return LIVE; return PL; }
   var cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
@@ -123,7 +123,7 @@
     /* Phones get the same facts on fewer lines: every timestamp stays, the "not live" warning stays. */
     var pl = small
       ? 'إنجلترا ' + esc(hhmm(D.generated_at)) + (fresh ? '' : ' (التحديث واقف)')
-      : '🏴 الدوري الإنجليزي: ' + (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'التحديث واقف، آخر تحديث ') + esc(hhmm(D.generated_at));
+      : 'الدوري الإنجليزي: ' + (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'التحديث واقف، آخر تحديث ') + esc(hhmm(D.generated_at));
     var other = (LG && LG.generated_at)
       ? (small ? 'باقي الدوريات ' + esc(hhmm(LG.generated_at)) + (lgOld ? ' (التحديث واقف)' : '')
                : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(LG.generated_at))))
@@ -162,7 +162,7 @@
       all.map(function (x) {
         var d = new Date(x.m.kickoff), ds = isNaN(d.getTime()) ? '' : fDS.format(d);
         return '<div class="edge-mlrow"><span>' + esc(arC(x.m.home)) + ' <bdi dir="ltr" style="font-weight:800">' + x.m.hs + ' - ' + x.m.as + '</bdi> ' + esc(arC(x.m.away)) + '</span>' +
-          '<span style="color:#a8a29a;white-space:nowrap">' + (ds ? esc(ds) + ' · ' : '') + esc(x.l) + '</span></div>';
+          '<span style="color:#a8a29a;white-space:nowrap;display:inline-block;margin-inline-start:10px">' + (ds ? '· ' + esc(ds) + ' · ' : '') + esc(x.l) + '</span></div>';
       }).join('') +
       '<div style="color:#a8a29a;font-size:.78em;margin-top:6px">من TheSportsDB. مش لحظية، والتحديث بيتأخر أحياناً.</div></div>';
   }
