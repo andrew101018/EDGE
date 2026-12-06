@@ -13,6 +13,7 @@ on:
       - 'scripts/player_page_template.html'
       - 'scripts/players_index_template.html'
       - 'site/data.json'
+      - 'site/club-ar.json'
   workflow_dispatch:
 
 permissions:
