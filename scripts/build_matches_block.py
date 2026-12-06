@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Fill site/data.json's match blocks from the two feeds the site already publishes.
+
+The ESPN/Kooora scraper that used to write these blocks is paused (their terms
+forbid automated use), so `matches` and `results` froze at 2026-11-26. The site
+already publishes fresh, permitted match data from TheSportsDB on two branches:
+
+  live/pl-tsdb.json          -> Premier League
+  live-leagues/leagues-tsdb.json -> La Liga, Serie A, Bundesliga, Ligue 1, UCL, Egypt
+
+This script rewrites `matches` (one group per competition, same item shape the
+front end already reads) and `results` from those files, and stamps
+matches_updated_at. Competitions with no feed are kept as a group with no items
+and "unavailable": true, so the page can say so instead of showing stale scores.
+
+Run from the repo root: python3 scripts/build_matches_block.py
+Writes only site/data.json; everything else in it is left untouched.
+"""
+import json
+import subprocess
+import sys
+import urllib.request
+from datetime import datetime, timedelta, timezone
+
+REPO = "andrew101018/EDGE"
+RAW = "https://raw.githubusercontent.com/%s/%%s/%%s" % REPO
+CAIRO = timezone(timedelta(hours=2))
+DAYS_AR = ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"]
+
+# Competition order and the feed that carries each one. slug keeps the old
+# ESPN-style key so the rest of the site keeps working unchanged.
+GROUPS = [
+    ("دوري أبطال أوروبا", "uefa.champions", "leagues", "ucl"),
+    ("الدوري الإنجليزي", "eng.1", "pl", None),
+    ("الدوري الإسباني", "esp.1", "leagues", "laliga"),
+    ("الدوري الإيطالي", "ita.1", "leagues", "seriea"),
+    ("الدوري الألماني", "ger.1", "leagues", "bundesliga"),
+    ("الدوري الفرنسي", "fra.1", "leagues", "ligue1"),
+    ("كأس الكونفدرالية الأفريقية", "caf.confed", None, None),
+    ("الدوري الأمريكي", "usa.1", None, None),
+    ("الدوري المكسيكي", "mex.1", None, None),
+    ("الدوري الهولندي", "ned.1", None, None),
+    ("الدوري التركي", "tur.1", None, None),
+    ("الدوري المصري", "egy.1", "leagues", "egypt"),
+]
+
+
+def sh(*args):
+    return subprocess.run(args, capture_output=True, text=True, check=True).stdout.strip()
+
+
+def fetch_branch(branch, path):
+    """Read a published feed at its current commit, so no CDN cache is involved."""
+    sha = sh("git", "ls-remote", "origin", "refs/heads/" + branch).split()[0]
+    with urllib.request.urlopen(RAW % (sha, path), timeout=30) as r:
+        return json.load(r)
+
+
+def feed_matches():
+    out = {"pl": [], "leagues": {}}
+    try:
+        pl = fetch_branch("live", "pl-tsdb.json")
+        out["pl"] = pl.get("matches") or []
+        print("pl feed: %d matches, generated %s" % (len(out["pl"]), pl.get("generated_at")))
+    except Exception as e:
+        print("pl feed unavailable: %s" % e)
+    try:
+        lg = fetch_branch("live-leagues", "leagues-tsdb.json")
+        for L in lg.get("leagues") or []:
+            out["leagues"][L.get("key")] = L.get("matches") or []
+        print("leagues feed: %s, generated %s" % (
+            ", ".join("%s=%d" % (k, len(v)) for k, v in out["leagues"].items()), lg.get("generated_at")))
+    except Exception as e:
+        print("leagues feed unavailable: %s" % e)
+    return out
+
+
+def to_item(m, slug):
+    kick = m.get("kickoff") or ""
+    try:
+        k = datetime.fromisoformat(kick.replace("Z", "+00:00")).astimezone(CAIRO)
+    except Exception:
+        return None
+    hs, as_ = m.get("hs"), m.get("as")
+    if m.get("finished"):
+        state, detail = "post", "FT"
+    elif m.get("live"):
+        state, detail = "in", "مباشر"
+    else:
+        state, detail = "pre", ""
+    return {
+        "home": m.get("home"), "away": m.get("away"),
+        "hs": None if hs is None else str(hs), "as": None if as_ is None else str(as_),
+        "time": k.strftime("%H:%M"), "day": DAYS_AR[k.weekday()], "dateAr": k.strftime("%d/%m"),
+        "date": k.isoformat(), "detail": detail, "state": state, "slug": slug,
+    }
+
+
+def build_groups(feeds):
+    groups, results = [], []
+    for name, slug, src, key in GROUPS:
+        raw = []
+        if src == "pl":
+            raw = feeds["pl"]
+        elif src == "leagues":
+            raw = feeds["leagues"].get(key) or []
+        items = [i for i in (to_item(m, slug) for m in raw) if i]
+        # newest results first, then what is coming up
+        items.sort(key=lambda i: (i["state"] != "post", i["date"]))
+        group = {"league": name, "slug": slug, "big": True, "items": items}
+        if not items:
+            group["unavailable"] = True
+        groups.append(group)
+        for i in items:
+            if i["state"] == "post" and i["hs"] is not None:
+                results.append((i["date"], "%s %s - %s %s" % (i["home"], i["hs"], i["as"], i["away"])))
+    results.sort(reverse=True)
+    return groups, [r[1] for r in results[:10]]
+
+
+def main():
+    path = "site/data.json"
+    for arg in sys.argv[1:]:
+        if not arg.startswith("-"):
+            path = arg
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    if "--force" not in sys.argv:
+        try:
+            age = datetime.now(CAIRO) - datetime.strptime(data.get("matches_updated_at", ""), "%Y-%m-%d %I:%M %p").replace(tzinfo=CAIRO)
+            if age < timedelta(minutes=15):
+                print("match blocks refreshed %d min ago; skipping this cycle" % (age.total_seconds() // 60))
+                return 0
+        except Exception:
+            pass
+    feeds = feed_matches()
+    groups, results = build_groups(feeds)
+    live = sum(len(g["items"]) for g in groups)
+    missing = [g["league"] for g in groups if g.get("unavailable")]
+    if not live:
+        print("no match data from either feed; leaving site/data.json untouched")
+        return 1
+    data["matches"] = groups
+    data["results"] = results
+    data["matches_updated_at"] = datetime.now(CAIRO).strftime("%Y-%m-%d %I:%M %p")
+    data["matches_checked_by_source"] = {}
+    data["matches_checked_at"] = data["matches_updated_at"]
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print("wrote %d matches across %d competitions; %d competitions marked غير متاح: %s" % (
+        live, len(groups) - len(missing), len(missing), ", ".join(missing)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
