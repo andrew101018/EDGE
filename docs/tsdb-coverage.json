@@ -1,0 +1,33 @@
+{
+ "checked_at": "2026-12-06T19:44:40Z",
+ "key_present": true,
+ "results": [
+  {
+   "wanted": "CAF Confederation Cup",
+   "found": false
+  },
+  {
+   "wanted": "MLS",
+   "found": false
+  },
+  {
+   "wanted": "Liga MX",
+   "found": false
+  },
+  {
+   "wanted": "Eredivisie",
+   "found": true,
+   "id": "4337",
+   "league": "Dutch Eredivisie",
+   "country": null,
+   "past": 1,
+   "next": 1,
+   "last_event": "2026-12-06 ADO Den Haag None-None Excelsior",
+   "next_event": "2026-12-12 Utrecht v Fortuna Sittard"
+  },
+  {
+   "wanted": "Super Lig",
+   "found": false
+  }
+ ]
+}
