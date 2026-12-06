@@ -1,6 +1,7 @@
 /* Edge Football - split of app.js (item 10), part: app-sections.js.
    Classic script, load order: app-core.js -> app-matches.js -> app-sections.js -> app-extras.js.
    No logic changes vs app.js; keep app.js in repo as fallback. */
+function arC(n) { return (typeof window.arClub === 'function') ? window.arClub(n) : n; }
 function renderMatches() {
   const el = document.getElementById('matchesContainer');
   const liveItems = [];
@@ -12,10 +13,10 @@ function renderMatches() {
   }));
   let html = '';
   if (liveItems.length) {
-    html += '<div class="live-block"><div class="live-title">🔴 مباشر الآن</div>' + liveItems.map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${m.home} <bdi dir="ltr" style="font-weight:800;">${m.hs}</bdi></span><span class="live-score" style="font-size:.9em;">⏱️ ${m.detail}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}"><bdi dir="ltr" style="font-weight:800;">${m.as}</bdi> ${m.away} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${m.league}</div></div>`).join('') + '</div>';
+    html += '<div class="live-block"><div class="live-title">🔴 مباشر الآن</div>' + liveItems.map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${arC(m.home)} <bdi dir="ltr" style="font-weight:800;">${m.hs}</bdi></span><span class="live-score" style="font-size:.9em;">⏱️ ${m.detail}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}"><bdi dir="ltr" style="font-weight:800;">${m.as}</bdi> ${arC(m.away)} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${m.league}</div></div>`).join('') + '</div>';
   }
   if (preItems.length) {
-    html += '<div class="live-block" style="background:linear-gradient(135deg,#0b0d10,#1b1e24);border:1px solid #2b2f36;"><div class="live-title" style="color:#ff8a1f;animation:none;">🕐 مباريات خلال 24 ساعة</div>' + preItems.slice(0, 6).map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${m.home}</span><span class="live-score" style="color:#a8a29a;font-size:1.05em;">${fmtCairoTime(m)}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${m.away} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">🏆 ${m.league}</div></div>`).join('') + '</div>';
+    html += '<div class="live-block" style="background:linear-gradient(135deg,#0b0d10,#1b1e24);border:1px solid #2b2f36;"><div class="live-title" style="color:#ff8a1f;animation:none;">🕐 مباريات خلال 24 ساعة</div>' + preItems.slice(0, 6).map(m => `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${arC(m.home)}</span><span class="live-score" style="color:#a8a29a;font-size:1.05em;">${fmtCairoTime(m)}</span><span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${arC(m.away)} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">🏆 ${m.league}</div></div>`).join('') + '</div>';
   }
   html += MATCHES.map(g => {
     const items = g.items.filter(m => matchState(m) !== 'in');
@@ -92,7 +93,7 @@ function renderTv() {
     if (matchState(m) !== 'post') rows.push(Object.assign({}, m, { league: g.league }));
   }));
   el.innerHTML = rows.length ? rows.map(m => `<div class="tv-card">
-    <div class="tv-teams">${teamLogo(m.homeLogo)} ${m.home} × ${m.away} ${teamLogo(m.awayLogo)}</div>
+    <div class="tv-teams">${teamLogo(m.homeLogo)} ${arC(m.home)} × ${arC(m.away)} ${teamLogo(m.awayLogo)}</div>
     <div class="tv-info">${statusNote(m)} — ${fmtCairoTime(m)} | ${m.league}</div>
   </div>`).join('') : '<div class="card">لا توجد مباريات مجدولة قريباً</div>';
 }
@@ -178,7 +179,7 @@ function renderPredict() {
   el.innerHTML = `<a class="btn" style="display:flex;justify-content:center;align-items:center;margin-bottom:12px;" target="_blank" rel="noopener" href="share.html?type=predict">🖼️ شارك توقعاتي (ستوري)</a>` + upcoming.slice(0, 40).map(m => {
     const v = saved[m.eid] || ['', ''];
     return `<div class="pred-row" data-eid="${m.eid}">
-      <div class="pred-teams">${teamLogo(m.homeLogo)} ${m.home} × ${m.away} ${teamLogo(m.awayLogo)}</div>
+      <div class="pred-teams">${teamLogo(m.homeLogo)} ${arC(m.home)} × ${arC(m.away)} ${teamLogo(m.awayLogo)}</div>
       <div class="pred-inputs"><input type="number" min="0" class="pred-h" value="${v[0]}" placeholder="0"><span>-</span><input type="number" min="0" class="pred-a" value="${v[1]}" placeholder="0"></div>
       ${edgeShareBtn('توقعي: ' + m.home + ' × ' + m.away, 'توقعي: ' + m.home + ' × ' + m.away + ' — جاي من Edge Football', 'https://andrew101018.github.io/EDGE/')}
     </div>`;
