@@ -92,13 +92,18 @@ nav a{{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6
 </main>
 <script>
 const PLAYER = {player_json};
+const CLUB_AR = {club_ar_json};
+function arClub(n) {{
+  const k = String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return CLUB_AR[k] || n;
+}}
 const BIG_TEAMS = {big_teams_json};
 const norm = s => (s || '').trim().replace(/[أإآ]/g, 'ا').toLowerCase();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[c]));
 
 function matchRow(m, isUs) {{
-  const h = isUs(m.home) ? `<span class="us">${{esc(m.home)}}</span>` : esc(m.home);
-  const a = isUs(m.away) ? `<span class="us">${{esc(m.away)}}</span>` : esc(m.away);
+  const h = isUs(m.home) ? `<span class="us">${{esc(arClub(m.home))}}</span>` : esc(m.home);
+  const a = isUs(m.away) ? `<span class="us">${{esc(arClub(m.away))}}</span>` : esc(m.away);
   let mid, meta;
   if (m.state === 'post') {{
     mid = `${{h}} <span class="sc" dir="ltr">${{esc(m.hs)}} - ${{esc(m.as)}}</span> ${{a}}`;
@@ -199,11 +204,11 @@ function matchRow(m, isUs) {{
   const evs = all.filter(m => m.date && !isNaN(new Date(m.date).getTime())).map(m => {{
     const e = {{
       '@type': 'SportsEvent',
-      name: m.home + ' × ' + m.away,
+      name: arClub(m.home) + ' × ' + arClub(m.away),
       sport: 'Soccer',
       startDate: m.date,
-      homeTeam: {{ '@type': 'SportsTeam', name: m.home }},
-      awayTeam: {{ '@type': 'SportsTeam', name: m.away }}
+      homeTeam: {{ '@type': 'SportsTeam', name: arClub(m.home) }},
+      awayTeam: {{ '@type': 'SportsTeam', name: arClub(m.away) }}
     }};
     // only assert EventScheduled for a genuinely upcoming match; never assert a completed/unknown state
     if (m.state === 'pre' && new Date(m.date).getTime() > Date.now()) e.eventStatus = 'https://schema.org/EventScheduled';
