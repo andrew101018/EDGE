@@ -41,6 +41,16 @@ BIG_TEAMS = [
 ]
 
 
+def team_alias_map():
+    """Arabic club name (and every alias) -> the English names the feeds use."""
+    out = {}
+    for slug, name, aliases in BIG_TEAMS:
+        group = [name] + list(aliases)
+        for a in group:
+            out.setdefault(norm(a), group)
+    return out
+
+
 def norm(s):
     return (s or "").strip().replace("أ", "ا").replace("إ", "ا").replace("آ", "ا").lower()
 
@@ -90,9 +100,10 @@ WITHHOLD = {
 }
 
 
-def render_page(name, slug, big_teams_json, team=""):
+def render_page(name, slug, big_teams_json, team="", aliases=None):
     player_json = json.dumps(
-        {"name": name, "slug": slug, "hide": WITHHOLD.get(name, [])},
+        {"name": name, "slug": slug, "hide": WITHHOLD.get(name, []),
+         "teamAliases": sorted({a for a in (aliases or []) if a})},
         ensure_ascii=False)
     esc_name = name.replace("{", "{{").replace("}", "}}")
     ld = {"@context": "https://schema.org", "@type": "Person", "name": name,
@@ -127,12 +138,17 @@ def main():
         used.add(s)
         slugs[name] = s
 
+    ALIASES = team_alias_map()
     big = {norm(a): slug for slug, _n, aliases in BIG_TEAMS for a in aliases}
     big_json = json.dumps(big, ensure_ascii=False)
 
     os.makedirs("players", exist_ok=True)
     for name, slug in slugs.items():
-        html = render_page(name, slug, big_json, (players[name]["teams"] or [""])[0])
+        _teams = players[name]["teams"] or [""]
+        _al = []
+        for _t in _teams:
+            _al.extend(ALIASES.get(norm(_t), [_t]))
+        html = render_page(name, slug, big_json, _teams[0], _al)
         with open(os.path.join("players", slug + ".html"), "w", encoding="utf-8") as f:
             f.write(html)
 
