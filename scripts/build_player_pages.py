@@ -123,6 +123,8 @@ VERIFIED_CLUB = {
     "Rasmus Højlund": "Napoli",
     "Troy Parrott": "Real Betis",
     "Dor Peretz": "Maccabi Tel Aviv",
+    "João Félix": "Al-Nassr",
+    "Lamine Yamal": "Barcelona",
 }
 
 
