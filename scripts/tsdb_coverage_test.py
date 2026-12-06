@@ -18,11 +18,11 @@ BASE = "https://www.thesportsdb.com/api/v1/json/%s/" % KEY
 
 # what we are missing, and how to recognise it in the league list
 WANTED = [
-    ("CAF Confederation Cup", ("confederation",)),
-    ("MLS", ("major league soccer", "mls")),
-    ("Liga MX", ("liga mx",)),
-    ("Eredivisie", ("eredivisie",)),
-    ("Super Lig", ("super lig", "süper lig")),
+    ("CAF Confederation Cup", ("confederation",), ("5071",)),
+    ("MLS", ("major league soccer", "mls"), ("4346",)),
+    ("Liga MX", ("liga mx", "primera"), ("4350",)),
+    ("Eredivisie", ("eredivisie",), ("4337",)),
+    ("Super Lig", ("super lig", "s\u00fcper lig", "turkish"), ("4339",)),
 ]
 
 
@@ -50,14 +50,31 @@ def main():
         return 1
     all_lg = get("all_leagues.php").get("leagues") or []
     print("league list: %d entries" % len(all_lg))
-    for name, needles in WANTED:
+    for name, needles, ids in WANTED:
         hit = None
         for L in all_lg:
             title = (L.get("strLeague") or "").lower()
             if any(n in title for n in needles):
                 hit = L
                 break
-        row = {"wanted": name, "found": bool(hit)}
+        row = {"wanted": name, "found": bool(hit), "search_id": hit.get("idLeague") if hit else None}
+        if not hit:
+            # fall back to the known id, so a name miss is not read as absence
+            for cand in ids:
+                try:
+                    probe = get("eventspastleague.php", id=cand).get("events") or []
+                    time.sleep(6)
+                    if probe:
+                        row["id_probe"] = cand
+                        row["id_probe_last"] = "%s %s %s-%s %s" % (
+                            probe[-1].get("dateEvent"), probe[-1].get("strHomeTeam"),
+                            probe[-1].get("intHomeScore"), probe[-1].get("intAwayScore"), probe[-1].get("strAwayTeam"))
+                        row["id_probe_league"] = probe[-1].get("strLeague")
+                        hit = {"idLeague": cand, "strLeague": probe[-1].get("strLeague")}
+                        break
+                except Exception as e:
+                    row.setdefault("id_probe_errors", []).append("%s: %s" % (cand, str(e)[:60]))
+                    continue
         if hit:
             row.update({"id": hit.get("idLeague"), "league": hit.get("strLeague"), "country": hit.get("strCountry")})
             try:
