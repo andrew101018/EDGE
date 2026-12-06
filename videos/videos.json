@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-05",
+ "reviewed": "2026-12-06",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -92,6 +92,13 @@
   }
  ],
  "shorts": [
+  {
+   "id": "XUueF0BAFrE",
+   "title": "ملخص الجولة 14 | الدوري الإنجليزي الممتاز #Shorts",
+   "topics": [
+    "epl"
+   ]
+  },
   {
    "id": "aszIQnZvsLY",
    "title": "آخر ميعاد فانتازي الجولة 14 | 1 الضهر",
