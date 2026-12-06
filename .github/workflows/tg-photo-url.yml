@@ -22,7 +22,13 @@ jobs:
           REL: ${{ inputs.release_tag }}
         run: |
           set -e
-          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name|test("^photo\\.(png|jpg)$")) | .url' | head -1)
+          echo "rel=[$REL]"
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$REL" --jq '.assets[] | select(.name|test("^photo\\.(png|jpg)$")) | .url' 2>/dev/null | head -1 || true)
+          if [ -z "$ASSET_API" ]; then
+            echo "tag lookup empty, falling back to paginated release list"
+            ASSET_API=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases" | jq -r --arg n "$REL" '.[][] | select(.name==$n) | .assets[] | select(.name|test("^photo\\.(png|jpg)$")) | .url' | head -1)
+          fi
+          echo "asset=[$ASSET_API]"
           test -n "$ASSET_API"
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o /tmp/card.png "$ASSET_API"
           ls -l /tmp/card.png
