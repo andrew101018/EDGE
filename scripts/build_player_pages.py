@@ -125,6 +125,10 @@ VERIFIED_CLUB = {
     "Dor Peretz": "Maccabi Tel Aviv",
     "João Félix": "Al-Nassr",
     "Lamine Yamal": "Barcelona",
+    "Danijel Sturm": "Slavia Prague",
+    "Danijel Šturm": "Slavia Prague",
+    "Áki Debes Samuelsen": "Mjällby",
+    "Artem Kontsevoy": "Maxline Vitebsk",
 }
 
 
