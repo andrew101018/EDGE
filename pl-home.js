@@ -162,7 +162,7 @@
       all.map(function (x) {
         var d = new Date(x.m.kickoff), ds = isNaN(d.getTime()) ? '' : fDS.format(d);
         return '<div class="edge-mlrow"><span>' + esc(arC(x.m.home)) + ' <bdi dir="ltr" style="font-weight:800">' + x.m.hs + ' - ' + x.m.as + '</bdi> ' + esc(arC(x.m.away)) + '</span>' +
-          '<span style="color:#a8a29a;white-space:nowrap;display:inline-block;margin-inline-start:10px">' + (ds ? '· ' + esc(ds) + ' · ' : '') + esc(x.l) + '</span></div>';
+          '<span style="color:#a8a29a;white-space:nowrap;display:inline-block;margin-inline-start:10px">' + (ds ? ' \u00b7 ' + esc(ds) + ' \u00b7 ' : '') + esc(x.l) + '</span></div>';
       }).join('') +
       '<div style="color:#a8a29a;font-size:.78em;margin-top:6px">من TheSportsDB. مش لحظية، والتحديث بيتأخر أحياناً.</div></div>';
   }
