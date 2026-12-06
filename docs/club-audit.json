@@ -1,7 +1,7 @@
 {
  "checked": 171,
  "match": 86,
- "mismatch": [
+ "variant": [
   {
    "player": "Abderrazak Hamdallah",
    "site_club": [
@@ -15,20 +15,6 @@
     "Kasimpasa"
    ],
    "source_club": "Kasımpaşa"
-  },
-  {
-   "player": "Albian Ajeti",
-   "site_club": [
-    "FC Lugano"
-   ],
-   "source_club": "FC Basel"
-  },
-  {
-   "player": "Alexander Isak",
-   "site_club": [
-    "ليفربول"
-   ],
-   "source_club": "Sweden"
   },
   {
    "player": "Alexandre Lacazette",
@@ -52,32 +38,11 @@
    "source_club": "Academico Viseu"
   },
   {
-   "player": "Armin Gigovic",
-   "site_club": [
-    "Bosnia-Herzegovina"
-   ],
-   "source_club": "Young Boys"
-  },
-  {
-   "player": "Artem Kontsevoy",
-   "site_club": [
-    "Belarus"
-   ],
-   "source_club": "Maxline Vitebsk"
-  },
-  {
    "player": "Assad Al-Hamlawi",
    "site_club": [
     "CSU Craiova"
    ],
    "source_club": "Universitatea Craiova"
-  },
-  {
-   "player": "Besfort Zeneli",
-   "site_club": [
-    "Union St.-Gilloise"
-   ],
-   "source_club": "Sweden"
   },
   {
    "player": "Borja Sainz",
@@ -87,13 +52,6 @@
    "source_club": "Porto"
   },
   {
-   "player": "Bruno Wilson",
-   "site_club": [
-    "Ararat-Armenia"
-   ],
-   "source_club": "_Free Agent Soccer"
-  },
-  {
    "player": "Cameron Archer",
    "site_club": [
     "AJ Auxerre"
@@ -101,32 +59,11 @@
    "source_club": "Auxerre"
   },
   {
-   "player": "Casper Tengstedt",
-   "site_club": [
-    "Toulouse"
-   ],
-   "source_club": "Feyenoord"
-  },
-  {
    "player": "Cristiano Ronaldo",
    "site_club": [
     "النصر"
    ],
    "source_club": "Al-Nassr"
-  },
-  {
-   "player": "Danijel Sturm",
-   "site_club": [
-    "Slovenia"
-   ],
-   "source_club": "Slavia Prague"
-  },
-  {
-   "player": "Dor Peretz",
-   "site_club": [
-    "Israel"
-   ],
-   "source_club": "Maccabi Tel Aviv"
   },
   {
    "player": "Eren Tozlu",
@@ -164,32 +101,11 @@
    "source_club": "Paris SG"
   },
   {
-   "player": "Florian Wirtz",
-   "site_club": [
-    "Germany"
-   ],
-   "source_club": "Liverpool"
-  },
-  {
-   "player": "Franculino Djú",
-   "site_club": [
-    "Trabzonspor"
-   ],
-   "source_club": "_Retired-Soccer"
-  },
-  {
    "player": "Gabriel Martinelli",
    "site_club": [
     "الهلال"
    ],
    "source_club": "Al-Hilal"
-  },
-  {
-   "player": "Gabriel Teixeira",
-   "site_club": [
-    "Pafos"
-   ],
-   "source_club": "_Retired-Soccer"
   },
   {
    "player": "Georginio Rutter",
@@ -211,20 +127,6 @@
     "Amed SFK"
    ],
    "source_club": "Amed"
-  },
-  {
-   "player": "Gustavo Varela",
-   "site_club": [
-    "Monza"
-   ],
-   "source_club": "_Retired-Soccer"
-  },
-  {
-   "player": "Hector Hernández",
-   "site_club": [
-    "Gil Vicente"
-   ],
-   "source_club": "Pontevedra"
   },
   {
    "player": "Hugo Moura",
@@ -283,32 +185,11 @@
    "source_club": "Al-Khaleej"
   },
   {
-   "player": "João Félix",
-   "site_club": [
-    "Portugal"
-   ],
-   "source_club": "Al-Nassr"
-  },
-  {
    "player": "Kasper Jørgensen",
    "site_club": [
     "LASK Linz"
    ],
    "source_club": "LASK"
-  },
-  {
-   "player": "Lamine Yamal",
-   "site_club": [
-    "Spain"
-   ],
-   "source_club": "Barcelona"
-  },
-  {
-   "player": "Leandro Antonetti",
-   "site_club": [
-    "Estrela"
-   ],
-   "source_club": "_Retired-Soccer"
   },
   {
    "player": "Lucas Boyé",
@@ -318,25 +199,11 @@
    "source_club": "Deportivo Alavés"
   },
   {
-   "player": "Luis Suárez",
-   "site_club": [
-    "سبورتينج لشبونة"
-   ],
-   "source_club": "Inter Miami"
-  },
-  {
    "player": "Lukás Haraslín",
    "site_club": [
     "الفتح"
    ],
    "source_club": "Al-Fateh"
-  },
-  {
-   "player": "Marcus Edwards",
-   "site_club": [
-    "Cyprus"
-   ],
-   "source_club": "Burnley"
   },
   {
    "player": "Maurice Krattenmacher",
@@ -381,13 +248,6 @@
    "source_club": "Brann"
   },
   {
-   "player": "Oliver McBurnie",
-   "site_club": [
-    "Hull City"
-   ],
-   "source_club": "_Retired-Soccer"
-  },
-  {
    "player": "Oumar Diakité",
    "site_club": [
     "SK Sturm Graz"
@@ -423,34 +283,6 @@
    "source_club": "Cambuur"
   },
   {
-   "player": "Rasmus Højlund",
-   "site_club": [
-    "Denmark"
-   ],
-   "source_club": "Napoli"
-  },
-  {
-   "player": "Reinaldo",
-   "site_club": [
-    "Levski Sofia"
-   ],
-   "source_club": "Mirassol"
-  },
-  {
-   "player": "Roberto Fernández",
-   "site_club": [
-    "Espanyol"
-   ],
-   "source_club": "Akron Tolyatti"
-  },
-  {
-   "player": "Rômulo",
-   "site_club": [
-    "RB Leipzig"
-   ],
-   "source_club": "Brescia"
-  },
-  {
    "player": "Said El Mala",
    "site_club": [
     "FC Cologne"
@@ -470,13 +302,6 @@
     "Ajax Amsterdam"
    ],
    "source_club": "Ajax"
-  },
-  {
-   "player": "Troy Parrott",
-   "site_club": [
-    "Republic of Ireland"
-   ],
-   "source_club": "Real Betis"
   },
   {
    "player": "Yanis Begraoui",
@@ -500,18 +325,199 @@
    "source_club": "Al-Ittihad"
   },
   {
-   "player": "Áki Debes Samuelsen",
-   "site_club": [
-    "Faroe Islands"
-   ],
-   "source_club": "Mjällby"
-  },
-  {
    "player": "Álex Berenguer",
    "site_club": [
     "Athletic Club"
    ],
    "source_club": "Athletic Bilbao"
+  }
+ ],
+ "national_team": [
+  {
+   "player": "Alexander Isak",
+   "site_club": [
+    "ليفربول"
+   ],
+   "source_club": "Sweden"
+  },
+  {
+   "player": "Armin Gigovic",
+   "site_club": [
+    "Bosnia-Herzegovina"
+   ],
+   "source_club": "Young Boys"
+  },
+  {
+   "player": "Artem Kontsevoy",
+   "site_club": [
+    "Belarus"
+   ],
+   "source_club": "Maxline Vitebsk"
+  },
+  {
+   "player": "Besfort Zeneli",
+   "site_club": [
+    "Union St.-Gilloise"
+   ],
+   "source_club": "Sweden"
+  },
+  {
+   "player": "Danijel Sturm",
+   "site_club": [
+    "Slovenia"
+   ],
+   "source_club": "Slavia Prague"
+  },
+  {
+   "player": "Dor Peretz",
+   "site_club": [
+    "Israel"
+   ],
+   "source_club": "Maccabi Tel Aviv"
+  },
+  {
+   "player": "Florian Wirtz",
+   "site_club": [
+    "Germany"
+   ],
+   "source_club": "Liverpool"
+  },
+  {
+   "player": "João Félix",
+   "site_club": [
+    "Portugal"
+   ],
+   "source_club": "Al-Nassr"
+  },
+  {
+   "player": "Lamine Yamal",
+   "site_club": [
+    "Spain"
+   ],
+   "source_club": "Barcelona"
+  },
+  {
+   "player": "Marcus Edwards",
+   "site_club": [
+    "Cyprus"
+   ],
+   "source_club": "Burnley"
+  },
+  {
+   "player": "Rasmus Højlund",
+   "site_club": [
+    "Denmark"
+   ],
+   "source_club": "Napoli"
+  },
+  {
+   "player": "Troy Parrott",
+   "site_club": [
+    "Republic of Ireland"
+   ],
+   "source_club": "Real Betis"
+  },
+  {
+   "player": "Áki Debes Samuelsen",
+   "site_club": [
+    "Faroe Islands"
+   ],
+   "source_club": "Mjällby"
+  }
+ ],
+ "no_club": [
+  {
+   "player": "Bruno Wilson",
+   "site_club": [
+    "Ararat-Armenia"
+   ],
+   "source_club": "_Free Agent Soccer"
+  },
+  {
+   "player": "Franculino Djú",
+   "site_club": [
+    "Trabzonspor"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Gabriel Teixeira",
+   "site_club": [
+    "Pafos"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Gustavo Varela",
+   "site_club": [
+    "Monza"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Leandro Antonetti",
+   "site_club": [
+    "Estrela"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Oliver McBurnie",
+   "site_club": [
+    "Hull City"
+   ],
+   "source_club": "_Retired-Soccer"
+  }
+ ],
+ "mismatch": [
+  {
+   "player": "Albian Ajeti",
+   "site_club": [
+    "FC Lugano"
+   ],
+   "source_club": "FC Basel"
+  },
+  {
+   "player": "Casper Tengstedt",
+   "site_club": [
+    "Toulouse"
+   ],
+   "source_club": "Feyenoord"
+  },
+  {
+   "player": "Hector Hernández",
+   "site_club": [
+    "Gil Vicente"
+   ],
+   "source_club": "Pontevedra"
+  },
+  {
+   "player": "Luis Suárez",
+   "site_club": [
+    "سبورتينج لشبونة"
+   ],
+   "source_club": "Inter Miami"
+  },
+  {
+   "player": "Reinaldo",
+   "site_club": [
+    "Levski Sofia"
+   ],
+   "source_club": "Mirassol"
+  },
+  {
+   "player": "Roberto Fernández",
+   "site_club": [
+    "Espanyol"
+   ],
+   "source_club": "Akron Tolyatti"
+  },
+  {
+   "player": "Rômulo",
+   "site_club": [
+    "RB Leipzig"
+   ],
+   "source_club": "Brescia"
   }
  ],
  "not_found": [
@@ -593,8 +599,12 @@
   "players": 171,
   "checked": 171,
   "match": 86,
-  "mismatch": 73,
+  "variant": 47,
+  "national_team": 13,
+  "no_club": 6,
+  "mismatch": 7,
   "not_found": 12,
   "ambiguous": 0
- }
+ },
+ "method": "Reclassified from the same TheSportsDB values with the variant-aware comparison (scripts/club_audit.py, 2026-12-07): generic club words, accents and Turkish characters are folded, the shared site/club-ar.json map and an explicit alias table decide whether two spellings are one club, national-team values are counted apart, and source rows with no club (_Retired-Soccer, _Free Agent Soccer) are counted apart."
 }
