@@ -1,22 +1,56 @@
 {
- "checked_at": "2026-12-06T19:44:40Z",
+ "checked_at": "2026-12-06T19:45:56Z",
  "key_present": true,
  "results": [
   {
    "wanted": "CAF Confederation Cup",
-   "found": false
+   "found": false,
+   "search_id": null,
+   "id_probe": "5071",
+   "id_probe_last": "2026-11-26 Borac Banja Luka 2-3 Atalanta",
+   "id_probe_league": "UEFA Conference League",
+   "id": "5071",
+   "league": "UEFA Conference League",
+   "country": null,
+   "past": 1,
+   "next": 1,
+   "last_event": "2026-11-26 Borac Banja Luka 2-3 Atalanta",
+   "next_event": "2026-12-10 Kairat Almaty v Universitatea Craiova"
   },
   {
    "wanted": "MLS",
-   "found": false
+   "found": false,
+   "search_id": null,
+   "id_probe": "4346",
+   "id_probe_last": "2026-12-06 Charlotte FC 3-1 FC Cincinnati",
+   "id_probe_league": "American Major League Soccer",
+   "id": "4346",
+   "league": "American Major League Soccer",
+   "country": null,
+   "past": 1,
+   "next": 1,
+   "last_event": "2026-12-06 Charlotte FC 3-1 FC Cincinnati",
+   "next_event": "2026-12-06 FC Dallas v St. Louis City SC"
   },
   {
    "wanted": "Liga MX",
-   "found": false
+   "found": false,
+   "search_id": null,
+   "id_probe": "4350",
+   "id_probe_last": "2026-12-06 Cruz Azul 2-0 Toluca",
+   "id_probe_league": "Mexican Liga MX",
+   "id": "4350",
+   "league": "Mexican Liga MX",
+   "country": null,
+   "past": 1,
+   "next": 1,
+   "last_event": "2026-12-06 Cruz Azul 2-0 Toluca",
+   "next_event": "2026-12-07 CD Guadalajara v Monterrey"
   },
   {
    "wanted": "Eredivisie",
    "found": true,
+   "search_id": "4337",
    "id": "4337",
    "league": "Dutch Eredivisie",
    "country": null,
@@ -27,7 +61,18 @@
   },
   {
    "wanted": "Super Lig",
-   "found": false
+   "found": false,
+   "search_id": null,
+   "id_probe": "4339",
+   "id_probe_last": "2026-12-06 Trabzonspor 3-0 Çorum",
+   "id_probe_league": "Turkish Super Lig",
+   "id": "4339",
+   "league": "Turkish Super Lig",
+   "country": null,
+   "past": 1,
+   "next": 1,
+   "last_event": "2026-12-06 Trabzonspor 3-0 Çorum",
+   "next_event": "2026-12-07 Kasımpaşa v Göztepe"
   }
  ]
 }
