@@ -1,6 +1,8 @@
 /* Edge Football - split of app.js (item 10), part: app-extras.js.
    Classic script, load order: app-core.js -> app-matches.js -> app-sections.js -> app-extras.js.
    No logic changes vs app.js; keep app.js in repo as fallback. */
+function arC(n) { return (typeof window.arClub === 'function') ? window.arClub(n) : n; }
+
 /* ===== 🚩 إصلاح الأعلام المكسورة (19 علم) ===== */
 (function () {
   try {
@@ -59,11 +61,11 @@ async function showNational(en, ar, flag) {
       const next = team.next || [], last = team.last || [], squad = team.squad || [];
       if (next.length) {
         html += '<h3 style="color:#ff8a1f;margin:12px 0 8px;">🕐 المباريات القادمة</h3>';
-        html += next.slice(0, 6).map(e => `<div class="live-card" style="margin-bottom:8px;"><div class="live-teams"><span>${e.h}</span><span class="live-score" style="color:#a8a29a;">${tsdbDate(e.d, e.t)}</span><span>${e.a}</span></div><div class="live-meta">🏆 ${e.lg || 'مباراة دولية'}</div></div>`).join('');
+        html += next.slice(0, 6).map(e => `<div class="live-card" style="margin-bottom:8px;"><div class="live-teams"><span>${arC(e.h)}</span><span class="live-score" style="color:#a8a29a;">${tsdbDate(e.d, e.t)}</span><span>${arC(e.a)}</span></div><div class="live-meta">🏆 ${e.lg || 'مباراة دولية'}</div></div>`).join('');
       }
       if (last.length) {
         html += '<h3 style="color:#ff8a1f;margin:14px 0 8px;">🏁 آخر النتائج</h3>';
-        html += last.slice(0, 6).map(e => `<div class="result-item">🏁 ${e.h} ${e.hs} - ${e.as} ${e.a}</div>`).join('');
+        html += last.slice(0, 6).map(e => `<div class="result-item">🏁 ${arC(e.h)} ${e.hs} - ${e.as} ${arC(e.a)}</div>`).join('');
       }
       if (squad.length) {
         html += '<h3 style="color:#ff8a1f;margin:14px 0 8px;">👥 القائمة</h3><div style="overflow-x:auto;"><table class="stand"><tr><th style="text-align:right;">اللاعب</th><th>المركز</th><th>الجنسية</th></tr>' +
