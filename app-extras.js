@@ -165,6 +165,41 @@ let _gsTimer = null;
 function globalSearch(q) {
   clearTimeout(_gsTimer);
   _gsTimer = setTimeout(function () { runGlobalSearch(q); }, 150);
+  if (String(q || '').trim().length >= 2) ensurePageIndex(function () { runGlobalSearch(q); });
+}
+
+/* فهرس صفحات الموقع (مقالات، فرق، لاعبين، ستور) — بيتحمّل مرة واحدة أول ما حد يبحث،
+   فمش بيأثر على سرعة فتح الصفحة. لو التحميل فشل البحث بيكمل على بيانات الموقع بس. */
+let _pidx = null, _pidxLoading = false, _pidxQueue = [];
+function ensurePageIndex(cb) {
+  if (_pidx) { if (cb) cb(); return; }
+  if (cb) _pidxQueue.push(cb);
+  if (_pidxLoading) return;
+  _pidxLoading = true;
+  fetch('site/search-index.json', { cache: 'force-cache' })
+    .then(function (r) { return r && r.ok ? r.json() : null; })
+    .then(function (d) { _pidx = (d && d.items) || []; })
+    .catch(function () { _pidx = []; })
+    .then(function () {
+      _pidxLoading = false;
+      const q = _pidxQueue.slice();
+      _pidxQueue = [];
+      q.forEach(function (fn) { try { fn(); } catch (e) { } });
+    });
+}
+
+function gsKind(u) {
+  u = String(u || '');
+  if (u.indexOf('articles/') === 0) return 'مقال';
+  if (u.indexOf('teams/') === 0) return 'صفحة فريق';
+  if (u.indexOf('players/') === 0) return 'صفحة لاعب';
+  if (u.indexOf('store/p/') === 0) return 'تصميم في المتجر';
+  return 'صفحة';
+}
+function gsEsc(t) {
+  return String(t === null || t === undefined ? '' : t).replace(/[&<>"]/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+  });
 }
 
 function runGlobalSearch(q) {
@@ -241,6 +276,22 @@ function runGlobalSearch(q) {
       gWorld.items.push({ text: n.t, sub: 'خبر عالمي', fn: function () { showNewsDetail(n.t, n.full || n.t); } });
     }
   });
+
+  /* صفحات الموقع من الفهرس الثابت: المقالات وصفحات الفرق واللاعبين والمتجر */
+  const gPage = { icon: '📄', title: 'مقالات وصفحات الموقع', items: [] };
+  if (_pidx && _pidx.length) {
+    _pidx.forEach(function (it) {
+      if (!it || !it.t) return;
+      if (hit(it.t) || hit(it.k || '')) {
+        gPage.items.push({
+          text: it.t,
+          sub: gsKind(it.u) + (it.s ? ' | ' + it.s : ''),
+          fn: function () { location.href = it.u; }
+        });
+      }
+    });
+    if (gPage.items.length) groups.push(gPage);
+  }
   const total = groups.reduce((s, g) => s + g.items.length, 0);
   if (!total) {
     el.innerHTML = '<div style="background:#1b1e24;border-radius:10px;padding:12px;opacity:.7;">مفيش نتايج لـ "' + q + '" 🔍 جرب اسم تاني أو اختصر البحث</div>';
@@ -260,8 +311,8 @@ function runGlobalSearch(q) {
       html += `<div style="padding:9px 12px;border-bottom:1px solid #2b2f36;cursor:pointer;display:flex;gap:10px;align-items:center;" onclick="if(window._gsResults[${idx}])window._gsResults[${idx}].fn()" onmouseover="this.style.background='#28354b'" onmouseout="this.style.background='transparent'">
         <span style="font-size:1.15em;">${g.icon}</span>
         <div style="flex:1;min-width:0;">
-          <div style="font-weight:bold;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${gsHl(it.text, q)}</div>
-          <div style="opacity:.6;font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${it.sub || ''}</div>
+          <div style="font-weight:bold;font-size:.92em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${gsHl(gsEsc(it.text), q)}</div>
+          <div style="opacity:.6;font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${gsEsc(it.sub || '')}</div>
         </div>
       </div>`;
       idx++;
