@@ -13,6 +13,7 @@ on:
       - 'scripts/build_articles.py'
       - 'scripts/fix_article_og.py'
       - 'scripts/build_article_og.py'
+      - 'scripts/build_related.py'
   workflow_dispatch:
 
 permissions:
@@ -34,7 +35,7 @@ jobs:
           python-version: '3.x'
 
       - name: Build article pages from articles-src
-        run: python3 scripts/build_articles.py && python3 scripts/fix_article_og.py
+        run: python3 scripts/build_articles.py && python3 scripts/fix_article_og.py && python3 scripts/build_related.py
 
       - name: Commit pages and home cards
         run: |
@@ -46,6 +47,7 @@ jobs:
             git reset --hard origin/main
             python3 scripts/build_articles.py || exit 1
             python3 scripts/fix_article_og.py || exit 1
+            python3 scripts/build_related.py || exit 1
             git add -A articles index.html
             if git diff --cached --quiet; then echo "pages already up to date"; ok=done; break; fi
             git commit -m "articles: build pages from articles-src"
