@@ -92,13 +92,18 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
 </main>
 <script>
 const PLAYER = {"name": "Troy Parrott", "slug": "troy-parrott", "hide": [], "teamAliases": ["Republic of Ireland"]};
+const CLUB_AR = {"manchester city":"مانشستر سيتي","man city":"مانشستر سيتي","man. city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","man utd":"مانشستر يونايتد","man united":"مانشستر يونايتد","manchester utd":"مانشستر يونايتد","liverpool":"ليفربول","liverpool fc":"ليفربول","chelsea":"تشيلسي","chelsea fc":"تشيلسي","arsenal":"أرسنال","arsenal fc":"أرسنال","tottenham":"توتنهام","tottenham hotspur":"توتنهام","spurs":"توتنهام","real madrid":"ريال مدريد","real madrid cf":"ريال مدريد","barcelona":"برشلونة","fc barcelona":"برشلونة","atletico":"أتلتيكو مدريد","atletico madrid":"أتلتيكو مدريد","atletico de madrid":"أتلتيكو مدريد","bayern":"بايرن ميونخ","bayern munich":"بايرن ميونخ","fc bayern":"بايرن ميونخ","bayern munchen":"بايرن ميونخ","borussia dortmund":"بوروسيا دورتموند","dortmund":"بوروسيا دورتموند","bvb":"بوروسيا دورتموند","juventus":"يوفنتوس","juve":"يوفنتوس","inter":"إنتر ميلان","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","inter milano":"إنتر ميلان","milan":"ميلان","ac milan":"ميلان","napoli":"نابولي","ssc napoli":"نابولي","psg":"باريس سان جيرمان","paris saint germain":"باريس سان جيرمان","paris saint-germain":"باريس سان جيرمان","al ahly":"الأهلي","al-ahly":"الأهلي","zamalek":"الزمالك","pyramids":"بيراميدز","pyramids fc":"بيراميدز"};
+function arClub(n) {
+  const k = String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return CLUB_AR[k] || n;
+}
 const BIG_TEAMS = {"الاهلي": "al-ahly", "al ahly": "al-ahly", "al-ahly": "al-ahly", "al ahly sc": "al-ahly", "الزمالك": "zamalek", "zamalek": "zamalek", "el zamalek": "zamalek", "zamalek sc": "zamalek", "بيراميدز": "pyramids", "pyramids": "pyramids", "pyramids fc": "pyramids", "ارسنال": "arsenal", "arsenal": "arsenal", "arsenal fc": "arsenal", "مانشستر سيتي": "man-city", "manchester city": "man-city", "man city": "man-city", "man. city": "man-city", "مانشستر يونايتد": "man-united", "manchester united": "man-united", "man utd": "man-united", "man united": "man-united", "manchester utd": "man-united", "ليفربول": "liverpool", "liverpool": "liverpool", "liverpool fc": "liverpool", "تشيلسي": "chelsea", "chelsea": "chelsea", "chelsea fc": "chelsea", "توتنهام": "tottenham", "tottenham": "tottenham", "tottenham hotspur": "tottenham", "spurs": "tottenham", "ريال مدريد": "real-madrid", "real madrid": "real-madrid", "real madrid cf": "real-madrid", "برشلونة": "barcelona", "barcelona": "barcelona", "fc barcelona": "barcelona", "اتلتيكو مدريد": "atletico-madrid", "atlético": "atletico-madrid", "atlético madrid": "atletico-madrid", "atletico madrid": "atletico-madrid", "atlético de madrid": "atletico-madrid", "بايرن ميونخ": "bayern", "بايرن ميونيخ": "bayern", "بايرن": "bayern", "bayern": "bayern", "bayern munich": "bayern", "fc bayern": "bayern", "bayern münchen": "bayern", "بوروسيا دورتموند": "dortmund", "دورتموند": "dortmund", "borussia dortmund": "dortmund", "dortmund": "dortmund", "bvb": "dortmund", "يوفنتوس": "juventus", "juventus": "juventus", "juve": "juventus", "انتر": "inter", "انتر ميلان": "inter", "inter": "inter", "inter milan": "inter", "internazionale": "inter", "inter milano": "inter", "ميلان": "milan", "ميلانو": "milan", "milan": "milan", "ac milan": "milan", "a.c. milan": "milan", "نابولي": "napoli", "napoli": "napoli", "ssc napoli": "napoli", "باريس سان جيرمان": "psg", "psg": "psg", "paris saint-germain": "psg", "paris sg": "psg", "paris saint germain": "psg"};
 const norm = s => (s || '').trim().replace(/[أإآ]/g, 'ا').toLowerCase();
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function matchRow(m, isUs) {
-  const h = isUs(m.home) ? `<span class="us">${esc(m.home)}</span>` : esc(m.home);
-  const a = isUs(m.away) ? `<span class="us">${esc(m.away)}</span>` : esc(m.away);
+  const h = isUs(m.home) ? `<span class="us">${esc(arClub(m.home))}</span>` : esc(m.home);
+  const a = isUs(m.away) ? `<span class="us">${esc(arClub(m.away))}</span>` : esc(m.away);
   let mid, meta;
   if (m.state === 'post') {
     mid = `${h} <span class="sc" dir="ltr">${esc(m.hs)} - ${esc(m.as)}</span> ${a}`;
@@ -199,11 +204,11 @@ function matchRow(m, isUs) {
   const evs = all.filter(m => m.date && !isNaN(new Date(m.date).getTime())).map(m => {
     const e = {
       '@type': 'SportsEvent',
-      name: m.home + ' × ' + m.away,
+      name: arClub(m.home) + ' × ' + arClub(m.away),
       sport: 'Soccer',
       startDate: m.date,
-      homeTeam: { '@type': 'SportsTeam', name: m.home },
-      awayTeam: { '@type': 'SportsTeam', name: m.away }
+      homeTeam: { '@type': 'SportsTeam', name: arClub(m.home) },
+      awayTeam: { '@type': 'SportsTeam', name: arClub(m.away) }
     };
     // only assert EventScheduled for a genuinely upcoming match; never assert a completed/unknown state
     if (m.state === 'pre' && new Date(m.date).getTime() > Date.now()) e.eventStatus = 'https://schema.org/EventScheduled';
