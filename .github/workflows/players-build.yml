@@ -1,0 +1,53 @@
+name: players-build
+
+# Rebuilds players/ from site/data.json. Every player the site has real data for
+# (a team and at least one leader value) gets one page under players/; the
+# players guide links to those pages. Website-only: no secrets, no external
+# accounts, no tracking.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/build_player_pages.py'
+      - 'scripts/player_page_template.html'
+      - 'scripts/players_index_template.html'
+      - 'site/data.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: players-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Build player pages
+        run: python3 scripts/build_player_pages.py
+
+      - name: Commit pages
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ok=""
+          for i in 1 2 3; do
+            git fetch origin main
+            git reset --hard origin/main
+            python3 scripts/build_player_pages.py || exit 1
+            git add -A players
+            if git diff --cached --quiet; then echo "player pages already up to date"; ok=done; break; fi
+            git commit -m "players: build pages from site data"
+            if git push; then ok=done; break; fi
+          done
+          if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
