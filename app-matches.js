@@ -9,7 +9,10 @@ function arClub(n) {
 fetch('site/club-ar.json?v=20261206').then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
   CLUB_AR_FULL = Object.assign({}, CLUB_AR, d);
-  if (typeof renderHomeMatches === 'function') { try { renderHomeMatches(); } catch (e) {} }
+  /* الخريطة بتوصل بعد أول رسم للصفحة، فبنعيد رسم كل الأقسام اللي فيها أسماء أندية */
+  ['renderHomeMatches', 'renderMatches', 'renderTv', 'renderNationals'].forEach(function (fn) {
+    if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
+  });
 }).catch(() => {});
 /* Edge Football - split of app.js (item 10), part: app-matches.js.
    Classic script, load order: app-core.js -> app-matches.js -> app-sections.js -> app-extras.js.
