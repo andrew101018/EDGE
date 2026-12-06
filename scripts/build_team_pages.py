@@ -228,6 +228,7 @@ INDEX = """<!DOCTYPE html>
 <meta name="description" content="صفحة ثابتة لكل فريق كبير: الأهلي والزمالك وبيراميدز وأرسنال وريال مدريد ومانشستر سيتي وغيرهم — نتائج وماتشات جاية.">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="{site}/teams/">
+<script type="application/ld+json">{{"@context":"https://schema.org","@type":"CollectionPage","name":"صفحات الفرق: نتائج وماتشات الفرق الكبيرة | Edge Football","url":"{site}/teams/","inLanguage":"ar","isPartOf":{{"@type":"WebSite","name":"Edge Football","url":"{site}/"}}}}</script>
 <meta property="og:site_name" content="Edge Football">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:type" content="website">
