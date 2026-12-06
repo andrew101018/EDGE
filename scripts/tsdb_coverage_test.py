@@ -13,7 +13,7 @@ import time
 import urllib.parse
 import urllib.request
 
-KEY = os.environ.get("TSDB_KEY", "")
+KEY = (os.environ.get("TSDB_KEY") or "123").strip()  # same fallback the feed scripts use
 BASE = "https://www.thesportsdb.com/api/v1/json/%s/" % KEY
 
 # what we are missing, and how to recognise it in the league list
@@ -27,11 +27,20 @@ WANTED = [
 
 
 def get(path, **params):
+    """One call, paced. The shared free key answers 429 when calls bunch up, so
+    back off and retry instead of failing the whole check."""
     url = BASE + path
     if params:
         url += "?" + "&".join("%s=%s" % (k, urllib.parse.quote(str(v))) for k, v in params.items())
-    with urllib.request.urlopen(url, timeout=30) as r:
-        return json.load(r)
+    last = None
+    for attempt in range(5):
+        try:
+            with urllib.request.urlopen(url, timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            last = e
+            time.sleep(15 + attempt * 10)
+    raise last
 
 
 def main():
@@ -53,7 +62,7 @@ def main():
             row.update({"id": hit.get("idLeague"), "league": hit.get("strLeague"), "country": hit.get("strCountry")})
             try:
                 past = (get("eventspastleague.php", id=hit["idLeague"]).get("events") or [])
-                time.sleep(2)
+                time.sleep(6)
                 nxt = (get("eventsnextleague.php", id=hit["idLeague"]).get("events") or [])
                 row["past"] = len(past)
                 row["next"] = len(nxt)
@@ -66,7 +75,7 @@ def main():
                     row["next_event"] = "%s %s v %s" % (e.get("dateEvent"), e.get("strHomeTeam"), e.get("strAwayTeam"))
             except Exception as e:
                 row["error"] = str(e)[:120]
-            time.sleep(2)
+            time.sleep(6)
         out["results"].append(row)
         print(json.dumps(row, ensure_ascii=False))
     with open("docs/tsdb-coverage.json", "w", encoding="utf-8") as f:
