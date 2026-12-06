@@ -112,6 +112,20 @@ def display_club(teams):
     return ""
 
 
+# Clubs confirmed for a player against a second independent source (Wikidata,
+# matched to his own English Wikipedia article). The leaders feed carries a
+# national team for these players because their row comes from the Nations
+# League block, so the confirmed club is used on the player page instead.
+# Only players whose second source agrees are listed here; a disagreement
+# leaves the player with no club rather than a guess.
+VERIFIED_CLUB = {
+    "Florian Wirtz": "Liverpool",
+    "Rasmus Højlund": "Napoli",
+    "Troy Parrott": "Real Betis",
+    "Dor Peretz": "Maccabi Tel Aviv",
+}
+
+
 def collect_players(data):
     """name -> {'teams': [...], 'first_league': str} preserving data order."""
     players = {}
@@ -197,7 +211,7 @@ def main():
     os.makedirs("players", exist_ok=True)
     for name, slug in slugs.items():
         _teams = players[name]["teams"] or [""]
-        _club = display_club(_teams)
+        _club = VERIFIED_CLUB.get(name) or display_club(_teams)
         _al = []
         for _t in _teams:
             if is_country_team(_t):
