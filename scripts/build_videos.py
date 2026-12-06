@@ -255,13 +255,20 @@ def index_page(videos, shorts, reviewed):
     chips_html = '<div class="vd-chips">' + ''.join(chips) + '</div>'
     search_html = '<div class="vd-search"><input id="vdq" type="search" placeholder="دوّر على فيديو بالاسم…" aria-label="ابحث في الفيديوهات"></div>'
     body = [f'<div class="sub">{sub}</div>', socials(), chips_html, search_html] + [card(v) for v in videos]
+    _ld = {"@context":"https://schema.org","@type":"CollectionPage",
+           "name":"فيديوهات EDGE | Edge Football","url":BASE+"videos/","inLanguage":"ar",
+           "isPartOf":{"@type":"WebSite","name":"Edge Football","url":BASE},
+           "mainEntity":{"@type":"ItemList","numberOfItems":len(allv),
+                         "itemListElement":[{"@type":"ListItem","position":i+1,"name":v['title'],
+                                             "url":BASE+"videos/"+v['id']+".html"} for i,v in enumerate(allv)]}}
+    ld = json.dumps(_ld, ensure_ascii=False, separators=(',',':'))
     if shorts:
         body.append('<h2 style="margin-top:22px;">📱 الشورتس</h2>')
         body += [card(v, short=True) for v in shorts]
     return HEAD + """<title>فيديوهات EDGE | Edge Football</title>
 <meta name="description" content="كل فيديوهات قناة EDGE - ايدج على يوتيوب في مكان واحد">
 <link rel="canonical" href="https://andrew101018.github.io/EDGE/videos/">
-<meta property="og:site_name" content="Edge Football">
+""" + '<script type="application/ld+json">' + ld + '</script>\n' + """<meta property="og:site_name" content="Edge Football">
 <meta property="og:locale" content="ar_AR">
 <meta property="og:type" content="website">
 <meta property="og:title" content="فيديوهات EDGE | Edge Football">
