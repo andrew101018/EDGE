@@ -100,10 +100,14 @@
 </style>
 <style>
 /* شريط المباريات: ما فيش بطاقة مقطوعة عند الحافة، والتلاشي بيوضح إن فيه مباريات أكتر */
-#homeMatches{scroll-snap-type:x mandatory;scroll-padding-inline:4px;padding-inline:4px;
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 30px);
-  mask-image:linear-gradient(to right,transparent 0,#000 30px);}
-#homeMatches>.edge-mcard{scroll-snap-align:start;}
+#homeMatches{scroll-snap-type:x mandatory;scroll-padding-inline:4px;padding-inline:4px;}
+/* ست بطاقات كاملة بالظبط على الشاشة الكبيرة، فما فيش بطاقة مقطوعة عند الحافة */
+#homeMatches>.edge-mcard{flex:0 0 calc((100% - 50px)/6);scroll-snap-align:start;}
+/* على الموبايل بيفضل فيه جزء من بطاقة، فالتلاشي بيوضح إن فيه المزيد */
+@media (max-width:760px){
+  #homeMatches>.edge-mcard{flex:0 0 150px;}
+  #homeMatches{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 30px);mask-image:linear-gradient(to right,transparent 0,#000 30px);}
+}
 </style>
 </head>
 <body>
