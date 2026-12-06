@@ -1,0 +1,31 @@
+name: club-audit
+
+# Read-only: compares the club each player carries in the site's leaders data with
+# the club TheSportsDB reports. Writes docs/club-audit.json. Changes nothing else.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Compare clubs
+        env:
+          TSDB_KEY: ${{ secrets.TSDB_KEY }}
+        run: python3 scripts/club_audit.py
+      - name: Commit the report
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/club-audit.json
+          if git diff --cached --quiet; then echo "no change"; exit 0; fi
+          git commit -m "docs: club audit for the leaders data"
+          git push
