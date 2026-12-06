@@ -42,12 +42,136 @@ AR2EN = {
     "الأهلي": ["Al Ahly"],
     "الزمالك": ["Zamalek"],
     "بيراميدز": ["Pyramids", "Pyramids FC"],
+    # Saudi and other Arabic values that appear in the leaders feed
+    "النصر": ["Al-Nassr", "Al Nassr"],
+    "الهلال": ["Al-Hilal", "Al Hilal"],
+    "الأهلي السعودي": ["Al-Ahli", "Al Ahli", "Al-Ahli Saudi"],
+    "الاتحاد": ["Al-Ittihad", "Al Ittihad"],
+    "التعاون": ["Al-Taawoun", "Al Taawoun"],
+    "الخليج": ["Al-Khaleej", "Al Khaleej"],
+    "الشباب": ["Al-Shabab", "Al Shabab"],
+    "الفتح": ["Al-Fateh", "Al Fateh"],
+    "الفيحاء": ["Al-Fayha", "Al Fayha"],
 }
 
 
 def norm(s):
     s = unicodedata.normalize("NFKD", (s or "")).encode("ascii", "ignore").decode()
     return re.sub(r"[^a-z0-9]+", " ", s.lower()).strip()
+
+# Club names arrive with every kind of dressing: "FC Porto" vs "Porto",
+# "Kasimpasa" vs "Kasımpaşa", "1. FC Union Berlin" vs "Union Berlin". Comparing
+# the raw strings counted those as mismatches, which buried the real ones. A
+# comparison has to see through the dressing without merging two different clubs.
+CLUB_FOLD = [("ı", "i"), ("ş", "s"), ("ğ", "g"), ("ö", "o"), ("ü", "u"),
+             ("ç", "c"), ("ø", "o"), ("æ", "ae"), ("å", "a"), ("ß", "ss"),
+             ("ł", "l"), ("đ", "d"), ("ð", "d")]
+CLUB_NOISE = {"fc", "cf", "sc", "ac", "afc", "as", "cd", "sk", "sv", "vfb",
+              "fk", "bk", "if", "ff", "ca", "club", "de", "do", "da", "the",
+              "team", "praia", "aif", "sfk", "bb"}
+
+
+def club_key(name):
+    """Fold a club name to a comparable form: lowercase, no accents, no
+    generic club words, no single letters, no numbers."""
+    k = str(name or "").lower()
+    for a, b in CLUB_FOLD:
+        k = k.replace(a, b)
+    k = unicodedata.normalize("NFKD", k)
+    k = "".join(ch for ch in k if not unicodedata.combining(ch))
+    k = re.sub(r"[^a-z0-9]+", " ", k).strip()
+    k = CLUB_ALIAS.get(k, k)
+    return {t for t in k.split() if len(t) > 1 and t not in CLUB_NOISE and not t.isdigit()}
+
+
+def arabic_value(name):
+    """The Arabic label a name maps to, if the shared map knows it."""
+    key = norm(name)
+    for en, ar in AR2EN.items():
+        if norm(en) == key:
+            return en
+    return None
+
+
+CLUB_AR_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                              "site", "club-ar.json")
+
+
+def load_club_ar():
+    """The shared English -> Arabic club map the site ships. When both names map
+    to the same Arabic label they are the same club, whatever the spelling."""
+    try:
+        with open(CLUB_AR_PATH, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
+# Same club, different language or short form. Each entry is explicit: nothing
+# is merged unless the two names really are one club.
+CLUB_ALIAS = {
+    "rennes": "stade rennais",
+    "erzurumspor": "erzurum",
+    "universitatea craiova": "csu craiova",
+    "paris sg": "paris saint germain",
+    "koln": "fc cologne",
+    "fc copenhagen": "f c kobenhavn",
+    "inter milan": "internazionale",
+}
+
+# A national team is not a club. The leaders feed carries a country in the team
+# field for Nations League rows, so those rows are counted apart from a real
+# disagreement about which club a player is at.
+NATIONAL_TEAMS = {c.lower() for c in [
+    "Albania", "Algeria", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+    "Belarus", "Belgium", "Bolivia", "Bosnia-Herzegovina", "Brazil", "Bulgaria", "Cameroon",
+    "Canada", "Chile", "Colombia", "Croatia", "Cyprus", "Czechia", "Denmark", "Ecuador",
+    "Egypt", "England", "Estonia", "Faroe Islands", "Finland", "France", "Georgia", "Germany",
+    "Ghana", "Greece", "Hungary", "Iceland", "Iran", "Iraq", "Ireland", "Israel", "Italy",
+    "Ivory Coast", "Japan", "Kazakhstan", "Kenya", "Kosovo", "Latvia", "Lithuania",
+    "Luxembourg", "Mali", "Malta", "Mexico", "Moldova", "Montenegro", "Morocco", "Netherlands",
+    "New Zealand", "Nigeria", "North Macedonia", "Norway", "Panama", "Paraguay", "Peru",
+    "Poland", "Portugal", "Qatar", "Republic of Ireland", "Romania", "Russia", "Saudi Arabia",
+    "Scotland", "Senegal", "Serbia", "Slovakia", "Slovenia", "South Africa", "South Korea",
+    "Spain", "Sweden", "Switzerland", "Tunisia", "Turkey", "Ukraine", "United States",
+    "Uruguay", "Venezuela", "Wales",
+]}
+
+
+def is_national_team(name):
+    t = (name or "").strip().lower()
+    return bool(t) and (t in NATIONAL_TEAMS or "national" in t)
+
+
+def classify(site_clubs, source, club_ar=None):
+    """match | variant | national_team | no_club | mismatch"""
+    src = (source or "").strip()
+    if not src or src.startswith("_"):
+        return "no_club"
+    if is_national_team(src) or any(is_national_team(c) for c in site_clubs):
+        return "national_team"
+    if same_club(site_clubs, src, club_ar):
+        return "variant"
+    return "mismatch"
+
+
+def same_club(site_clubs, source, club_ar=None):
+    """True when the site value and the source value name the same club."""
+    src = club_key(source)
+    club_ar = club_ar if club_ar is not None else load_club_ar()
+    src_ar = club_ar.get(norm(source))
+    if src_ar:
+        for c in site_clubs:
+            for en in [c] + AR2EN.get(c, []):
+                if club_ar.get(norm(en)) == src_ar:
+                    return True
+    for c in site_clubs:
+        site = club_key(c)
+        for en in AR2EN.get(c, []):
+            site |= club_key(en)
+        if site and src and (site <= src or src <= site):
+            return True
+    return False
 
 
 def get(path, **params):
@@ -74,7 +198,8 @@ def main():
                 if nm and club:
                     players.setdefault(nm, set()).add(club)
 
-    out = {"checked": 0, "match": 0, "mismatch": [], "not_found": [], "ambiguous": []}
+    out = {"checked": 0, "match": 0, "variant": [], "national_team": [], "no_club": [],
+           "mismatch": [], "not_found": [], "ambiguous": []}
     for name in sorted(players):
         site_clubs = sorted(players[name])
         try:
@@ -101,14 +226,20 @@ def main():
             if norm(src) in wanted:
                 out["match"] += 1
             else:
-                out["mismatch"].append({"player": name, "site_club": site_clubs, "source_club": src})
+                kind = classify(site_clubs, src)
+                if kind == "mismatch":
+                    out["mismatch"].append({"player": name, "site_club": site_clubs, "source_club": src})
+                else:
+                    out.setdefault(kind, []).append({"player": name, "site_club": site_clubs,
+                                                     "source_club": src})
         time.sleep(PAUSE)
         if out["checked"] % 20 == 0:
             print("checked", out["checked"], "mismatch", len(out["mismatch"]), flush=True)
 
     out["summary"] = {"players": len(players), "checked": out["checked"], "match": out["match"],
-                      "mismatch": len(out["mismatch"]), "not_found": len(out["not_found"]),
-                      "ambiguous": len(out["ambiguous"])}
+                      "variant": len(out["variant"]), "national_team": len(out["national_team"]),
+                      "no_club": len(out["no_club"]), "mismatch": len(out["mismatch"]),
+                      "not_found": len(out["not_found"]), "ambiguous": len(out["ambiguous"])}
     os.makedirs("docs", exist_ok=True)
     json.dump(out, open("docs/club-audit.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(out["summary"], ensure_ascii=False))
