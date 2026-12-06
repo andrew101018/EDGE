@@ -1,3 +1,10 @@
+/* أسماء الأندية بالعربي: الخريطة من أسماء الفرق المعتمدة على الموقع. أي نادٍ مش في الخريطة
+   يظهر باسمه الإنجليزي زي ما هو، وعمره ما يظهر فاضي. */
+const CLUB_AR = {"manchester city":"مانشستر سيتي","man city":"مانشستر سيتي","man. city":"مانشستر سيتي","manchester united":"مانشستر يونايتد","man utd":"مانشستر يونايتد","man united":"مانشستر يونايتد","manchester utd":"مانشستر يونايتد","liverpool":"ليفربول","liverpool fc":"ليفربول","chelsea":"تشيلسي","chelsea fc":"تشيلسي","arsenal":"أرسنال","arsenal fc":"أرسنال","tottenham":"توتنهام","tottenham hotspur":"توتنهام","spurs":"توتنهام","real madrid":"ريال مدريد","real madrid cf":"ريال مدريد","barcelona":"برشلونة","fc barcelona":"برشلونة","atletico":"أتلتيكو مدريد","atletico madrid":"أتلتيكو مدريد","atletico de madrid":"أتلتيكو مدريد","bayern":"بايرن ميونخ","bayern munich":"بايرن ميونخ","fc bayern":"بايرن ميونخ","bayern munchen":"بايرن ميونخ","borussia dortmund":"بوروسيا دورتموند","dortmund":"بوروسيا دورتموند","bvb":"بوروسيا دورتموند","juventus":"يوفنتوس","juve":"يوفنتوس","inter":"إنتر ميلان","inter milan":"إنتر ميلان","internazionale":"إنتر ميلان","inter milano":"إنتر ميلان","milan":"ميلان","ac milan":"ميلان","napoli":"نابولي","ssc napoli":"نابولي","psg":"باريس سان جيرمان","paris saint germain":"باريس سان جيرمان","paris saint-germain":"باريس سان جيرمان","al ahly":"الأهلي","al-ahly":"الأهلي","zamalek":"الزمالك","pyramids":"بيراميدز","pyramids fc":"بيراميدز"};
+function arClub(n) {
+  const k = String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  return CLUB_AR[k] || n;
+}
 /* Edge Football - split of app.js (item 10), part: app-matches.js.
    Classic script, load order: app-core.js -> app-matches.js -> app-sections.js -> app-extras.js.
    No logic changes vs app.js; keep app.js in repo as fallback. */
@@ -82,9 +89,9 @@ function renderFeaturedMatch() {
     el.innerHTML = `<div class="feat-card" data-match="${tag}">
       <div class="feat-league">🔴 ${m.league}</div>
       <div class="feat-teams">
-        <div class="feat-team">${teamLogo(m.homeLogo)}<span>${m.home}</span><bdi dir="ltr" style="display:block;font-size:1.7em;font-weight:800;line-height:1.15;">${m.hs}</bdi></div>
+        <div class="feat-team">${teamLogo(m.homeLogo)}<span>${arClub(m.home)}</span><bdi dir="ltr" style="display:block;font-size:1.7em;font-weight:800;line-height:1.15;">${m.hs}</bdi></div>
         <div class="feat-score"><small style="font-size:1em;">${m.detail}</small></div>
-        <div class="feat-team">${teamLogo(m.awayLogo)}<span>${m.away}</span><bdi dir="ltr" style="display:block;font-size:1.7em;font-weight:800;line-height:1.15;">${m.as}</bdi></div>
+        <div class="feat-team">${teamLogo(m.awayLogo)}<span>${arClub(m.away)}</span><bdi dir="ltr" style="display:block;font-size:1.7em;font-weight:800;line-height:1.15;">${m.as}</bdi></div>
       </div>
       <div class="feat-cta">🔴 مباشر الآن — اضغط لمتابعة المباراة</div>
     </div>`;
@@ -95,9 +102,9 @@ function renderFeaturedMatch() {
     el.innerHTML = `<div class="feat-card" data-match="${tag}">
       <div class="feat-league">⭐ ${m.league}</div>
       <div class="feat-teams">
-        <div class="feat-team">${teamLogo(m.homeLogo)}<span>${m.home}</span></div>
+        <div class="feat-team">${teamLogo(m.homeLogo)}<span>${arClub(m.home)}</span></div>
         <div class="feat-vs">VS</div>
-        <div class="feat-team">${teamLogo(m.awayLogo)}<span>${m.away}</span></div>
+        <div class="feat-team">${teamLogo(m.awayLogo)}<span>${arClub(m.away)}</span></div>
       </div>
       <div class="feat-cd">${valid ? countdownInner(target) : '🕐 ' + m.time}</div>
       <div class="feat-cta">اضغط لمتابعة المباراة</div>
@@ -151,23 +158,23 @@ function renderHomeMatches() {
     const sc = v => `<bdi dir="ltr" style="float:left;font-weight:800;">${v}</bdi>`;
     const hasScore = m.hs != null && m.as != null && m.hs !== '' && m.as !== '';
     if (matchState(m) === 'in') {
-      homeRow = `<div class="edge-mrow edge-live">${teamLogo(m.homeLogo)} ${m.home}${hasScore ? sc(m.hs) : ''}</div>`;
-      awayRow = `<div class="edge-mrow edge-live">${teamLogo(m.awayLogo)} ${m.away}${hasScore ? sc(m.as) : ''}</div>`;
+      homeRow = `<div class="edge-mrow edge-live">${teamLogo(m.homeLogo)} ${arClub(m.home)}${hasScore ? sc(m.hs) : ''}</div>`;
+      awayRow = `<div class="edge-mrow edge-live">${teamLogo(m.awayLogo)} ${arClub(m.away)}${hasScore ? sc(m.as) : ''}</div>`;
       center = `<div class="edge-mstatus">🔴 مباشر ${m.detail || ''}</div>`;
     } else if (m.detail === 'FT' && m.hs != null) {
-      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} ${m.home}${hasScore ? sc(m.hs) : ''}</div>`;
-      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} ${m.away}${hasScore ? sc(m.as) : ''}</div>`;
+      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} ${arClub(m.home)}${hasScore ? sc(m.hs) : ''}</div>`;
+      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} ${arClub(m.away)}${hasScore ? sc(m.as) : ''}</div>`;
       center = `<div class="edge-mstatus">انتهت ${m.dateAr || ''}</div>`;
     } else if (m._stale && m.hs != null && m.as != null) {
       const ck = lastKnownCheck(m);
-      homeRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.homeLogo)} ${m.home}${sc(m.hs)}</div>`;
-      awayRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.awayLogo)} ${m.away}${sc(m.as)}</div>`;
+      homeRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.homeLogo)} ${arClub(m.home)}${sc(m.hs)}</div>`;
+      awayRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.awayLogo)} ${arClub(m.away)}${sc(m.as)}</div>`;
       center = `<div class="edge-mstatus">⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}</div>`;
     } else {
       const tstr = fmtCairoTime(m);
       const note = statusNote(m);
-      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} ${m.home}</div>`;
-      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} ${m.away}</div>`;
+      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} ${arClub(m.home)}</div>`;
+      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} ${arClub(m.away)}</div>`;
       center = `<div class="edge-mscore edge-pre">${tstr}</div><div class="edge-mstatus">${note}${m.dateAr ? ' — ' + m.dateAr : ''}</div>`;
     }
     return `<div class="edge-mcard" onclick="goMulti(['matches','tv'], null)">
@@ -270,6 +277,6 @@ function matchRow(m) {
       : `<span class="live-score" style="color:#a8a29a;font-size:1.05em;">${timeStr}</span>`);
   const ck = staleKnown ? lastKnownCheck(m) : '';
   const meta = staleKnown ? `⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}` : `${statusNote(m)}${m.dateAr ? ' — ' + m.dateAr : ''}`;
-  const shareTxt = (m.detail === 'FT' && m.hs != null) ? `النتيجة: ${m.home} ${m.hs} - ${m.as} ${m.away}` : `${m.home} × ${m.away} — ${statusNote(m)}`;
-  return `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${m.home} ${hSc}</span>${center}<span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${aSc} ${m.away} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${meta} ${edgeShareBtn(shareTxt, shareTxt, 'https://andrew101018.github.io/EDGE/')}</div></div>`;
+  const shareTxt = (m.detail === 'FT' && m.hs != null) ? `النتيجة: ${arClub(m.home)} ${m.hs} - ${m.as} ${arClub(m.away)}` : `${arClub(m.home)} × ${arClub(m.away)} — ${statusNote(m)}`;
+  return `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${arClub(m.home)} ${hSc}</span>${center}<span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${aSc} ${arClub(m.away)} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${meta} ${edgeShareBtn(shareTxt, shareTxt, 'https://andrew101018.github.io/EDGE/')}</div></div>`;
 }
