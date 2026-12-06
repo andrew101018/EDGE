@@ -69,6 +69,7 @@ def gw_page(gw, deadline, fixtures, updated, locked=False):
         f"""<div class="fpl-match"><div class="fpl-when">{fmt(k)}</div><div class="fpl-teams">{h} × {a}</div></div>"""
         for k, h, a in fixtures)
     return HEAD + f"""<title>فانتازي الدوري الإنجليزي — الجولة {gw} | EDGE</title>
+<link rel="canonical" href="{BASE}fpl/gw{gw}.html">
 <meta name="description" content="موعد غلق التعديلات وماتشات الجولة {gw} في فانتازي الدوري الإنجليزي بتوقيت القاهرة">
 <style>{STYLE}</style>
 </head>
@@ -92,6 +93,7 @@ def index_page(gws, updated):
         f"""<a class="fpl-gw" href="gw{n}.html"><div class="t">🔮 الجولة {n}</div><div class="m">قفل التعديلات: {d}</div></a>"""
         for n, d in gws)
     return HEAD + """<title>فانتازي الدوري الإنجليزي — الجولات | EDGE</title>
+<link rel="canonical" href=\"""" + BASE + """fpl/">
 <meta name="description" content="صفحة ثابتة لكل جولة من فانتازي الدوري الإنجليزي: موعد القفل والماتشات بتوقيت القاهرة">
 <style>""" + STYLE + """</style>
 </head>
