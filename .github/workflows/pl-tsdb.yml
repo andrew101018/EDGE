@@ -1,6 +1,6 @@
 name: pl-tsdb
 # Premier League fixtures and scores from TheSportsDB's free API, published to the `live` branch as pl-tsdb.json.
-# While a match is on (or starts within ~25 min) the run re-dispatches itself with the built-in token; it stops when no match is active.
+# While a match is on (or starts within ~50 min) the run re-dispatches itself with the built-in token; it stops when no match is active.
 # Not live: scheduled runs can start late, and the source updates in-play scores with some delay.
 on:
   schedule:
