@@ -1,0 +1,600 @@
+{
+ "checked": 171,
+ "match": 86,
+ "mismatch": [
+  {
+   "player": "Abderrazak Hamdallah",
+   "site_club": [
+    "التعاون"
+   ],
+   "source_club": "Al-Taawoun"
+  },
+  {
+   "player": "Adrian Benedyczak",
+   "site_club": [
+    "Kasimpasa"
+   ],
+   "source_club": "Kasımpaşa"
+  },
+  {
+   "player": "Albian Ajeti",
+   "site_club": [
+    "FC Lugano"
+   ],
+   "source_club": "FC Basel"
+  },
+  {
+   "player": "Alexander Isak",
+   "site_club": [
+    "ليفربول"
+   ],
+   "source_club": "Sweden"
+  },
+  {
+   "player": "Alexandre Lacazette",
+   "site_club": [
+    "Neom SC"
+   ],
+   "source_club": "Neom"
+  },
+  {
+   "player": "Ali Sowe",
+   "site_club": [
+    "Caykur Rizespor"
+   ],
+   "source_club": "Rizespor"
+  },
+  {
+   "player": "André Clóvis",
+   "site_club": [
+    "Académico de Viseu"
+   ],
+   "source_club": "Academico Viseu"
+  },
+  {
+   "player": "Armin Gigovic",
+   "site_club": [
+    "Bosnia-Herzegovina"
+   ],
+   "source_club": "Young Boys"
+  },
+  {
+   "player": "Artem Kontsevoy",
+   "site_club": [
+    "Belarus"
+   ],
+   "source_club": "Maxline Vitebsk"
+  },
+  {
+   "player": "Assad Al-Hamlawi",
+   "site_club": [
+    "CSU Craiova"
+   ],
+   "source_club": "Universitatea Craiova"
+  },
+  {
+   "player": "Besfort Zeneli",
+   "site_club": [
+    "Union St.-Gilloise"
+   ],
+   "source_club": "Sweden"
+  },
+  {
+   "player": "Borja Sainz",
+   "site_club": [
+    "FC Porto"
+   ],
+   "source_club": "Porto"
+  },
+  {
+   "player": "Bruno Wilson",
+   "site_club": [
+    "Ararat-Armenia"
+   ],
+   "source_club": "_Free Agent Soccer"
+  },
+  {
+   "player": "Cameron Archer",
+   "site_club": [
+    "AJ Auxerre"
+   ],
+   "source_club": "Auxerre"
+  },
+  {
+   "player": "Casper Tengstedt",
+   "site_club": [
+    "Toulouse"
+   ],
+   "source_club": "Feyenoord"
+  },
+  {
+   "player": "Cristiano Ronaldo",
+   "site_club": [
+    "النصر"
+   ],
+   "source_club": "Al-Nassr"
+  },
+  {
+   "player": "Danijel Sturm",
+   "site_club": [
+    "Slovenia"
+   ],
+   "source_club": "Slavia Prague"
+  },
+  {
+   "player": "Dor Peretz",
+   "site_club": [
+    "Israel"
+   ],
+   "source_club": "Maccabi Tel Aviv"
+  },
+  {
+   "player": "Eren Tozlu",
+   "site_club": [
+    "Erzurum BB"
+   ],
+   "source_club": "Erzurumspor"
+  },
+  {
+   "player": "Ermedin Demirovic",
+   "site_club": [
+    "VfB Stuttgart"
+   ],
+   "source_club": "Stuttgart"
+  },
+  {
+   "player": "Esteban Lepaul",
+   "site_club": [
+    "Stade Rennais"
+   ],
+   "source_club": "Rennes"
+  },
+  {
+   "player": "Evanilson",
+   "site_club": [
+    "AFC Bournemouth"
+   ],
+   "source_club": "Bournemouth"
+  },
+  {
+   "player": "Fabián Ruiz",
+   "site_club": [
+    "باريس سان جيرمان"
+   ],
+   "source_club": "Paris SG"
+  },
+  {
+   "player": "Florian Wirtz",
+   "site_club": [
+    "Germany"
+   ],
+   "source_club": "Liverpool"
+  },
+  {
+   "player": "Franculino Djú",
+   "site_club": [
+    "Trabzonspor"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Gabriel Martinelli",
+   "site_club": [
+    "الهلال"
+   ],
+   "source_club": "Al-Hilal"
+  },
+  {
+   "player": "Gabriel Teixeira",
+   "site_club": [
+    "Pafos"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Georginio Rutter",
+   "site_club": [
+    "Brighton & Hove Albion"
+   ],
+   "source_club": "Brighton and Hove Albion"
+  },
+  {
+   "player": "Georgios Koutsias",
+   "site_club": [
+    "FC Famalicao"
+   ],
+   "source_club": "Famalicao"
+  },
+  {
+   "player": "Gift Orban",
+   "site_club": [
+    "Amed SFK"
+   ],
+   "source_club": "Amed"
+  },
+  {
+   "player": "Gustavo Varela",
+   "site_club": [
+    "Monza"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Hector Hernández",
+   "site_club": [
+    "Gil Vicente"
+   ],
+   "source_club": "Pontevedra"
+  },
+  {
+   "player": "Hugo Moura",
+   "site_club": [
+    "الفيحاء"
+   ],
+   "source_club": "Al-Fayha"
+  },
+  {
+   "player": "Igor Matanovic",
+   "site_club": [
+    "SC Freiburg"
+   ],
+   "source_club": "Freiburg"
+  },
+  {
+   "player": "Ivan Toney",
+   "site_club": [
+    "الأهلي السعودي"
+   ],
+   "source_club": "Al-Ahli"
+  },
+  {
+   "player": "Jacob Bergstrom",
+   "site_club": [
+    "Mjällby AIF"
+   ],
+   "source_club": "Mjallby"
+  },
+  {
+   "player": "Janik Haberer",
+   "site_club": [
+    "1. FC Union Berlin"
+   ],
+   "source_club": "Union Berlin"
+  },
+  {
+   "player": "Jesús Ramírez",
+   "site_club": [
+    "Çorum FK"
+   ],
+   "source_club": "Çorum"
+  },
+  {
+   "player": "Josh Maja",
+   "site_club": [
+    "Le Havre AC"
+   ],
+   "source_club": "Le Havre"
+  },
+  {
+   "player": "Joshua King",
+   "site_club": [
+    "الخليج"
+   ],
+   "source_club": "Al-Khaleej"
+  },
+  {
+   "player": "João Félix",
+   "site_club": [
+    "Portugal"
+   ],
+   "source_club": "Al-Nassr"
+  },
+  {
+   "player": "Kasper Jørgensen",
+   "site_club": [
+    "LASK Linz"
+   ],
+   "source_club": "LASK"
+  },
+  {
+   "player": "Lamine Yamal",
+   "site_club": [
+    "Spain"
+   ],
+   "source_club": "Barcelona"
+  },
+  {
+   "player": "Leandro Antonetti",
+   "site_club": [
+    "Estrela"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Lucas Boyé",
+   "site_club": [
+    "Alavés"
+   ],
+   "source_club": "Deportivo Alavés"
+  },
+  {
+   "player": "Luis Suárez",
+   "site_club": [
+    "سبورتينج لشبونة"
+   ],
+   "source_club": "Inter Miami"
+  },
+  {
+   "player": "Lukás Haraslín",
+   "site_club": [
+    "الفتح"
+   ],
+   "source_club": "Al-Fateh"
+  },
+  {
+   "player": "Marcus Edwards",
+   "site_club": [
+    "Cyprus"
+   ],
+   "source_club": "Burnley"
+  },
+  {
+   "player": "Maurice Krattenmacher",
+   "site_club": [
+    "SV Elversberg"
+   ],
+   "source_club": "Elversberg"
+  },
+  {
+   "player": "Michael Gregoritsch",
+   "site_club": [
+    "FC Augsburg"
+   ],
+   "source_club": "Augsburg"
+  },
+  {
+   "player": "Miguel Baeza",
+   "site_club": [
+    "C.D. Nacional"
+   ],
+   "source_club": "CD Nacional de Madeira"
+  },
+  {
+   "player": "Miro Muheim",
+   "site_club": [
+    "Hamburg SV"
+   ],
+   "source_club": "Hamburg"
+  },
+  {
+   "player": "Mohamed Elyounoussi",
+   "site_club": [
+    "F.C. København"
+   ],
+   "source_club": "FC Copenhagen"
+  },
+  {
+   "player": "Niklas Castro",
+   "site_club": [
+    "SK Brann"
+   ],
+   "source_club": "Brann"
+  },
+  {
+   "player": "Oliver McBurnie",
+   "site_club": [
+    "Hull City"
+   ],
+   "source_club": "_Retired-Soccer"
+  },
+  {
+   "player": "Oumar Diakité",
+   "site_club": [
+    "SK Sturm Graz"
+   ],
+   "source_club": "Sturm Graz"
+  },
+  {
+   "player": "Paris Brunner",
+   "site_club": [
+    "AS Monaco"
+   ],
+   "source_club": "Monaco"
+  },
+  {
+   "player": "Pierre-Emerick Aubameyang",
+   "site_club": [
+    "Deportivo"
+   ],
+   "source_club": "Deportivo de A Coruña"
+  },
+  {
+   "player": "Pio Esposito",
+   "site_club": [
+    "Internazionale"
+   ],
+   "source_club": "Inter Milan"
+  },
+  {
+   "player": "Rafik El Arguioui",
+   "site_club": [
+    "SC Cambuur"
+   ],
+   "source_club": "Cambuur"
+  },
+  {
+   "player": "Rasmus Højlund",
+   "site_club": [
+    "Denmark"
+   ],
+   "source_club": "Napoli"
+  },
+  {
+   "player": "Reinaldo",
+   "site_club": [
+    "Levski Sofia"
+   ],
+   "source_club": "Mirassol"
+  },
+  {
+   "player": "Roberto Fernández",
+   "site_club": [
+    "Espanyol"
+   ],
+   "source_club": "Akron Tolyatti"
+  },
+  {
+   "player": "Rômulo",
+   "site_club": [
+    "RB Leipzig"
+   ],
+   "source_club": "Brescia"
+  },
+  {
+   "player": "Said El Mala",
+   "site_club": [
+    "FC Cologne"
+   ],
+   "source_club": "Köln"
+  },
+  {
+   "player": "Stefano Marino",
+   "site_club": [
+    "SC Paderborn 07"
+   ],
+   "source_club": "Paderborn"
+  },
+  {
+   "player": "Tolu Arokodare",
+   "site_club": [
+    "Ajax Amsterdam"
+   ],
+   "source_club": "Ajax"
+  },
+  {
+   "player": "Troy Parrott",
+   "site_club": [
+    "Republic of Ireland"
+   ],
+   "source_club": "Real Betis"
+  },
+  {
+   "player": "Yanis Begraoui",
+   "site_club": [
+    "Estoril"
+   ],
+   "source_club": "Estoril Praia"
+  },
+  {
+   "player": "Yassir Zabiri",
+   "site_club": [
+    "Racing Santander"
+   ],
+   "source_club": "Racing de Santander"
+  },
+  {
+   "player": "Youssef En-Nesyri",
+   "site_club": [
+    "الاتحاد"
+   ],
+   "source_club": "Al-Ittihad"
+  },
+  {
+   "player": "Áki Debes Samuelsen",
+   "site_club": [
+    "Faroe Islands"
+   ],
+   "source_club": "Mjällby"
+  },
+  {
+   "player": "Álex Berenguer",
+   "site_club": [
+    "Athletic Club"
+   ],
+   "source_club": "Athletic Bilbao"
+  }
+ ],
+ "not_found": [
+  {
+   "player": "Alexey Batrakov",
+   "site_club": [
+    "جالاطا سراي"
+   ]
+  },
+  {
+   "player": "Borja Arellano Monedero",
+   "site_club": [
+    "Inter D'Escaldes"
+   ]
+  },
+  {
+   "player": "Bremer",
+   "site_club": [
+    "يوفنتوس"
+   ]
+  },
+  {
+   "player": "Ivan Martínez",
+   "site_club": [
+    "Arouca"
+   ]
+  },
+  {
+   "player": "Juan",
+   "site_club": [
+    "Goztepe"
+   ]
+  },
+  {
+   "player": "Mohamed Salah",
+   "site_club": [
+    "Trabzonspor"
+   ]
+  },
+  {
+   "player": "Pascal Gross",
+   "site_club": [
+    "Brighton & Hove Albion"
+   ]
+  },
+  {
+   "player": "Rayan",
+   "site_club": [
+    "AFC Bournemouth"
+   ]
+  },
+  {
+   "player": "Ruan",
+   "site_club": [
+    "Alanyaspor"
+   ]
+  },
+  {
+   "player": "Santiago Godoy",
+   "site_club": [
+    "CSKA Sofia"
+   ]
+  },
+  {
+   "player": "Vivaldo Semedo",
+   "site_club": [
+    "Alverca"
+   ]
+  },
+  {
+   "player": "Yannick Carrasco",
+   "site_club": [
+    "الشباب"
+   ]
+  }
+ ],
+ "ambiguous": [],
+ "summary": {
+  "players": 171,
+  "checked": 171,
+  "match": 86,
+  "mismatch": 73,
+  "not_found": 12,
+  "ambiguous": 0
+ }
+}
