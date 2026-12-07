@@ -6,7 +6,7 @@ function arClub(n) {
   const k = String(n || '').toLowerCase().replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ü/g,'u').replace(/ç/g,'c').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g, ' ').trim();
   return CLUB_AR_FULL[k] || CLUB_AR[k] || n;
 }
-fetch('site/club-ar.json?v=20261208').then(r => r.ok ? r.json() : null).then(d => {
+fetch('site/club-ar.json?v=20261209').then(r => r.ok ? r.json() : null).then(d => {
   if (!d) return;
   CLUB_AR_FULL = Object.assign({}, CLUB_AR, d);
   /* الخريطة بتوصل بعد أول رسم للصفحة، فبنعيد رسم كل الأقسام اللي فيها أسماء أندية */
