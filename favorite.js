@@ -155,6 +155,14 @@
     }
   });
 
+  /* site/club-ar.json arrives after the first paint. app-matches.js announces it;
+     until then the labels are the ones built into the page, so refill on the event
+     instead of guessing at a delay. */
+  window.addEventListener('clubmapready', function () {
+    var sel = document.getElementById('favSelect');
+    if (sel) fillOptions(sel);
+  });
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () { setTimeout(applyFav, 800); });
   } else {
