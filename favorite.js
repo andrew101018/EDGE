@@ -13,42 +13,44 @@
     } catch (e) {}
   }
 
-  /* Both Arabic and Latin spellings of the favorite, using the site's own name maps. */
+  /* Every spelling of the favorite we can name: the value itself, its Arabic label,
+     and the map's other names for it. Cards render the Arabic label, so the label is
+     what floating actually has to match. */
   function favAliases(name) {
     var out = [name];
+    function push(v) { if (v && out.indexOf(v) === -1) out.push(v); }
     try {
-      if (typeof AR2EN === 'object' && AR2EN[name]) out.push(AR2EN[name]);
-      if (typeof e2aMap === 'function') {
-        var ar = e2aMap()[(name || '').toLowerCase()];
-        if (ar && out.indexOf(ar) === -1) out.push(ar);
-      }
+      if (typeof AR2EN === 'object' && AR2EN[name]) push(AR2EN[name]);
+      if (typeof arClub === 'function') push(arClub(name));
+      if (typeof e2aMap === 'function') push(e2aMap()[(name || '').toLowerCase()]);
     } catch (e) {}
     return out;
   }
 
+  /* One option per club, labelled in Arabic and sorted in Arabic order. The shared
+     club map folds "Ajax" / "Ajax Amsterdam", "AFC Bournemouth" / "Bournemouth" and the
+     rest onto one label, so the picker stops listing the same club twice and stops
+     showing Latin names on an Arabic page. The option's value stays the name the data
+     uses, so floating the favourite still finds its cards. */
   function collectTeams() {
-    var seen = {}, list = [];
+    var byLabel = new Map();
     function add(n) {
       n = (n || '').trim();
-      if (n && !seen[n]) { seen[n] = 1; list.push(n); }
+      if (!n) return;
+      var label = n;
+      try { if (typeof arClub === 'function') label = arClub(n); } catch (e) {}
+      if (!byLabel.has(label)) byLabel.set(label, n);
     }
     var tables = (typeof DATA === 'object' && DATA && DATA.tables) || {};
     Object.keys(tables).forEach(function (lg) {
       (tables[lg] || []).forEach(function (r) { if (r) add(r.team || r.name); });
     });
-    var e2a = {};
-    try { if (typeof e2aMap === 'function') e2a = e2aMap(); } catch (e) {}
     (typeof MATCHES !== 'undefined' ? MATCHES : []).forEach(function (g) {
-      (g.items || []).forEach(function (m) {
-        [m.home, m.away].forEach(function (n) {
-          var ar = e2a[(n || '').toLowerCase()];
-          if (ar && seen[ar]) return; /* already listed under its Arabic name */
-          add(n);
-        });
-      });
+      (g.items || []).forEach(function (m) { [m.home, m.away].forEach(add); });
     });
-    list.sort(function (a, b) { return a.localeCompare(b, 'ar'); });
-    return list;
+    return Array.from(byLabel.entries())
+      .map(function (e) { return { value: e[1], label: e[0] }; })
+      .sort(function (a, b) { return a.label.localeCompare(b.label, 'ar'); });
   }
 
   function floatFirst(container, selector) {
@@ -111,12 +113,15 @@
       /* the wrapped renders above already call applyFav(); call it once more as a safety net */
       applyFav();
       if (typeof edgeToast === 'function') {
-        edgeToast(sel.value ? ('تمام! ' + sel.value + ' فريقك ⭐') : 'اتشال الفريق المفضل');
+        var picked = sel.value ? (sel.options[sel.selectedIndex] || {}).text || sel.value : '';
+        edgeToast(picked ? ('تمام! ' + picked + ' فريقك ⭐') : 'اتشال الفريق المفضل');
       }
     });
     bar.appendChild(label);
     bar.appendChild(sel);
     sec.insertBefore(bar, sec.firstElementChild);
+    /* site/club-ar.json lands after the first paint; refill so the labels are Arabic */
+    [600, 1500, 3500].forEach(function (d) { setTimeout(function () { fillOptions(sel); }, d); });
   }
 
   function fillOptions(sel) {
@@ -124,8 +129,8 @@
     sel.innerHTML = '<option value="">اختار فريقك...</option>';
     collectTeams().forEach(function (t) {
       var o = document.createElement('option');
-      o.value = t;
-      o.textContent = t;
+      o.value = t.value;
+      o.textContent = t.label;
       sel.appendChild(o);
     });
     sel.value = cur;
