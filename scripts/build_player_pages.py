@@ -44,6 +44,18 @@ BIG_TEAMS = [
 CLUB_AR = {'manchester city': 'مانشستر سيتي', 'man city': 'مانشستر سيتي', 'man. city': 'مانشستر سيتي', 'manchester united': 'مانشستر يونايتد', 'man utd': 'مانشستر يونايتد', 'man united': 'مانشستر يونايتد', 'manchester utd': 'مانشستر يونايتد', 'liverpool': 'ليفربول', 'liverpool fc': 'ليفربول', 'chelsea': 'تشيلسي', 'chelsea fc': 'تشيلسي', 'arsenal': 'أرسنال', 'arsenal fc': 'أرسنال', 'tottenham': 'توتنهام', 'tottenham hotspur': 'توتنهام', 'spurs': 'توتنهام', 'real madrid': 'ريال مدريد', 'real madrid cf': 'ريال مدريد', 'barcelona': 'برشلونة', 'fc barcelona': 'برشلونة', 'atletico': 'أتلتيكو مدريد', 'atletico madrid': 'أتلتيكو مدريد', 'atletico de madrid': 'أتلتيكو مدريد', 'bayern': 'بايرن ميونخ', 'bayern munich': 'بايرن ميونخ', 'fc bayern': 'بايرن ميونخ', 'bayern munchen': 'بايرن ميونخ', 'borussia dortmund': 'بوروسيا دورتموند', 'dortmund': 'بوروسيا دورتموند', 'bvb': 'بوروسيا دورتموند', 'juventus': 'يوفنتوس', 'juve': 'يوفنتوس', 'inter': 'إنتر ميلان', 'inter milan': 'إنتر ميلان', 'internazionale': 'إنتر ميلان', 'inter milano': 'إنتر ميلان', 'milan': 'ميلان', 'ac milan': 'ميلان', 'napoli': 'نابولي', 'ssc napoli': 'نابولي', 'psg': 'باريس سان جيرمان', 'paris saint germain': 'باريس سان جيرمان', 'paris saint-germain': 'باريس سان جيرمان', 'al ahly': 'الأهلي', 'al-ahly': 'الأهلي', 'zamalek': 'الزمالك', 'pyramids': 'بيراميدز', 'pyramids fc': 'بيراميدز'}
 
 
+def load_player_ar():
+    """English player name -> Arabic, checked against the Arabic Wikipedia
+    article's own langlink plus a Wikidata occupation check (footballer).
+    A name missing here stays in Latin on purpose."""
+    path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "player-ar.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return {}
+
+
 def load_club_ar():
     """English club name -> Arabic, from the shared map the site ships."""
     path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "site", "club-ar.json")
@@ -171,20 +183,30 @@ WITHHOLD = {
 }
 
 
+PLAYER_AR = load_player_ar()
+
+
 def render_page(name, slug, big_teams_json, team="", aliases=None):
+    ar = PLAYER_AR.get(name, "")
+    name_h1 = ar or name
+    name_title = (ar + " (" + name + ")") if ar else name
     player_json = json.dumps(
-        {"name": name, "slug": slug, "hide": WITHHOLD.get(name, []),
+        {"name": name, "nameAr": ar, "slug": slug, "hide": WITHHOLD.get(name, []),
          "club": team or "",
          "teamAliases": sorted({a for a in (aliases or []) if a})},
         ensure_ascii=False)
     esc_name = name.replace("{", "{{").replace("}", "}}")
-    ld = {"@context": "https://schema.org", "@type": "Person", "name": name,
+    ld = {"@context": "https://schema.org", "@type": "Person", "name": name_h1,
+          "alternateName": name,
           "url": "%s/players/%s.html" % (SITE, slug)}
     if team:
         ld["affiliation"] = {"@type": "SportsTeam", "name": team}
     player_ld = json.dumps(ld, ensure_ascii=False, separators=(",", ":"))
     return PAGE.format(
         name=esc_name,
+        name_h1=name_h1.replace("{", "{{").replace("}", "}}"),
+        name_title=name_title.replace("{", "{{").replace("}", "}}"),
+        name_lat_block=('' if not ar else '<div class="name-lat" dir="ltr" style="font-size:.5em;font-weight:600;opacity:.62;margin-top:4px">' + esc_name + '</div>'),
         slug=slug,
         site=SITE,
         player_json=player_json,
