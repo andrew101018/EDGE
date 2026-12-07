@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-06",
+ "reviewed": "2026-12-07",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -92,6 +92,27 @@
   }
  ],
  "shorts": [
+  {
+   "id": "Hn5kT7SJPaI",
+   "title": "أول فريق أفريقي في نص نهائي الأولمبياد",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "-ykr5BwxhiE",
+   "title": "إيطاليا 11 – مصر 3 · النتيجة اللي محدش فاكرها",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "pi_jm4noehs",
+   "title": "دقيقة 16: مصر 2 – إيطاليا 2",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "p3pZzZq-XQo",
    "title": "ملخص اليوم | الدوري الإنجليزي الممتاز",
