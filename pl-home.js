@@ -9,6 +9,9 @@
     LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json',
     PL_NAME = 'الدوري الإنجليزي';
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
+  /* The note under the list describes the day, not a live badge: the feed refreshes
+     a few times a day, so it only calls the update stopped after half a day. */
+  function veryStale() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 43200000; }
   function cur() { if (LIVE && LIVE.matches && (!PL || new Date(LIVE.generated_at) >= new Date(PL.generated_at))) return LIVE; return PL; }
   var cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
   var fT = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
@@ -104,7 +107,7 @@
     var nb = document.getElementById('plhomenote');
     if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
     nb.innerHTML = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
-      (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (stale0() ? 'ملحوظة: التحديث واقف دلوقتي، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
+      (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (veryStale() ? 'ملحوظة: التحديث واقف من فترة طويلة، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
       (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، آخر تحديث: ' + esc(fS.format(new Date(LG.generated_at))) + '. ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
     if (!items.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
     el.innerHTML = items.map(card).join('');
