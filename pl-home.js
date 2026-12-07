@@ -63,8 +63,8 @@
       ' onclick="goMulti([\'matches\',\'tv\'], null)"' +
       ' onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goMulti([\'matches\',\'tv\'],null);}">' +
       '<div class="edge-mleague">' + esc(o.league) + '</div>' +
-      '<div class="edge-mrow">' + esc(arC(m.home)) + (o.hs != null ? sc(o.hs) : '') + '</div>' +
-      '<div class="edge-mrow">' + esc(arC(m.away)) + (o.as != null ? sc(o.as) : '') + '</div>' + o.center + '</div>';
+      '<div class="edge-mrow"><span class="edge-mt">' + esc(arC(m.home)) + '</span>' + (o.hs != null ? sc(o.hs) : '') + '</div>' +
+      '<div class="edge-mrow"><span class="edge-mt">' + esc(arC(m.away)) + '</span>' + (o.as != null ? sc(o.as) : '') + '</div>' + o.center + '</div>';
   }
 
   /* A score that changed since the last paint gets one amber flash, so a returning visitor sees what moved. */
