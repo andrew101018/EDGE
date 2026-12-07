@@ -13,6 +13,8 @@ fetch('site/club-ar.json?v=20261207').then(r => r.ok ? r.json() : null).then(d =
   ['renderHomeMatches', 'renderMatches', 'renderTv', 'renderNationals'].forEach(function (fn) {
     if (typeof window[fn] === 'function') { try { window[fn](); } catch (e) {} }
   });
+  /* tell the favourite-team picker the labels are ready */
+  try { window.dispatchEvent(new Event('clubmapready')); } catch (e) {}
 }).catch(() => {});
 /* Edge Football - split of app.js (item 10), part: app-matches.js.
    Classic script, load order: app-core.js -> app-matches.js -> app-sections.js -> app-extras.js.
