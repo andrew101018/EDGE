@@ -117,13 +117,16 @@
   function fixStatus() {
     var D = cur(); if (!D || !D.generated_at) return;
     var age = Date.now() - new Date(D.generated_at).getTime();
-    var fresh = age < 40 * 60 * 1000;
+    /* The feed refreshes a few times a day, so 40 minutes of quiet is normal, not a
+       stoppage. Say "stopped" only when it really has been half a day. */
+    var fresh = age < 3 * 60 * 60 * 1000;
+    var stale = age >= 12 * 60 * 60 * 1000;
     var small = window.innerWidth <= 640;
     var lgOld = !!(LG && LG.generated_at) && (Date.now() - new Date(LG.generated_at).getTime()) > 43200000;
     /* Phones get the same facts on fewer lines: every timestamp stays, the "not live" warning stays. */
     var pl = small
-      ? 'إنجلترا ' + esc(hhmm(D.generated_at)) + (fresh ? '' : ' (التحديث واقف)')
-      : 'الدوري الإنجليزي: ' + (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'التحديث واقف، آخر تحديث ') + esc(hhmm(D.generated_at));
+      ? 'إنجلترا ' + esc(hhmm(D.generated_at)) + (stale ? ' (التحديث واقف)' : '')
+      : 'الدوري الإنجليزي: ' + (stale ? 'التحديث واقف، آخر تحديث ' : (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'آخر تحديث ')) + esc(hhmm(D.generated_at));
     var other = (LG && LG.generated_at)
       ? (small ? 'باقي الدوريات ' + esc(hhmm(LG.generated_at)) + (lgOld ? ' (التحديث واقف)' : '')
                : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(LG.generated_at))))
