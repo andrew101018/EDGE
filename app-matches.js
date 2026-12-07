@@ -166,26 +166,26 @@ function renderHomeMatches() {
   const ordered = live.concat(upcoming, finished).slice(0, 40);
   el.innerHTML = ordered.map(m => {
     let center, homeRow, awayRow;
-    const sc = v => `<bdi dir="ltr" style="float:left;font-weight:800;">${v}</bdi>`;
+    const sc = v => `<bdi class="edge-msc" dir="ltr">${v}</bdi>`;
     const hasScore = m.hs != null && m.as != null && m.hs !== '' && m.as !== '';
     if (matchState(m) === 'in') {
-      homeRow = `<div class="edge-mrow edge-live">${teamLogo(m.homeLogo)} ${arClub(m.home)}${hasScore ? sc(m.hs) : ''}</div>`;
-      awayRow = `<div class="edge-mrow edge-live">${teamLogo(m.awayLogo)} ${arClub(m.away)}${hasScore ? sc(m.as) : ''}</div>`;
+      homeRow = `<div class="edge-mrow edge-live">${teamLogo(m.homeLogo)} <span class="edge-mt">${arClub(m.home)}</span>${hasScore ? sc(m.hs) : ''}</div>`;
+      awayRow = `<div class="edge-mrow edge-live">${teamLogo(m.awayLogo)} <span class="edge-mt">${arClub(m.away)}</span>${hasScore ? sc(m.as) : ''}</div>`;
       center = `<div class="edge-mstatus">🔴 مباشر ${m.detail || ''}</div>`;
     } else if (m.detail === 'FT' && m.hs != null) {
-      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} ${arClub(m.home)}${hasScore ? sc(m.hs) : ''}</div>`;
-      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} ${arClub(m.away)}${hasScore ? sc(m.as) : ''}</div>`;
+      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} <span class="edge-mt">${arClub(m.home)}</span>${hasScore ? sc(m.hs) : ''}</div>`;
+      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} <span class="edge-mt">${arClub(m.away)}</span>${hasScore ? sc(m.as) : ''}</div>`;
       center = `<div class="edge-mstatus">انتهت ${m.dateAr || ''}</div>`;
     } else if (m._stale && m.hs != null && m.as != null) {
       const ck = lastKnownCheck(m);
-      homeRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.homeLogo)} ${arClub(m.home)}${sc(m.hs)}</div>`;
-      awayRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.awayLogo)} ${arClub(m.away)}${sc(m.as)}</div>`;
+      homeRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.homeLogo)} <span class="edge-mt">${arClub(m.home)}</span>${sc(m.hs)}</div>`;
+      awayRow = `<div class="edge-mrow" style="color:#a8a29a;">${teamLogo(m.awayLogo)} <span class="edge-mt">${arClub(m.away)}</span>${sc(m.as)}</div>`;
       center = `<div class="edge-mstatus">⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}</div>`;
     } else {
       const tstr = fmtCairoTime(m);
       const note = statusNote(m);
-      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} ${arClub(m.home)}</div>`;
-      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} ${arClub(m.away)}</div>`;
+      homeRow = `<div class="edge-mrow">${teamLogo(m.homeLogo)} <span class="edge-mt">${arClub(m.home)}</span></div>`;
+      awayRow = `<div class="edge-mrow">${teamLogo(m.awayLogo)} <span class="edge-mt">${arClub(m.away)}</span></div>`;
       center = `<div class="edge-mscore edge-pre">${tstr}</div><div class="edge-mstatus">${note}${m.dateAr ? ' — ' + m.dateAr : ''}</div>`;
     }
     return `<div class="edge-mcard" onclick="goMulti(['matches','tv'], null)">
