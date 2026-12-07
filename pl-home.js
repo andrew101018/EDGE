@@ -108,7 +108,7 @@
     if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
     nb.innerHTML = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (veryStale() ? 'ملحوظة: التحديث واقف من فترة طويلة، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
-      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، آخر تحديث: ' + esc(fS.format(new Date(LG.generated_at))) + '. ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: بيانات المباريات متوقفة من ٢٦ نوفمبر، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
+      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، آخر تحديث: ' + esc(fS.format(new Date(LG.generated_at))) + '. ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
     if (!items.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
     el.innerHTML = items.map(card).join('');
     flashChanges(el);
@@ -133,7 +133,7 @@
     var other = (LG && LG.generated_at)
       ? (small ? 'باقي الدوريات ' + esc(hhmm(LG.generated_at)) + (lgOld ? ' (التحديث واقف)' : '')
                : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(LG.generated_at))))
-      : 'باقي الدوريات: بياناتها متوقفة من ٢٦ نوفمبر';
+      : 'باقي الدوريات: مش متاحة دلوقتي';
     var u = document.querySelector('.edge-hm-update');
     var line = small ? ('آخر تحديث · ' + pl + ' · ' + other + ' — مش لحظي') : ('المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other);
     if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
