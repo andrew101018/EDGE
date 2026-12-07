@@ -90,17 +90,18 @@
     }
     bar = document.createElement('div');
     bar.id = 'favBar';
-    bar.style.cssText = 'display:flex;align-items:center;gap:8px;background:#1b1e24;border:1px solid #ff8a1f;border-radius:12px;padding:8px 12px;margin:0 0 12px;font-size:.9em;';
+    bar.style.cssText = 'display:flex;align-items:center;gap:12px;background:#1b1e24;border:1px solid #ff8a1f;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:.9em;';
     var label = document.createElement('span');
     label.style.cssText = 'color:#ff8a1f;font-weight:bold;white-space:nowrap;';
     label.textContent = '⭐ فريقك المفضل';
     var sel = document.createElement('select');
     sel.id = 'favSelect';
     sel.setAttribute('aria-label', 'اختار فريقك المفضل');
-    sel.style.cssText = 'flex:1;min-width:0;background:#0b0d10;color:#f4f1ea;border:1px solid #2b2f36;border-radius:8px;padding:6px;font-family:inherit;';
+    sel.style.cssText = 'flex:1;min-width:0;background:#0b0d10;color:#f4f1ea;border:1px solid #3a3f48;border-radius:8px;padding:9px 16px 9px 30px;font-family:inherit;font-size:15px;font-weight:600;text-align:right;direction:rtl;';
     fillOptions(sel);
     sel.addEventListener('change', function () {
       setFav(sel.value);
+      sel.style.color = sel.value ? '#f4f1ea' : '#a8a29a';
       /* Re-render the natural order first, then float the new favorite - so clearing
          or switching teams never leaves a stale floated order behind. */
       try { if (typeof window.renderHomeMatches === 'function') window.renderHomeMatches(); } catch (e) {}
@@ -126,7 +127,7 @@
 
   function fillOptions(sel) {
     var cur = getFav();
-    sel.innerHTML = '<option value="">اختار فريقك...</option>';
+    sel.innerHTML = '<option value="" style="color:#a8a29a">اختار فريقك...</option>';
     collectTeams().forEach(function (t) {
       var o = document.createElement('option');
       o.value = t.value;
@@ -134,6 +135,7 @@
       sel.appendChild(o);
     });
     sel.value = cur;
+    sel.style.color = cur ? '#f4f1ea' : '#a8a29a';
   }
 
   function applyFav() {
