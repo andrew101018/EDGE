@@ -206,7 +206,7 @@ def render_page(name, slug, big_teams_json, team="", aliases=None):
         name=esc_name,
         name_h1=name_h1.replace("{", "{{").replace("}", "}}"),
         name_title=name_title.replace("{", "{{").replace("}", "}}"),
-        name_lat_block=('' if not ar else '<div class="name-lat" dir="ltr" style="font-size:.5em;font-weight:600;opacity:.62;margin-top:4px">' + esc_name + '</div>'),
+        name_lat_block=('' if not ar else '<div class="name-lat" dir="ltr" style="font-size:.5em;font-weight:600;opacity:.62;margin-top:4px;text-align:right">' + esc_name + '</div>'),
         slug=slug,
         site=SITE,
         player_json=player_json,
