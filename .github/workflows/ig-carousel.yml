@@ -1,0 +1,99 @@
+name: Publish IG carousel
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_urls:
+        description: comma separated public image URLs (2-10), in slide order
+        required: true
+      caption:
+        description: caption (use \n for new lines)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      IG_ID: "17841433464530081"
+      URLS: ${{ inputs.image_urls }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: Publish carousel
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]; ig = os.environ["IG_ID"]
+          urls = [u.strip() for u in os.environ["URLS"].split(",") if u.strip()]
+          cap = os.environ["CAPTION"].replace("\\n", "\n")
+          G = "https://graph.facebook.com/v21.0"
+          def safe(t):
+              try:
+                  d = json.loads(t)
+              except Exception:
+                  return "non-json response"
+              out = {}
+              for k in ("id", "status_code", "permalink", "media_type", "media_product_type"):
+                  if isinstance(d, dict) and isinstance(d.get(k), (str, int, bool)):
+                      out[k] = d[k]
+              st = d.get("status") if isinstance(d, dict) else None
+              if isinstance(st, str):
+                  out["status"] = st[:80]
+              er = d.get("error") if isinstance(d, dict) else None
+              if isinstance(er, dict):
+                  out["error"] = {"code": er.get("code"), "subcode": er.get("error_subcode"),
+                                  "msg": (er.get("error_user_msg") or er.get("message") or "")[:140]}
+              return json.dumps(out)
+          def post(path, params):
+              p = dict(params); p["access_token"] = tok
+              req = urllib.request.Request(G + path, data=urllib.parse.urlencode(p).encode())
+              try:
+                  t = urllib.request.urlopen(req, timeout=300).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              print("POST", path, "->", safe(t))
+              return json.loads(t)
+          def get(path, params):
+              p = dict(params); p["access_token"] = tok
+              url = G + path + "?" + urllib.parse.urlencode(p)
+              try:
+                  t = urllib.request.urlopen(url, timeout=300).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              return json.loads(t)
+          def wait_finished(cid):
+              for _ in range(40):
+                  s = get("/" + cid, {"fields": "status_code"}).get("status_code")
+                  if s == "FINISHED":
+                      return True
+                  if s == "ERROR":
+                      return False
+                  time.sleep(3)
+              return False
+          assert 2 <= len(urls) <= 10, "carousel needs 2 to 10 image urls, got %d" % len(urls)
+          children = []
+          for u in urls:
+              r = post("/" + ig + "/media", {"image_url": u, "is_carousel_item": "true"})
+              cid = r.get("id")
+              assert cid, "no container id for " + u
+              assert wait_finished(cid), "container not finished: " + cid
+              children.append(cid)
+          print("children=" + ",".join(children))
+          r = post("/" + ig + "/media", {"media_type": "CAROUSEL",
+                                         "children": ",".join(children),
+                                         "caption": cap})
+          cid = r.get("id")
+          assert cid, "no carousel container id"
+          assert wait_finished(cid), "carousel container not finished: " + cid
+          r = post("/" + ig + "/media_publish", {"creation_id": cid})
+          mid = r.get("id")
+          print("media_id=" + str(mid))
+          info = get("/" + str(mid), {"fields": "permalink,media_type,caption"})
+          print("PERMALINK=" + str(info.get("permalink")))
+          print("MEDIA_TYPE=" + str(info.get("media_type")))
+          print("ok=" + str(bool(mid)))
+          PY
