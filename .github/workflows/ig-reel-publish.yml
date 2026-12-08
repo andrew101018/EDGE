@@ -36,23 +36,18 @@ jobs:
       - name: Publish
         run: |
           set -e
-          # Public URL for the fallback route. Publishing the release is safe:
-          # the reel is going public on Instagram anyway.
-          REL_ID=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\") | .id" | head -n1)
-          ASSET_NAME=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|test(\"reel\\\\.mp4$\")) | .name" | head -n1)
-          IS_DRAFT=$(gh api "repos/$GITHUB_REPOSITORY/releases/$REL_ID" --jq .draft)
-          if [ "$IS_DRAFT" = "true" ]; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/releases/$REL_ID" -f draft=false > /dev/null
-            echo "published release $REL"
-          fi
-          echo "VIDEO_URL=https://github.com/$GITHUB_REPOSITORY/releases/download/$REL/$ASSET_NAME"
-          echo "VIDEO_URL=https://github.com/$GITHUB_REPOSITORY/releases/download/$REL/$ASSET_NAME" >> "$GITHUB_ENV"
           python3 - <<'PY'
-          import os, json, time, urllib.request, urllib.parse, urllib.error
+          import os, json, subprocess, time, urllib.request, urllib.parse, urllib.error
           tok = os.environ["FB_PAGE_TOKEN"]; ig = os.environ["IG_ID"]
           cap = os.environ["CAPTION"].replace("\\n", "\n")
+          rel = os.environ["REL"]; repo = os.environ["GITHUB_REPOSITORY"]
           size = os.path.getsize("reel.mp4"); data = open("reel.mp4", "rb").read()
           G = "https://graph.facebook.com/v21.0"
+
+          def gh(*args):
+              r = subprocess.run(["gh"] + list(args), capture_output=True, text=True)
+              return r.stdout.strip()
+
           def safe(t):
               try:
                   d = json.loads(t)
@@ -70,6 +65,7 @@ jobs:
                   out["error"] = {"code": er.get("code"), "subcode": er.get("error_subcode"),
                                   "msg": (er.get("error_user_msg") or er.get("message") or "")[:160]}
               return json.dumps(out)
+
           def call(url, params=None, method="POST", headers=None, body=None):
               h = dict(headers or {})
               if params is not None:
@@ -81,13 +77,16 @@ jobs:
                   t = e.read().decode()
               print(url.split("?")[0].split("/v")[0][:60], "->", safe(t))
               return json.loads(t)
+
           def post(path, params):
               p = dict(params); p["access_token"] = tok
               return call(G + path, params=p)
+
           def get(path, params):
               p = dict(params); p["access_token"] = tok
               u = G + path + "?" + urllib.parse.urlencode(p)
               return call(u, method="GET")
+
           def wait(cid, tries, delay):
               for _ in range(tries):
                   s = get("/" + str(cid), {"fields": "status_code,status"})
@@ -97,6 +96,7 @@ jobs:
                       return False
                   time.sleep(delay)
               return False
+
           def publish(cid):
               for _ in range(4):
                   p = post("/" + ig + "/media_publish", {"creation_id": str(cid)})
@@ -104,10 +104,11 @@ jobs:
                       return p["id"]
                   time.sleep(15)
               return None
+
           mid = None
           route = None
 
-          # attempt 1: push-upload, one shot, tight poll (about 5 minutes)
+          # attempt 1: push-upload, one shot, tight poll, about five minutes total
           try:
               r = post("/" + ig + "/media", {"media_type": "REELS", "upload_type": "resumable",
                                              "caption": cap, "is_ai_generated": "true"})
@@ -118,13 +119,23 @@ jobs:
                   mid = publish(cid)
                   route = "push-upload"
               else:
-                  print("push-upload container did not finish in 5 minutes")
+                  print("push-upload container did not finish within five minutes")
           except Exception as e:
               print("push-upload raised:", str(e)[:200])
 
-          # attempt 2: video_url, Instagram fetches the file from the public release asset
+          # attempt 2: video_url. Instagram fetches the file, so the release must be public.
           if not mid:
-              r = post("/" + ig + "/media", {"media_type": "REELS", "video_url": os.environ["VIDEO_URL"],
+              rel_id = gh("api", "--paginate", "repos/%s/releases?per_page=100" % repo,
+                          "--jq", '.[] | select(.name=="%s") | .id' % rel).splitlines()[0]
+              asset = gh("api", "--paginate", "repos/%s/releases?per_page=100" % repo,
+                         "--jq", '.[] | select(.name=="%s") | .assets[] | select(.name|test("reel\\\\.mp4$")) | .name' % rel).splitlines()[0]
+              draft = gh("api", "repos/%s/releases/%s" % (repo, rel_id), "--jq", ".draft")
+              if draft == "true":
+                  gh("api", "-X", "PATCH", "repos/%s/releases/%s" % (repo, rel_id), "-f", "draft=false")
+                  print("published release " + rel)
+              video_url = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, asset)
+              print("VIDEO_URL=" + video_url)
+              r = post("/" + ig + "/media", {"media_type": "REELS", "video_url": video_url,
                                              "caption": cap, "is_ai_generated": "true"})
               cid = r.get("id")
               assert cid, "no container id on the video_url route"
