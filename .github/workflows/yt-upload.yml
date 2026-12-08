@@ -24,6 +24,10 @@ on:
         description: "private or public (public only after processing succeeds)"
         required: false
         default: "private"
+      mode:
+        description: "upload or check (check only proves the stored credential works)"
+        required: false
+        default: "upload"
 
 permissions:
   contents: read
@@ -42,6 +46,7 @@ jobs:
       PRIV: ${{ inputs.privacy }}
     steps:
       - name: Download asset
+        if: ${{ inputs.mode != 'check' }}
         run: |
           python3 - <<'PY2'
           import json, os, re, urllib.request
@@ -79,7 +84,37 @@ jobs:
           open("video.mp4", "wb").write(data)
           print("head=%s" % data[:16])
           PY2
+      - name: Check credential
+        if: ${{ inputs.mode == 'check' }}
+        run: |
+          python3 - <<'PY3'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          print("keys=%s" % sorted(blob.keys()))
+          rt, cid, csec = blob.get("refresh_token"), blob.get("client_id"), blob.get("client_secret")
+          print("refresh_token=%s client_id=%s client_secret=%s" % (bool(rt), bool(cid), bool(csec)))
+          if not (rt and cid and csec):
+              print("CHECK_FAIL shape"); raise SystemExit(1)
+          body = urllib.parse.urlencode({"client_id": cid, "client_secret": csec, "refresh_token": rt, "grant_type": "refresh_token"}).encode()
+          try:
+              with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+                  tok = json.loads(r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("CHECK_FAIL refresh_http=%s body=%s" % (e.code, e.read().decode()[:200])); raise SystemExit(1)
+          acc = tok["access_token"]
+          print("refresh_ok scope=%s" % tok.get("scope"))
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", headers={"Authorization": "Bearer " + acc})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  d = json.loads(r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("CHECK_FAIL api_http=%s body=%s" % (e.code, e.read().decode()[:200])); raise SystemExit(1)
+          items = d.get("items") or []
+          print("CHECK_OK channel=%s" % (items[0]["snippet"]["title"] if items else "none"))
+          PY3
       - name: Upload
+        if: ${{ inputs.mode != 'check' }}
         run: |
           python3 - <<'PY'
           import os, json, time, urllib.request, urllib.parse, urllib.error
