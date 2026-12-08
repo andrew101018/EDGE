@@ -272,10 +272,15 @@ document.querySelectorAll('.bun').forEach(function(box){
 
 </script><script>
 (function(){var V="29",L={};
-function load(c){if(L[c])return L[c];return L[c]=fetch("../c/"+c+".json?v="+V).then(function(r){return r.json()}).then(function(m){document.querySelectorAll("img[data-k]").forEach(function(i){var u=m[i.dataset.k];if(u&&i.src!==u)i.src=u;});}).catch(function(){L[c]=null;});}
-load("top");
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);load(e.target.id);}});},{rootMargin:"1500px 0px"});
-document.querySelectorAll(".ds").forEach(function(s){io.observe(s);});
+function fill(m){document.querySelectorAll("img[data-k]").forEach(function(i){var u=m[i.dataset.k];if(u&&i.src!==u)i.src=u;});}
+function get(f){if(L[f])return L[f];return L[f]=fetch("../c/"+f+".json?v="+V).then(function(r){return r.json()}).catch(function(){L[f]=null;});}
+function load(c){return get(c).then(function(m){if(m)fill(m);});}
+var full={};
+function loadFull(id){if(full[id])return;full[id]=1;load(id);}
+document.querySelectorAll(".ds").forEach(function(s){get(s.id+"_a").then(function(m){if(m)fill(m);});});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".cdot");if(a){var sec=a.closest(".ds");if(sec)loadFull(sec.id);}},true);
+function rest(){document.querySelectorAll(".ds").forEach(function(s){loadFull(s.id);});}
+if(window.requestIdleCallback){requestIdleCallback(rest,{timeout:1200});}else{setTimeout(rest,400);}
 })();
 </script><script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
 </body></html>
