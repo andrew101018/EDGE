@@ -1,0 +1,124 @@
+name: Publish reel to Instagram
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: release NAME holding reel.mp4
+        required: true
+      caption:
+        description: caption (use \n for new lines)
+        required: true
+      test_only:
+        description: "1 = stop once the container is FINISHED, do not publish"
+        required: false
+        default: "0"
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      IG_ID: "17841433464530081"
+      REL: ${{ inputs.release_tag }}
+      CAPTION: ${{ inputs.caption }}
+      TEST_ONLY: ${{ inputs.test_only }}
+    steps:
+      - name: Download asset
+        run: |
+          set -e
+          echo "::add-mask::$FB_PAGE_TOKEN"
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name=="reel.mp4") | .url' | head -1)
+          test -n "$ASSET_API"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o reel.mp4 "$ASSET_API"
+          stat -c 'size=%s' reel.mp4
+      - name: Publish reel
+        run: |
+          python3 - <<'PY'
+          import os, json, uuid, time, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          cap = os.environ["CAPTION"].replace("\\n", "\n")
+          test_only = os.environ.get("TEST_ONLY", "0").strip() == "1"
+          G = "https://graph.facebook.com/v21.0"
+          def safe(t):
+              try:
+                  d = json.loads(t)
+              except Exception:
+                  return {"raw": "non-json"}
+              out = {k: d[k] for k in ("id", "post_id", "success", "status_code", "permalink") if isinstance(d, dict) and isinstance(d.get(k), (str, int, bool))}
+              e = d.get("error") if isinstance(d, dict) else None
+              if isinstance(e, dict):
+                  out["error"] = {"code": e.get("code"), "subcode": e.get("error_subcode"), "type": e.get("type")}
+              return out
+          def call(url, params=None, body=None, headers=None):
+              req = urllib.request.Request(url, data=body if params is None else urllib.parse.urlencode(params).encode(), headers=headers or {}, method="POST")
+              try:
+                  t = urllib.request.urlopen(req, timeout=300).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              s = safe(t); print(url.split("?")[0][:70], "->", json.dumps(s)); return s
+          def get(path, params):
+              url = G + "/" + path + "?" + urllib.parse.urlencode(params)
+              try:
+                  return json.loads(urllib.request.urlopen(url, timeout=60).read().decode())
+              except urllib.error.HTTPError as e:
+                  print("GET error", e.code); return {}
+          pages = get("me/accounts", {"fields": "id,name,access_token", "access_token": tok}).get("data", [])
+          assert pages, "no page"
+          names = [ (p.get("name") or "?") for p in pages ]
+          print("pages visible:", " | ".join(names))
+          page = None
+          for p in pages:
+              n = (p.get("name") or "").lower()
+              if "edge" in n or "\u0625\u064a\u062f\u062c" in n:
+                  page = p; break
+          assert page is not None, "EDGE page not found among: " + ", ".join(names)
+          pid = page["id"]; ptok = page["access_token"]
+          print("using page:", page.get("name"), pid)
+          print("::add-mask::" + ptok)
+          data = open("reel.mp4", "rb").read()
+          b = uuid.uuid4().hex
+          def part(n, v): return ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (b, n, v)).encode()
+          body = part("access_token", ptok) + part("published", "false")
+          body += ("--%s\r\nContent-Disposition: form-data; name=\"source\"; filename=\"reel.mp4\"\r\nContent-Type: video/mp4\r\n\r\n" % b).encode() + data + ("\r\n--%s--\r\n" % b).encode()
+          s = call(G + "/" + pid + "/videos", body=body, headers={"Content-Type": "multipart/form-data; boundary=" + b})
+          assert s.get("id"), "video upload failed"
+          src = None
+          for i in range(60):
+              d = get(s["id"], {"fields": "status,source", "access_token": ptok})
+              src = d.get("source")
+              if src:
+                  break
+              print("page video status", d.get("status"))
+              time.sleep(10)
+          assert src, "no page video source url"
+          c = call(G + "/" + os.environ["IG_ID"] + "/media", params={"media_type": "REELS", "video_url": src, "caption": cap, "share_to_feed": "true", "access_token": tok})
+          assert c.get("id"), "ig container failed"
+          st = None
+          for i in range(90):
+              st = get(c["id"], {"fields": "status_code", "access_token": tok}).get("status_code")
+              print("status", st)
+              if st == "FINISHED":
+                  break
+              assert st != "ERROR", "container error; NOT publishing"
+              time.sleep(10)
+          assert st == "FINISHED", "not finished; NOT publishing"
+          if test_only:
+              print("TEST ONLY: container FINISHED, nothing published")
+              print("DONE")
+              raise SystemExit
+          p = call(G + "/" + os.environ["IG_ID"] + "/media_publish", params={"creation_id": c["id"], "access_token": tok})
+          if p.get("id"):
+              print("permalink", get(p["id"], {"fields": "permalink", "access_token": tok}).get("permalink"))
+          try:
+              req = urllib.request.Request(G + "/" + s["id"] + "?access_token=" + urllib.parse.quote(ptok), method="DELETE")
+              print("cleanup page video:", urllib.request.urlopen(req, timeout=60).read().decode()[:120])
+          except Exception as e:
+              print("cleanup skipped:", type(e).__name__)
+          print("DONE")
+          PY
