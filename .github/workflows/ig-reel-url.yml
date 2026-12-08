@@ -1,0 +1,98 @@
+name: Publish IG reel from URL
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: public https URL of the mp4 (Pages, release asset mirror, etc)
+        required: true
+      caption:
+        description: caption (use \n for new lines)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      IG_ID: "17841433464530081"
+      VIDEO_URL: ${{ inputs.video_url }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: Publish reel
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]; ig = os.environ["IG_ID"]
+          url = os.environ["VIDEO_URL"]
+          cap = os.environ["CAPTION"].replace("\\n", "\n")
+          G = "https://graph.facebook.com/v21.0"
+          def safe(t):
+              try:
+                  d = json.loads(t)
+              except Exception:
+                  return "non-json response"
+              out = {}
+              for k in ("id", "status_code", "permalink", "media_product_type"):
+                  if isinstance(d, dict) and isinstance(d.get(k), (str, int, bool)):
+                      out[k] = d[k]
+              st = d.get("status") if isinstance(d, dict) else None
+              if isinstance(st, str):
+                  out["status"] = st[:90]
+              er = d.get("error") if isinstance(d, dict) else None
+              if isinstance(er, dict):
+                  out["error"] = {"code": er.get("code"), "subcode": er.get("error_subcode"),
+                                  "msg": (er.get("error_user_msg") or er.get("message") or "")[:160]}
+              return json.dumps(out)
+          def post(path, params):
+              p = dict(params); p["access_token"] = tok
+              req = urllib.request.Request(G + path, data=urllib.parse.urlencode(p).encode())
+              try:
+                  t = urllib.request.urlopen(req, timeout=300).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              print("POST", path, "->", safe(t))
+              return json.loads(t)
+          def get(path, params):
+              p = dict(params); p["access_token"] = tok
+              u = G + path + "?" + urllib.parse.urlencode(p)
+              try:
+                  t = urllib.request.urlopen(u, timeout=300).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              return json.loads(t)
+          r = post("/" + ig + "/media", {"media_type": "REELS", "video_url": url,
+                                         "caption": cap, "is_ai_generated": "true"})
+          cid = r.get("id")
+          assert cid, "no container id"
+          print("container=" + str(cid))
+          ok = False
+          for i in range(60):
+              s = get("/" + str(cid), {"fields": "status_code,status"})
+              code = s.get("status_code")
+              print("poll", i, code, str(s.get("status"))[:80])
+              if code == "FINISHED":
+                  ok = True
+                  break
+              if code == "ERROR":
+                  break
+              time.sleep(10 if i < 20 else 15)
+          assert ok, "container never reached FINISHED"
+          mid = None
+          for j in range(6):
+              p = post("/" + ig + "/media_publish", {"creation_id": str(cid)})
+              if p.get("id"):
+                  mid = p["id"]
+                  break
+              time.sleep(20)
+          assert mid, "publish failed"
+          info = get("/" + str(mid), {"fields": "permalink,media_product_type"})
+          print("media_id=" + str(mid))
+          print("PERMALINK=" + str(info.get("permalink")))
+          print("PRODUCT=" + str(info.get("media_product_type")))
+          print("ok=" + str(bool(mid)))
+          PY
