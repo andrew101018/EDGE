@@ -1,0 +1,60 @@
+name: Publish FB photo by public URL
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_url:
+        description: "public image URL"
+        required: true
+      caption:
+        description: "caption (use \n for new lines)"
+        required: true
+
+permissions: {}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      IMAGE: ${{ inputs.image_url }}
+      CAPTION: ${{ inputs.caption }}
+      PAGE_ID: "412961341902191"
+    steps:
+      - name: Post photo to the Page
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          page = os.environ["PAGE_ID"]
+          img = os.environ["IMAGE"].strip()
+          cap = os.environ["CAPTION"].replace("\\n", "\n")
+          G = "https://graph.facebook.com/v21.0/"
+          print("::add-mask::" + tok)
+          def call(url, data=None):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {}
+          code, d = call(G + "me/accounts?" + urllib.parse.urlencode({"fields": "id,access_token", "access_token": tok}))
+          ptok = None
+          for p in (d.get("data", []) if code == 200 else []):
+              if p.get("id") == page:
+                  ptok = p.get("access_token")
+          if not ptok:
+              print("no_page_token", code, str(d)[:200])
+              raise SystemExit(1)
+          body = urllib.parse.urlencode({"url": img, "caption": cap, "access_token": ptok}).encode()
+          code, d = call(G + page + "/photos", body)
+          print("http=", code)
+          if isinstance(d, dict):
+              print("id=", d.get("id"))
+              print("post_id=", d.get("post_id"))
+              if code != 200:
+                  print("err=", str(d)[:300])
+          PY
