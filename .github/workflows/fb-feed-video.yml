@@ -1,0 +1,50 @@
+name: FB Feed Video (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "draft release NAME holding the video file"
+        required: true
+      caption:
+        description: "caption (use \\n for new lines)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  fb-feed-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      REL: ${{ inputs.release_tag }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: Download asset
+        run: |
+          set -e
+          echo "::add-mask::$FB_PAGE_TOKEN"
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|test(\"\\\\.mp4$\")) | .url")
+          test -n "$ASSET_API"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o feed.mp4 "$ASSET_API"
+          stat -c 'size=%s' feed.mp4
+          sha256sum feed.mp4
+      - name: Publish to the page feed
+        run: |
+          set -e
+          PT=$(curl -s "https://graph.facebook.com/v21.0/${FB_PAGE_ID}?fields=access_token&access_token=${FB_PAGE_TOKEN}" \
+            | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+          echo "::add-mask::$PT"
+          python3 -c "import os;open('cap.txt','w',encoding='utf-8').write(os.environ['CAPTION'].replace('\\\\n',chr(10)))"
+          RESP=$(curl -s -X POST "https://graph.facebook.com/v21.0/${FB_PAGE_ID}/videos" \
+            -F "source=@feed.mp4" \
+            -F "description=<cap.txt" \
+            -F "access_token=${PT}")
+          echo "$RESP" | sed -E 's/"access_token"[[:space:]]*:[[:space:]]*"[^"]*"/"access_token":"***"/g' | head -c 800
+          echo
+          VID=$(echo "$RESP" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('id',''))" 2>/dev/null || true)
+          echo "video_id=$VID"
