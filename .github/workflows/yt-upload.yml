@@ -4,39 +4,38 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "release NAME holding the mp4 asset"
+        description: "release tag holding the mp4"
         required: true
-      asset_regex:
-        description: "asset name regex"
-        required: false
-        default: "reel[.]mp4$"
+      asset_name:
+        description: "exact asset filename"
+        required: true
+        default: "3-reel.mp4"
       title:
         description: "video title"
         required: true
       description:
-        description: "video description (use \\n for new lines)"
+        description: "video description (literal \\n becomes a newline)"
         required: true
       tags:
         description: "comma separated tags"
         required: false
         default: ""
       privacy:
-        description: "private or public (public is applied only after processing finishes)"
+        description: "private or public (public only after processing succeeds)"
         required: false
         default: "private"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   upload:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
       REL: ${{ inputs.release_tag }}
-      RX: ${{ inputs.asset_regex }}
+      ASSET: ${{ inputs.asset_name }}
       TITLE: ${{ inputs.title }}
       DESC: ${{ inputs.description }}
       TAGS: ${{ inputs.tags }}
@@ -46,38 +45,47 @@ jobs:
         run: |
           python3 - <<'PY2'
           import json, os, re, urllib.request
-          tok = os.environ["GH_TOKEN"]; repo = os.environ["GITHUB_REPOSITORY"]
-          rel = os.environ["REL"]; rx = os.environ["RX"]
-          h = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"}
-          req = urllib.request.Request("https://api.github.com/repos/%s/releases?per_page=100" % repo, headers=h)
-          rels = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
-          print("releases_found=%d" % len(rels))
-          print("newest_names=%s" % [r.get("name") for r in rels][:6])
-          match = [r for r in rels if rel in ((r.get("name") or ""), (r.get("tag_name") or ""))]
-          if not match:
-              print("NO_RELEASE_MATCH for " + rel)
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"]; name = os.environ["ASSET"]
+          direct = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, name)
+          data = None
+          try:
+              data = urllib.request.urlopen(direct, timeout=300).read()
+              print("direct_ok bytes=%d" % len(data))
+          except Exception as e:
+              print("direct_failed: %s" % e)
+          if not data:
+              found = None
+              for page in range(1, 6):
+                  u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
+                  req = urllib.request.Request(u, headers={"Accept": "application/vnd.github+json"})
+                  rels = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+                  print("page%d=%d" % (page, len(rels)))
+                  for r in rels:
+                      if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                          found = r
+                  if found or not rels:
+                      break
+              if not found:
+                  print("NO_RELEASE_MATCH for " + rel)
+                  raise SystemExit(1)
+              print("assets=%s" % [a["name"] for a in found["assets"]])
+              sel = [a for a in found["assets"] if a["name"] == name] or found["assets"]
+              data = urllib.request.urlopen(sel[0]["browser_download_url"], timeout=300).read()
+              print("api_ok bytes=%d" % len(data))
+          if len(data) < 100000:
+              print("TOO_SMALL: %d" % len(data))
               raise SystemExit(1)
-          assets = match[0]["assets"]
-          print("assets=%s" % [a["name"] for a in assets])
-          sel = [a for a in assets if re.search(rx, a["name"])]
-          if not sel:
-              print("NO_ASSET_MATCH for " + rx)
-              raise SystemExit(1)
-          h2 = {"Authorization": "Bearer " + tok, "Accept": "application/octet-stream"}
-          data = urllib.request.urlopen(urllib.request.Request(sel[0]["url"], headers=h2), timeout=300).read()
           open("video.mp4", "wb").write(data)
-          print("downloaded_bytes=%d" % len(data))
+          print("head=%s" % data[:16])
           PY2
       - name: Upload
         run: |
           python3 - <<'PY'
-          import os, json, re, time, urllib.request, urllib.parse, urllib.error
+          import os, json, time, urllib.request, urllib.parse, urllib.error
 
           raw = os.environ["YOUTUBE_TOKEN"].strip()
-          if raw.startswith("{"):
-              blob = json.loads(raw)
-          else:
-              blob = {"refresh_token": raw}
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
 
           def post_form(url, data):
               body = urllib.parse.urlencode(data).encode()
@@ -86,7 +94,7 @@ jobs:
                   return json.loads(r.read().decode())
 
           access = blob.get("access_token")
-          exp = blob.get("expiry") or blob.get("expires_at") or blob.get("expires_in")
+          exp = blob.get("expiry") or blob.get("expires_at")
           need_refresh = not access
           if access and exp:
               try:
@@ -95,30 +103,27 @@ jobs:
                       need_refresh = True
               except Exception:
                   pass
+          print("shape_keys=%s" % sorted(blob.keys()))
 
           if need_refresh:
-              rt = blob.get("refresh_token")
-              cid = blob.get("client_id")
-              csec = blob.get("client_secret")
-              print("shape=refresh_token present=%s client_id present=%s" % (bool(rt), bool(cid)))
+              rt = blob.get("refresh_token"); cid = blob.get("client_id"); csec = blob.get("client_secret")
+              print("refresh_token=%s client_id=%s client_secret=%s" % (bool(rt), bool(cid), bool(csec)))
               if not (rt and cid and csec):
-                  print("TOKEN_SHAPE_UNKNOWN: cannot mint an access token from this secret")
+                  print("TOKEN_SHAPE_UNKNOWN")
                   raise SystemExit(2)
               d = post_form("https://oauth2.googleapis.com/token", {
                   "client_id": cid, "client_secret": csec,
                   "refresh_token": rt, "grant_type": "refresh_token"})
               access = d["access_token"]
-              print("minted access token, expires_in=%s" % d.get("expires_in"))
+              print("minted expires_in=%s" % d.get("expires_in"))
           else:
-              print("shape=access_token")
+              print("using stored access_token")
 
           size = os.path.getsize("video.mp4")
-          title = os.environ["TITLE"]
           desc = os.environ["DESC"].replace("\\n", "\n")
           tags = [t.strip() for t in os.environ["TAGS"].split(",") if t.strip()]
           priv = (os.environ["PRIV"] or "private").strip()
-
-          meta = {"snippet": {"title": title, "description": desc, "tags": tags, "categoryId": "17"},
+          meta = {"snippet": {"title": os.environ["TITLE"], "description": desc, "tags": tags, "categoryId": "17"},
                   "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
           req = urllib.request.Request(
               "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
@@ -129,23 +134,22 @@ jobs:
               with urllib.request.urlopen(req, timeout=60) as r:
                   location = r.headers["Location"]
           except urllib.error.HTTPError as e:
-              print("init_http=%s body=%s" % (e.code, e.read().decode()[:400]))
+              print("init_http=%s body=%s" % (e.code, e.read().decode()[:500]))
               raise SystemExit(3)
 
-          data = open("video.mp4", "rb").read()
-          req = urllib.request.Request(location, data=data, method="PUT",
+          req = urllib.request.Request(location, data=open("video.mp4", "rb").read(), method="PUT",
                                        headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
           try:
-              with urllib.request.urlopen(req, timeout=600) as r:
+              with urllib.request.urlopen(req, timeout=900) as r:
                   res = json.loads(r.read().decode())
           except urllib.error.HTTPError as e:
-              print("upload_http=%s body=%s" % (e.code, e.read().decode()[:400]))
+              print("upload_http=%s body=%s" % (e.code, e.read().decode()[:500]))
               raise SystemExit(4)
           vid = res.get("id")
           print("video_id=%s" % vid)
 
-          def status(vid):
-              u = "https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails&id=" + vid
+          def status(v):
+              u = "https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails&id=" + v
               req = urllib.request.Request(u, headers={"Authorization": "Bearer " + access})
               with urllib.request.urlopen(req, timeout=60) as r:
                   d = json.loads(r.read().decode())
@@ -153,10 +157,10 @@ jobs:
               return it.get("status", {}), it.get("processingDetails", {})
 
           ready = False
-          for i in range(30):
+          for i in range(24):
               time.sleep(10)
               st, pd = status(vid)
-              print("poll %d uploadStatus=%s processing=%s privacy=%s" % (i, st.get("uploadStatus"), pd.get("processingStatus"), st.get("privacyStatus")))
+              print("poll%d uploadStatus=%s processing=%s privacy=%s" % (i, st.get("uploadStatus"), pd.get("processingStatus"), st.get("privacyStatus")))
               if st.get("uploadStatus") == "processed" or pd.get("processingStatus") == "succeeded":
                   ready = True
                   break
