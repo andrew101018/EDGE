@@ -90,8 +90,12 @@ jobs:
           def post_form(url, data):
               body = urllib.parse.urlencode(data).encode()
               req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return json.loads(r.read().decode())
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  print("token_http=%s body=%s" % (e.code, e.read().decode()[:400]))
+                  raise SystemExit(5)
 
           access = blob.get("access_token")
           exp = blob.get("expiry") or blob.get("expires_at")
