@@ -273,7 +273,7 @@ function applyFilter(){
     c.style.display=ok?'':'none';if(ok)shown++;
   });
   var nr=document.getElementById('nores');if(nr)nr.style.display=shown?'none':'';
-}function setGroup(g,keep){curG=g||'';document.querySelectorAll('#gchips .gchip').forEach(function(b){b.setAttribute('aria-pressed',(b.dataset.g||'')===curG?'true':'false');});applyFilter();if(!keep){try{history.replaceState(null,'',curG?'#g='+curG:location.pathname+location.search);}catch(e){}}}
+}function setGroup(g,keep){curG=g||'';document.querySelectorAll('#gchips .gchip').forEach(function(b){b.setAttribute('aria-pressed',(b.dataset.g||'')===curG?'true':'false');});applyFilter();if(!keep){var f=null,cs=document.querySelectorAll('#all .dcard');for(var i=0;i<cs.length;i++){if(cs[i].style.display!=='none'){f=cs[i];break;}}if(f){var y=f.getBoundingClientRect().top+window.pageYOffset-90;window.scrollTo({top:y,behavior:'smooth'});}try{history.replaceState(null,'',curG?'#g='+curG:location.pathname+location.search);}catch(e){}}}
 document.querySelectorAll('#gchips .gchip').forEach(function(b){b.addEventListener('click',function(){setGroup(b.dataset.g);});});
 (function(){var m=(location.hash||'').match(/g=(nar|animals|klam|khat|edge|cap)/);if(m)setGroup(m[1],true);})(); 
 var qEl=document.getElementById('q');
