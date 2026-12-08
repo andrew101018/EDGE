@@ -1,3 +1,13 @@
+# NOTE (8 Dec 2026, verified by three failed runs): saving a draft release
+# re-creates it under a new "untagged-..." id, so a release NAME set before the
+# save can come back empty after it. Set the name and the assets, save, then
+# re-read the name before dispatching anything that looks the release up by name.
+#
+# This workflow runs with contents: read on purpose (owner's decision). GitHub
+# returns draft releases only to tokens with push access, so a draft release is
+# invisible here and the Download asset step fails fast with an empty asset URL.
+# That is expected with read, not a bug in the lookup. publish-meta.yml runs
+# with contents: write and is the proven route for drafts.
 name: Publish reel to Instagram
 
 on:
