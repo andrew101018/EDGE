@@ -1,0 +1,27 @@
+name: TG unpin
+
+on:
+  workflow_dispatch:
+    inputs:
+      message_id:
+        description: "Telegram message_id to unpin"
+        required: true
+
+permissions: {}
+
+jobs:
+  tg-unpin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Unpin
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          MID: ${{ inputs.message_id }}
+        run: |
+          API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+          code=$(curl -s -o /tmp/u.json -w "%{http_code}" -X POST "${API}/unpinChatMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
+            --data-urlencode "message_id=${MID}")
+          echo "http=$code"
+          python3 -c "import json;r=json.load(open('/tmp/u.json'));print('ok=',r.get('ok'),'err=',r.get('description'))"
