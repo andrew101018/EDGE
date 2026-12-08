@@ -1,0 +1,157 @@
+name: Upload video to YouTube from a release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release NAME holding the mp4 asset"
+        required: true
+      asset_regex:
+        description: "asset name regex"
+        required: false
+        default: "reel[.]mp4$"
+      title:
+        description: "video title"
+        required: true
+      description:
+        description: "video description (use \\n for new lines)"
+        required: true
+      tags:
+        description: "comma separated tags"
+        required: false
+        default: ""
+      privacy:
+        description: "private or public (public is applied only after processing finishes)"
+        required: false
+        default: "private"
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      REL: ${{ inputs.release_tag }}
+      RX: ${{ inputs.asset_regex }}
+      TITLE: ${{ inputs.title }}
+      DESC: ${{ inputs.description }}
+      TAGS: ${{ inputs.tags }}
+      PRIV: ${{ inputs.privacy }}
+    steps:
+      - name: Download asset
+        run: |
+          set -e
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|test(\"$RX\")) | .url")
+          test -n "$ASSET_API"
+          echo "assets_matched=$(echo "$ASSET_API" | wc -l)"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o video.mp4 "$ASSET_API"
+          stat -c 'size=%s' video.mp4
+      - name: Upload
+        run: |
+          python3 - <<'PY'
+          import os, json, re, time, urllib.request, urllib.parse, urllib.error
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          if raw.startswith("{"):
+              blob = json.loads(raw)
+          else:
+              blob = {"refresh_token": raw}
+
+          def post_form(url, data):
+              body = urllib.parse.urlencode(data).encode()
+              req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          access = blob.get("access_token")
+          exp = blob.get("expiry") or blob.get("expires_at") or blob.get("expires_in")
+          need_refresh = not access
+          if access and exp:
+              try:
+                  ts = exp if isinstance(exp, (int, float)) else time.mktime(time.strptime(str(exp)[:19], "%Y-%m-%dT%H:%M:%S"))
+                  if float(ts) < time.time() + 120:
+                      need_refresh = True
+              except Exception:
+                  pass
+
+          if need_refresh:
+              rt = blob.get("refresh_token")
+              cid = blob.get("client_id")
+              csec = blob.get("client_secret")
+              print("shape=refresh_token present=%s client_id present=%s" % (bool(rt), bool(cid)))
+              if not (rt and cid and csec):
+                  print("TOKEN_SHAPE_UNKNOWN: cannot mint an access token from this secret")
+                  raise SystemExit(2)
+              d = post_form("https://oauth2.googleapis.com/token", {
+                  "client_id": cid, "client_secret": csec,
+                  "refresh_token": rt, "grant_type": "refresh_token"})
+              access = d["access_token"]
+              print("minted access token, expires_in=%s" % d.get("expires_in"))
+          else:
+              print("shape=access_token")
+
+          size = os.path.getsize("video.mp4")
+          title = os.environ["TITLE"]
+          desc = os.environ["DESC"].replace("\\n", "\n")
+          tags = [t.strip() for t in os.environ["TAGS"].split(",") if t.strip()]
+          priv = (os.environ["PRIV"] or "private").strip()
+
+          meta = {"snippet": {"title": title, "description": desc, "tags": tags, "categoryId": "17"},
+                  "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+          req = urllib.request.Request(
+              "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+              data=json.dumps(meta).encode(),
+              headers={"Authorization": "Bearer " + access, "Content-Type": "application/json",
+                       "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  location = r.headers["Location"]
+          except urllib.error.HTTPError as e:
+              print("init_http=%s body=%s" % (e.code, e.read().decode()[:400]))
+              raise SystemExit(3)
+
+          data = open("video.mp4", "rb").read()
+          req = urllib.request.Request(location, data=data, method="PUT",
+                                       headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
+          try:
+              with urllib.request.urlopen(req, timeout=600) as r:
+                  res = json.loads(r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("upload_http=%s body=%s" % (e.code, e.read().decode()[:400]))
+              raise SystemExit(4)
+          vid = res.get("id")
+          print("video_id=%s" % vid)
+
+          def status(vid):
+              u = "https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails&id=" + vid
+              req = urllib.request.Request(u, headers={"Authorization": "Bearer " + access})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  d = json.loads(r.read().decode())
+              it = (d.get("items") or [{}])[0]
+              return it.get("status", {}), it.get("processingDetails", {})
+
+          ready = False
+          for i in range(30):
+              time.sleep(10)
+              st, pd = status(vid)
+              print("poll %d uploadStatus=%s processing=%s privacy=%s" % (i, st.get("uploadStatus"), pd.get("processingStatus"), st.get("privacyStatus")))
+              if st.get("uploadStatus") == "processed" or pd.get("processingStatus") == "succeeded":
+                  ready = True
+                  break
+              if st.get("uploadStatus") in ("failed", "rejected", "deleted"):
+                  break
+
+          if ready and priv == "public":
+              body = json.dumps({"id": vid, "status": {"privacyStatus": "public"}}).encode()
+              req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status",
+                                           data=body, method="PUT",
+                                           headers={"Authorization": "Bearer " + access, "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  out = json.loads(r.read().decode())
+              print("published=%s" % out.get("status", {}).get("privacyStatus"))
+          print("DONE video_id=%s ready=%s" % (vid, ready))
+          PY
