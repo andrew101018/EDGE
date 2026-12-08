@@ -25,9 +25,13 @@ on:
         required: false
         default: "private"
       mode:
-        description: "upload or check (check only proves the stored credential works)"
+        description: "upload, check or probe (probe lists the release and reads the asset, no upload)"
         required: false
         default: "upload"
+      source:
+        description: "public or draft (draft fetches the asset through the API with the run token)"
+        required: false
+        default: "public"
 
 permissions:
   contents: read
@@ -35,37 +39,56 @@ permissions:
 jobs:
   upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 60
     env:
       YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
       REL: ${{ inputs.release_tag }}
       ASSET: ${{ inputs.asset_name }}
+      SRC: ${{ inputs.source }}
+      MODE: ${{ inputs.mode }}
       TITLE: ${{ inputs.title }}
       DESC: ${{ inputs.description }}
       TAGS: ${{ inputs.tags }}
       PRIV: ${{ inputs.privacy }}
     steps:
       - name: Download asset
-        if: ${{ inputs.mode != 'check' }}
+        if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' }}
         run: |
           python3 - <<'PY2'
-          import json, os, re, urllib.request
+          import json, os, urllib.request
+
           repo = os.environ["GITHUB_REPOSITORY"]
-          rel = os.environ["REL"]; name = os.environ["ASSET"]
-          direct = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, name)
-          data = None
-          try:
-              data = urllib.request.urlopen(direct, timeout=300).read()
-              print("direct_ok bytes=%d" % len(data))
-          except Exception as e:
-              print("direct_failed: %s" % e)
-          if not data:
+          rel = os.environ["REL"]
+          name = os.environ["ASSET"]
+          src = (os.environ.get("SRC") or "public").strip()
+          mode = (os.environ.get("MODE") or "upload").strip()
+          tok = (os.environ.get("GH_TOKEN") or "").strip()
+          probe = mode == "probe"
+
+          def open_gh(url, accept):
+              h = {"Accept": accept, "User-Agent": "edge-yt-upload"}
+              if tok:
+                  h["Authorization"] = "Bearer " + tok
+              return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=300)
+
+          def save(resp, path):
+              total = 0
+              with open(path, "wb") as f:
+                  while True:
+                      b = resp.read(8 * 1024 * 1024)
+                      if not b:
+                          break
+                      f.write(b)
+                      total += len(b)
+              return total
+
+          if src == "draft":
               found = None
               for page in range(1, 6):
                   u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
-                  req = urllib.request.Request(u, headers={"Accept": "application/vnd.github+json"})
-                  rels = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
-                  print("page%d=%d" % (page, len(rels)))
+                  rels = json.loads(open_gh(u, "application/vnd.github+json").read().decode())
+                  print("page%d releases=%d drafts=%d" % (page, len(rels), sum(1 for r in rels if r.get("draft"))))
                   for r in rels:
                       if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
                           found = r
@@ -74,15 +97,65 @@ jobs:
               if not found:
                   print("NO_RELEASE_MATCH for " + rel)
                   raise SystemExit(1)
-              print("assets=%s" % [a["name"] for a in found["assets"]])
-              sel = [a for a in found["assets"] if a["name"] == name] or found["assets"]
-              data = urllib.request.urlopen(sel[0]["browser_download_url"], timeout=300).read()
-              print("api_ok bytes=%d" % len(data))
-          if len(data) < 100000:
-              print("TOO_SMALL: %d" % len(data))
+              assets = found.get("assets") or []
+              print("release_draft=%s assets=%s" % (found.get("draft"), [(a.get("name"), a.get("size")) for a in assets]))
+              sel = [a for a in assets if a.get("name") == name] or assets
+              if not sel:
+                  print("NO_ASSET on " + rel)
+                  raise SystemExit(1)
+              pick = sel[0]
+              print("picked=%s declared_size=%s" % (pick.get("name"), pick.get("size")))
+              resp = open_gh(pick["url"], "application/octet-stream")
+              print("asset_http=%s content_length=%s" % (getattr(resp, "status", "?"), resp.headers.get("Content-Length")))
+              if probe:
+                  head = resp.read(1048576)
+                  print("PROBE_OK first_bytes=%d head=%s" % (len(head), head[:16]))
+                  raise SystemExit(0)
+              print("downloaded bytes=%d" % save(resp, "video.mp4"))
+          else:
+              direct = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, name)
+              try:
+                  resp = open_gh(direct, "application/octet-stream")
+                  print("direct_ok content_length=%s" % resp.headers.get("Content-Length"))
+                  if probe:
+                      head = resp.read(1048576)
+                      print("PROBE_OK first_bytes=%d head=%s" % (len(head), head[:16]))
+                      raise SystemExit(0)
+                  print("downloaded bytes=%d" % save(resp, "video.mp4"))
+              except Exception as e:
+                  print("direct_failed: %s" % e)
+                  found = None
+                  for page in range(1, 6):
+                      u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
+                      rels = json.loads(open_gh(u, "application/vnd.github+json").read().decode())
+                      for r in rels:
+                          if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                              found = r
+                      if found or not rels:
+                          break
+                  if not found:
+                      print("NO_RELEASE_MATCH for " + rel)
+                      raise SystemExit(1)
+                  assets = found.get("assets") or []
+                  print("assets=%s" % [(a.get("name"), a.get("size")) for a in assets])
+                  sel = [a for a in assets if a.get("name") == name] or assets
+                  if not sel:
+                      print("NO_ASSET on " + rel)
+                      raise SystemExit(1)
+                  resp = open_gh(sel[0]["url"], "application/octet-stream")
+                  if probe:
+                      head = resp.read(1048576)
+                      print("PROBE_OK first_bytes=%d head=%s" % (len(head), head[:16]))
+                      raise SystemExit(0)
+                  print("downloaded bytes=%d" % save(resp, "video.mp4"))
+
+          size = os.path.getsize("video.mp4")
+          print("file_size=%d" % size)
+          if size < 100000:
+              print("TOO_SMALL: %d" % size)
               raise SystemExit(1)
-          open("video.mp4", "wb").write(data)
-          print("head=%s" % data[:16])
+          with open("video.mp4", "rb") as f:
+              print("head=%s" % f.read(16))
           PY2
       - name: Check credential
         if: ${{ inputs.mode == 'check' }}
@@ -114,7 +187,7 @@ jobs:
           print("CHECK_OK channel=%s" % (items[0]["snippet"]["title"] if items else "none"))
           PY3
       - name: Upload
-        if: ${{ inputs.mode != 'check' }}
+        if: ${{ inputs.mode == 'upload' }}
         run: |
           python3 - <<'PY'
           import os, json, time, urllib.request, urllib.parse, urllib.error
@@ -176,16 +249,52 @@ jobs:
               print("init_http=%s body=%s" % (e.code, e.read().decode()[:500]))
               raise SystemExit(3)
 
-          req = urllib.request.Request(location, data=open("video.mp4", "rb").read(), method="PUT",
-                                       headers={"Content-Type": "video/mp4", "Content-Length": str(size)})
-          try:
-              with urllib.request.urlopen(req, timeout=900) as r:
-                  res = json.loads(r.read().decode())
-          except urllib.error.HTTPError as e:
-              print("upload_http=%s body=%s" % (e.code, e.read().decode()[:500]))
-              raise SystemExit(4)
-          vid = res.get("id")
+          print("resumable_init size=%d" % size)
+          chunk = 32 * 1024 * 1024
+          sent = 0
+          res = None
+          with open("video.mp4", "rb") as f:
+              while sent < size:
+                  block = f.read(chunk)
+                  if not block:
+                      break
+                  end = sent + len(block) - 1
+                  headers = {"Content-Type": "video/mp4", "Content-Length": str(len(block)),
+                             "Content-Range": "bytes %d-%d/%d" % (sent, end, size)}
+                  done = False
+                  for attempt in range(5):
+                      try:
+                          req = urllib.request.Request(location, data=block, method="PUT", headers=headers)
+                          with urllib.request.urlopen(req, timeout=600) as r:
+                              body = r.read().decode() or "{}"
+                          res = json.loads(body) if body.strip().startswith("{") else None
+                          sent = end + 1
+                          print("chunk_ok %d/%d" % (sent, size))
+                          done = True
+                          break
+                      except urllib.error.HTTPError as e:
+                          if e.code == 308:
+                              rng = e.headers.get("Range")
+                              if rng and "-" in rng:
+                                  sent = int(rng.split("-")[1]) + 1
+                              print("chunk_308 resumed_at=%d" % sent)
+                              done = True
+                              break
+                          print("chunk_http=%s body=%s" % (e.code, e.read().decode()[:200]))
+                          time.sleep(5)
+                      except Exception as e:
+                          print("chunk_err=%s" % e)
+                          time.sleep(5)
+                  if not done:
+                      print("CHUNK_FAILED at %d" % sent)
+                      raise SystemExit(6)
+                  if sent >= size and res is None:
+                      break
+          vid = (res or {}).get("id")
           print("video_id=%s" % vid)
+          if not vid:
+              print("NO_VIDEO_ID after upload")
+              raise SystemExit(4)
 
           def status(v):
               u = "https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails&id=" + v
