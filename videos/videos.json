@@ -4,6 +4,13 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "BO0bYskQH0A",
+   "title": "أرسنال 2003/04: ٣٨ ماتش من غير خسارة.. والرقم كان قريب ما يحصلش",
+   "topics": [
+    "epl"
+   ]
+  },
+  {
    "id": "s6HJ8_NVd0U",
    "title": "فانتازي البريميرليج | الجولة 14: الغيابات والسوق والكابتن",
    "topics": [
@@ -92,6 +99,20 @@
   }
  ],
  "shorts": [
+  {
+   "id": "d8K8nxp7cNI",
+   "title": "أول كأس أمم أفريقيا.. ٣ منتخبات و١٩٥٧",
+   "topics": [
+    "nt"
+   ]
+  },
+  {
+   "id": "G7WfkOTPUjw",
+   "title": "«النادي رماني تحت الأتوبيس» — ليلة إيلاند رود | صلاح ساب ليفربول",
+   "topics": [
+    "epl"
+   ]
+  },
   {
    "id": "QGzn-xfCkg0",
    "title": "«أنا هسيب ليفربول في نهاية الموسم»",
