@@ -34,7 +34,7 @@ on:
         default: "public"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   upload:
