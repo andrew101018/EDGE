@@ -44,12 +44,30 @@ jobs:
     steps:
       - name: Download asset
         run: |
-          set -e
-          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|test(\"$RX\")) | .url")
-          test -n "$ASSET_API"
-          echo "assets_matched=$(echo "$ASSET_API" | wc -l)"
-          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o video.mp4 "$ASSET_API"
-          stat -c 'size=%s' video.mp4
+          python3 - <<'PY2'
+          import json, os, re, urllib.request
+          tok = os.environ["GH_TOKEN"]; repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"]; rx = os.environ["RX"]
+          h = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json"}
+          req = urllib.request.Request("https://api.github.com/repos/%s/releases?per_page=100" % repo, headers=h)
+          rels = json.loads(urllib.request.urlopen(req, timeout=60).read().decode())
+          print("releases_found=%d" % len(rels))
+          print("newest_names=%s" % [r.get("name") for r in rels][:6])
+          match = [r for r in rels if rel in ((r.get("name") or ""), (r.get("tag_name") or ""))]
+          if not match:
+              print("NO_RELEASE_MATCH for " + rel)
+              raise SystemExit(1)
+          assets = match[0]["assets"]
+          print("assets=%s" % [a["name"] for a in assets])
+          sel = [a for a in assets if re.search(rx, a["name"])]
+          if not sel:
+              print("NO_ASSET_MATCH for " + rx)
+              raise SystemExit(1)
+          h2 = {"Authorization": "Bearer " + tok, "Accept": "application/octet-stream"}
+          data = urllib.request.urlopen(urllib.request.Request(sel[0]["url"], headers=h2), timeout=300).read()
+          open("video.mp4", "wb").write(data)
+          print("downloaded_bytes=%d" % len(data))
+          PY2
       - name: Upload
         run: |
           python3 - <<'PY'
