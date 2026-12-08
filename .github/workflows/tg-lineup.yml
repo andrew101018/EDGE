@@ -1,0 +1,56 @@
+name: TG lineup post (text or photo, with pin)
+
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "Arabic caption text (use \n for new lines)"
+        required: true
+      photo_url:
+        description: "Optional public image URL; empty posts text only"
+        required: false
+        default: ""
+      pin:
+        description: "Pin the post to the top of the channel (true/false)"
+        required: false
+        default: "true"
+
+permissions: {}
+
+jobs:
+  tg-lineup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send and pin
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          POST_TEXT: ${{ inputs.text }}
+          PHOTO_URL: ${{ inputs.photo_url }}
+          DO_PIN: ${{ inputs.pin }}
+        run: |
+          set -e
+          API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+          if [ -n "$PHOTO_URL" ]; then
+            code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/sendPhoto" \
+              --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
+              --data-urlencode "photo=${PHOTO_URL}" \
+              --data-urlencode "caption=$(printf '%b' "$POST_TEXT")")
+          else
+            code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
+              --data-urlencode "text=$(printf '%b' "$POST_TEXT")" \
+              -d "disable_web_page_preview=true")
+          fi
+          echo "http=$code"
+          MID=$(python3 -c "import json;r=json.load(open('/tmp/r.json'));print((r.get('result') or {}).get('message_id') or '')")
+          echo "message_id=${MID}"
+          python3 -c "import json;r=json.load(open('/tmp/r.json'));print('ok=',r.get('ok'),'err=',r.get('description'))"
+          if [ "$DO_PIN" = "true" ] && [ -n "$MID" ]; then
+            pcode=$(curl -s -o /tmp/p.json -w "%{http_code}" -X POST "${API}/pinChatMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
+              --data-urlencode "message_id=${MID}" \
+              -d "disable_notification=true")
+            echo "pin_http=${pcode}"
+            python3 -c "import json;r=json.load(open('/tmp/p.json'));print('pin_ok=',r.get('ok'),'pin_err=',r.get('description'))"
+          fi
