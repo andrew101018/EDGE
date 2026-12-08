@@ -15,7 +15,7 @@ on:
         default: "0"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   publish:
@@ -68,9 +68,18 @@ jobs:
                   return json.loads(urllib.request.urlopen(url, timeout=60).read().decode())
               except urllib.error.HTTPError as e:
                   print("GET error", e.code); return {}
-          pages = get("me/accounts", {"fields": "id,access_token", "access_token": tok}).get("data", [])
+          pages = get("me/accounts", {"fields": "id,name,access_token", "access_token": tok}).get("data", [])
           assert pages, "no page"
-          pid = pages[0]["id"]; ptok = pages[0]["access_token"]
+          names = [ (p.get("name") or "?") for p in pages ]
+          print("pages visible:", " | ".join(names))
+          page = None
+          for p in pages:
+              n = (p.get("name") or "").lower()
+              if "edge" in n or "\u0625\u064a\u062f\u062c" in n:
+                  page = p; break
+          assert page is not None, "EDGE page not found among: " + ", ".join(names)
+          pid = page["id"]; ptok = page["access_token"]
+          print("using page:", page.get("name"), pid)
           print("::add-mask::" + ptok)
           data = open("reel.mp4", "rb").read()
           b = uuid.uuid4().hex
@@ -106,5 +115,10 @@ jobs:
           p = call(G + "/" + os.environ["IG_ID"] + "/media_publish", params={"creation_id": c["id"], "access_token": tok})
           if p.get("id"):
               print("permalink", get(p["id"], {"fields": "permalink", "access_token": tok}).get("permalink"))
+          try:
+              req = urllib.request.Request(G + "/" + s["id"] + "?access_token=" + urllib.parse.quote(ptok), method="DELETE")
+              print("cleanup page video:", urllib.request.urlopen(req, timeout=60).read().decode()[:120])
+          except Exception as e:
+              print("cleanup skipped:", type(e).__name__)
           print("DONE")
           PY
