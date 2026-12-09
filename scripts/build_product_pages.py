@@ -16,6 +16,28 @@ OUT = "store/p"
 
 SLUG_FIX = {"d23": "edge-minimal", "d24": "edge-logo-tee"}
 
+# The split-map loader: the default colour of each design loads on its own
+# (c/<id>_a.json); the full colour map is fetched when a swatch is clicked or
+# when the page goes idle. Kept here as a rewrite so store/_designs.html can
+# stay as it is and regeneration still produces split pages.
+OLD_LOADER = """(function(){var V="29",L={};
+function load(c){if(L[c])return L[c];return L[c]=fetch("../c/"+c+".json?v="+V).then(function(r){return r.json()}).then(function(m){document.querySelectorAll("img[data-k]").forEach(function(i){var u=m[i.dataset.k];if(u&&i.src!==u)i.src=u;});}).catch(function(){L[c]=null;});}
+load("top");
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);load(e.target.id);}});},{rootMargin:"1500px 0px"});
+document.querySelectorAll(".ds").forEach(function(s){io.observe(s);});"""
+
+NEW_LOADER = """(function(){var V="29",L={};
+function fill(m){document.querySelectorAll("img[data-k]").forEach(function(i){var u=m[i.dataset.k];if(u&&i.src!==u)i.src=u;});}
+function get(f){if(L[f])return L[f];return L[f]=fetch("../c/"+f+".json?v="+V).then(function(r){return r.json()}).catch(function(){L[f]=null;});}
+function load(c){return get(c).then(function(m){if(m)fill(m);});}
+var full={};
+function loadFull(id){if(full[id])return;full[id]=1;load(id);}
+document.querySelectorAll(".ds").forEach(function(s){get(s.id+"_a").then(function(m){if(m)fill(m);});});
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest(".cdot");if(a){var sec=a.closest(".ds");if(sec)loadFull(sec.id);}},true);
+function rest(){document.querySelectorAll(".ds").forEach(function(s){loadFull(s.id);});}
+if(window.requestIdleCallback){requestIdleCallback(rest,{timeout:1200});}else{setTimeout(rest,400);}"""
+
+
 
 def slugify(name, sid, used):
     if sid in SLUG_FIX:
@@ -127,6 +149,9 @@ def main():
         page = page + crumb + '<div id="all">' + block_p + "</div>" + tail
         page = page.replace('fetch("c/"', 'fetch("../c/"')
         page = page.replace("viewer/index.html", "../viewer/index.html")
+        page = page.replace(OLD_LOADER, NEW_LOADER, 1)
+        page = page.replace(".brand span{font-size:.95em}",
+                            ".brand span{font-size:.95em;white-space:nowrap}", 1)
         path = os.path.join(OUT, sl + ".html")
         old = None
         if os.path.exists(path):
