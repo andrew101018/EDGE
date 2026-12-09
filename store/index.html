@@ -287,13 +287,15 @@ document.getElementById('ch-ig').href=CONTACT.instagram;document.getElementById(
 document.getElementById('ch-x').onclick=function(){document.getElementById('chooser').hidden=true};
 document.getElementById('chooser').onclick=function(e){if(e.target===this||e.target.tagName==='A')this.hidden=true};
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(function(){t.style.display='none'},5000);}
-window.__bundlesInit=function(){
-const ALL=(window.__ALLDATA||[]).filter(function(x){return x&&((x.k==='tee'&&x.p===600)||(x.k==='hoodie'&&x.p===900))});
+window.__bundlesInit=function(idx){
+if(window.__bInit)return;window.__bInit=1;
+const ALL=(idx||[]).filter(function(x){return x&&(x.k==='tee'||x.k==='hoodie')&&x.p>0});
 const KA={tee:'تيشيرت',hoodie:'هودي'};
 const CFG={derby:{ar:'باقة الديربي',en:'Derby Bundle',slots:['tee','tee']},winter:{ar:'باقة الشتا',en:'Winter Bundle',slots:['hoodie','tee']},squad:{ar:'باقة الشلة',en:'Squad Bundle',slots:[null,null,null]}};
 function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i})}
 function ar(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d]})}
 function priceOf(k){const xs=ALL.filter(function(x){return x.k===k});return xs.length?Math.min.apply(null,xs.map(function(x){return x.p})):0}
+function rowPrice(k,n,c){const r=ALL.filter(function(x){return x.k===k&&x.n===n&&x.c===c})[0];return r?r.p:(k==='hoodie'?900:600)}
 function opt(sel,vals,ph){sel.innerHTML='';const o=document.createElement('option');o.value='';o.textContent=ph;sel.appendChild(o);vals.forEach(function(v){const e=document.createElement('option');e.value=v;e.textContent=v;sel.appendChild(e)});}
 document.querySelectorAll('.bun').forEach(function(box){
   const cfg=CFG[box.dataset.b];const slotsEl=box.querySelector('.bslots'),pEl=box.querySelector('.bp'),oEl=box.querySelector('.bo');
@@ -311,7 +313,7 @@ document.querySelectorAll('.bun').forEach(function(box){
     slotsEl.appendChild(d);fillD();
     slots.push({kind:kindNow,sd:sd,sc:sc,ss:ss});
   });
-  function pieces(){return slots.map(function(s){const k=s.kind();return (k&&s.sd.value&&s.sc.value&&s.ss.value)?{k:k,n:s.sd.value,c:s.sc.value,s:s.ss.value,p:k==='tee'?600:900}:null})}
+  function pieces(){return slots.map(function(s){const k=s.kind();return (k&&s.sd.value&&s.sc.value&&s.ss.value)?{k:k,n:s.sd.value,c:s.sc.value,s:s.ss.value,p:rowPrice(k,s.sd.value,s.sc.value)}:null})}
   function upd(){
     const ps=pieces();const done=ps.every(Boolean);
     const sum=ps.reduce(function(a,p){return a+(p?p.p:0)},0);
@@ -337,7 +339,7 @@ document.querySelectorAll('.bun').forEach(function(box){
 <script>
 (function(){
 var D=JSON.parse(document.getElementById('lazydata').textContent);
-window.__ALLDATA=D.all;if(window.__bundlesInit)window.__bundlesInit();
+window.__ALLDATA=D.all;
 function fillMaps(g,sid){
   fetch('c/'+sid+'.json?v=29').then(function(r){return r.json()}).then(function(m){
     g.querySelectorAll('img[data-k]').forEach(function(i){var u=m[i.dataset.k];if(u&&i.src!==u)i.src=u;});
@@ -377,6 +379,21 @@ window.__loadMap=load;
 load("top");
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);load(e.target.id||e.target.dataset.ds);}});},{rootMargin:"1500px 0px"});
 document.querySelectorAll(".ds,[data-ds]").forEach(function(s){io.observe(s);});
+})();
+</script>
+<script>
+(function(){
+function boot(){
+fetch("c/bindex.json?v=1").then(function(r){return r.json()}).then(function(d){
+if(window.__bundlesInit)window.__bundlesInit(d);
+}).catch(function(){if(window.__bundlesInit&&window.__ALLDATA)window.__bundlesInit(window.__ALLDATA);});
+}
+var el=document.getElementById("bundles");
+if(!el){boot();return;}
+if(window.IntersectionObserver){
+var io=new IntersectionObserver(function(es){for(var i=0;i<es.length;i++){if(es[i].isIntersecting){io.disconnect();boot();return;}}},{rootMargin:"800px 0px"});
+io.observe(el);
+}else{boot();}
 })();
 </script><script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
 </body></html>
