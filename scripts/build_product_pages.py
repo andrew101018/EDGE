@@ -152,6 +152,15 @@ def main():
         page = page.replace(OLD_LOADER, NEW_LOADER, 1)
         page = page.replace(".brand span{font-size:.95em}",
                             ".brand span{font-size:.95em;white-space:nowrap}", 1)
+        page = page.replace(
+            '<div class="offer"><b>🎁 خصم 10% عند طلب قطعتين أو أكتر</b>',
+            '<div class="offer"><b>🎁 خصم 10% عند طلب قطعتين أو أكتر</b>'
+            '<a href="../#bundles" class="offer-cta">← اعمل باقة ووفّر ١٠٪</a>', 1)
+        page = page.replace(
+            "</style>",
+            ".offer-cta{align-self:center;margin-top:6px;background:#FF8A1F;color:#0B0D10;"
+            "font-weight:800;text-decoration:none;padding:6px 14px;border-radius:999px;"
+            "font-size:.9em}</style>", 1)
         path = os.path.join(OUT, sl + ".html")
         old = None
         if os.path.exists(path):
