@@ -1,0 +1,399 @@
+name: Upload video to YouTube from a draft release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release tag holding the mp4"
+        required: true
+      asset_name:
+        description: "exact asset filename"
+        required: true
+        default: "3-reel.mp4"
+      asset_names:
+        description: "optional comma-separated asset filenames, downloaded IN ORDER and joined into one file (overrides asset_name)"
+        required: false
+        default: ""
+      expected_bytes:
+        description: "optional expected byte size of the downloaded/joined file; run fails if it differs"
+        required: false
+        default: ""
+      expected_sha256:
+        description: "optional expected sha256 of the downloaded/joined file; run fails if it differs"
+        required: false
+        default: ""
+      title:
+        description: "video title"
+        required: true
+      description:
+        description: "video description (literal \\n becomes a newline)"
+        required: true
+      tags:
+        description: "comma separated tags"
+        required: false
+        default: ""
+      privacy:
+        description: "private or public (public only after processing succeeds)"
+        required: false
+        default: "private"
+      mode:
+        description: "upload, check or probe (probe lists the release and reads the asset, no upload)"
+        required: false
+        default: "upload"
+      source:
+        description: "public or draft (draft fetches the asset through the API with the run token)"
+        required: false
+        default: "draft"
+      publish_at:
+        description: "optional RFC3339 UTC schedule, e.g. 2026-12-16T19:00:00Z (uploads private and lets YouTube publish it)"
+        required: false
+        default: ""
+      thumbnail_url:
+        description: "optional public image URL for the custom thumbnail"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      REL: ${{ inputs.release_tag }}
+      ASSET: ${{ inputs.asset_name }}
+      PARTS: ${{ inputs.asset_names }}
+      EXP_BYTES: ${{ inputs.expected_bytes }}
+      EXP_SHA: ${{ inputs.expected_sha256 }}
+      SRC: ${{ inputs.source }}
+      MODE: ${{ inputs.mode }}
+      TITLE: ${{ inputs.title }}
+      DESC: ${{ inputs.description }}
+      TAGS: ${{ inputs.tags }}
+      PRIV: ${{ inputs.privacy }}
+      PUB_AT: ${{ inputs.publish_at }}
+      THUMB: ${{ inputs.thumbnail_url }}
+    steps:
+      - name: Download asset
+        if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' || inputs.mode == 'join' }}
+        run: |
+          python3 - <<'PY2'
+          import json, os, hashlib, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"]
+          name = os.environ["ASSET"]
+          parts = [p.strip() for p in (os.environ.get("PARTS") or "").split(",") if p.strip()]
+          exp_bytes = (os.environ.get("EXP_BYTES") or "").strip()
+          exp_sha = (os.environ.get("EXP_SHA") or "").strip().lower()
+          src = (os.environ.get("SRC") or "public").strip()
+          mode = (os.environ.get("MODE") or "upload").strip()
+          tok = (os.environ.get("GH_TOKEN") or "").strip()
+          probe = mode == "probe"
+
+          def open_gh(url, accept):
+              h = {"Accept": accept, "User-Agent": "edge-yt-upload"}
+              if tok:
+                  h["Authorization"] = "Bearer " + tok
+              return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=600)
+
+          def save(resp, path, append=False):
+              total = 0
+              with open(path, "ab" if append else "wb") as f:
+                  while True:
+                      b = resp.read(8 * 1024 * 1024)
+                      if not b:
+                          break
+                      f.write(b)
+                      total += len(b)
+              return total
+
+          def find_release():
+              found = None
+              for page in range(1, 6):
+                  u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
+                  rels = json.loads(open_gh(u, "application/vnd.github+json").read().decode())
+                  print("page%d releases=%d drafts=%d" % (page, len(rels), sum(1 for r in rels if r.get("draft"))))
+                  for r in rels:
+                      if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                          found = r
+                  if found or not rels:
+                      break
+              return found
+
+          def use_release(found):
+              assets = found.get("assets") or []
+              print("release_draft=%s assets=%s" % (found.get("draft"), [(a.get("name"), a.get("size")) for a in assets]))
+              if parts:
+                  by_name = {a.get("name"): a for a in assets}
+                  if os.path.exists("video.mp4"):
+                      os.remove("video.mp4")
+                  for i, pn in enumerate(parts):
+                      a = by_name.get(pn)
+                      if not a:
+                          print("NO_ASSET " + pn)
+                          raise SystemExit(1)
+                      resp = open_gh(a["url"], "application/octet-stream")
+                      got = save(resp, "video.mp4", append=True)
+                      print("part%d=%s declared=%s got=%d" % (i + 1, pn, a.get("size"), got))
+                      if a.get("size") and got != a.get("size"):
+                          print("PART_SIZE_MISMATCH " + pn)
+                          raise SystemExit(1)
+                  return
+              sel = [a for a in assets if a.get("name") == name] or assets
+              if not sel:
+                  print("NO_ASSET on " + rel)
+                  raise SystemExit(1)
+              pick = sel[0]
+              print("picked=%s declared_size=%s" % (pick.get("name"), pick.get("size")))
+              resp = open_gh(pick["url"], "application/octet-stream")
+              print("asset_http=%s content_length=%s" % (getattr(resp, "status", "?"), resp.headers.get("Content-Length")))
+              if probe:
+                  head = resp.read(1048576)
+                  print("PROBE_OK first_bytes=%d head=%s" % (len(head), head[:16]))
+                  raise SystemExit(0)
+              print("downloaded bytes=%d" % save(resp, "video.mp4"))
+
+          if src == "draft" or parts:
+              found = find_release()
+              if not found:
+                  print("NO_RELEASE_MATCH for " + rel)
+                  raise SystemExit(1)
+              use_release(found)
+              if probe:
+                  with open("video.mp4", "rb") as f:
+                      head = f.read(16)
+                  print("PROBE_OK joined_bytes=%d head=%s" % (os.path.getsize("video.mp4"), head))
+                  raise SystemExit(0)
+          else:
+              direct = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, name)
+              try:
+                  resp = open_gh(direct, "application/octet-stream")
+                  print("direct_ok content_length=%s" % resp.headers.get("Content-Length"))
+                  if probe:
+                      head = resp.read(1048576)
+                      print("PROBE_OK first_bytes=%d head=%s" % (len(head), head[:16]))
+                      raise SystemExit(0)
+                  print("downloaded bytes=%d" % save(resp, "video.mp4"))
+              except Exception as e:
+                  print("direct_failed: %s" % e)
+                  found = find_release()
+                  if not found:
+                      print("NO_RELEASE_MATCH for " + rel)
+                      raise SystemExit(1)
+                  use_release(found)
+
+          size = os.path.getsize("video.mp4")
+          print("file_size=%d" % size)
+          if exp_bytes and str(size) != exp_bytes:
+              print("SIZE_MISMATCH expected=%s got=%d" % (exp_bytes, size))
+              raise SystemExit(1)
+          if size < 100000:
+              print("TOO_SMALL: %d" % size)
+              raise SystemExit(1)
+          h = hashlib.sha256()
+          with open("video.mp4", "rb") as f:
+              for b in iter(lambda: f.read(8 * 1024 * 1024), b""):
+                  h.update(b)
+          got = h.hexdigest()
+          print("sha256=%s" % got)
+          if exp_sha and got != exp_sha:
+              print("SHA_MISMATCH expected=%s" % exp_sha)
+              raise SystemExit(1)
+          with open("video.mp4", "rb") as f:
+              print("head=%s" % f.read(16))
+          if mode == "join":
+              print("JOIN_OK")
+              raise SystemExit(0)
+          PY2
+      - name: Check credential
+        if: ${{ inputs.mode == 'check' }}
+        run: |
+          python3 - <<'PY3'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          print("keys=%s" % sorted(blob.keys()))
+          rt, cid, csec = blob.get("refresh_token"), blob.get("client_id"), blob.get("client_secret")
+          print("refresh_token=%s client_id=%s client_secret=%s" % (bool(rt), bool(cid), bool(csec)))
+          if not (rt and cid and csec):
+              print("CHECK_FAIL shape"); raise SystemExit(1)
+          body = urllib.parse.urlencode({"client_id": cid, "client_secret": csec, "refresh_token": rt, "grant_type": "refresh_token"}).encode()
+          try:
+              with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=body, headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+                  tok = json.loads(r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("CHECK_FAIL refresh_http=%s body=%s" % (e.code, e.read().decode()[:200])); raise SystemExit(1)
+          acc = tok["access_token"]
+          print("refresh_ok scope=%s" % tok.get("scope"))
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true", headers={"Authorization": "Bearer " + acc})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  d = json.loads(r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("CHECK_FAIL api_http=%s body=%s" % (e.code, e.read().decode()[:200])); raise SystemExit(1)
+          items = d.get("items") or []
+          print("CHECK_OK channel=%s" % (items[0]["snippet"]["title"] if items else "none"))
+          PY3
+      - name: Upload
+        if: ${{ inputs.mode == 'upload' }}
+        run: |
+          python3 - <<'PY'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+
+          def post_form(url, data):
+              body = urllib.parse.urlencode(data).encode()
+              req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/x-www-form-urlencoded"})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  print("token_http=%s body=%s" % (e.code, e.read().decode()[:400]))
+                  raise SystemExit(5)
+
+          access = blob.get("access_token")
+          exp = blob.get("expiry") or blob.get("expires_at")
+          need_refresh = not access
+          if access and exp:
+              try:
+                  ts = exp if isinstance(exp, (int, float)) else time.mktime(time.strptime(str(exp)[:19], "%Y-%m-%dT%H:%M:%S"))
+                  if float(ts) < time.time() + 120:
+                      need_refresh = True
+              except Exception:
+                  pass
+          print("shape_keys=%s" % sorted(blob.keys()))
+
+          if need_refresh:
+              rt = blob.get("refresh_token"); cid = blob.get("client_id"); csec = blob.get("client_secret")
+              print("refresh_token=%s client_id=%s client_secret=%s" % (bool(rt), bool(cid), bool(csec)))
+              if not (rt and cid and csec):
+                  print("TOKEN_SHAPE_UNKNOWN")
+                  raise SystemExit(2)
+              d = post_form("https://oauth2.googleapis.com/token", {
+                  "client_id": cid, "client_secret": csec,
+                  "refresh_token": rt, "grant_type": "refresh_token"})
+              access = d["access_token"]
+              print("minted expires_in=%s" % d.get("expires_in"))
+          else:
+              print("using stored access_token")
+
+          size = os.path.getsize("video.mp4")
+          desc = os.environ["DESC"].replace("\\n", "\n")
+          tags = [t.strip() for t in os.environ["TAGS"].split(",") if t.strip()]
+          priv = (os.environ["PRIV"] or "private").strip()
+          pub = (os.environ.get("PUB_AT") or "").strip()
+          thumb = (os.environ.get("THUMB") or "").strip()
+          meta = {"snippet": {"title": os.environ["TITLE"], "description": desc, "tags": tags, "categoryId": "17"},
+                  "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+          if pub:
+              meta["status"]["publishAt"] = pub
+              print("schedule_requested=%s" % pub)
+          req = urllib.request.Request(
+              "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
+              data=json.dumps(meta).encode(),
+              headers={"Authorization": "Bearer " + access, "Content-Type": "application/json",
+                       "X-Upload-Content-Type": "video/mp4", "X-Upload-Content-Length": str(size)})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  location = r.headers["Location"]
+          except urllib.error.HTTPError as e:
+              print("init_http=%s body=%s" % (e.code, e.read().decode()[:500]))
+              raise SystemExit(3)
+
+          print("resumable_init size=%d" % size)
+          chunk = 32 * 1024 * 1024
+          sent = 0
+          res = None
+          with open("video.mp4", "rb") as f:
+              while sent < size:
+                  block = f.read(chunk)
+                  if not block:
+                      break
+                  end = sent + len(block) - 1
+                  headers = {"Content-Type": "video/mp4", "Content-Length": str(len(block)),
+                             "Content-Range": "bytes %d-%d/%d" % (sent, end, size)}
+                  done = False
+                  for attempt in range(5):
+                      try:
+                          req = urllib.request.Request(location, data=block, method="PUT", headers=headers)
+                          with urllib.request.urlopen(req, timeout=600) as r:
+                              body = r.read().decode() or "{}"
+                          res = json.loads(body) if body.strip().startswith("{") else None
+                          sent = end + 1
+                          print("chunk_ok %d/%d" % (sent, size))
+                          done = True
+                          break
+                      except urllib.error.HTTPError as e:
+                          if e.code == 308:
+                              rng = e.headers.get("Range")
+                              if rng and "-" in rng:
+                                  sent = int(rng.split("-")[1]) + 1
+                              print("chunk_308 resumed_at=%d" % sent)
+                              done = True
+                              break
+                          print("chunk_http=%s body=%s" % (e.code, e.read().decode()[:200]))
+                          time.sleep(5)
+                      except Exception as e:
+                          print("chunk_err=%s" % e)
+                          time.sleep(5)
+                  if not done:
+                      print("CHUNK_FAILED at %d" % sent)
+                      raise SystemExit(6)
+                  if sent >= size and res is None:
+                      break
+          vid = (res or {}).get("id")
+          print("video_id=%s" % vid)
+          if not vid:
+              print("NO_VIDEO_ID after upload")
+              raise SystemExit(4)
+
+          def status(v):
+              u = "https://www.googleapis.com/youtube/v3/videos?part=status,processingDetails&id=" + v
+              req = urllib.request.Request(u, headers={"Authorization": "Bearer " + access})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  d = json.loads(r.read().decode())
+              it = (d.get("items") or [{}])[0]
+              return it.get("status", {}), it.get("processingDetails", {})
+
+          ready = False
+          for i in range(24):
+              time.sleep(10)
+              st, pd = status(vid)
+              print("poll%d uploadStatus=%s processing=%s privacy=%s" % (i, st.get("uploadStatus"), pd.get("processingStatus"), st.get("privacyStatus")))
+              if st.get("uploadStatus") == "processed" or pd.get("processingStatus") == "succeeded":
+                  ready = True
+                  break
+              if st.get("uploadStatus") in ("failed", "rejected", "deleted"):
+                  break
+
+          if thumb:
+              try:
+                  img = urllib.request.urlopen(thumb, timeout=120).read()
+                  ct = "image/png" if img[:8] == b"\x89PNG\r\n\x1a\n" else "image/jpeg"
+                  treq = urllib.request.Request(
+                      "https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=" + vid,
+                      data=img, method="POST",
+                      headers={"Authorization": "Bearer " + access, "Content-Type": ct})
+                  with urllib.request.urlopen(treq, timeout=180) as r:
+                      print("thumbnail_set=%s bytes=%d" % (r.status, len(img)))
+              except Exception as e:
+                  print("thumbnail_failed: %s" % e)
+
+          if ready and priv == "public" and not pub:
+              body = json.dumps({"id": vid, "status": {"privacyStatus": "public"}}).encode()
+              req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status",
+                                           data=body, method="PUT",
+                                           headers={"Authorization": "Bearer " + access, "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  out = json.loads(r.read().decode())
+              print("published=%s" % out.get("status", {}).get("privacyStatus"))
+          if pub:
+              print("SCHEDULED video_id=%s publishAt=%s" % (vid, pub))
+          print("DONE video_id=%s ready=%s" % (vid, ready))
+          PY
