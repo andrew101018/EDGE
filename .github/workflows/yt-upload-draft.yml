@@ -32,6 +32,14 @@ on:
         description: "public or draft (draft fetches the asset through the API with the run token)"
         required: false
         default: "draft"
+      publish_at:
+        description: "optional RFC3339 UTC schedule, e.g. 2026-12-16T19:00:00Z (uploads private and lets YouTube publish it)"
+        required: false
+        default: ""
+      thumbnail_url:
+        description: "optional public image URL for the custom thumbnail"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -51,6 +59,8 @@ jobs:
       DESC: ${{ inputs.description }}
       TAGS: ${{ inputs.tags }}
       PRIV: ${{ inputs.privacy }}
+      PUB_AT: ${{ inputs.publish_at }}
+      THUMB: ${{ inputs.thumbnail_url }}
     steps:
       - name: Download asset
         if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' }}
@@ -235,8 +245,13 @@ jobs:
           desc = os.environ["DESC"].replace("\\n", "\n")
           tags = [t.strip() for t in os.environ["TAGS"].split(",") if t.strip()]
           priv = (os.environ["PRIV"] or "private").strip()
+          pub = (os.environ.get("PUB_AT") or "").strip()
+          thumb = (os.environ.get("THUMB") or "").strip()
           meta = {"snippet": {"title": os.environ["TITLE"], "description": desc, "tags": tags, "categoryId": "17"},
                   "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+          if pub:
+              meta["status"]["publishAt"] = pub
+              print("schedule_requested=%s" % pub)
           req = urllib.request.Request(
               "https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status",
               data=json.dumps(meta).encode(),
@@ -315,7 +330,20 @@ jobs:
               if st.get("uploadStatus") in ("failed", "rejected", "deleted"):
                   break
 
-          if ready and priv == "public":
+          if thumb:
+              try:
+                  img = urllib.request.urlopen(thumb, timeout=120).read()
+                  ct = "image/png" if img[:8] == b"\x89PNG\r\n\x1a\n" else "image/jpeg"
+                  treq = urllib.request.Request(
+                      "https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=" + vid,
+                      data=img, method="POST",
+                      headers={"Authorization": "Bearer " + access, "Content-Type": ct})
+                  with urllib.request.urlopen(treq, timeout=180) as r:
+                      print("thumbnail_set=%s bytes=%d" % (r.status, len(img)))
+              except Exception as e:
+                  print("thumbnail_failed: %s" % e)
+
+          if ready and priv == "public" and not pub:
               body = json.dumps({"id": vid, "status": {"privacyStatus": "public"}}).encode()
               req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status",
                                            data=body, method="PUT",
@@ -323,5 +351,7 @@ jobs:
               with urllib.request.urlopen(req, timeout=60) as r:
                   out = json.loads(r.read().decode())
               print("published=%s" % out.get("status", {}).get("privacyStatus"))
+          if pub:
+              print("SCHEDULED video_id=%s publishAt=%s" % (vid, pub))
           print("DONE video_id=%s ready=%s" % (vid, ready))
           PY
