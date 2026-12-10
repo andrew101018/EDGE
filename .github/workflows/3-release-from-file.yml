@@ -1,0 +1,37 @@
+name: Create release from repo file
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag/name to create"
+        required: true
+      path:
+        description: "path of the file inside the repo"
+        required: true
+      asset_name:
+        description: "asset filename inside the release"
+        required: true
+        default: "1-reel.mp4"
+
+permissions:
+  contents: write
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+      SRC: ${{ inputs.path }}
+      ASSET: ${{ inputs.asset_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Create release with the file as its only asset
+        run: |
+          set -e
+          test -f "$SRC"
+          stat -c 'size=%s' "$SRC"
+          gh release create "$TAG" "$SRC#$ASSET" --title "$TAG" --notes "asset from $SRC"
+          gh release view "$TAG" --json tagName,assets --jq '.tagName, (.assets[]|.name)'
