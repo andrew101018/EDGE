@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-09",
+ "reviewed": "2026-12-10",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -99,6 +99,13 @@
   }
  ],
  "shorts": [
+  {
+   "id": "bcD-3JzcFY4",
+   "title": "تلات بطولات أفريقيا في أربع سنين، وجيل واحد، ومدرب واحد",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "BTzAonIHu5s",
    "title": "أول كأس أمم أفريقيا لمصر.. ١٩٥٩ والجمهورية العربية المتحدة",
