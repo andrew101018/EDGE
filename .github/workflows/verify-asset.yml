@@ -1,0 +1,92 @@
+name: Hash a release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      asset_id:
+        description: "release asset id"
+        required: true
+      expect_sha:
+        description: "expected sha256 (optional, job fails on mismatch)"
+        required: false
+        default: ""
+      expect_size:
+        description: "expected size in bytes (optional, job fails on mismatch)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  hash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      AID: ${{ inputs.asset_id }}
+      EXPECT_SHA: ${{ inputs.expect_sha }}
+      EXPECT_SIZE: ${{ inputs.expect_size }}
+    steps:
+      - name: Download and hash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, traceback, urllib.request
+
+          summ = os.environ.get("GITHUB_STEP_SUMMARY")
+          buf = []
+
+          def out(s):
+              print(s, flush=True)
+              buf.append(str(s))
+              if summ:
+                  try:
+                      open(summ, "w", encoding="utf-8").write("```\n" + "\n".join(buf) + "\n```\n")
+                  except Exception:
+                      pass
+
+          try:
+              repo = os.environ["GITHUB_REPOSITORY"]
+              aid = os.environ["AID"].strip()
+              exp_sha = (os.environ.get("EXPECT_SHA") or "").strip().lower()
+              exp_size = (os.environ.get("EXPECT_SIZE") or "").strip()
+              url = "https://api.github.com/repos/%s/releases/assets/%s" % (repo, aid)
+              out("asset_api=" + url)
+
+              def open_gh(u, accept):
+                  h = {"Accept": accept, "User-Agent": "edge-hash-asset",
+                       "Authorization": "Bearer " + os.environ["GH_TOKEN"]}
+                  return urllib.request.urlopen(urllib.request.Request(u, headers=h), timeout=900)
+
+              meta = json.loads(open_gh(url, "application/vnd.github+json").read().decode())
+              out("name=%s declared_size=%s state=%s" % (meta.get("name"), meta.get("size"), meta.get("state")))
+              resp = open_gh(url, "application/octet-stream")
+              out("content_length=%s" % resp.headers.get("Content-Length"))
+              h = hashlib.sha256()
+              total = 0
+              with open("asset.bin", "wb") as f:
+                  while True:
+                      b = resp.read(8 * 1024 * 1024)
+                      if not b:
+                          break
+                      h.update(b)
+                      f.write(b)
+                      total += len(b)
+              got = h.hexdigest()
+              out("downloaded_bytes=%d" % total)
+              out("sha256=%s" % got)
+              out("sha_match=%s" % ((got == exp_sha) if exp_sha else "not_checked"))
+              out("size_match=%s" % ((str(total) == exp_size) if exp_size else "not_checked"))
+              if exp_sha and got != exp_sha:
+                  out("HASH_MISMATCH want=" + exp_sha)
+                  raise SystemExit(1)
+              if exp_size and str(total) != exp_size:
+                  out("SIZE_MISMATCH want=" + exp_size)
+                  raise SystemExit(1)
+              out("VERIFY_OK")
+          except SystemExit:
+              raise
+          except Exception:
+              out(traceback.format_exc())
+              raise SystemExit(1)
+          PY
