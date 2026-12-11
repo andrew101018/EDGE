@@ -1,0 +1,48 @@
+name: Join release parts into one asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release (or draft) holding the parts"
+        required: true
+      parts:
+        description: "comma separated asset names, in order"
+        required: true
+      out_name:
+        description: "filename for the joined asset"
+        required: true
+        default: "video.mp4"
+
+permissions:
+  contents: write
+
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download parts, join in order, upload one asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REL: ${{ inputs.release_tag }}
+          PARTS: ${{ inputs.parts }}
+          OUT: ${{ inputs.out_name }}
+        run: |
+          set -e
+          mkdir -p parts
+          IFS=',' read -ra ARR <<< "$PARTS"
+          for p in "${ARR[@]}"; do
+            echo "fetching $p"
+            gh release download "$REL" --pattern "$p" --dir parts --clobber
+          done
+          ls -l parts
+          : > joined.bin
+          for p in "${ARR[@]}"; do
+            cat "parts/$p" >> joined.bin
+          done
+          stat -c 'joined_bytes=%s' joined.bin
+          sha256sum joined.bin
+          cp joined.bin "$OUT"
+          gh release upload "$REL" "$OUT" --clobber
+          echo "uploaded $OUT"
