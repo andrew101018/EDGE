@@ -3,8 +3,8 @@ name: Join release parts into one asset
 on:
   workflow_dispatch:
     inputs:
-      release_tag:
-        description: "release (or draft) holding the parts"
+      release_name:
+        description: "release or draft release NAME (not the tag; drafts have no tag yet)"
         required: true
       parts:
         description: "comma separated asset names, in order"
@@ -20,29 +20,71 @@ permissions:
 jobs:
   join:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
-      - name: Download parts, join in order, upload one asset
+      - name: Download parts by API, join in order, upload one asset
         env:
           GH_TOKEN: ${{ github.token }}
-          REL: ${{ inputs.release_tag }}
+          REL: ${{ inputs.release_name }}
           PARTS: ${{ inputs.parts }}
           OUT: ${{ inputs.out_name }}
         run: |
           set -e
-          mkdir -p parts
-          IFS=',' read -ra ARR <<< "$PARTS"
-          for p in "${ARR[@]}"; do
-            echo "fetching $p"
-            gh release download "$REL" --pattern "$p" --dir parts --clobber
-          done
-          ls -l parts
-          : > joined.bin
-          for p in "${ARR[@]}"; do
-            cat "parts/$p" >> joined.bin
-          done
-          stat -c 'joined_bytes=%s' joined.bin
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error, urllib.parse
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"].strip()
+          parts = [p.strip() for p in os.environ["PARTS"].split(",") if p.strip()]
+          out_name = os.environ["OUT"].strip()
+          tok = os.environ["GH_TOKEN"]
+
+          def gh(url, accept="application/vnd.github+json", data=None, ctype=None):
+              h = {"Accept": accept, "User-Agent": "edge-join", "Authorization": "Bearer " + tok}
+              if ctype:
+                  h["Content-Type"] = ctype
+              return urllib.request.urlopen(urllib.request.Request(url, data=data, headers=h, method="POST" if data is not None else "GET"), timeout=600)
+
+          found = None
+          for page in range(1, 6):
+              u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
+              rels = json.loads(gh(u).read().decode())
+              for r in rels:
+                  if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                      found = r
+              if found or not rels:
+                  break
+          if not found:
+              print("NO_RELEASE_MATCH for " + rel)
+              raise SystemExit(1)
+          print("release_id=%s draft=%s assets=%s" % (found["id"], found.get("draft"), [(a["name"], a["size"]) for a in (found.get("assets") or [])]))
+
+          assets = {a["name"]: a for a in (found.get("assets") or [])}
+          total = 0
+          with open("joined.bin", "wb") as out:
+              for p in parts:
+                  a = assets.get(p)
+                  if not a:
+                      print("MISSING_PART " + p)
+                      raise SystemExit(1)
+                  resp = gh(a["url"], "application/octet-stream")
+                  n = 0
+                  while True:
+                      b = resp.read(8 * 1024 * 1024)
+                      if not b:
+                          break
+                      out.write(b)
+                      n += len(b)
+                  total += n
+                  print("part %s bytes=%d" % (p, n))
+          print("joined_bytes=%d" % total)
+
+          with open("joined.bin", "rb") as f:
+              blob = f.read()
+          up = "https://uploads.github.com/repos/%s/releases/%s/assets?name=%s" % (repo, found["id"], urllib.parse.quote(out_name))
+          r = gh(up, "application/vnd.github+json", data=blob, ctype="application/octet-stream")
+          res = json.loads(r.read().decode())
+          print("uploaded name=%s size=%s state=%s" % (res.get("name"), res.get("size"), res.get("state")))
+          PY
+          ls -l joined.bin
           sha256sum joined.bin
-          cp joined.bin "$OUT"
-          gh release upload "$REL" "$OUT" --clobber
-          echo "uploaded $OUT"
