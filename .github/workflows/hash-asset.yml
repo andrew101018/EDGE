@@ -1,0 +1,97 @@
+name: Hash a release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release name or tag holding the asset"
+        required: true
+      asset_name:
+        description: "exact asset filename"
+        required: true
+      expect_sha:
+        description: "expected sha256 (optional, job fails on mismatch)"
+        required: false
+        default: ""
+      expect_size:
+        description: "expected size in bytes (optional, job fails on mismatch)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  hash:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REL: ${{ inputs.release_tag }}
+      ASSET: ${{ inputs.asset_name }}
+      EXPECT_SHA: ${{ inputs.expect_sha }}
+      EXPECT_SIZE: ${{ inputs.expect_size }}
+    steps:
+      - name: Download and hash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"]
+          name = os.environ["ASSET"]
+          tok = (os.environ.get("GH_TOKEN") or "").strip()
+          exp_sha = (os.environ.get("EXPECT_SHA") or "").strip().lower()
+          exp_size = (os.environ.get("EXPECT_SIZE") or "").strip()
+
+          def open_gh(url, accept):
+              h = {"Accept": accept, "User-Agent": "edge-hash-asset"}
+              if tok:
+                  h["Authorization"] = "Bearer " + tok
+              return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=600)
+
+          found = None
+          for page in range(1, 6):
+              u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
+              rels = json.loads(open_gh(u, "application/vnd.github+json").read().decode())
+              for r in rels:
+                  if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                      found = r
+              if found or not rels:
+                  break
+          if not found:
+              print("NO_RELEASE_MATCH for " + rel)
+              raise SystemExit(1)
+          assets = found.get("assets") or []
+          print("release_draft=%s assets=%s" % (found.get("draft"), [(a.get("name"), a.get("size")) for a in assets]))
+          sel = [a for a in assets if a.get("name") == name]
+          if not sel:
+              print("NO_ASSET named " + name)
+              raise SystemExit(1)
+          pick = sel[0]
+          print("picked=%s declared_size=%s" % (pick.get("name"), pick.get("size")))
+          resp = open_gh(pick["url"], "application/octet-stream")
+          print("content_length=%s" % resp.headers.get("Content-Length"))
+          h = hashlib.sha256()
+          total = 0
+          with open("asset.bin", "wb") as f:
+              while True:
+                  b = resp.read(8 * 1024 * 1024)
+                  if not b:
+                      break
+                  h.update(b)
+                  f.write(b)
+                  total += len(b)
+          got = h.hexdigest()
+          print("downloaded_bytes=%d" % total)
+          print("sha256=%s" % got)
+          print("sha_match=%s" % ((got == exp_sha) if exp_sha else "not_checked"))
+          print("size_match=%s" % ((str(total) == exp_size) if exp_size else "not_checked"))
+          if exp_sha and got != exp_sha:
+              print("HASH_MISMATCH want=%s" % exp_sha)
+              raise SystemExit(1)
+          if exp_size and str(total) != exp_size:
+              print("SIZE_MISMATCH want=%s" % exp_size)
+              raise SystemExit(1)
+          print("VERIFY_OK")
+          PY
