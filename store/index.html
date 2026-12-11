@@ -246,7 +246,7 @@ function __wOrders(root){root.querySelectorAll('.order').forEach(function(btn){
   const buy=btn.closest('.buy');btn.remove();buy.parentNode.insertBefore(w,buy.nextSibling);
   if(document.getElementById('faq')){const fl=document.createElement('a');fl.className='cardlink';fl.href='#sizes';fl.textContent='المقاسات والشحن والدفع';card.querySelector('.meta').appendChild(fl);}
   const mt=card.querySelector('.meta');if(mt&&!mt.querySelector('.fit')){const ft=document.createElement('div');ft.className='fit';ft.textContent='أوفر سايز، قصة واسعة. شوف جدول المقاسات تحت.';mt.appendChild(ft);}
-  const ds=card.getAttribute('data-ds');if(ds&&PAGES[ds]&&mt&&!card.querySelector('.pagelink')){const pl=document.createElement('a');pl.className='cardlink pagelink';pl.href='p/'+PAGES[ds]+'.html';pl.textContent='صفحة التصميم · ألوان ومقاسات';mt.appendChild(pl);}
+  const ds=card.getAttribute('data-ds')||(card.closest('.ds')||{}).id;if(ds&&PAGES[ds]&&mt&&!card.querySelector('.pagelink')){const pl=document.createElement('a');pl.className='cardlink pagelink';pl.href='p/'+PAGES[ds]+'.html';pl.textContent='صفحة التصميم · ألوان ومقاسات';mt.appendChild(pl);}
   w.querySelector('.ob-tg').addEventListener('click',function(){const sz=(card.querySelector('.sizes .on')||{}).textContent||'L';this.href=CONTACT.telegram+'?text='+encodeURIComponent('عايز '+w.dataset.n+' '+w.dataset.ka+' لون '+w.dataset.c+' مقاس '+sz);});
   ['.ob-ig','.ob-fb','.ob-tg'].forEach(function(q){w.querySelector(q).addEventListener('click',function(){const m=orderMsg(w);(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(function(){toast('اتنسخ نص الطلب، الصقه في الرسايل')},function(){toast(m)});});});
 })}
