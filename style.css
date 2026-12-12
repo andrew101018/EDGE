@@ -5,7 +5,7 @@
 
 /* ---------- الأساسيات ---------- */
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { background: #0b0d10; color: #f4f1ea; font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; line-height: 1.7; -webkit-tap-highlight-color: transparent; }
+body { background: #0b0d10; color: #f4f1ea; font-family: 'Cairo','Cairo Fallback','Segoe UI', Tahoma, sans-serif; line-height: 1.7; -webkit-tap-highlight-color: transparent; }
 .container { max-width: 1100px; margin: 0 auto; padding: 0 14px; }
 
 /* ---------- الهيدر ---------- */
@@ -226,7 +226,7 @@ body.menu-open .menu-toggle span:nth-child(3) { transform: translateY(-8px) rota
    ===================================================== */
 
 /* الخط العربي الاحترافي */
-body, button, input, select, textarea { font-family: 'Cairo', 'Segoe UI', Tahoma, sans-serif; }
+body, button, input, select, textarea { font-family: 'Cairo','Cairo Fallback','Segoe UI', Tahoma, sans-serif; }
 h1, h2, h3, h4, .subtitle, .league-title, .m-score, .live-score, .btn { font-weight: 800; }
 
 /* حركة ظهور ناعمة لكل قسم */
