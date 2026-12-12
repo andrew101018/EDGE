@@ -18,7 +18,7 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 10 | Split app.js, delay the heavy tabs | shipped | `app-core.js`, `app-matches.js`, `app-sections.js`, `app-extras.js` |
 | 11 | Native share button on a phone | shipped | `edgeShare` in `app-core.js`, with a copy fallback |
 | 12 | Share card extended to the table and the scorers | shipped | `share.html` scorer card, linked from the leaders section |
-| 13 | "My round prediction" as a story card | open | not found in `share.html`; needs a check before anyone builds it |
+| 13 | "My round prediction" as a story card | shipped | `share.html?type=predict` draws the saved round picks as a story or square card, and the predictions section links to it ("شارك توقعاتي (ستوري)" in `app-sections.js`) |
 | 14 | QR code in the videos and images | shipped | `qrcode.min.js`, used by `share.html` |
 | 15 | Add your team's matches to the phone calendar | shipped | calendar file generation in `app-sections.js` |
 | 16 | Invite link for friends on the leaderboard | shipped | invite button in `loadBoard` (`app-sections.js`) |
@@ -37,9 +37,9 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 29 | Weekly predictions challenge | open | predictions exist, but nothing frames them as a weekly challenge; not confirmed in code |
 | 30 | Levels on top of the existing achievements | shipped | `LEVELS` in `badges.js` |
 | 31 | A page on the site for every video or short | shipped | 119 pages in `videos/` |
-| 32 | Video library sorted by topic | open | no library page yet, but the topics are already in `videos/videos.json`, see the note below |
+| 32 | Video library sorted by topic | shipped | `library.html`, 109 entries in 8 topic groups, built by `scripts/build_videos_library.py` through `.github/workflows/video-library.yml`, see the note below |
 | 33 | A numbered "history of football" series | open | content work, nothing in the repo |
-| 34 | A fixed fantasy page for every round | open | not found in code |
+| 34 | A fixed fantasy page for every round | shipped | `scripts/build_fpl.py` writes one static page per gameweek (`fpl/gw12.html`, `fpl/gw13.html` live); the builder is paused with the FPL feed, so no new round pages are made while it stays paused |
 | 35 | A companion article for every short | open | not found in code |
 | 36 | An "EDGE opinion" section kept apart from the news | shipped | the opinion section, labelled as opinion in the UI |
 | 37 | Predictions archive: what we said and what happened | shipped | `renderPredictArchive` |
@@ -59,17 +59,21 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 
 ## Totals
 
-- shipped: 35
-- open: 9 (7, 13, 26, 29, 32, 33, 34, 35, 39)
+- shipped: 38
+- open: 6 (7, 26, 29, 33, 35, 39)
 - blocked: 4 (8, 27, 40, 49)
 - parked: 2 (17, 50)
+
+Corrected on a second pass the same day: 32, 13 and 34 were checked again against the code and moved to shipped.
+32 shipped as `library.html`, 13 already existed as the predict card in `share.html`, and 34 exists as the
+gameweek page builder, which is paused with the FPL feed.
 
 ## Note on 32, the video library by topic
 
 `videos/videos.json` holds 14 videos and 95 shorts, and every one of the 109 entries carries a `topics` array.
 The topics in use: misc 45, epl 21, barca 16, ucl 9, nt 7, egy 6, united 5, legends 5, madrid 3.
 
-So the library can be built on data that already exists, with two honest limits:
+So the library was built on data that already existed, with two honest limits that still apply:
 - `misc` is 41% of the entries, so it needs either a label that says what it is (منوّع) or a tagging pass to break it up.
 - only 4 entries carry `published` and `duration`, so sorting inside a topic has to be by the order in the file
   rather than by date, or the dates have to come from the publisher's side.
@@ -95,3 +99,4 @@ click that day was intercepted in the browser and never sent.
 
 Rules: no campaign or UTM parameter near the store URL without main's word; use a per-browser QA opt-out before
 verifying in production; the counter account is not touched from this side, including to delete a single hit.
+
