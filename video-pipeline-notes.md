@@ -59,3 +59,33 @@ token. Until that is set up on a quiet day, Threads is browser posts only.
 
 Photo and card posting works on every platform through the existing routes. Nothing here changes the
 matchday card pipeline.
+
+## Threads: fill the composer by paste, and compare before clicking
+
+Typing Arabic into the Threads composer with per-character keystrokes truncates the head of the sentence.
+A short test line lost its first words twice in a row, which means every keystroke-filled post is suspect
+even when it looks fine.
+
+The fix, tested 12 December: put the text on the clipboard and dispatch a single paste event into the
+editor, then read the box back and compare it character for character against the caption file.
+
+```js
+const e = [...document.querySelectorAll('[contenteditable=true]')].pop();
+e.focus();
+const sel = window.getSelection(), r = document.createRange();
+r.selectNodeContents(e); sel.removeAllRanges(); sel.addRange(r);
+document.execCommand('delete', false, null);
+const dt = new DataTransfer(); dt.setData('text/plain', CAPTION);
+e.dispatchEvent(new ClipboardEvent('paste', {clipboardData: dt, bubbles: true, cancelable: true}));
+// then: (e.innerText || '').trim() === CAPTION.trim()
+```
+
+Hard gate: if that comparison is false, do not click Post and do not retry blindly.
+
+## Threads: the duplicate post
+
+Twice on 12 December a single trusted click on the modal's Post produced two identical posts within a
+minute. Cause not yet proven. A request counter hooked into the page (counting GraphQL POSTs) is the way to
+settle whether the app sends twice or the server/retry produces the second. Install it immediately before
+the next real post, click once, read the counter. Until then: nothing on Threads that cannot be deleted
+cleanly, and read the profile within the minute after posting.
