@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       text:
-        description: "Reviewed Arabic news text to post to the Telegram channel"
+        description: "Reviewed Arabic news text to post to the Telegram channel. Use ' || ' for line breaks."
         required: true
 
 permissions: {}
@@ -12,6 +12,7 @@ permissions: {}
 jobs:
   tg-post:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Send channel message
         env:
@@ -19,7 +20,26 @@ jobs:
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           POST_TEXT: ${{ inputs.text }}
         run: |
-          code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
-            --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" --data-urlencode "text=$(printf '%b' "$POST_TEXT")" -d "disable_web_page_preview=true")
-          echo "http=$code"
-          python3 -c "import json;r=json.load(open('/tmp/r.json'));print('ok=',r.get('ok'),'message_id=',(r.get('result') or {}).get('message_id'),'err=',r.get('description'))"
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          text = os.environ["POST_TEXT"].replace(" || ", "\n").strip()
+          if not text:
+              raise SystemExit("empty text, nothing sent")
+          data = urllib.parse.urlencode({
+              "chat_id": os.environ["TELEGRAM_CHANNEL_ID"],
+              "text": text,
+              "disable_web_page_preview": "true",
+          }).encode()
+          url = "https://api.telegram.org/bot" + os.environ["TELEGRAM_BOT_TOKEN"] + "/sendMessage"
+          try:
+              r = json.load(urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=30))
+          except urllib.error.HTTPError as e:
+              try:
+                  print("telegram error:", json.load(e).get("description"))
+              except Exception:
+                  print("http", e.code)
+              raise SystemExit(1)
+          print("ok=", r.get("ok"), "message_id=", (r.get("result") or {}).get("message_id"))
+          if not r.get("ok"):
+              raise SystemExit(1)
+          PY
