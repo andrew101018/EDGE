@@ -1,20 +1,24 @@
 date,published_cairo,platform,post_ref,match_or_topic,metric,reading_2h,reading_24h,reading_48h,reading_72h,source,notes
 2026-12-12,15:37,Threads,,Cagliari v Venezia,views,,,,,threads profile,id not recorded at post time
-2026-12-12,15:52,Telegram,4688,Cagliari v Venezia,views,,,,,t.me/s/edgefootballplatform,views 1 at 19:01
-2026-12-12,15:59,Telegram,4689,Liverpool v Leeds,views,,,,,t.me/s/edgefootballplatform,views 1 at 19:01
+2026-12-12,15:52,Telegram,4688,Cagliari v Venezia,views,,,,,bot API has no views field,no API source for Telegram post views
+2026-12-12,15:59,Telegram,4689,Liverpool v Leeds,views,,,,,bot API has no views field,no API source for Telegram post views
 2026-12-12,,Threads,Dg2ecQcEWiE,Liverpool v Leeds,views,,,,,threads profile,
 2026-12-12,,Instagram,,Liverpool v Leeds,views,,,,,ig profile,
 2026-12-12,,Facebook,412961341902191_122227884266526208,Liverpool v Leeds,views,,,,,fb post,
-2026-12-12,16:16,Telegram,4692,Ipswich v Newcastle,views,,,,,t.me/s/edgefootballplatform,views 1 at 19:01
+2026-12-12,16:16,Telegram,4692,Ipswich v Newcastle,views,,,,,bot API has no views field,no API source for Telegram post views
 2026-12-12,,Threads,Dg2iKJBERTa,Ipswich v Newcastle,views,,,,,threads profile,
 2026-12-12,,Instagram,Dg2iJGwhS15,Ipswich v Newcastle,views,,,,,ig profile,
 2026-12-12,,Facebook,run 48985965303,Ipswich v Newcastle,views,,,,,fb card run,
-2026-12-12,16:17,Telegram,4694,Fulham v Brentford,views,,,,,t.me/s/edgefootballplatform,views 1 at 19:01
+2026-12-12,16:17,Telegram,4694,Fulham v Brentford,views,,,,,bot API has no views field,no API source for Telegram post views
 2026-12-12,,Threads,Dg2iPBokTy7,Fulham v Brentford,views,,,,,threads profile,
 2026-12-12,,Instagram,Dg2iXBShFD8,Fulham v Brentford,views,,,,,ig profile,
 2026-12-12,,Facebook,run 48985997179,Fulham v Brentford,views,,,,,fb card run,
-2026-12-12,18:37,Telegram,4696,Man City v Chelsea,views,,,,,t.me/s/edgefootballplatform,views 1 at 19:01
+2026-12-12,18:37,Telegram,4696,Man City v Chelsea,views,,,,,bot API has no views field,no API source for Telegram post views
 2026-12-12,18:39,Threads,Dg2wHQIjYv3,Man City v Chelsea,views,,,,,threads profile,
 2026-12-12,,Instagram,,Man City v Chelsea,views,,,,,ig profile,
 2026-12-12,,Facebook,run 48998729703,Man City v Chelsea,views,,,,,fb card run,
 2026-12-12,18:41,Instagram story,run 48999009341,Man City v Chelsea,views,,,,,ig profile,
+2026-12-12,19:06,Telegram,4699,Fulham 0-2 Brentford,views,,,,,bot API has no views field,result post
+2026-12-12,19:06,Telegram,4700,Ipswich 0-3 Newcastle,views,,,,,bot API has no views field,result post
+2026-12-12,19:07,Telegram,4701,Liverpool 0-0 Leeds,views,,,,,bot API has no views field,result post
+2026-12-12,19:20,Threads,Dg205vYCIZi,Three PL results in one post,views,,,,,threads post page,
