@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: leagues-tsdb
   cancel-in-progress: false
@@ -52,4 +53,19 @@ jobs:
             echo "push attempt $i failed"; sleep $((i * 5))
           done
           echo "snapshot push failed after 5 attempts"; exit 1
-
+      - name: Wake the pl feed if its schedule has gone quiet
+        # Mirror of the same check in pl-tsdb: whichever feed still fires keeps the other alive.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date -u +%s)
+          ts=$(gh api "repos/$GITHUB_REPOSITORY/contents/pl-tsdb.json?ref=live" --jq .content 2>/dev/null | base64 -d | jq -r '.generated_at // empty') || ts=""
+          if [ -z "$ts" ]; then age=99999; else age=$(( (now - $(date -u -d "$ts" +%s)) / 60 )); fi
+          echo "pl feed age: ${age} min"
+          if [ "$age" -lt 15 ]; then echo "pl is fresh, nothing to do"; exit 0; fi
+          for i in 1 2 3 4 5; do
+            if gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false; then echo "woke pl-tsdb"; exit 0; fi
+            echo "wake attempt $i failed"; sleep $((i * 8))
+          done
+          exit 1
