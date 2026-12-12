@@ -1,0 +1,87 @@
+name: Lineup card render and TG post v2
+
+on:
+  workflow_dispatch:
+    inputs:
+      match_json:
+        description: "match JSON (comp, ko, home{name,formation,rows}, away{...})"
+        required: true
+      caption:
+        description: "Arabic caption (literal \\n becomes a newline)"
+        required: false
+        default: ""
+      pin:
+        description: "pin the post (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render card
+        env:
+          MATCH_JSON: ${{ inputs.match_json }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os
+          d = json.loads(os.environ["MATCH_JSON"])
+          json.dump(d, open("match.json", "w"), ensure_ascii=False)
+          print("rows home", [len(r) for r in d["home"]["rows"]], "away", [len(r) for r in d["away"]["rows"]])
+          PY
+          python3 scripts/lineup.py match.json card.png
+          python3 - <<'PY'
+          import base64
+          html = open("card.png.html", encoding="utf-8").read()
+          ar = base64.b64encode(open("fonts/cairo-arabic.woff2", "rb").read()).decode()
+          la = base64.b64encode(open("fonts/cairo-latin.woff2", "rb").read()).decode()
+          css = ("<style>@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "body,.comp,.vs,.ko,.tn,.p span,.brand{font-family:'EDGECard',sans-serif !important;}"
+                 "</style>" % (ar, la))
+          html = html.replace("</head>", css + "</head>")
+          open("card.png.html", "w", encoding="utf-8").write(html)
+          print("font injected")
+          PY
+          if command -v google-chrome >/dev/null; then CHROME=google-chrome; else CHROME=chromium; fi
+          $CHROME --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+            --window-size=1080,1350 --screenshot=card.png "file://$PWD/card.png.html"
+          ls -l card.png
+      - name: Upload card artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineup-card
+          path: card.png
+      - name: Post to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          CAPTION: ${{ inputs.caption }}
+          DO_PIN: ${{ inputs.pin }}
+        run: |
+          ls -l card.png
+          echo "token_set=$([ -n "$TELEGRAM_BOT_TOKEN" ] && echo yes || echo no) chat=${TELEGRAM_CHANNEL_ID}"
+          API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+          CAP=$(printf '%b' "$CAPTION")
+          code=$(curl -s -o /tmp/r.json -w "%{http_code}" --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" --form-string "caption=${CAP}" -F "photo=@card.png;type=image/png" "${API}/sendPhoto") || echo "curl_exit=$?"
+          echo "http=$code"
+          cat /tmp/r.json || true
+          MID=$(python3 -c "import json,sys
+try:
+    print((json.load(open('/tmp/r.json')).get('result') or {}).get('message_id') or '')
+except Exception as e:
+    print('PARSE_FAIL', e)" || true)
+          echo "message_id=${MID}"
+          if [ "$DO_PIN" = "true" ] && [ -n "$MID" ]; then
+            curl -s -X POST "${API}/pinChatMessage" --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" --form-string "message_id=${MID}" --form-string "disable_notification=true" > /tmp/p.json || true
+            cat /tmp/p.json || true
+          fi
+          if [ "$code" != "200" ]; then echo "POST_FAILED http=$code"; fi
