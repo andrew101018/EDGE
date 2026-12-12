@@ -186,7 +186,14 @@ function renderPredict() {
     el.innerHTML = '<div class="card">لا توجد مباريات قادمة للتوقع حالياً</div>';
     return;
   }
-  el.innerHTML = `<a class="btn" style="display:flex;justify-content:center;align-items:center;margin-bottom:12px;" target="_blank" rel="noopener" href="share.html?type=predict">🖼️ شارك توقعاتي (ستوري)</a>` + upcoming.slice(0, 40).map(m => {
+  const nextKo = upcoming.slice().sort((a, b) => String(a.date).localeCompare(String(b.date)))[0];
+  const chal = `<div class="card" style="line-height:1.9;">
+    <div style="font-weight:800;font-size:1.05em;margin-bottom:4px;">🏆 تحدي الأسبوع</div>
+    <div style="font-size:.92em;color:#b6c2d2;">توقع نتايج الماتشات الجاية: النتيجة الصح بـ 3 نقاط والاتجاه الصح بنقطة واحدة. النقاط بتتحسب على جهازك.</div>
+    <div style="font-size:.92em;">📅 نقاطك الأسبوع ده: <b>${week.pts}</b> · إجمالي نقاطك: <b>${points}</b></div>
+    ${nextKo ? `<div style="font-size:.92em;color:#b6c2d2;">⏳ أول ماتش: ${arC(nextKo.home)} × ${arC(nextKo.away)} — ${nextKo.day} ${nextKo.dateAr} الساعة ${nextKo.time} بتوقيت القاهرة. التوقع بيتقفل مع بداية الماتش.</div>` : ''}
+  </div>`;
+  el.innerHTML = chal + `<a class="btn" style="display:flex;justify-content:center;align-items:center;margin-bottom:12px;" target="_blank" rel="noopener" href="share.html?type=predict">🖼️ شارك توقعاتي (ستوري)</a>` + upcoming.slice(0, 40).map(m => {
     const v = saved[predKey(m)] || ['', ''];
     return `<div class="pred-row" data-eid="${predAttr(m)}">
       <div class="pred-teams">${teamLogo(m.homeLogo)} ${arC(m.home)} × ${arC(m.away)} ${teamLogo(m.awayLogo)}</div>
@@ -812,6 +819,7 @@ const NATIONALS = [
   ['اليابان','Japan','🇯🇵'],['كوريا الجنوبية','South Korea','🇰🇷'],['أستراليا','Australia','🇦🇺'],['إيران','Iran','🇮🇷'],['الصين','China','🇨🇳'],['أوزبكستان','Uzbekistan','🇺🇿'],['فيتنام','Vietnam','🇻🇳'],['تايلاند','Thailand','🇹🇭'],['إندونيسيا','Indonesia','🇮🇩'],['ماليزيا','Malaysia','🇲🇾'],['الهند','India','🇮🇳'],['باكستان','Pakistan','🇵🇰'],['أفغانستان','Afghanistan','🇦🇫'],['تركمانستان','Turkmenistan','🇹🇲'],['طاجيكستان','Tajikistan','🇹🇯'],['قيرغيزستان','Kyrgyzstan','🇰🇬'],['كوريا الشمالية','North Korea','🇰🇵'],['هونج كونج','Hong Kong','🇭🇰'],['الفلبين','Philippines','🇵🇭'],['سنغافورة','Singapore','🇸🇬'],['ميانمار','Myanmar','🇲🇲'],['نيبال','Nepal','🇳🇵'],['بنجلاديش','Bangladesh','🇧🇩'],['سريلانكا','Sri Lanka','🇱🇰'],
   ['نيوزيلندا','New Zealand','🇳🇿'],['فيجي','Fiji','🇫🇯'],['بابوا غينيا الجديدة','Papua New Guinea','🇵🇬'],['جزر سليمان','Solomon Islands','🇸🇧'],['فانواتو','Vanuatu','🇻🇺']
 ];
+
 
 
 
