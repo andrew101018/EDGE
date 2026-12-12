@@ -343,7 +343,9 @@ let _lastRefresh = 0;
    يرجّع true لو حصل تخفيض لحالة مباشر عشان الطالب يعيد الرسم. */
 function renderFreshness() {
   const _lu = document.getElementById('lastUpdate');
-  if (_lu) _lu.innerHTML = 'آخر تحديث الأخبار: <bdi>' + fmtStamp(DATA.updated_at) + '</bdi>' + (DATA.matches_updated_at ? '<br>آخر تغيير بيانات المباريات: <bdi>' + fmtStamp(DATA.matches_updated_at) + '</bdi>' : '') + (DATA.matches_checked_at ? '<br>آخر فحص للمصدر: <bdi>' + fmtStamp(DATA.matches_checked_at) + '</bdi>' : '');
+  /* The page already has this news stamp written into it at build time; rewriting it with
+     the same value would collapse the element and move everything under it. */
+  if (_lu && _lu.innerHTML.indexOf(fmtStamp(DATA.updated_at)) < 0) _lu.innerHTML = 'آخر تحديث الأخبار: <bdi>' + fmtStamp(DATA.updated_at) + '</bdi>' + (DATA.matches_updated_at ? '<br>آخر تغيير بيانات المباريات: <bdi>' + fmtStamp(DATA.matches_updated_at) + '</bdi>' : '') + (DATA.matches_checked_at ? '<br>آخر فحص للمصدر: <bdi>' + fmtStamp(DATA.matches_checked_at) + '</bdi>' : '');
   const _parseMu = s => { const _pm = (s || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/); if (!_pm) return 0; const _hh = (+_pm[4]) % 12 + (_pm[6] === 'PM' ? 12 : 0); return Date.UTC(+_pm[1], +_pm[2] - 1, +_pm[3], _hh - 2, +_pm[5]); };
   const _globalTs = _parseMu(DATA.matches_checked_at || '') || _parseMu(DATA.matches_updated_at || '');
   const _feedStale = !_globalTs || (Date.now() - _globalTs) > 30 * 60 * 1000;

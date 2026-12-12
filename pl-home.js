@@ -143,7 +143,13 @@
       var html = small
         ? ((news ? news + ' · ' : '') + pl + ' · ' + other + '<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.')
         : ((news ? news + '<br>' : '') + pl + '<br>' + other);
-      if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
+      /* The page ships the stamp already written for each width, so write into the
+         variant that is on screen instead of replacing the whole element. */
+      var host = lu.querySelector(small ? '.lu-n' : '.lu-w');
+      if (host) {
+        if (host.dataset.plsrc !== html || host.innerHTML !== host.dataset.plout) { host.dataset.plsrc = html; host.innerHTML = html; host.dataset.plout = host.innerHTML; }
+        lu.dataset.plsrc = html; lu.dataset.plout = lu.innerHTML;
+      } else if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
     }
   }
   var watched = false;

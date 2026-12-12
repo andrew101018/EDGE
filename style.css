@@ -449,3 +449,7 @@ header .hd-shop { display: inline-block; }
 .edge-mstrip .edge-mrow > img { flex: 0 0 auto; margin-top: 2px; }
 .edge-mstrip .edge-mt { flex: 1 1 auto; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; line-height: 1.25; }
 .edge-mstrip .edge-msc { flex: 0 0 auto; float: none; font-variant-numeric: tabular-nums; }
+
+/* stamp: one variant per width so the first paint already has its final height */
+.lu-n{display:none}
+@media(max-width:640px){.lu-w{display:none}.lu-n{display:inline}}
