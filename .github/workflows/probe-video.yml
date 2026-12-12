@@ -57,8 +57,11 @@ jobs:
               r = call(G + "/" + pid + "/videos", {"file_url": asset, "published": "false", "access_token": ptok})
               print("FB_RESULT", json.dumps({k: r.get(k) for k in ("id","error","success") if k in r})[:400])
           if "threads" in want:
-              print("=== THREADS probe: container only, never published")
-              r = call(G + "/" + os.environ["IG_ID"] + "/threads", {"media_type": "VIDEO", "video_url": asset, "access_token": tok})
-              print("THREADS_RESULT", json.dumps({k: r.get(k) for k in ("id","error","status") if k in r})[:400])
-          print("PROBE_DONE - nothing published")
+              print("=== THREADS probe: container only, never published", flush=True)
+              try:
+                  r = call(G + "/" + os.environ["IG_ID"] + "/threads", {"media_type": "VIDEO", "video_url": asset, "access_token": tok})
+                  print("THREADS_RESULT", json.dumps({k: r.get(k) for k in ("id","error","status") if k in r})[:400], flush=True)
+              except BaseException as e:
+                  print("THREADS_EXCEPTION", type(e).__name__, str(e)[:300], flush=True)
+          print("PROBE_DONE - nothing published", flush=True)
           PY
