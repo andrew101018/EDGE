@@ -177,9 +177,13 @@ function renderPredict() {
   localStorage.setItem('edgeScored', JSON.stringify(scored));
   localStorage.setItem('edgeWeek', JSON.stringify(week));
   document.getElementById('predictPoints').innerHTML = `⭐ نقاطك: <b>${points}</b> — النتيجة الصح بـ 3 نقاط والاتجاه الصح بنقطة<br><small>📅 <b>${week.pts}</b> نقطة اتضافت الأسبوع ده (على جهازك بس)</small>`;
+  const nowMs = Date.now();
   const upcoming = [];
   (DATA.matches || []).forEach(g => g.items.forEach(m => {
-    if (m.state === 'pre') upcoming.push(m);
+    if (m.state !== 'pre') return;
+    const ko = Date.parse(m.date);
+    // ماتش بدأ خلاص مايتوقعش: الفيد ممكن يفضل قايل pre دقايق بعد البداية.
+    if (!isNaN(ko) && ko > nowMs) upcoming.push(m);
   }));
   const el = document.getElementById('predictContainer');
   if (!upcoming.length) {
@@ -819,6 +823,7 @@ const NATIONALS = [
   ['اليابان','Japan','🇯🇵'],['كوريا الجنوبية','South Korea','🇰🇷'],['أستراليا','Australia','🇦🇺'],['إيران','Iran','🇮🇷'],['الصين','China','🇨🇳'],['أوزبكستان','Uzbekistan','🇺🇿'],['فيتنام','Vietnam','🇻🇳'],['تايلاند','Thailand','🇹🇭'],['إندونيسيا','Indonesia','🇮🇩'],['ماليزيا','Malaysia','🇲🇾'],['الهند','India','🇮🇳'],['باكستان','Pakistan','🇵🇰'],['أفغانستان','Afghanistan','🇦🇫'],['تركمانستان','Turkmenistan','🇹🇲'],['طاجيكستان','Tajikistan','🇹🇯'],['قيرغيزستان','Kyrgyzstan','🇰🇬'],['كوريا الشمالية','North Korea','🇰🇵'],['هونج كونج','Hong Kong','🇭🇰'],['الفلبين','Philippines','🇵🇭'],['سنغافورة','Singapore','🇸🇬'],['ميانمار','Myanmar','🇲🇲'],['نيبال','Nepal','🇳🇵'],['بنجلاديش','Bangladesh','🇧🇩'],['سريلانكا','Sri Lanka','🇱🇰'],
   ['نيوزيلندا','New Zealand','🇳🇿'],['فيجي','Fiji','🇫🇯'],['بابوا غينيا الجديدة','Papua New Guinea','🇵🇬'],['جزر سليمان','Solomon Islands','🇸🇧'],['فانواتو','Vanuatu','🇻🇺']
 ];
+
 
 
 
