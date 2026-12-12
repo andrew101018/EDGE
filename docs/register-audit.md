@@ -1,0 +1,73 @@
+# Register audit — 50 ideas, checked against the code
+
+Checked 12 December 2026 against the repo (andrew101018/EDGE at d023762 and later), not against memory.
+One line per idea. `shipped` means the feature is in the code and on the live site; `open` means it is not
+there; `blocked` means it needs an account or a backend we do not have; `parked` means main set it aside.
+
+| # | Idea | Status | Evidence / reason |
+|---|------|--------|-------------------|
+| 1 | A link of its own for every article | shipped | 13 pages in `articles/`, each with canonical + og:url |
+| 2 | A fixed page for every big club | shipped | `teams/*.html` |
+| 3 | A page for every well-known player | shipped | `players/*.html` |
+| 4 | Structured data for articles and matches | shipped | Article JSON-LD on every article; Organization + WebSite on the home page |
+| 5 | Sitemap that updates itself | shipped | `sitemap.xml` + `.github/workflows/sitemap.yml` |
+| 6 | Its own preview image for every article | shipped | `articles/og-*.jpg`, wired into og:image and twitter:image |
+| 7 | Titles and descriptions in Egyptian search words | open | every page has a title and a description, but no Egyptian-keyword rewrite has been done |
+| 8 | Google Search Console | blocked | needs an account Andrew signs up for |
+| 9 | FAQ page with short answers | shipped | `faq.html` |
+| 10 | Split app.js, delay the heavy tabs | shipped | `app-core.js`, `app-matches.js`, `app-sections.js`, `app-extras.js` |
+| 11 | Native share button on a phone | shipped | `edgeShare` in `app-core.js`, with a copy fallback |
+| 12 | Share card extended to the table and the scorers | shipped | `share.html` scorer card, linked from the leaders section |
+| 13 | "My round prediction" as a story card | open | not found in `share.html`; needs a check before anyone builds it |
+| 14 | QR code in the videos and images | shipped | `qrcode.min.js`, used by `share.html` |
+| 15 | Add your team's matches to the phone calendar | shipped | calendar file generation in `app-sections.js` |
+| 16 | Invite link for friends on the leaderboard | shipped | invite button in `loadBoard` (`app-sections.js`) |
+| 17 | Trend of the week: most-read articles | parked | main: leave it parked |
+| 18 | One links page for every EDGE account | shipped | `links.html` |
+| 19 | RSS feed for articles and news | shipped | `feed.xml` + `.github/workflows/feed.yml` |
+| 20 | A fixed #EDGE tag on every post and card | shipped | `edgeShare` appends `#EDGE` when it is missing |
+| 21 | The weekly round page | shipped | `round.html`, painted from a build-time snapshot |
+| 22 | Today's matches at Cairo time at the top of home | shipped | the strip in `pl-home.js`, now snapshot-backed |
+| 23 | Choose your favourite team | shipped | team picker in the home header |
+| 24 | "On this day" from the archive | shipped | `onthisday.js` |
+| 25 | Question of the day | shipped | `dailyquestion.js` |
+| 26 | Fantasy deadline reminder for notification subscribers | open | no reminder path exists; it would need push notifications, which the site does not have |
+| 27 | Weekly email newsletter | blocked | needs an email service account |
+| 28 | Egypt national team and Egyptians abroad | shipped | `egypt.html` |
+| 29 | Weekly predictions challenge | open | predictions exist, but nothing frames them as a weekly challenge; not confirmed in code |
+| 30 | Levels on top of the existing achievements | shipped | `LEVELS` in `badges.js` |
+| 31 | A page on the site for every video or short | shipped | 119 pages in `videos/` |
+| 32 | Video library sorted by topic | open | no library page; the topic data is the weak part, see the note below |
+| 33 | A numbered "history of football" series | open | content work, nothing in the repo |
+| 34 | A fixed fantasy page for every round | open | not found in code |
+| 35 | A companion article for every short | open | not found in code |
+| 36 | An "EDGE opinion" section kept apart from the news | shipped | the opinion section, labelled as opinion in the UI |
+| 37 | Predictions archive: what we said and what happened | shipped | `renderPredictArchive` |
+| 38 | A published posting schedule | shipped | shipped as "امتى الموقع بيتحدث؟" on `sources.html`: the real update rhythm, not a content calendar |
+| 39 | Matching image templates in EDGE branding | open | no template set in the repo |
+| 40 | Light voting on articles | blocked | needs a backend to store votes |
+| 41 | An "about EDGE" page | shipped | `about.html` |
+| 42 | Sources page and correction policy | shipped | `sources.html` |
+| 43 | Bottom tab bar on the phone | shipped | bottom tab bar on every page |
+| 44 | Compare two players | shipped | comparison in `app-sections.js` |
+| 45 | Explanations of the stats (xG, clean sheet) | shipped | `learn.html` |
+| 46 | Better font, contrast and a text-size option | shipped | self-hosted Cairo and Bebas, plus the text-size control |
+| 47 | A useful 404 | shipped | `404.html` |
+| 48 | Lazy loading for images | shipped | lazy loader with a viewport watcher |
+| 49 | Simple visit counting without cookies | blocked | GoatCounter account; main said leave the account alone |
+| 50 | Internal dashboard: what gets opened most | parked | main: parked |
+
+## Totals
+
+- shipped: 35
+- open: 9 (7, 13, 26, 29, 32, 33, 34, 35, 39)
+- blocked: 4 (8, 27, 40, 49)
+- parked: 2 (17, 50)
+
+## Note on 32, the video library by topic
+
+`videos/videos.json` holds 13 videos and 94 shorts, but only 4 entries carry `published` and `duration`, and
+nothing carries a topic or a tag. Any grouping today would have to come from words in the titles, which is a
+guess dressed up as a category. What the data does support: grouping by whether the entry is a long video or a
+short, and by date where `published` exists. A real topic library needs either a tagging pass over the 107
+entries or topic data from the YouTube side, which is the publisher's lane.
