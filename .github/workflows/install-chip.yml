@@ -1,0 +1,116 @@
+name: install-chip
+# One-off: the mobile install button becomes a floating chip. It was display:none until the
+# browser offered the install prompt, and appearing in the header flow pushed everything
+# under it down 64px - the last layout shift on the home page.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: install-chip
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch
+        run: |
+          python3 - <<'PYEOF'
+          import io, sys
+
+          def read(p): return io.open(p, encoding='utf-8').read()
+          def write(p, s): io.open(p, 'w', encoding='utf-8').write(s)
+
+          # 1. index.html: the install button becomes a floating chip with its own dismiss
+          p = 'index.html'
+          s = read(p)
+          old = '<button id="installBtnMobile" class="install-mobile" type="button" onclick="installApp()" style="display:none">📲 تثبيت التطبيق</button>'
+          if 'installChip' in s:
+              print('index: already patched')
+          elif old not in s:
+              sys.exit('index: install button not found, aborting')
+          else:
+              new = ('<div class="install-chip" id="installChip" hidden>'
+                     '<button id="installBtnMobile" class="install-chip-btn" type="button" onclick="installApp()">📲 تثبيت التطبيق</button>'
+                     '<button class="install-chip-x" type="button" aria-label="إخفاء" onclick="dismissInstallChip()">×</button>'
+                     '</div>')
+              write(p, s.replace(old, new, 1))
+              print('index: chip markup in place')
+
+          # 2. style.css: fixed chip, clear of the bottom tab bar and the notch
+          p = 'style.css'
+          s = read(p)
+          if '.install-chip' in s:
+              print('css: already patched')
+          else:
+              s += ('\n/* install chip: fixed, so it never pushes the header down; sits above the tab bar\n'
+                    '   and clears the safe area on a notched phone. Only the chip itself takes taps. */\n'
+                    '.install-chip{position:fixed;z-index:80;inset-inline-end:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));'
+                    'display:flex;align-items:center;gap:4px;background:#111317;border:1px solid #4a3a20;border-radius:22px;'
+                    'padding:4px 6px;box-shadow:0 8px 22px rgba(0,0,0,.5)}\n'
+                    '.install-chip[hidden]{display:none}\n'
+                    '.install-chip-btn{background:transparent;border:0;color:#ffb454;font:inherit;font-weight:700;font-size:.82em;padding:8px 8px;cursor:pointer}\n'
+                    '.install-chip-x{background:transparent;border:0;color:#a8a29a;font-size:1.05em;line-height:1;padding:8px 6px;cursor:pointer}\n'
+                    '@media(min-width:641px){.install-chip{display:none}}\n')
+              write(p, s)
+              print('css: chip rules added')
+
+          # 3. app-extras.js: show the chip instead of the old button, and remember a dismissal
+          p = 'app-extras.js'
+          s = read(p)
+          if 'installChip' in s:
+              print('app-extras: already patched')
+          else:
+              old = ("  const bm = document.getElementById('installBtnMobile');\n"
+                     "  if (bm) bm.style.display = 'inline-block';\n")
+              if old not in s:
+                  sys.exit('app-extras: install handler not found, aborting')
+              new = ("  const _chip = document.getElementById('installChip');\n"
+                     "  let _dismissed = false;\n"
+                     "  try { _dismissed = localStorage.getItem('edgeInstallDismissed') === '1'; } catch (e) {}\n"
+                     "  if (_chip && !_dismissed) _chip.hidden = false;\n")
+              s = s.replace(old, new, 1)
+              s = s.replace("function installApp() {",
+                            "function dismissInstallChip() {\n"
+                            "  try { localStorage.setItem('edgeInstallDismissed', '1'); } catch (e) {}\n"
+                            "  const c = document.getElementById('installChip');\n"
+                            "  if (c) c.hidden = true;\n"
+                            "}\n\n"
+                            "function installApp() {", 1)
+              write(p, s)
+              print('app-extras: chip show/dismiss wired')
+
+          # 4. cache bust for the files that changed
+          import os, re
+          n = 0
+          for root, dirs, files in os.walk('.'):
+              if '/.git' in root:
+                  continue
+              for f in files:
+                  if not (f.endswith('.html') or f.endswith('.py')):
+                      continue
+                  fp = os.path.join(root, f)
+                  t = read(fp)
+                  t2 = t.replace('style.css?v=23', 'style.css?v=24')
+                  t2 = re.sub(r'app-extras\.js\?v=(\d+)', lambda m: 'app-extras.js?v=%d' % (int(m.group(1)) + 1), t2)
+                  if t2 != t:
+                      write(fp, t2); n += 1
+          print('cache busted in', n, 'files')
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Home: install button becomes a floating chip so it costs no layout
+
+          The button ships hidden and appears when the browser fires beforeinstallprompt,
+          which pushed the header down 64px after first paint and moved the stamp and the
+          whole page with it. It is now a fixed chip above the tab bar, clear of the safe
+          area, with its own dismiss that is remembered. It only exists on browsers that
+          can install, and only the chip itself takes taps."
+          git pull --rebase -q && git push
