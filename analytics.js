@@ -8,6 +8,27 @@
   s.async = true; s.src = 'https://gc.zgo.at/count.js';
   s.setAttribute('data-goatcounter', 'https://edgefootball.goatcounter.com/count');
   document.head.appendChild(s);
+  // Use fixed event labels only. Never pass order copy, destination URLs, product options or identifiers.
+  if (/^\/EDGE\/store(?:\/|$)/.test(location.pathname)) {
+    document.addEventListener('click', function (e) {
+      if (e.defaultPrevented || !e.target || !e.target.closest) return;
+      var a = e.target.closest('a');
+      if (!a) return;
+      var eventName;
+      if (a.matches('a.offer-cta[href$="#bundles"]')) {
+        eventName = 'edge_store_offer_open';
+      } else if (a.classList.contains('ob-tg')) {
+        var bundle = a.closest('.bo');
+        if (bundle && !bundle.dataset.msg) return;
+        eventName = bundle ? 'edge_store_bundle_telegram_click' : 'edge_store_product_telegram_click';
+      } else if (a.origin === 'https://t.me' && a.pathname.toLowerCase() === '/andygamall') {
+        eventName = 'edge_store_general_telegram_click';
+      }
+      if (eventName && typeof window.goatcounter.count === 'function') {
+        window.goatcounter.count({event: true, path: eventName, title: eventName});
+      }
+    });
+  }
   function line() {
     if (document.getElementById('edge-privacy')) return;
     var p = document.createElement('p');
