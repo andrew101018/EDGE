@@ -240,6 +240,8 @@ def render_page(slug, data):
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>%(title)s | %(brand)s</title>
 <meta name="description" content="%(desc)s">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preload" href="../fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="%(url)s">
 <meta property="og:site_name" content="%(brand)s">
 <meta property="og:locale" content="ar_AR">
@@ -257,7 +259,7 @@ def render_page(slug, data):
 <meta name="twitter:image" content="%(image)s">
 <meta name="theme-color" content="#ff8a1f">
 <style>
-body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.8}
+body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Cairo','Cairo Fallback','Segoe UI',Tahoma,sans-serif;line-height:1.8}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 a{color:#ff8a1f}
 nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
@@ -422,6 +424,8 @@ def build_index_page():
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>%(title)s | Edge Football</title>
 <meta name="description" content="%(desc)s">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="preload" href="../fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="canonical" href="%(url)s">
 <meta property="og:site_name" content="Edge Football">
 <meta property="og:locale" content="ar_AR">
@@ -432,7 +436,7 @@ def build_index_page():
 <meta property="og:image" content="%(logo)s">
 <meta name="theme-color" content="#ff8a1f">
 <style>
-body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Segoe UI',Tahoma,sans-serif;line-height:1.8}
+body{margin:0;background:#0b0d10;color:#f4f1ea;font-family:'Cairo','Cairo Fallback','Segoe UI',Tahoma,sans-serif;line-height:1.8}
 main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 a{color:#ff8a1f}
 nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
