@@ -1,0 +1,137 @@
+name: stamp-snapshot
+# One-off: write the home data stamp into index.html at build time so it has its final
+# height before first paint, and let the page write into the variant that fits the width.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: stamp-snapshot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch the stamp
+        run: |
+          python3 - <<'PYEOF'
+          import re, sys, io
+
+          MOBILE = 'آخر تحديث الأخبار: <bdi>٣ ديسمبر في ٩:٠٥ ص</bdi> (الأخبار بتتضاف بعد التأكد من المصدر) · إنجلترا ١٢ ديسمبر في ١٢:٤٥ م · باقي الدوريات ١٢ ديسمبر في ١٢:٤٥ م<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.'
+          DESKTOP = 'آخر تحديث الأخبار: <bdi>٣ ديسمبر في ٩:٠٥ ص</bdi> (الأخبار بتتضاف بعد التأكد من المصدر)<br>الدوري الإنجليزي: بيتحدث كل شوية (مش لحظي) · ١٢ ديسمبر في ١٢:٤٥ م<br>باقي الدوريات: بتتحدث كام مرة في اليوم (مش لحظي) · ١٢ ديسمبر في ١٢:٤٥ م'
+
+          def read(p):
+              return io.open(p, encoding='utf-8').read()
+
+          def write(p, s):
+              io.open(p, 'w', encoding='utf-8').write(s)
+
+          # 1. index.html: give the stamp its final text before first paint
+          p = 'index.html'
+          s = read(p)
+          old = '<div class="last-update" id="lastUpdate"></div>'
+          if 'class="lu-w"' in s:
+              print('index: already patched')
+          elif old not in s:
+              sys.exit('index: stamp div not found, aborting')
+          else:
+              new = ('<div class="last-update" id="lastUpdate">'
+                     '<span class="lu-w">' + DESKTOP + '</span>'
+                     '<span class="lu-n">' + MOBILE + '</span>'
+                     '</div>')
+              write(p, s.replace(old, new, 1))
+              print('index: stamp snapshot written')
+
+          # 2. style.css: show the variant that fits the width
+          p = 'style.css'
+          s = read(p)
+          if '.lu-w' in s:
+              print('css: already patched')
+          else:
+              s += ('\n/* stamp: one variant per width so the first paint already has its final height */\n'
+                    '.lu-n{display:none}\n'
+                    '@media(max-width:640px){.lu-w{display:none}.lu-n{display:inline}}\n')
+              write(p, s)
+              print('css: rules added')
+
+          # 3. pl-home.js: write into the variant that is on screen
+          p = 'pl-home.js'
+          s = read(p)
+          if '.lu-w' in s:
+              print('pl-home: already patched')
+          else:
+              old_block = ("    var lu = document.getElementById('lastUpdate');\n"
+                           "    if (lu) {\n"
+                           "      var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\\/bdi>)?/) || [''])[0]; if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';\n"
+                           "      var html = small\n"
+                           "        ? ((news ? news + ' · ' : '') + pl + ' · ' + other + '<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.')\n"
+                           "        : ((news ? news + '<br>' : '') + pl + '<br>' + other);\n"
+                           "      if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }\n"
+                           "    }")
+              if old_block not in s:
+                  sys.exit('pl-home: block not found, aborting')
+              new_block = ("    var lu = document.getElementById('lastUpdate');\n"
+                           "    if (lu) {\n"
+                           "      var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\\/bdi>)?/) || [''])[0]; if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';\n"
+                           "      var html = small\n"
+                           "        ? ((news ? news + ' · ' : '') + pl + ' · ' + other + '<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.')\n"
+                           "        : ((news ? news + '<br>' : '') + pl + '<br>' + other);\n"
+                           "      /* The page ships the stamp already written for each width, so write into the\n"
+                           "         variant that is on screen instead of replacing the whole element. */\n"
+                           "      var host = lu.querySelector(small ? '.lu-n' : '.lu-w');\n"
+                           "      if (host) {\n"
+                           "        if (host.dataset.plsrc !== html || host.innerHTML !== host.dataset.plout) { host.dataset.plsrc = html; host.innerHTML = html; host.dataset.plout = host.innerHTML; }\n"
+                           "        lu.dataset.plsrc = html; lu.dataset.plout = lu.innerHTML;\n"
+                           "      } else if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }\n"
+                           "    }")
+              write(p, s.replace(old_block, new_block, 1))
+              print('pl-home: variant writer in place')
+
+          # 4. app-extras.js: do not collapse the shipped stamp while the news value is unchanged
+          p = 'app-extras.js'
+          s = read(p)
+          if 'already has this news stamp' in s:
+              print('app-extras: already patched')
+          else:
+              old = ("  const _lu = document.getElementById('lastUpdate');\n"
+                     "  if (_lu) _lu.innerHTML = 'آخر تحديث الأخبار: <bdi>' + fmtStamp(DATA.updated_at) + '</bdi>'")
+              if old not in s:
+                  sys.exit('app-extras: block not found, aborting')
+              new = ("  const _lu = document.getElementById('lastUpdate');\n"
+                     "  /* The page already has this news stamp written into it at build time; rewriting it with\n"
+                     "     the same value would collapse the element and move everything under it. */\n"
+                     "  if (_lu && _lu.innerHTML.indexOf(fmtStamp(DATA.updated_at)) < 0) _lu.innerHTML = 'آخر تحديث الأخبار: <bdi>' + fmtStamp(DATA.updated_at) + '</bdi>'")
+              write(p, s.replace(old, new, 1))
+              print('app-extras: guard added')
+
+          # 5. cache bust
+          n = 0
+          import os
+          for root, dirs, files in os.walk('.'):
+              if '/.git' in root:
+                  continue
+              for f in files:
+                  if f.endswith('.html') or f.endswith('.py'):
+                      fp = os.path.join(root, f)
+                      t = read(fp)
+                      t2 = t.replace('style.css?v=22', 'style.css?v=23')
+                      if t2 != t:
+                          write(fp, t2); n += 1
+          print('css version bumped in', n, 'files')
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Home: ship the data stamp in the HTML so it does not grow after paint
+
+          The stamp was empty at first paint and grew to three or four lines when the feed
+          script filled it, moving everything under it down 77px, up 26px and down 66px.
+          It now ships with both width variants already written, and the scripts write into
+          the variant that is on screen, so the height is known before the first paint."
+          git pull --rebase -q && git push
