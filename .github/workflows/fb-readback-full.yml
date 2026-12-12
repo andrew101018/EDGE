@@ -1,0 +1,49 @@
+name: FB readback full (read-only)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  readback:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read newest 25 Page posts with text into the run summary
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          print("::add-mask::" + tok)
+          out = []
+          def get(path, params, t):
+              params = dict(params, access_token=t)
+              url = "https://graph.facebook.com/v21.0/" + path + "?" + urllib.parse.urlencode(params)
+              try:
+                  r = urllib.request.urlopen(url, timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {}
+          code, d = get("me/accounts", {"fields": "id,access_token"}, tok)
+          out.append("me/accounts http %s" % code)
+          for p in (d.get("data", []) if code == 200 else []):
+              ptok = p.get("access_token")
+              if not ptok:
+                  continue
+              print("::add-mask::" + ptok)
+              code, d = get(p["id"] + "/published_posts", {"fields": "id,created_time,permalink_url,message", "limit": "25"}, ptok)
+              rows = d.get("data", [])
+              out.append("page %s published_posts http %s count %s" % (p["id"], code, len(rows)))
+              out.append("")
+              out.append("| created UTC | id | permalink | text |")
+              out.append("|---|---|---|---|")
+              for x in rows:
+                  msg = (x.get("message") or "").replace("\n", " ").replace("|", "/")[:100]
+                  out.append("| %s | %s | %s | %s |" % (x.get("created_time"), x.get("id"), x.get("permalink_url"), msg))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(out) + "\n")
+          PY
