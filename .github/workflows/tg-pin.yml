@@ -1,0 +1,36 @@
+name: TG pin or unpin a message
+
+on:
+  workflow_dispatch:
+    inputs:
+      message_id:
+        description: "message id in the channel"
+        required: true
+      action:
+        description: "pin or unpin"
+        required: false
+        default: "pin"
+
+permissions: {}
+
+jobs:
+  pin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Pin or unpin
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          MID: ${{ inputs.message_id }}
+          ACT: ${{ inputs.action }}
+        run: |
+          API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+          if [ "$ACT" = "unpin" ]; then
+            code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/unpinChatMessage" --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" --form-string "message_id=${MID}")
+          else
+            code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/pinChatMessage" --form-string "chat_id=${TELEGRAM_CHANNEL_ID}" --form-string "message_id=${MID}" --form-string "disable_notification=true")
+          fi
+          echo "http=$code"
+          cat /tmp/r.json || true
+          if [ "$code" != "200" ]; then exit 1; fi
