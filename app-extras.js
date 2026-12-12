@@ -341,6 +341,23 @@ let _lastRefresh = 0;
 /* حارس الحداثة: يشتغل مع كل نبضة loadData حتى لو البيانات نفسها ما اتغيرتش، فالصفحة المفتوحة متفضلش تعرض "مباشر" من خلاصة قديمة.
    لو طابع مصدر الماتش أقدم من 30 دقيقة منعرضش "مباشر" من الخلاصة وحدها - تبقى آخر نتيجة معروفة بتوقيتها، والاستعلام المباشر يرجّع الحالة الحقيقية.
    يرجّع true لو حصل تخفيض لحالة مباشر عشان الطالب يعيد الرسم. */
+/* One line under the match cards for the live/stale state. It is created only when
+   there is something to say, and it lives in the match section so the header keeps
+   the same height whatever the feed is doing. */
+function _matchNote(html) {
+  let n = document.getElementById('edgeLiveNote');
+  if (!n) {
+    if (!html) return;
+    const host = document.getElementById('homeMatches') || document.querySelector('main .page.active') || document.querySelector('main .page');
+    if (!host || !host.parentNode) return;
+    n = document.createElement('div');
+    n.id = 'edgeLiveNote';
+    n.style.cssText = 'color:#a8a29a;font-size:.8em;line-height:1.6;margin:6px 2px 0;text-align:center';
+    host.parentNode.insertBefore(n, host.nextSibling);
+  }
+  if (n.innerHTML !== html) n.innerHTML = html;
+}
+
 function renderFreshness() {
   const _lu = document.getElementById('lastUpdate');
   /* The page already has this news stamp written into it at build time; rewriting it with
@@ -354,8 +371,13 @@ function renderFreshness() {
   let demoted = false;
   MATCHES.forEach(g => (g.items || []).forEach(m => { const t0 = Date.parse(m.date || ''); if (m.state === 'in' && !(m._liveAt && Date.now() - m._liveAt < 10 * 60 * 1000) && (_srcStale(g.slug) || (!Number.isNaN(t0) && Date.now() - t0 > 3 * 3600 * 1000))) { m._stale = true; m.state = undefined; if (m.detail !== 'FT') m.detail = ''; demoted = true; } }));
   const _ovFresh = window._liveOverlayAt && Date.now() - window._liveOverlayAt < 30 * 60 * 1000;
-  if (_lu && _ovFresh) { try { _lu.innerHTML += '<br>🔴 النتايج اللايف بتتحدث من المصدر مباشرة دلوقتي · آخر تحديث <bdi>' + new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(window._liveOverlayAt)) + '</bdi>'; } catch (e) {} }
-  else if (_feedStale && _lu) _lu.innerHTML += '<br>⚠️ تحديث المباريات متأخر';
+  /* This line comes and goes with the feed, so it belongs with the matches, not in the
+     header: a line that only sometimes exists must not push the whole page down. */
+  try {
+    if (_ovFresh) _matchNote('🔴 النتايج اللايف بتتحدث من المصدر مباشرة دلوقتي · آخر تحديث <bdi>' + new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(window._liveOverlayAt)) + '</bdi>');
+    else if (_feedStale) _matchNote('⚠️ تحديث المباريات متأخر');
+    else _matchNote('');
+  } catch (e) {}
   return demoted;
 }
 
