@@ -52,6 +52,13 @@ jobs:
               print("NO_PAGE", str(pages)[:200]); raise SystemExit(1)
           pid, ptok = data[0]["id"], data[0]["access_token"]
           print("::add-mask::" + ptok)
+          print("=== DEBUG TOKEN: user token scopes", flush=True)
+          d1 = call(G + "/debug_token?" + urllib.parse.urlencode({"input_token": tok, "access_token": tok}))
+          print("USER_SCOPES", json.dumps((d1.get("data") or {}).get("scopes", d1))[:800], flush=True)
+          print("USER_EXPIRES", (d1.get("data") or {}).get("expires_at"), flush=True)
+          print("=== DEBUG TOKEN: page token scopes", flush=True)
+          d2 = call(G + "/debug_token?" + urllib.parse.urlencode({"input_token": ptok, "access_token": tok}))
+          print("PAGE_SCOPES", json.dumps((d2.get("data") or {}).get("scopes", d2))[:800], flush=True)
           if "fb" in want:
               print("=== FACEBOOK probe: unpublished video, file_url fetch")
               r = call(G + "/" + pid + "/videos", {"file_url": asset, "published": "false", "access_token": ptok})
