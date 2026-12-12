@@ -185,14 +185,33 @@
 
   /* اللقطة المكتوبة في الصفحة: أول رسم بيحصل من غير انتظار أي طلب شبكة،
      وبعدها الطلب الحقيقي بيستبدلها. الطابع الزمني بيقول عمر اللقطة. */
+  var _snapRaw = '';
   try {
     var _snapEl = document.getElementById('roundSnap');
-    if (_snapEl && _snapEl.textContent) { renderRoundData(JSON.parse(_snapEl.textContent)); }
+    if (_snapEl && _snapEl.textContent) {
+      _snapRaw = _snapEl.textContent;
+      renderRoundData(JSON.parse(_snapRaw));
+    }
   } catch (e) {}
 
   fetch('site/data.json?t=' + Date.now(), { cache: 'no-store' })
     .then(function (r) { return r.json(); })
-    .then(renderRoundData)
+    .then(function (data) {
+      /* لو الطلب رجّع نفس اللي في اللقطة، منعيدش الرسم: إعادة الرسم بتخلي
+         أكبر عنصر في الصفحة يرسم تاني، وده بيأخر أكبر رسم بدل ما يسرّعه. */
+      try {
+        if (_snapRaw) {
+          var _s = JSON.parse(_snapRaw);
+          if (JSON.stringify(_s.matches) === JSON.stringify(data.matches)) {
+            if (data.matches_updated_at) {
+              document.getElementById('fresh').textContent = 'البيانات كما في آخر تحديث للموقع: ' + fmtStamp(data.matches_updated_at) + ' (بتوقيت القاهرة)';
+            }
+            return;
+          }
+        }
+      } catch (e) {}
+      renderRoundData(data);
+    })
     .catch(function () {
       var box = document.getElementById('round');
       if (box && !box.querySelector('.league-block')) {
