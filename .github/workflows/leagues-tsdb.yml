@@ -33,3 +33,14 @@ jobs:
         env:
           TSDB_KEY: ${{ secrets.TSDB_KEY }}
         run: python3 scripts/leagues_tsdb.py /tmp/live
+      - name: Refresh the home snapshot
+        # index.html carries the last known strip so the page paints it before the feed answers.
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 scripts/build_home_snapshot.py
+          git add index.html
+          git diff --cached --quiet && { echo "snapshot unchanged"; exit 0; }
+          git commit -m "Home snapshot: refresh from the live feeds"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; echo "push attempt $i failed"; sleep $((i * 5)); done
+          exit 1
