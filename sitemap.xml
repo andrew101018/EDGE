@@ -36,6 +36,11 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://andrew101018.github.io/EDGE/library.html</loc>
+    <lastmod>2026-12-12</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://andrew101018.github.io/EDGE/links.html</loc>
     <lastmod>2026-12-12</lastmod>
     <priority>0.6</priority>
@@ -52,7 +57,7 @@
   </url>
   <url>
     <loc>https://andrew101018.github.io/EDGE/share.html</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-12</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
