@@ -57,7 +57,7 @@ def main():
             try: t = open(p, encoding='utf-8').read()
             except Exception: continue
             o = conv(t, f)
-            if f == 'index.html': o = o.replace('style.css?v=23', 'style.css?v=23')
+            if f == 'index.html': o = o.replace('style.css?v=24', 'style.css?v=24')
             if o != t:
                 n += 1
                 if not dry: open(p, 'w', encoding='utf-8').write(o)

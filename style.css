@@ -453,3 +453,11 @@ header .hd-shop { display: inline-block; }
 /* stamp: one variant per width so the first paint already has its final height */
 .lu-n{display:none}
 @media(max-width:640px){.lu-w{display:none}.lu-n{display:inline}}
+
+/* install chip: fixed, so it never pushes the header down; sits above the tab bar
+   and clears the safe area on a notched phone. Only the chip itself takes taps. */
+.install-chip{position:fixed;z-index:80;inset-inline-end:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:4px;background:#111317;border:1px solid #4a3a20;border-radius:22px;padding:4px 6px;box-shadow:0 8px 22px rgba(0,0,0,.5)}
+.install-chip[hidden]{display:none}
+.install-chip-btn{background:transparent;border:0;color:#ffb454;font:inherit;font-weight:700;font-size:.82em;padding:8px 8px;cursor:pointer}
+.install-chip-x{background:transparent;border:0;color:#a8a29a;font-size:1.05em;line-height:1;padding:8px 6px;cursor:pointer}
+@media(min-width:641px){.install-chip{display:none}}

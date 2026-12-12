@@ -33,7 +33,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="site/icons/icon-192.png">
 <link rel="manifest" href="site/manifest.json">
 <link rel="alternate" type="application/rss+xml" title="Edge Football - أخبار الكورة" href="https://andrew101018.github.io/EDGE/feed.xml">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 <script>try{var __fs=localStorage.getItem('edgeFontSize');if(__fs)document.documentElement.style.fontSize=__fs;}catch(e){}</script>
 
 <!-- ===== بيانات منظمة لجوجل (JSON-LD) ===== -->
@@ -133,7 +133,7 @@
         oninput="globalSearch(this.value)" onfocus="this.style.borderColor='#ff8a1f'" onblur="this.style.borderColor='#2b2f36'">
       <div id="globalResults" style="margin-top:8px;"></div>
     </div>
-    <button id="installBtnMobile" class="install-mobile" type="button" onclick="installApp()" style="display:none">📲 تثبيت التطبيق</button>
+    <div class="install-chip" id="installChip" hidden><button id="installBtnMobile" class="install-chip-btn" type="button" onclick="installApp()">📲 تثبيت التطبيق</button><button class="install-chip-x" type="button" aria-label="إخفاء" onclick="dismissInstallChip()">×</button></div>
     <div class="last-update" id="lastUpdate"><span class="lu-w">آخر تحديث الأخبار: <bdi>٣ ديسمبر في ٩:٠٥ ص</bdi> (الأخبار بتتضاف بعد التأكد من المصدر)<br>الدوري الإنجليزي: بيتحدث كل شوية (مش لحظي) · ١٢ ديسمبر في ١٢:٤٥ م<br>باقي الدوريات: بتتحدث كام مرة في اليوم (مش لحظي) · ١٢ ديسمبر في ١٢:٤٥ م</span><span class="lu-n">آخر تحديث الأخبار: <bdi>٣ ديسمبر في ٩:٠٥ ص</bdi> (الأخبار بتتضاف بعد التأكد من المصدر) · إنجلترا ١٢ ديسمبر في ١٢:٤٥ م · باقي الدوريات ١٢ ديسمبر في ١٢:٤٥ م<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.</span></div>
   </div>
 </header>
@@ -516,7 +516,7 @@
 <script src="app-core.js?v=19"></script>
 <script src="app-matches.js?v=31"></script>
 <script src="app-sections.js?v=31"></script>
-<script src="app-extras.js?v=35"></script>
+<script src="app-extras.js?v=36"></script>
 <script src="mobile.js" defer></script>
 <script src="pl-home.js?v=15" defer></script>
 <script src="badges.js" defer></script>

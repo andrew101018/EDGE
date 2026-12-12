@@ -434,9 +434,17 @@ window.addEventListener('beforeinstallprompt', e => {
   deferredPrompt = e;
   const b = document.getElementById('installBtn');
   if (b) b.style.display = 'inline-block';
-  const bm = document.getElementById('installBtnMobile');
-  if (bm) bm.style.display = 'inline-block';
+  const _chip = document.getElementById('installChip');
+  let _dismissed = false;
+  try { _dismissed = localStorage.getItem('edgeInstallDismissed') === '1'; } catch (e) {}
+  if (_chip && !_dismissed) _chip.hidden = false;
 });
+
+function dismissInstallChip() {
+  try { localStorage.setItem('edgeInstallDismissed', '1'); } catch (e) {}
+  const c = document.getElementById('installChip');
+  if (c) c.hidden = true;
+}
 
 function installApp() {
   if (deferredPrompt) {
