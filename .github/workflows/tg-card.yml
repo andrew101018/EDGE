@@ -1,0 +1,83 @@
+name: TG card from a release asset
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release tag holding the image"
+        required: true
+      asset_name:
+        description: "exact asset filename"
+        required: true
+      caption:
+        description: "Arabic caption (literal \\n becomes a newline)"
+        required: false
+        default: ""
+      pin:
+        description: "pin the post to the top of the channel (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Download asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REL: ${{ inputs.release_tag }}
+          ASSET: ${{ inputs.asset_name }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"].strip()
+          name = os.environ["ASSET"].strip()
+          tok = os.environ["GH_TOKEN"]
+          def gh(u):
+              r = urllib.request.Request(u, headers={"Accept": "application/vnd.github+json", "Authorization": "Bearer " + tok, "User-Agent": "edge-tg-card"})
+              return urllib.request.urlopen(r, timeout=120)
+          found = None
+          for page in range(1, 6):
+              rels = json.loads(gh("https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)).read().decode())
+              for r in rels:
+                  if rel in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                      found = r
+              if found or not rels:
+                  break
+          if not found:
+              print("NO_RELEASE " + rel)
+              raise SystemExit(1)
+          assets = found.get("assets") or []
+          print("assets=%s" % [(a.get("name"), a.get("size")) for a in assets])
+          sel = [a for a in assets if a.get("name") == name] or assets
+          if not sel:
+              print("NO_ASSET")
+              raise SystemExit(1)
+          data = gh(sel[0]["url"]).read()
+          open("card.img", "wb").write(data)
+          print("picked=%s bytes=%d" % (sel[0].get("name"), len(data)))
+          PY
+      - name: Send to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+          CAPTION: ${{ inputs.caption }}
+          DO_PIN: ${{ inputs.pin }}
+        run: |
+          set -e
+          API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+          CAP=$(printf '%b' "$CAPTION")
+          code=$(curl -s -o /tmp/r.json -w "%{http_code}" -F "chat_id=${TELEGRAM_CHANNEL_ID}" -F "caption=${CAP}" -F "photo=@card.img" "${API}/sendPhoto")
+          echo "http=$code"
+          cat /tmp/r.json
+          MID=$(python3 -c "import json;print((json.load(open('/tmp/r.json')).get('result') or {}).get('message_id') or '')")
+          echo "message_id=${MID}"
+          if [ "$DO_PIN" = "true" ] && [ -n "$MID" ]; then
+            curl -s -X POST "${API}/pinChatMessage" -d "chat_id=${TELEGRAM_CHANNEL_ID}" -d "message_id=${MID}" -d "disable_notification=true" > /tmp/p.json
+            cat /tmp/p.json
+          fi
