@@ -46,7 +46,7 @@ jobs:
               total += os.path.getsize('fonts/'+out)
               print(out, os.path.getsize('fonts/'+out))
           print('total bytes', total)
-          for fam, lic, out in [('cairo','OFL-Cairo.txt'),('bebasneue','OFL-BebasNeue.txt')]:
+          for fam, out in [('cairo','OFL-Cairo.txt'),('bebasneue','OFL-BebasNeue.txt')]:
               subprocess.run(['curl','-s','-o','fonts/'+out,
                   'https://raw.githubusercontent.com/google/fonts/main/ofl/%s/OFL.txt' % fam], check=True)
 
