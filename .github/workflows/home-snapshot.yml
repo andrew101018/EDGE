@@ -1,0 +1,166 @@
+name: home-snapshot
+# One-off: write the last known home strip into index.html so it has its final height
+# before the feed fetch answers, the same way round.html carries a snapshot.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: home-snapshot
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch the page
+        run: |
+          python3 - <<'PYEOF'
+          import io, re, sys
+
+          def read(p): return io.open(p, encoding='utf-8').read()
+          def write(p, s): io.open(p, 'w', encoding='utf-8').write(s)
+
+          # 1. index.html: a place for the snapshot, right under the strip
+          p = 'index.html'
+          s = read(p)
+          if 'homeSnap' in s:
+              print('index: marker already there')
+          else:
+              old = '<div id="homeMatches" class="edge-mstrip"></div>'
+              if old not in s:
+                  sys.exit('index: strip div not found, aborting')
+              s = s.replace(old, old + '\n<script type="application/json" id="homeSnap">{}</script>', 1)
+              write(p, s)
+              print('index: snapshot marker added')
+
+          # 2. pl-home.js: paint from the snapshot before the polls answer
+          p = 'pl-home.js'
+          s = read(p)
+          if 'homeSnap' in s:
+              print('pl-home: already patched')
+          else:
+              old = "  setInterval(pollLive, 60000); pollLive(); setInterval(pollLg, 600000); pollLg();\n    render();"
+              if old not in s:
+                  sys.exit('pl-home: init line not found, aborting')
+              new = ("  /* First paint uses the snapshot the build wrote into the page, so the strip has its\n"
+                     "     final height before the network answers. The polls replace it when they land. */\n"
+                     "  (function () {\n"
+                     "    var el = document.getElementById('homeSnap');\n"
+                     "    if (!el) return;\n"
+                     "    try {\n"
+                     "      var s = JSON.parse(el.textContent || '{}');\n"
+                     "      if (s.pl && s.pl.matches) PL = s.pl;\n"
+                     "      if (s.lg && s.lg.leagues) LG = s.lg;\n"
+                     "    } catch (e) {}\n"
+                     "  })();\n"
+                     "  setInterval(pollLive, 60000); pollLive(); setInterval(pollLg, 600000); pollLg();\n"
+                     "    render();")
+              write(p, s.replace(old, new, 1))
+              print('pl-home: snapshot loader added')
+
+          # 3. cache bust pl-home.js
+          n = 0
+          import os
+          for root, dirs, files in os.walk('.'):
+              if '/.git' in root:
+                  continue
+              for f in files:
+                  if not (f.endswith('.html') or f.endswith('.py')):
+                      continue
+                  fp = os.path.join(root, f)
+                  t = read(fp)
+                  t2 = re.sub(r'pl-home\.js\?v=(\d+)', lambda m: 'pl-home.js?v=%d' % (int(m.group(1)) + 1), t)
+                  if t2 != t:
+                      write(fp, t2); n += 1
+          print('pl-home cache busted in', n, 'files')
+          PYEOF
+      - name: Write the snapshot generator
+        run: |
+          cat > scripts/build_home_snapshot.py <<'PYGEN'
+          """Write a snapshot of the two live feeds into index.html.
+
+          The home strip used to be empty at first paint and filled in when the feed fetch
+          landed, which moved everything under it. The page now carries the last known strip
+          and its own timestamp; the page still fetches and replaces it.
+          """
+          import datetime
+          import json
+          import re
+          import urllib.request
+          import zoneinfo
+
+          ROOT = '.'
+          PAGE = 'index.html'
+          CAIRO = zoneinfo.ZoneInfo('Africa/Cairo')
+          PL_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json'
+          LG_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json'
+          MARK = re.compile(r'(<script type="application/json" id="homeSnap">).*?(</script>)', re.S)
+
+
+          def get(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'edge-site-build'})
+              with urllib.request.urlopen(req, timeout=30) as r:
+                  return json.loads(r.read().decode('utf-8'))
+
+
+          def keep(m, lo, hi):
+              try:
+                  d = datetime.datetime.fromisoformat(str(m.get('kickoff')).replace('Z', '+00:00')).astimezone(CAIRO).date()
+              except Exception:
+                  return False
+              return lo <= d <= hi
+
+
+          def main():
+              now = datetime.datetime.now(CAIRO)
+              lo, hi = (now - datetime.timedelta(days=2)).date(), (now + datetime.timedelta(days=5)).date()
+              snap = {}
+              try:
+                  pl = get(PL_URL)
+                  pl['matches'] = [m for m in (pl.get('matches') or []) if keep(m, lo, hi)]
+                  snap['pl'] = pl
+              except Exception as e:
+                  print('pl feed:', e)
+              try:
+                  lg = get(LG_URL)
+                  for L in lg.get('leagues') or []:
+                      L['matches'] = [m for m in (L.get('matches') or []) if keep(m, lo, hi)]
+                  snap['lg'] = lg
+              except Exception as e:
+                  print('leagues feed:', e)
+              if not snap:
+                  raise SystemExit('both feeds failed, leaving the page alone')
+              js = json.dumps(snap, ensure_ascii=False, separators=(',', ':'))
+              page = open(PAGE, encoding='utf-8').read()
+              if not MARK.search(page):
+                  raise SystemExit('index.html: homeSnap marker not found')
+              page = MARK.sub(lambda m: m.group(1) + js + m.group(2), page, count=1)
+              open(PAGE, 'w', encoding='utf-8').write(page)
+              print('home snapshot: %d bytes, pl %s, leagues %d' % (
+                  len(js), (snap.get('pl') or {}).get('generated_at'), len((snap.get('lg') or {}).get('leagues') or [])))
+
+
+          if __name__ == '__main__':
+              main()
+          PYGEN
+      - name: Build the snapshot
+        run: |
+          python3 scripts/build_home_snapshot.py
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Home: the matches strip ships with a snapshot
+
+          The strip was empty at first paint and filled in when the feed fetch landed, so
+          on a slow connection everything under it moved. index.html now carries the last
+          known Premier League and other-league matches, and pl-home.js paints from it
+          before the polls answer. scripts/build_home_snapshot.py rewrites it from the two
+          live branches; the strip still shows its own timestamp, so an old snapshot says
+          how old it is."
+          git pull --rebase -q && git push
