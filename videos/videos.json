@@ -1,8 +1,15 @@
 {
- "reviewed": "2026-12-11",
+ "reviewed": "2026-12-12",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
+  {
+   "id": "8xxPJiERTEY",
+   "title": "«١٦ سنة من غير كأس»: إزاي مصر كسبت تلات بطولات أفريقيا ورا بعض وبعدين وقفت",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "BO0bYskQH0A",
    "title": "أرسنال 2003/04: ٣٨ ماتش من غير خسارة.. والرقم كان قريب ما يحصلش",
@@ -99,6 +106,41 @@
   }
  ],
  "shorts": [
+  {
+   "id": "1DCu4WCYcKA",
+   "title": "ديربي باريس: سان جيرمان ضد باريس إف سي",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "oMGUlVk-jq4",
+   "title": "نيوم ضد الطائي: الدوري السعودي بيفتح بثلاث ماتشات النهاردة",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "ZLFWz64n4po",
+   "title": "ملخص ١١ ديسمبر | ديربي جدة ١-١",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "jFofCbngk8A",
+   "title": "الجيم ويك 15: هالاند 95 نقطة والديدلاين السبت 3:30 عصرًا | فانتازي البريميرليج",
+   "topics": [
+    "epl"
+   ]
+  },
+  {
+   "id": "kWM67bS0KyU",
+   "title": "٣ بطولات في ٤ سنين.. وبعدين ١٦ سنة من غير كأس | من فيلم «١٦ سنة من غير كأس»",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "DHsDi6Vyp5o",
    "title": "أربعة وسبعين واحد ماتوا، والدوري وقف سنتين",
