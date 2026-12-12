@@ -1,0 +1,164 @@
+name: Instagram story from a lineup card
+
+on:
+  workflow_dispatch:
+    inputs:
+      match_json:
+        description: "match JSON (comp, ko, home{name,formation,rows}, away{...})"
+        required: true
+      headline:
+        description: "big line at the top, e.g. انطلقت الآن"
+        required: true
+      subline:
+        description: "small line under the match name (optional)"
+        required: false
+        default: ""
+      dry_run:
+        description: "render only, do not publish (true/false)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  story:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render the card
+        env:
+          MATCH_JSON: ${{ inputs.match_json }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os
+          d = json.loads(os.environ["MATCH_JSON"])
+          json.dump(d, open("match.json", "w"), ensure_ascii=False)
+          print("rows home", [len(r) for r in d["home"]["rows"]], "away", [len(r) for r in d["away"]["rows"]])
+          PY
+          python3 scripts/lineup.py match.json card.png
+          python3 - <<'PY'
+          import base64
+          html = open("card.png.html", encoding="utf-8").read()
+          ar = base64.b64encode(open("fonts/cairo-arabic.woff2", "rb").read()).decode()
+          la = base64.b64encode(open("fonts/cairo-latin.woff2", "rb").read()).decode()
+          css = ("<style>@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "body,.comp,.vs,.ko,.tn,.p span,.brand{font-family:'EDGECard',sans-serif !important;}"
+                 "</style>" % (ar, la))
+          html = html.replace("</head>", css + "</head>")
+          open("card.png.html", "w", encoding="utf-8").write(html)
+          print("font injected")
+          PY
+          if command -v google-chrome >/dev/null; then CHROME=google-chrome; else CHROME=chromium; fi
+          $CHROME --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+            --window-size=1080,1350 --screenshot=card.png "file://$PWD/card.png.html"
+          ls -l card.png
+      - name: Compose the story
+        env:
+          HEADLINE: ${{ inputs.headline }}
+          SUBLINE: ${{ inputs.subline }}
+          MATCH_JSON: ${{ inputs.match_json }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, html as H
+          d = json.loads(os.environ["MATCH_JSON"])
+          head = H.escape(os.environ["HEADLINE"])
+          sub = H.escape(os.environ["SUBLINE"] or d.get("comp", ""))
+          title = H.escape(d["home"]["name"] + " × " + d["away"]["name"])
+          page = """<!doctype html><html><head><meta charset="utf-8"><style>
+          *{box-sizing:border-box;margin:0;padding:0}
+          body{width:1080px;height:1920px;background:radial-gradient(circle at 50%% 0%%,#1e3a5f 0%%,#0b1220 55%%,#070c15 100%%);font-family:'EDGECard','Noto Sans Arabic',sans-serif;color:#fff;position:relative;overflow:hidden}
+          .top{position:absolute;top:70px;left:0;right:0;text-align:center}
+          .live{display:inline-block;background:#dc2626;color:#fff;font-size:44px;font-weight:900;padding:10px 34px;border-radius:999px}
+          .match{font-size:76px;font-weight:900;margin-top:36px;line-height:1.25}
+          .sub{font-size:38px;color:#fbbf24;font-weight:700;margin-top:18px}
+          .card{position:absolute;top:470px;left:60px;width:960px;border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+          .brand{position:absolute;bottom:80px;left:0;right:0;text-align:center;font-size:64px;font-weight:900;color:#fbbf24;letter-spacing:14px}
+          </style></head><body>
+          <div class="top"><div class="live">%s</div><div class="match">%s</div><div class="sub">%s</div></div>
+          <img class="card" src="file://%s/card.png">
+          <div class="brand">EDGE</div></body></html>""" % (head, title, sub, os.getcwd())
+          open("story.html", "w", encoding="utf-8").write(page)
+          print("story html written")
+          PY
+          python3 - <<'PY'
+          import base64
+          html = open("story.html", encoding="utf-8").read()
+          ar = base64.b64encode(open("fonts/cairo-arabic.woff2", "rb").read()).decode()
+          la = base64.b64encode(open("fonts/cairo-latin.woff2", "rb").read()).decode()
+          css = ("<style>@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}</style>" % (ar, la))
+          open("story.html", "w", encoding="utf-8").write(html.replace("</head>", css + "</head>"))
+          PY
+          if command -v google-chrome >/dev/null; then CHROME=google-chrome; else CHROME=chromium; fi
+          $CHROME --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+            --window-size=1080,1920 --screenshot=story.png "file://$PWD/story.html"
+          ls -l story.png
+      - name: Upload story artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ig-story
+          path: story.png
+      - name: Publish the story
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IG_ID: "17841433464530081"
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -e
+          if [ "$DRY" = "true" ]; then echo "dry run: story rendered, nothing published"; exit 0; fi
+          python3 - <<'PY'
+          import os, json, uuid, time, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          G = "https://graph.facebook.com/v21.0"
+          print("::add-mask::" + tok)
+          def call(url, params=None, body=None, headers=None):
+              req = urllib.request.Request(url, data=body if params is None else urllib.parse.urlencode(params).encode(), headers=headers or {}, method="POST")
+              try:
+                  t = urllib.request.urlopen(req, timeout=120).read().decode()
+              except urllib.error.HTTPError as e:
+                  t = e.read().decode()
+              print(url.split("?")[0][:70], "->", t[:300])
+              return json.loads(t) if t.strip().startswith("{") else {}
+          def get(path, params):
+              url = G + "/" + path + "?" + urllib.parse.urlencode(params)
+              try:
+                  return json.loads(urllib.request.urlopen(url, timeout=60).read().decode())
+              except urllib.error.HTTPError as e:
+                  print("GET error", e.code); return {}
+          pages = get("me/accounts", {"fields": "id,access_token", "access_token": tok}).get("data", [])
+          assert pages, "no page"
+          pid = pages[0]["id"]; ptok = pages[0]["access_token"]
+          print("::add-mask::" + ptok)
+          data = open("story.png", "rb").read()
+          b = uuid.uuid4().hex
+          def part(n, v): return ("--%s\r\nContent-Disposition: form-data; name=\"%s\"\r\n\r\n%s\r\n" % (b, n, v)).encode()
+          body = part("access_token", ptok) + part("published", "false")
+          body += ("--%s\r\nContent-Disposition: form-data; name=\"source\"; filename=\"story\"\r\nContent-Type: application/octet-stream\r\n\r\n" % b).encode() + data + ("\r\n--%s--\r\n" % b).encode()
+          s = call(G + "/" + pid + "/photos", body=body, headers={"Content-Type": "multipart/form-data; boundary=" + b})
+          assert s.get("id"), "photo upload failed"
+          img = get(s["id"], {"fields": "images", "access_token": ptok}).get("images", [])
+          assert img, "no image url"
+          src = img[0]["source"]
+          c = call(G + "/" + os.environ["IG_ID"] + "/media", params={"image_url": src, "media_type": "STORIES", "access_token": tok})
+          assert c.get("id"), "ig story container failed"
+          st = None
+          for i in range(30):
+              st = get(c["id"], {"fields": "status_code", "access_token": tok}).get("status_code")
+              print("status", st)
+              if st == "FINISHED": break
+              assert st != "ERROR", "container error; NOT publishing"
+              time.sleep(5)
+          assert st == "FINISHED", "not finished; NOT publishing"
+          p = call(G + "/" + os.environ["IG_ID"] + "/media_publish", params={"creation_id": c["id"], "access_token": tok})
+          assert p.get("id"), "story publish failed"
+          print("story_media_id=", p["id"])
+          PY
