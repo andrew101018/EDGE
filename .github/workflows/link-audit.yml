@@ -1,0 +1,61 @@
+name: Link audit (read-only, FB and IG)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: List newest FB and IG posts and flag any youtube link in the text
+        env:
+          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os, json, re, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          print("::add-mask::" + tok)
+          IG_ID = "17841433464530081"
+          def get(path, params, t):
+              params = dict(params, access_token=t)
+              url = "https://graph.facebook.com/v21.0/" + path + "?" + urllib.parse.urlencode(params)
+              try:
+                  r = urllib.request.urlopen(url, timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {}
+          out = []
+          bad = []
+          pat = re.compile(r"youtu\.?be|youtube|يوتيوب|شاهد الفيديو|الفيديو كامل", re.I)
+          code, d = get("me/accounts", {"fields": "id,access_token"}, tok)
+          for p in (d.get("data", []) if code == 200 else []):
+              ptok = p.get("access_token")
+              if not ptok:
+                  continue
+              print("::add-mask::" + ptok)
+              code, d = get(p["id"] + "/published_posts", {"fields": "id,created_time,permalink_url,message", "limit": "30"}, ptok)
+              for x in d.get("data", []):
+                  msg = x.get("message") or ""
+                  flag = "LINK" if pat.search(msg) else "ok"
+                  out.append("%s FB %s %s %s" % (flag, x.get("created_time"), x.get("permalink_url"), json.dumps(msg, ensure_ascii=False)))
+                  if flag == "LINK":
+                      bad.append("FB " + str(x.get("created_time")) + " " + str(x.get("permalink_url")))
+          code, d = get(IG_ID + "/media", {"fields": "id,caption,permalink,timestamp", "limit": "30"}, tok)
+          out.append("IG http %s count %s" % (code, len(d.get("data", []))))
+          for x in d.get("data", []):
+              cap = x.get("caption") or ""
+              flag = "LINK" if pat.search(cap) else "ok"
+              out.append("%s IG %s %s %s" % (flag, x.get("timestamp"), x.get("permalink"), json.dumps(cap, ensure_ascii=False)))
+              if flag == "LINK":
+                  bad.append("IG " + str(x.get("timestamp")) + " " + str(x.get("permalink")))
+          out.append("")
+          out.append("MATCHES: %s" % (len(bad),))
+          for b in bad:
+              out.append(b)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(out) + "\n")
+          PY
