@@ -46,12 +46,20 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          python3 scripts/build_home_snapshot.py
-          git add index.html
-          git diff --cached --quiet && { echo "snapshot unchanged"; exit 0; }
-          git commit -m "Home snapshot: refresh from the live feeds"
-          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; echo "push attempt $i failed"; sleep $((i * 5)); done
-          exit 1
+          # Both feed workflows write index.html, so a run that rebases its own snapshot commit
+          # conflicts whenever the other feed pushed in the same minutes. Regenerate from the
+          # branch tip on each attempt instead, so the last writer carries both feeds.
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main
+            git reset --hard -q FETCH_HEAD
+            python3 scripts/build_home_snapshot.py
+            git add index.html
+            if git diff --cached --quiet; then echo "snapshot unchanged"; exit 0; fi
+            git commit -q -m "Home snapshot: refresh from the live feeds"
+            if git push -q origin HEAD:main; then echo "snapshot pushed"; exit 0; fi
+            echo "push attempt $i failed"; sleep $((i * 5))
+          done
+          echo "snapshot push failed after 5 attempts"; exit 1
       - name: Continue only while a match is on or about to start
         if: steps.pl.outputs.active == 'true' || github.event.inputs.test_chain == 'true'
         env:
@@ -63,3 +71,4 @@ jobs:
             echo "dispatch attempt $i failed, retrying"; sleep $((i * 8))
           done
           exit 1
+
