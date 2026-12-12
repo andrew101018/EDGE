@@ -34,7 +34,7 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 26 | Fantasy deadline reminder for notification subscribers | open | no reminder path exists; it would need push notifications, which the site does not have |
 | 27 | Weekly email newsletter | blocked | needs an email service account |
 | 28 | Egypt national team and Egyptians abroad | shipped | `egypt.html` |
-| 29 | Weekly predictions challenge | open | predictions exist, but nothing frames them as a weekly challenge; not confirmed in code |
+| 29 | Weekly predictions challenge | shipped | the predictions section opens with a "🏆 تحدي الأسبوع" card: the scoring rule, the points you scored this week, your total, and the first upcoming kickoff as the deadline; the weekly points reset on the Cairo week (`cairoWeekKey`) |
 | 30 | Levels on top of the existing achievements | shipped | `LEVELS` in `badges.js` |
 | 31 | A page on the site for every video or short | shipped | 119 pages in `videos/` |
 | 32 | Video library sorted by topic | shipped | `library.html`, 109 entries in 8 topic groups, built by `scripts/build_videos_library.py` through `.github/workflows/video-library.yml`, see the note below |
@@ -59,8 +59,8 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 
 ## Totals
 
-- shipped: 38
-- open: 6 (7, 26, 29, 33, 35, 39)
+- shipped: 39
+- open: 5 (7, 26, 33, 35, 39)
 - blocked: 4 (8, 27, 40, 49)
 - parked: 2 (17, 50)
 
@@ -100,3 +100,9 @@ click that day was intercepted in the browser and never sent.
 Rules: no campaign or UTM parameter near the store URL without main's word; use a per-browser QA opt-out before
 verifying in production; the counter account is not touched from this side, including to delete a single hit.
 
+## Fixed on the evening of 12 Dec (found while building 29)
+
+The predictions tab saved every match under the same key. The live feed carries an `eid`, but the static
+fixture list does not, so `saved[m.eid]` was `saved[undefined]` for all 40 rows: only the last score typed
+survived a reload, and scoring credited one match. Predictions are now keyed by `slug + date + home + away`
+when there is no `eid`, in `app-sections.js` and in the predict card in `share.html`.
