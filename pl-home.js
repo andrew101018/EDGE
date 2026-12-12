@@ -183,6 +183,17 @@
   window.renderHomeMatches = render; renderHomeMatches = render;
   function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
   function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LG_URL + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LG = d; render(); } }).catch(function () {}); }
+  /* First paint uses the snapshot the build wrote into the page, so the strip has its
+     final height before the network answers. The polls replace it when they land. */
+  (function () {
+    var el = document.getElementById('homeSnap');
+    if (!el) return;
+    try {
+      var s = JSON.parse(el.textContent || '{}');
+      if (s.pl && s.pl.matches) PL = s.pl;
+      if (s.lg && s.lg.leagues) LG = s.lg;
+    } catch (e) {}
+  })();
   setInterval(pollLive, 60000); pollLive(); setInterval(pollLg, 600000); pollLg();
     render();
 })();
