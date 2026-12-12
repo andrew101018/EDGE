@@ -48,6 +48,12 @@
   .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .btn { display: block; text-align: center; background: #1b1e24; border: 1px solid #ff8a1f; color: #ff8a1f; border-radius: 12px; padding: 12px 8px; text-decoration: none; font-weight: bold; font-size: .9em; }
   .btn:active { background: #273449; }
+  .yt-poster { position: absolute; inset: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #14171d; border: 0; color: #f4f1ea; font-family: inherit; cursor: pointer; }
+  .yt-poster:hover .yt-play { background: #ffb454; }
+  .yt-poster:focus-visible { outline: 3px solid #ffb454; outline-offset: 2px; }
+  .yt-play { width: 58px; height: 58px; border-radius: 50%; background: #ff8a1f; color: #111; display: flex; align-items: center; justify-content: center; font-size: 1.5em; padding-inline-start: 4px; }
+  .yt-label { font-weight: 900; font-size: 1em; }
+  .yt-note { font-size: .78em; color: #a8a29a; }
   .footer { text-align: center; margin-top: 28px; color: #8a857c; font-size: .78em; }
   .footer b { color: #ff8a1f; }
 </style>
@@ -65,7 +71,11 @@
   <div class="sec-title">🎬 فيديوهات EDGE</div>
   <div class="video-box">
     <div class="video-frame">
-      <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUNLMhxo5HLbXt8lMdA3RBtg" title="فيديوهات EDGE على يوتيوب" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+      <button type="button" class="yt-poster" id="ytFacade" aria-label="تشغيل فيديوهات EDGE من يوتيوب">
+        <span class="yt-play" aria-hidden="true">▶</span>
+        <span class="yt-label">شغّل فيديوهات EDGE</span>
+        <span class="yt-note">من يوتيوب — بيتحمّل لما تدوس</span>
+      </button>
     </div>
     <a class="video-link" href="https://www.youtube.com/@andygamall" target="_blank" rel="noopener">كل الفيديوهات على يوتيوب ◀</a>
   </div>
@@ -180,5 +190,21 @@
 <script src="pl-round.js?v=2" defer></script>
 <script src="share-bar.js" defer></script>
 <script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
+<script>
+(function () {
+  var btn = document.getElementById('ytFacade');
+  if (!btn) return;
+  btn.addEventListener('click', function () {
+    var box = btn.parentNode;
+    var f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/videoseries?list=UUNLMhxo5HLbXt8lMdA3RBtg&autoplay=1';
+    f.title = 'فيديوهات EDGE على يوتيوب';
+    f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+    f.setAttribute('allowfullscreen', '');
+    box.innerHTML = '';
+    box.appendChild(f);
+  }, { once: true });
+})();
+</script>
 </body>
 </html>
