@@ -62,18 +62,44 @@ jobs:
           path: card.png
       - name: Post to Facebook
         env:
-          FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          FB_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           CAPTION: ${{ inputs.caption }}
           DRY: ${{ inputs.dry_run }}
         run: |
           set -e
           ls -l card.png
           if [ "$DRY" = "true" ]; then echo "dry run: rendered only, nothing posted"; exit 0; fi
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_TOKEN"]
+          page = "412961341902191"
+          G = "https://graph.facebook.com/v21.0/"
+          print("::add-mask::" + tok)
+          def call(url, data=None):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {}
+          code, d = call(G + "me/accounts?" + urllib.parse.urlencode({"fields": "id,access_token", "access_token": tok}))
+          ptok = None
+          for p in (d.get("data", []) if code == 200 else []):
+              if p.get("id") == page:
+                  ptok = p.get("access_token")
+          if not ptok:
+              print("no_page_token", code, str(d)[:200])
+              raise SystemExit(1)
+          open("/tmp/ptok.txt", "w").write(ptok)
+          print("page_token_ok")
+          PY
           CAP=$(printf '%b' "$CAPTION")
           code=$(curl -s -o /tmp/fb.json -w "%{http_code}" \
             -F "source=@card.png;type=image/png" \
             -F "caption=${CAP}" \
-            -F "access_token=${FB_PAGE_TOKEN}" \
+            -F "access_token=$(cat /tmp/ptok.txt)" \
             "https://graph.facebook.com/v21.0/412961341902191/photos") || echo "curl_exit=$?"
           echo "http=$code"
           cat /tmp/fb.json || true
