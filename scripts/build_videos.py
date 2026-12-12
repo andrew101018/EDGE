@@ -379,6 +379,41 @@ def autotag(title):
     tags = [k for k, words in AUTOTAG if any(w.lower() in t for w in words)]
     return tags or ['misc']
 
+def enrich(data, limit=120):
+    """Backfill upload date + duration from the channel's own videos for entries that lack them.
+    Each call is guarded: a blocked or failed lookup skips that video and never aborts the sync."""
+    import subprocess
+    filled = 0
+    for bucket in ('videos', 'shorts'):
+        for v in data.get(bucket, []):
+            if filled >= limit:
+                return filled
+            if v.get('published') and v.get('duration'):
+                continue
+            try:
+                out = subprocess.run(['yt-dlp', '--skip-download', '--no-warnings', '--print',
+                                      '%(upload_date)s\t%(duration)s',
+                                      'https://www.youtube.com/watch?v=' + str(v.get('id'))],
+                                     capture_output=True, text=True, timeout=60)
+                if out.returncode != 0:
+                    continue
+                lines = (out.stdout or '').strip().splitlines()
+                if not lines:
+                    continue
+                parts = lines[-1].split('\t')
+                if len(parts) != 2:
+                    continue
+                up, dur = parts[0].strip(), parts[1].strip()
+                if up and up != 'NA' and len(up) == 8:
+                    v['published'] = f"{up[0:4]}-{up[4:6]}-{up[6:8]}"
+                if dur and dur != 'NA':
+                    v['duration'] = int(float(dur))
+                if v.get('published') or v.get('duration'):
+                    filled += 1
+            except Exception:
+                continue
+    return filled
+
 def sync():
     """Append new uploads from the channel's public videos/shorts tabs to videos.json."""
     import subprocess
@@ -405,12 +440,15 @@ def sync():
     new_s = [{'id': i, 'title': t, 'topics': autotag(t)} for i, t in shos if i not in existing]
     if not new_v and not new_s:
         print('sync: no new uploads')
-        return
-    data['videos'] = new_v + data.get('videos', [])
-    data['shorts'] = new_s + data.get('shorts', [])
+    else:
+        data['videos'] = new_v + data.get('videos', [])
+        data['shorts'] = new_s + data.get('shorts', [])
+        print(f"sync: added {len(new_v)} videos + {len(new_s)} shorts")
+    filled = enrich(data)
+    if filled:
+        print(f"sync: filled upload date/duration for {filled} videos")
     data['reviewed'] = datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
     json.dump(data, open(DATA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-    print(f"sync: added {len(new_v)} videos + {len(new_s)} shorts")
 
 if __name__ == '__main__':
     import sys
