@@ -89,3 +89,15 @@ minute. Cause not yet proven. A request counter hooked into the page (counting G
 settle whether the app sends twice or the server/retry produces the second. Install it immediately before
 the next real post, click once, read the counter. Until then: nothing on Threads that cannot be deleted
 cleanly, and read the profile within the minute after posting.
+
+## Standing defects (checked 12 Dec 2026, evening)
+
+These three block publishing and are not worked around silently. Each one has the same shape: a browser session hands a file to a page and the page ends up with nothing usable.
+
+1. **Release assets do not attach.** Uploading an asset through the release form reports the file consumed and then never creates the asset row; the API lists zero assets. This removes the public URL that the Instagram and Facebook publishing APIs need.
+
+2. **Instagram web composer rejects a staged mp4.** The file is accepted into the composer input (1,709,693 bytes staged) and the composer then answers "Files must be 1KB or more - <file> is too small". Same file plays locally and uploads nowhere else. Not a size limit: it is the upload body arriving empty.
+
+3. **GitHub web upload page fails at commit.** Any file staged on /upload/<branch>/<dir> and committed returns HTTP 400, including a 344-byte PNG. Text commits through the file editor on the same session work fine, so the session itself is authenticated and healthy; it is the multipart upload path that fails.
+
+Consequence: until one of these is fixed there is no route that puts a video at a public URL, so Instagram reels can only be posted when the browser upload works, and it does not. The test to run next is whether a different browser config delivers file bytes correctly, then re-test the release-asset form on it.
