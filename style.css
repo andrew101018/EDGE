@@ -12,7 +12,7 @@ body { background: #0b0d10; color: #f4f1ea; font-family: 'Cairo', 'Segoe UI', Ta
 header { background: linear-gradient(135deg, #7f1d1d, #0b0d10); padding: 26px 0 18px; text-align: center; }
 header h1 { font-size: 1.8em; color: #fff; }
 .subtitle { color: #ff8a1f; margin-top: 6px; font-weight: bold; }
-.last-update { font-size: 0.75em; opacity: 0.85; margin-top: 8px; min-height: 1.5em; }
+.last-update { font-size: 0.75em; opacity: 0.85; margin-top: 8px; line-height: 1.7; min-height: 1.7em; }
 .socials { margin-top: 12px; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
 .socials a { color: #fff; text-decoration: none; background: rgba(0,0,0,0.25); padding: 7px 14px; border-radius: 20px; font-size: 0.85em; }
 
