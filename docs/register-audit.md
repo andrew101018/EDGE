@@ -12,7 +12,7 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 4 | Structured data for articles and matches | shipped | Article JSON-LD on every article; Organization + WebSite on the home page |
 | 5 | Sitemap that updates itself | shipped | `sitemap.xml` + `.github/workflows/sitemap.yml` |
 | 6 | Its own preview image for every article | shipped | `articles/og-*.jpg`, wired into og:image and twitter:image |
-| 7 | Titles and descriptions in Egyptian search words | open | started 12 Dec: `round.html`, `library.html` and `learn.html` carry rewritten Egyptian titles and descriptions, and the home description no longer claims a live feed; the rest of the pages still carry their original wording |
+| 7 | Titles and descriptions in Egyptian search words | open | started 12 Dec: `round.html`, `library.html`, `learn.html` and `videos/index.html` carry rewritten Egyptian titles and descriptions, and the home description no longer claims a live feed; the remaining pages were read on 12 Dec and their wording already matches how people search, so what is left is a second look rather than a rewrite |
 | 8 | Google Search Console | blocked | needs an account Andrew signs up for |
 | 9 | FAQ page with short answers | shipped | `faq.html` |
 | 10 | Split app.js, delay the heavy tabs | shipped | `app-core.js`, `app-matches.js`, `app-sections.js`, `app-extras.js` |
@@ -107,4 +107,5 @@ fixture list does not, so `saved[m.eid]` was `saved[undefined]` for all 40 rows:
 survived a reload, and scoring credited one match. Predictions are now keyed by `slug + date + home + away`
 when there is no `eid`, in `app-sections.js` and in the predict card in `share.html`. The predict card also stops
 showing a saved match once its kickoff has passed, the same rule the predictions list now follows.
+
 
