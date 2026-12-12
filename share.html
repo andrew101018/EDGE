@@ -674,8 +674,9 @@ function loadAlt() {
       var preds = [];
       (D.matches || []).forEach(function (g) {
         (g.items || []).forEach(function (m) {
-          if (m.state === "pre" && saved[m.eid]) {
-            preds.push({ home: m.home, away: m.away, league: g.league, ph: saved[m.eid][0], pa: saved[m.eid][1] });
+          var pk = String(m.eid || (m.slug + "|" + m.date + "|" + m.home + "|" + m.away));
+          if (m.state === "pre" && saved[pk]) {
+            preds.push({ home: m.home, away: m.away, league: g.league, ph: saved[pk][0], pa: saved[pk][1] });
           }
         });
       });
@@ -720,6 +721,7 @@ if (CARD_TYPE === "match") {
 <script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
 </body>
 </html>
+
 
 
 
