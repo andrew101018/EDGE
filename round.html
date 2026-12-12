@@ -57,6 +57,15 @@
   .yt-note { font-size: .78em; color: #a8a29a; }
   .footer { text-align: center; margin-top: 28px; color: #8a857c; font-size: .78em; }
   .footer b { color: #ff8a1f; }
+  .store-strip { margin: 16px 0 4px; border: 1px solid #2b2f36; background: #111317; border-radius: 14px; padding: 12px 12px 10px; }
+  .store-strip .ss-h { font-weight: 800; font-size: .98em; color: #f4f1ea; }
+  .store-strip .ss-s { font-size: .8em; color: #a8a29a; line-height: 1.8; margin: 2px 0 10px; }
+  .store-strip .ss-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(138px, 1fr)); gap: 8px; }
+  .store-strip .ss-c { display: block; text-decoration: none; border: 1px solid #2b2f36; border-radius: 10px; padding: 8px 10px; background: #0b0d10; }
+  .store-strip .ss-c b { display: block; font-size: .84em; color: #f4f1ea; letter-spacing: .02em; }
+  .store-strip .ss-c span { display: block; font-size: .72em; color: #a8a29a; margin-top: 2px; line-height: 1.6; }
+  .store-strip .ss-c i { display: block; font-style: normal; font-size: .78em; color: #ffb454; margin-top: 4px; }
+  .store-strip .ss-all { display: inline-block; margin-top: 10px; font-size: .82em; color: #ff8a1f; text-decoration: none; }
 </style>
 </head>
 <body>
@@ -65,6 +74,18 @@
   <h1>📅 جولة الأسبوع</h1>
   <div class="period" id="period"></div>
   <div class="fresh" id="fresh"></div>
+
+  <section class="store-strip" aria-label="مختارة الأسبوع من Edge Store">
+    <div class="ss-h">🛒 مختارة الأسبوع من Edge Store</div>
+    <div class="ss-s">أربع قطع مربوطة بماتشات الأسبوع — خصم ١٠٪ لو طلبت قطعتين أو أكتر.</div>
+    <div class="ss-g">
+      <a class="ss-c" href="store/p/matchday-lights.html"><b>MATCHDAY LIGHTS</b><span>ليالي الأبطال: برشلونة × مان سيتي</span><i>من 600 جنيه</i></a>
+      <a class="ss-c" href="store/p/ultras.html"><b>ULTRAS</b><span>للمدرجات، بروح فيلم إيدج عن أمستردام</span><i>من 600 جنيه</i></a>
+      <a class="ss-c" href="store/p/edge-stripe-sky.html"><b>EDGE STRIPE SKY</b><span>سماوي على مزاج مان سيتي</span><i>من 900 جنيه</i></a>
+      <a class="ss-c" href="store/p/finish-it.html"><b>FINISH IT</b><span>للي بيحسموها في آخر دقيقة</span><i>من 600 جنيه</i></a>
+    </div>
+    <a class="ss-all" href="store/">شوف كل التصميمات ←</a>
+  </section>
 
   <div class="sec-title">⚽ ملخص الجولة</div>
   <div id="round"><div class="empty">ثانية بنحمل المباريات... ⏳</div></div>
@@ -222,6 +243,16 @@
 </script>
 <script src="pl-round.js?v=2" defer></script>
 <script src="share-bar.js" defer></script>
+<script>
+/* عدّاد ثابت لضغطة الاستريب بس، من غير أي بيانات عن الطلب أو المقاس */
+document.querySelectorAll('.store-strip a').forEach(function (a) {
+  a.addEventListener('click', function () {
+    if (window.goatcounter && typeof window.goatcounter.count === 'function') {
+      window.goatcounter.count({ event: true, path: 'edge_round_store_strip', title: 'edge_round_store_strip' });
+    }
+  });
+});
+</script>
 <script src="https://andrew101018.github.io/EDGE/analytics.js" defer></script>
 <script>
 (function () {
@@ -241,4 +272,5 @@
 </script>
 </body>
 </html>
+
 
