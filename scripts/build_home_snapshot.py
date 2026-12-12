@@ -6,6 +6,7 @@ and its own timestamp; the page still fetches and replaces it.
 """
 import datetime
 import json
+import os
 import re
 import urllib.request
 import zoneinfo
@@ -18,7 +19,14 @@ LG_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagu
 MARK = re.compile(r'(<script type="application/json" id="homeSnap">).*?(</script>)', re.S)
 
 
-def get(url):
+def get(url, local=None):
+    # A feed workflow has just written the file it published, so prefer that copy: raw
+    # serves through a CDN that can lag a few seconds behind the push.
+    if local and os.path.exists(local):
+        try:
+            return json.load(open(local, encoding='utf-8'))
+        except Exception:
+            pass
     req = urllib.request.Request(url, headers={'User-Agent': 'edge-site-build'})
     with urllib.request.urlopen(req, timeout=30) as r:
         return json.loads(r.read().decode('utf-8'))
@@ -37,13 +45,13 @@ def main():
     lo, hi = (now - datetime.timedelta(days=2)).date(), (now + datetime.timedelta(days=5)).date()
     snap = {}
     try:
-        pl = get(PL_URL)
+        pl = get(PL_URL, '/tmp/live/pl-tsdb.json')
         pl['matches'] = [m for m in (pl.get('matches') or []) if keep(m, lo, hi)]
         snap['pl'] = pl
     except Exception as e:
         print('pl feed:', e)
     try:
-        lg = get(LG_URL)
+        lg = get(LG_URL, '/tmp/live/leagues-tsdb.json')
         for L in lg.get('leagues') or []:
             L['matches'] = [m for m in (L.get('matches') or []) if keep(m, lo, hi)]
         snap['lg'] = lg
