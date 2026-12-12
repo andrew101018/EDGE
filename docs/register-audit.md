@@ -73,3 +73,25 @@ So the library can be built on data that already exists, with two honest limits:
 - `misc` is 41% of the entries, so it needs either a label that says what it is (منوّع) or a tagging pass to break it up.
 - only 4 entries carry `published` and `duration`, so sorting inside a topic has to be by the order in the file
   rather than by date, or the dates have to come from the publisher's side.
+
+## Store analytics labels (added 12 Dec 2026)
+
+`analytics.js` sends four fixed GoatCounter labels on the store pages, so the store can say whether anyone
+clicks through to order. No order text, size, colour, destination URL or identifier leaves the page.
+
+| Label | Fires when |
+|-------|------------|
+| `edge_store_offer_open` | the offer call-to-action on the store front is clicked |
+| `edge_store_bundle_telegram_click` | the Telegram button is clicked on a fully configured bundle |
+| `edge_store_product_telegram_click` | the Telegram button is clicked on a product card |
+| `edge_store_general_telegram_click` | a plain Telegram contact link is clicked |
+
+An incomplete bundle fires nothing: the page blocks that click, and a blocked click is not an intent to order.
+These are clicks, not orders, not messages and not discount redemptions.
+
+Known QA events, ours and not customers': `edge_store_offer_open` at 19:04 Cairo on 12 Dec 2026, from the
+verification click made while shipping the labels. Subtract it from any baseline. Every other verification
+click that day was intercepted in the browser and never sent.
+
+Rules: no campaign or UTM parameter near the store URL without main's word; use a per-browser QA opt-out before
+verifying in production; the counter account is not touched from this side, including to delete a single hit.
