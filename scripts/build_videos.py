@@ -379,39 +379,64 @@ def autotag(title):
     tags = [k for k, words in AUTOTAG if any(w.lower() in t for w in words)]
     return tags or ['misc']
 
+def _fetch_meta(vid, client):
+    import subprocess
+    args = ['yt-dlp', '--skip-download', '--no-warnings', '--print', '%(upload_date)s\t%(duration)s']
+    if client and client != 'default':
+        args += ['--extractor-args', 'youtube:player_client=' + client]
+    args.append('https://www.youtube.com/watch?v=' + str(vid))
+    try:
+        out = subprocess.run(args, capture_output=True, text=True, timeout=90)
+    except Exception as e:
+        return None, 'timeout/exception: ' + str(e)[:80]
+    if out.returncode != 0:
+        err = (out.stderr or '').strip().splitlines()
+        return None, (err[-1][:140] if err else 'exit ' + str(out.returncode))
+    lines = (out.stdout or '').strip().splitlines()
+    return (lines[-1] if lines else None), None
+
 def enrich(data, limit=120):
     """Backfill upload date + duration from the channel's own videos for entries that lack them.
-    Each call is guarded: a blocked or failed lookup skips that video and never aborts the sync."""
-    import subprocess
-    filled = 0
+    Probes player clients once, then uses whichever answers; every lookup is guarded so a blocked
+    or failed one skips that video and never aborts the sync."""
+    pending = []
     for bucket in ('videos', 'shorts'):
         for v in data.get(bucket, []):
-            if filled >= limit:
-                return filled
-            if v.get('published') and v.get('duration'):
-                continue
-            try:
-                out = subprocess.run(['yt-dlp', '--skip-download', '--no-warnings', '--print',
-                                      '%(upload_date)s\t%(duration)s',
-                                      'https://www.youtube.com/watch?v=' + str(v.get('id'))],
-                                     capture_output=True, text=True, timeout=60)
-                if out.returncode != 0:
-                    continue
-                lines = (out.stdout or '').strip().splitlines()
-                if not lines:
-                    continue
-                parts = lines[-1].split('\t')
-                if len(parts) != 2:
-                    continue
-                up, dur = parts[0].strip(), parts[1].strip()
-                if up and up != 'NA' and len(up) == 8:
-                    v['published'] = f"{up[0:4]}-{up[4:6]}-{up[6:8]}"
-                if dur and dur != 'NA':
-                    v['duration'] = int(float(dur))
-                if v.get('published') or v.get('duration'):
-                    filled += 1
-            except Exception:
-                continue
+            if not (v.get('published') and v.get('duration')):
+                pending.append(v)
+    if not pending:
+        return 0
+    first = pending[0]
+    client, line = None, None
+    for cand in ('default', 'android', 'ios', 'tv', 'web_safari', 'mweb'):
+        line, err = _fetch_meta(first.get('id'), cand)
+        if line:
+            client = cand
+            print('enrich: using player client', cand)
+            break
+        print('enrich probe', cand, 'failed:', err)
+    if not client:
+        print('enrich: no player client could read video metadata; nothing filled')
+        return 0
+    filled = 0
+    for v in pending:
+        if filled >= limit:
+            break
+        row = line if v is first else None
+        if row is None:
+            row, _ = _fetch_meta(v.get('id'), client)
+        if not row:
+            continue
+        parts = row.split('\t')
+        if len(parts) != 2:
+            continue
+        up, dur = parts[0].strip(), parts[1].strip()
+        if up and up != 'NA' and len(up) == 8:
+            v['published'] = f"{up[0:4]}-{up[4:6]}-{up[6:8]}"
+        if dur and dur != 'NA':
+            v['duration'] = int(float(dur))
+        if v.get('published') or v.get('duration'):
+            filled += 1
     return filled
 
 def sync():
