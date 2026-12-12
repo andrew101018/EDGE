@@ -207,6 +207,13 @@ def video_page(v, reviewed, vertical=False, allv=None):
         _s = int(v['duration'])
         _vd["duration"] = f"PT{_s // 60}M{_s % 60}S"
     _vd_json = json.dumps(_vd, ensure_ascii=False, separators=(",", ":"))
+    _bc = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+           "itemListElement": [
+               {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE},
+               {"@type": "ListItem", "position": 2, "name": "فيديوهات EDGE", "item": f"{BASE}videos/"},
+               {"@type": "ListItem", "position": 3, "name": v['title'], "item": f"{BASE}videos/{v['id']}.html"},
+           ]}
+    _bc_json = json.dumps(_bc, ensure_ascii=False, separators=(",", ":"))
     return HEAD + f"""<title>{esc(v['title'])} | EDGE</title>
 <meta name="description" content="{esc(describe(v, vertical))}">
 <link rel="canonical" href="{BASE}videos/{v['id']}.html">
@@ -217,6 +224,7 @@ def video_page(v, reviewed, vertical=False, allv=None):
 <meta property="og:url" content="{BASE}videos/{v['id']}.html">
 <meta property="og:image" content="https://i.ytimg.com/vi/{v['id']}/hqdefault.jpg">
 <script type="application/ld+json">{_vd_json}</script>
+<script type="application/ld+json">{_bc_json}</script>
 <style>{STYLE}{HUB_CSS}</style>
 </head>
 <body>
