@@ -6,7 +6,6 @@ on:
       release_tag:
         description: "release tag holding the mp4"
         required: true
-        default: "check"
       asset_name:
         description: "exact asset filename"
         required: true
@@ -14,11 +13,9 @@ on:
       title:
         description: "video title"
         required: true
-        default: "check"
       description:
         description: "video description (literal \\n becomes a newline)"
         required: true
-        default: "check"
       tags:
         description: "comma separated tags"
         required: false
@@ -30,7 +27,7 @@ on:
       mode:
         description: "upload, check or probe (probe lists the release and reads the asset, no upload)"
         required: false
-        default: "check"
+        default: "upload"
       source:
         description: "public or draft (draft fetches the asset through the API with the run token)"
         required: false
