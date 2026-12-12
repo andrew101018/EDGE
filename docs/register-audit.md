@@ -37,7 +37,7 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 29 | Weekly predictions challenge | open | predictions exist, but nothing frames them as a weekly challenge; not confirmed in code |
 | 30 | Levels on top of the existing achievements | shipped | `LEVELS` in `badges.js` |
 | 31 | A page on the site for every video or short | shipped | 119 pages in `videos/` |
-| 32 | Video library sorted by topic | open | no library page; the topic data is the weak part, see the note below |
+| 32 | Video library sorted by topic | open | no library page yet, but the topics are already in `videos/videos.json`, see the note below |
 | 33 | A numbered "history of football" series | open | content work, nothing in the repo |
 | 34 | A fixed fantasy page for every round | open | not found in code |
 | 35 | A companion article for every short | open | not found in code |
@@ -66,8 +66,10 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 
 ## Note on 32, the video library by topic
 
-`videos/videos.json` holds 13 videos and 94 shorts, but only 4 entries carry `published` and `duration`, and
-nothing carries a topic or a tag. Any grouping today would have to come from words in the titles, which is a
-guess dressed up as a category. What the data does support: grouping by whether the entry is a long video or a
-short, and by date where `published` exists. A real topic library needs either a tagging pass over the 107
-entries or topic data from the YouTube side, which is the publisher's lane.
+`videos/videos.json` holds 14 videos and 95 shorts, and every one of the 109 entries carries a `topics` array.
+The topics in use: misc 45, epl 21, barca 16, ucl 9, nt 7, egy 6, united 5, legends 5, madrid 3.
+
+So the library can be built on data that already exists, with two honest limits:
+- `misc` is 41% of the entries, so it needs either a label that says what it is (منوّع) or a tagging pass to break it up.
+- only 4 entries carry `published` and `duration`, so sorting inside a topic has to be by the order in the file
+  rather than by date, or the dates have to come from the publisher's side.
