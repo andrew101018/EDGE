@@ -145,6 +145,16 @@ function renderPredictArchive() {
   el.innerHTML = html;
 }
 
+/* مفتاح ثابت لكل ماتش: الفيد اللايف بيجيب eid، وقايمة الماتشات الثابتة مفيهاش eid،
+   فبنرجع لـ slug + التاريخ + الفريقين. من غير كده كل التوقعات بتتخزن على مفتاح واحد. */
+function predKey(m) {
+  if (!m) return '';
+  return String(m.eid || (m.slug + '|' + m.date + '|' + m.home + '|' + m.away));
+}
+function predAttr(m) {
+  return predKey(m).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+}
+
 function renderPredict() {
   const saved = JSON.parse(localStorage.getItem('edgePredict') || '{}');
   const scored = JSON.parse(localStorage.getItem('edgeScored') || '[]');
@@ -154,12 +164,12 @@ function renderPredict() {
   if (!week || week.key !== wk) week = { key: wk, pts: 0 };
   let earned = 0;
   (DATA.matches || []).forEach(g => g.items.forEach(m => {
-    if (m.state === 'post' && saved[m.eid] && !scored.includes(m.eid)) {
-      const p = saved[m.eid];
+    if (m.state === 'post' && saved[predKey(m)] && !scored.includes(predKey(m))) {
+      const p = saved[predKey(m)];
       const hh = parseInt(m.hs), aa = parseInt(m.as);
       if (p[0] === hh && p[1] === aa) { points += 3; earned += 3; }
       else if (Math.sign(p[0] - p[1]) === Math.sign(hh - aa)) { points += 1; earned += 1; }
-      scored.push(m.eid);
+      scored.push(predKey(m));
     }
   }));
   week.pts += earned;
@@ -177,8 +187,8 @@ function renderPredict() {
     return;
   }
   el.innerHTML = `<a class="btn" style="display:flex;justify-content:center;align-items:center;margin-bottom:12px;" target="_blank" rel="noopener" href="share.html?type=predict">🖼️ شارك توقعاتي (ستوري)</a>` + upcoming.slice(0, 40).map(m => {
-    const v = saved[m.eid] || ['', ''];
-    return `<div class="pred-row" data-eid="${m.eid}">
+    const v = saved[predKey(m)] || ['', ''];
+    return `<div class="pred-row" data-eid="${predAttr(m)}">
       <div class="pred-teams">${teamLogo(m.homeLogo)} ${arC(m.home)} × ${arC(m.away)} ${teamLogo(m.awayLogo)}</div>
       <div class="pred-inputs"><input type="number" min="0" class="pred-h" value="${v[0]}" placeholder="0"><span>-</span><input type="number" min="0" class="pred-a" value="${v[1]}" placeholder="0"></div>
       ${edgeShareBtn('توقعي: ' + m.home + ' × ' + m.away, 'توقعي: ' + m.home + ' × ' + m.away + ' — جاي من Edge Football', 'https://andrew101018.github.io/EDGE/')}
@@ -802,6 +812,7 @@ const NATIONALS = [
   ['اليابان','Japan','🇯🇵'],['كوريا الجنوبية','South Korea','🇰🇷'],['أستراليا','Australia','🇦🇺'],['إيران','Iran','🇮🇷'],['الصين','China','🇨🇳'],['أوزبكستان','Uzbekistan','🇺🇿'],['فيتنام','Vietnam','🇻🇳'],['تايلاند','Thailand','🇹🇭'],['إندونيسيا','Indonesia','🇮🇩'],['ماليزيا','Malaysia','🇲🇾'],['الهند','India','🇮🇳'],['باكستان','Pakistan','🇵🇰'],['أفغانستان','Afghanistan','🇦🇫'],['تركمانستان','Turkmenistan','🇹🇲'],['طاجيكستان','Tajikistan','🇹🇯'],['قيرغيزستان','Kyrgyzstan','🇰🇬'],['كوريا الشمالية','North Korea','🇰🇵'],['هونج كونج','Hong Kong','🇭🇰'],['الفلبين','Philippines','🇵🇭'],['سنغافورة','Singapore','🇸🇬'],['ميانمار','Myanmar','🇲🇲'],['نيبال','Nepal','🇳🇵'],['بنجلاديش','Bangladesh','🇧🇩'],['سريلانكا','Sri Lanka','🇱🇰'],
   ['نيوزيلندا','New Zealand','🇳🇿'],['فيجي','Fiji','🇫🇯'],['بابوا غينيا الجديدة','Papua New Guinea','🇵🇬'],['جزر سليمان','Solomon Islands','🇸🇧'],['فانواتو','Vanuatu','🇻🇺']
 ];
+
 
 
 
