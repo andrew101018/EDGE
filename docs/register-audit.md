@@ -38,13 +38,13 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 30 | Levels on top of the existing achievements | shipped | `LEVELS` in `badges.js` |
 | 31 | A page on the site for every video or short | shipped | 119 pages in `videos/` |
 | 32 | Video library sorted by topic | shipped | `library.html`, 109 entries in 8 topic groups, built by `scripts/build_videos_library.py` through `.github/workflows/video-library.yml`, see the note below |
-| 33 | A numbered "history of football" series | open | content work, nothing in the repo |
+| 33 | A numbered "history of football" series | open | started 12 Dec: the first piece is live, `articles/premier-league-1992-founding.html`, 644 words with a facts table and four sources credited; the series needs the next pieces and a running number |
 | 34 | A fixed fantasy page for every round | shipped | `scripts/build_fpl.py` writes one static page per gameweek (`fpl/gw12.html`, `fpl/gw13.html` live); the builder is paused with the FPL feed, so no new round pages are made while it stays paused |
-| 35 | A companion article for every short | open | not found in code |
+| 35 | A companion article for every short | open | started 12 Dec: five companion pieces are live and each links back to its short (Egypt 1934, first AFCON 1957, Italy 11-3 Egypt 1928, the 2017 final, three AFCONs in a row); the other shorts are daily recaps, fantasy advice and news takes that age badly, so the plan is the evergreen ones first |
 | 36 | An "EDGE opinion" section kept apart from the news | shipped | the opinion section, labelled as opinion in the UI |
 | 37 | Predictions archive: what we said and what happened | shipped | `renderPredictArchive` |
 | 38 | A published posting schedule | shipped | shipped as "امتى الموقع بيتحدث؟" on `sources.html`: the real update rhythm, not a content calendar |
-| 39 | Matching image templates in EDGE branding | open | no template set in the repo |
+| 39 | Matching image templates in EDGE branding | shipped | `scripts/brand.py` holds the identity, `docs/TEMPLATES.md` lists the set, and `scripts/templates.py` renders three of them (result, stat, lineup) from plain data |
 | 40 | Light voting on articles | blocked | needs a backend to store votes |
 | 41 | An "about EDGE" page | shipped | `about.html` |
 | 42 | Sources page and correction policy | shipped | `sources.html` |
@@ -59,8 +59,8 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 
 ## Totals
 
-- shipped: 39
-- open: 5 (7, 26, 33, 35, 39)
+- shipped: 40
+- open: 4 (7, 26, 33, 35)
 - blocked: 4 (8, 27, 40, 49)
 - parked: 2 (17, 50)
 
@@ -107,5 +107,6 @@ fixture list does not, so `saved[m.eid]` was `saved[undefined]` for all 40 rows:
 survived a reload, and scoring credited one match. Predictions are now keyed by `slug + date + home + away`
 when there is no `eid`, in `app-sections.js` and in the predict card in `share.html`. The predict card also stops
 showing a saved match once its kickoff has passed, the same rule the predictions list now follows.
+
 
 
