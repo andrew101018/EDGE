@@ -71,4 +71,20 @@ jobs:
             echo "dispatch attempt $i failed, retrying"; sleep $((i * 8))
           done
           exit 1
-
+      - name: Wake the leagues feed if its schedule has gone quiet
+        # The cron on either workflow can stop firing without an error, so each run checks the
+        # other feed's age and dispatches it when it is older than its own cron allows.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          now=$(date -u +%s)
+          ts=$(gh api "repos/$GITHUB_REPOSITORY/contents/leagues-tsdb.json?ref=live-leagues" --jq .content 2>/dev/null | base64 -d | jq -r '.generated_at // empty') || ts=""
+          if [ -z "$ts" ]; then age=99999; else age=$(( (now - $(date -u -d "$ts" +%s)) / 60 )); fi
+          echo "leagues feed age: ${age} min"
+          if [ "$age" -lt 25 ]; then echo "leagues is fresh, nothing to do"; exit 0; fi
+          for i in 1 2 3 4 5; do
+            if gh workflow run leagues-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main; then echo "woke leagues-tsdb"; exit 0; fi
+            echo "wake attempt $i failed"; sleep $((i * 8))
+          done
+          exit 1
