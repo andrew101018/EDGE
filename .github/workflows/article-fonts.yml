@@ -1,0 +1,80 @@
+name: article-fonts
+# One-off: give the article pages the site fonts. They were still on the system stack,
+# so 13 articles looked different from every other page on the site.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: article-fonts
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Patch the article pages
+        run: |
+          python3 - <<'PYEOF'
+          import io, os, re, sys
+
+          OLD = "font-family:'Segoe UI',Tahoma,sans-serif"
+          NEW = "font-family:'Cairo','Cairo Fallback','Segoe UI',Tahoma,sans-serif"
+          LINKS = ('<link rel="stylesheet" href="../fonts/fonts.css">\n'
+                   '<link rel="preload" href="../fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+                   '<link rel="preload" href="../fonts/bebas-latin.woff2" as="font" type="font/woff2" crossorigin>\n')
+
+          def read(p):
+              return io.open(p, encoding='utf-8').read()
+
+          def write(p, s):
+              io.open(p, 'w', encoding='utf-8').write(s)
+
+          n = 0
+          for f in sorted(os.listdir('articles')):
+              if not f.endswith('.html'):
+                  continue
+              p = os.path.join('articles', f)
+              s = read(p)
+              o = s
+              if 'fonts/fonts.css' not in s:
+                  s = s.replace('</head>', LINKS + '</head>', 1)
+              s = s.replace(OLD, NEW)
+              if s != o:
+                  write(p, s)
+                  n += 1
+          print('articles patched', n)
+
+          p = 'scripts/build_articles.py'
+          s = read(p)
+          if 'Cairo Fallback' in s:
+              print('generator already patched')
+          else:
+              c = s.count(OLD)
+              if c < 1:
+                  sys.exit('generator: font stack not found, aborting')
+              s = s.replace(OLD, NEW)
+              # the generator writes the head as a template string, so add the font links there too
+              s = s.replace('<link rel="canonical" href="%(url)s">',
+                            '<link rel="stylesheet" href="../fonts/fonts.css">\n'
+                            '<link rel="preload" href="../fonts/cairo-arabic.woff2" as="font" type="font/woff2" crossorigin>\n'
+                            '<link rel="canonical" href="%(url)s">')
+              write(p, s)
+              print('generator patched, font stacks replaced:', c)
+          PYEOF
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -m "Articles: use the site fonts like every other page
+
+          The 13 article pages were still on the system stack (Segoe UI, Tahoma), so they
+          looked different from the rest of the site after the fonts moved into the repo.
+          They now load ../fonts/fonts.css, preload the Cairo Arabic and Bebas Latin
+          subsets, and use the same Cairo stack with the metric-matched fallback.
+          The article generator emits the same head so new articles match."
+          git pull --rebase -q && git push
