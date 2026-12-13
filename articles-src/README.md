@@ -62,6 +62,13 @@ of body is the length the long pieces run.
   as text.
 - At least 2 sources, every one a real `http(s)` URL. No source, no page.
 - No prices, no store wording, no internal workflow details, no staff names.
+- Score pairs: the first team named is the team whose goals sit on the right, the way
+  FilGoal lays out a result (home team on the right, its score on the right). Write the
+  pair with Latin digits in the source, `1-0`; the builder turns it into Arabic-Indic
+  digits, because Latin digits inside an Arabic sentence lay out the wrong way round.
+  Where a word form reads better than a pair (odds, margins), write words: `بفرص 150 إلى 1`,
+  `بهدفين دون رد`. Never put a hyphen in an odds pair.
+
 - Numbers and scores must match the source you cite. If two sources disagree,
   say so in the body instead of picking one silently.
 
