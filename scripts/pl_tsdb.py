@@ -17,9 +17,18 @@ DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
 NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None}
 
 def get(path):
+    # The free API answers 429 when the shared key is busy. One 429 used to end the run,
+    # and a failed run does not re-dispatch the next one, so the whole feed stopped for
+    # 42 minutes on 13 Dec. Back off and retry instead of dying.
     req = urllib.request.Request(BASE + path, headers={'User-Agent': 'EDGE site (free API, paced)'})
-    with urllib.request.urlopen(req, timeout=25) as r:
-        return json.load(r).get('events') or []
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as r:
+                return json.load(r).get('events') or []
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
+                raise
+            time.sleep(20 * (attempt + 1))
 
 def to_int(v):
     try: return int(v)
