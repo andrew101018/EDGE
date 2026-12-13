@@ -33,14 +33,21 @@ jobs:
           def warn(where, code, d):
               err = (d or {}).get("error") or {}
               msg = err.get("message") or json.dumps(d)[:200]
-              print("::warning::insights " + str(where) + " -> HTTP " + str(code) + ": " + str(msg))
-          def metric(d, name):
+              print("::warning::" + str(where) + " -> HTTP " + str(code) + ": " + str(msg))
+          def value(d):
               for m in (d or {}).get("data", []) or []:
-                  if m.get("name") == name:
-                      vals = m.get("values") or []
-                      if vals:
-                          return vals[0].get("value")
+                  for v in (m.get("values") or []):
+                      return v.get("value")
               return None
+          def one(obj, edge, metric, label, t, extra=None):
+              params = {"metric": metric}
+              if extra:
+                  params.update(extra)
+              c, d = get(obj + "/" + edge, params, t)
+              if c == 200:
+                  print(label, metric, value(d))
+              else:
+                  warn(label + " " + metric, c, d)
           code, d = get("me/accounts", {"fields": "id,name,access_token"}, tok)
           for p in (d.get("data", []) if code == 200 else []):
               ptok = p.get("access_token")
@@ -53,23 +60,14 @@ jobs:
               print("reels", c, json.dumps(d6.get("error", ""))[:200])
               for x in d6.get("data", []):
                   print("REEL", x.get("created_time"), x.get("id"), x.get("length"), "likes", (x.get("likes") or {}).get("summary", {}).get("total_count"), "comments", (x.get("comments") or {}).get("summary", {}).get("total_count"))
-                  ci, dv = get(x.get("id") + "/video_insights", {"metric": "post_impressions_unique,total_video_views"}, ptok)
-                  if ci != 200:
-                      warn("reel " + str(x.get("id")), ci, dv)
-                  else:
-                      print("REEL_INS", x.get("created_time"), x.get("id"), "reach", metric(dv, "post_impressions_unique"), "views", metric(dv, "total_video_views"))
+                  one(x.get("id"), "video_insights", "post_impressions_unique", "REEL_REACH", ptok)
+                  one(x.get("id"), "video_insights", "blue_reels_play_count", "REEL_PLAYS", ptok)
               c, d4 = get(pid + "/published_posts", {"fields": "id,created_time,reactions.summary(true).limit(0),comments.summary(true).limit(0)", "limit": "25"}, ptok)
               print("posts", c, json.dumps(d4.get("error", ""))[:200])
               for x in d4.get("data", []):
                   print("POST", x.get("created_time"), x.get("id"), "react", (x.get("reactions") or {}).get("summary", {}).get("total_count"), "com", (x.get("comments") or {}).get("summary", {}).get("total_count"))
-                  ci, di = get(x.get("id") + "/insights", {"metric": "post_impressions,post_impressions_unique,post_impressions_organic"}, ptok)
-                  if ci != 200:
-                      warn("post " + str(x.get("id")), ci, di)
-                  else:
-                      print("POST_INS", x.get("created_time"), x.get("id"), "impressions", metric(di, "post_impressions"), "reach", metric(di, "post_impressions_unique"), "organic", metric(di, "post_impressions_organic"))
-              cp, dp = get(pid + "/insights", {"metric": "page_impressions,page_impressions_unique", "period": "day"}, ptok)
-              if cp != 200:
-                  warn("page " + pid, cp, dp)
-              else:
-                  print("PAGE_INS", pid, "impressions", metric(dp, "page_impressions"), "reach", metric(dp, "page_impressions_unique"))
+                  one(x.get("id"), "insights", "post_impressions", "POST_IMPR", ptok)
+                  one(x.get("id"), "insights", "post_impressions_unique", "POST_REACH", ptok)
+              one(pid, "insights", "page_impressions", "PAGE_IMPR", ptok, {"period": "day"})
+              one(pid, "insights", "page_impressions_unique", "PAGE_REACH", ptok, {"period": "day"})
           PY
