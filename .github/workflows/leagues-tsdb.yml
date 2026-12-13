@@ -35,11 +35,14 @@ jobs:
           TSDB_KEY: ${{ secrets.TSDB_KEY }}
         run: |
           # One pass is short. Repeat it so a single scheduled fire keeps this feed fresh for ~30
-          # minutes, because GitHub's scheduler skips fires for long stretches.
+          # minutes, because GitHub's scheduler skips fires for long stretches. A failing pass must not
+          # end the loop: the remaining passes still run, and the job ends red if any of them failed.
+          fail=0
           for i in 1 2 3 4 5 6; do
-            python3 scripts/leagues_tsdb.py /tmp/live
+            if ! python3 scripts/leagues_tsdb.py /tmp/live; then fail=1; echo "pass $i failed"; fi
             if [ "$i" -lt 6 ]; then sleep 300; fi
           done
+          exit $fail
       - name: Refresh the home snapshot
         # index.html carries the last known strip so the page paints it before the feed answers.
         run: |
@@ -70,6 +73,9 @@ jobs:
           if [ -z "$ts" ]; then age=99999; else age=$(( (now - $(date -u -d "$ts" +%s)) / 60 )); fi
           echo "pl feed age: ${age} min"
           if [ "$age" -lt 15 ]; then echo "pl is fresh, nothing to do"; exit 0; fi
+          if ! python3 scripts/chain_guard.py pl-tsdb.yml; then
+            echo "not waking pl-tsdb: its chain has hit its failure limit"; exit 0
+          fi
           for i in 1 2 3 4 5; do
             if gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false; then echo "woke pl-tsdb"; exit 0; fi
             echo "wake attempt $i failed"; sleep $((i * 8))
