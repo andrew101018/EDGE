@@ -1,0 +1,30 @@
+name: FB delete post
+on:
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: "page post id"
+        required: true
+permissions: {}
+jobs:
+  del:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      PID: ${{ inputs.post_id }}
+    steps:
+      - name: DELETE
+        run: |
+          python3 - <<'PY'
+          import os, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]
+          pid = os.environ["PID"].strip()
+          url = "https://graph.facebook.com/v21.0/%s?access_token=%s" % (pid, urllib.parse.quote(tok))
+          req = urllib.request.Request(url, method="DELETE")
+          try:
+              r = urllib.request.urlopen(req, timeout=60)
+              print("HTTP", r.status, r.read().decode()[:400])
+          except urllib.error.HTTPError as e:
+              print("HTTP", e.code, e.read().decode()[:600])
+          PY

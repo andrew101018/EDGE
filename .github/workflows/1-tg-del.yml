@@ -1,0 +1,32 @@
+name: TG delete message
+on:
+  workflow_dispatch:
+    inputs:
+      message_id:
+        description: "channel message id"
+        required: true
+permissions: {}
+jobs:
+  del:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      MID: ${{ inputs.message_id }}
+    steps:
+      - name: deleteMessage
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["TELEGRAM_BOT_TOKEN"]
+          chat = os.environ["TELEGRAM_CHANNEL_ID"]
+          mid = os.environ["MID"].strip()
+          data = urllib.parse.urlencode({"chat_id": chat, "message_id": mid}).encode()
+          req = urllib.request.Request("https://api.telegram.org/bot%s/deleteMessage" % tok, data=data)
+          try:
+              r = urllib.request.urlopen(req, timeout=60)
+              print("HTTP", r.status, r.read().decode()[:400])
+          except urllib.error.HTTPError as e:
+              print("HTTP", e.code, e.read().decode()[:400])
+          PY
