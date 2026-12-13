@@ -82,8 +82,18 @@ def ar_number_pairs(text):
     )
 
 
+ODDS_HINT = re.compile(r"(فرص|فرصة|احتمال|بنسبة|مراهنا|odds)")
+
+
 def clean(value, field, limit=None):
-    text = ar_number_pairs(" ".join(str(value).split()))
+    raw = " ".join(str(value).split())
+    for m in NUM_PAIR.finditer(raw):
+        if ODDS_HINT.search(raw[max(0, m.start() - 40):m.start()]):
+            WARNINGS.append(
+                "%s: odds written as a pair (%s) — write words instead, e.g. بفرص 150 إلى 1"
+                % (field, m.group(0))
+            )
+    text = ar_number_pairs(raw)
     if "<" in text or ">" in text:
         WARNINGS.append("%s: contains < or > — escaped as text, plain text only is better" % field)
     if limit and len(text) > limit:
