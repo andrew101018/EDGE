@@ -69,7 +69,11 @@ jobs:
               c, d4 = get(pid + "/published_posts", {"fields": "id,created_time,reactions.summary(true).limit(0),comments.summary(true).limit(0)", "limit": "25"}, ptok)
               print("posts", c, json.dumps(d4.get("error", ""))[:200])
               if c != 200:
-                  warn("posts list: post engagement cannot be read at all without pages_read_user_content", c, d4)
+                  warn("posts list via published_posts", c, d4)
+                  c, d4 = get(pid + "/feed", {"fields": "id,created_time,reactions.summary(true).limit(0),comments.summary(true).limit(0)", "limit": "25"}, ptok)
+                  print("posts_feed", c, json.dumps(d4.get("error", ""))[:200])
+                  if c != 200:
+                      warn("posts list via feed", c, d4)
               for x in d4.get("data", []):
                   print("POST", x.get("created_time"), x.get("id"), "react", (x.get("reactions") or {}).get("summary", {}).get("total_count"), "com", (x.get("comments") or {}).get("summary", {}).get("total_count"))
                   if can_ins:
