@@ -16,7 +16,7 @@ LEAGUES = [('pl', '4328', 'الدوري الإنجليزي'), ('seriea', '4332',
 SEASON = '2026-2027'
 DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
 PAUSE = 4
-MAX_NEW_ROUNDS = 8
+MAX_NEW_ROUNDS = 20
 
 def get(path):
     for attempt in range(2):
@@ -100,6 +100,15 @@ def league(key, lid, name, prev, now):
         if games:
             cache[str(r)] = games
     print(key, 'rounds cached', len(cache), 'latest', latest, 'fetched now', len(todo), flush=True)
+    missing = [r for r in range(1, latest + 1) if str(r) not in cache]
+    if missing:
+        # Never publish a table built from part of the season: it would read as a real table and be wrong.
+        print(key, 'still missing rounds', missing[:6], flush=True)
+        old = dict(prev)
+        old.update({'key': key, 'name': name, 'season': SEASON, 'rounds': cache,
+                    'latest_round': latest, 'stale': True})
+        old.setdefault('rows', [])
+        return old
     rows = build_rows(cache)
     return {'key': key, 'name': name, 'season': SEASON, 'rows': rows,
             'fetched_at': now, 'stale': not rows, 'rounds': cache, 'latest_round': latest}
