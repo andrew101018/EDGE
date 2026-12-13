@@ -156,7 +156,7 @@
       var stamp = parseStamp(data.matches_updated_at || '');
       var feedStale = !stamp || (Date.now() - stamp.getTime() > 30 * 60 * 1000);
       if (data.matches_updated_at) {
-        document.getElementById('fresh').textContent = 'البيانات كما في آخر تحديث للموقع: ' + fmtStamp(data.matches_updated_at) + ' (بتوقيت القاهرة)';
+        document.getElementById('fresh').textContent = 'آخر تغيير في قايمة الماتشات: ' + fmtStamp(data.matches_updated_at) + ' (بتوقيت القاهرة)';
       }
       var groups = [];
       (data.matches || []).forEach(function (g) {
@@ -225,7 +225,7 @@
           var _s = JSON.parse(_snapRaw);
           if (JSON.stringify(_s.matches) === JSON.stringify(data.matches)) {
             if (data.matches_updated_at) {
-              document.getElementById('fresh').textContent = 'البيانات كما في آخر تحديث للموقع: ' + fmtStamp(data.matches_updated_at) + ' (بتوقيت القاهرة)';
+              document.getElementById('fresh').textContent = 'آخر تغيير في قايمة الماتشات: ' + fmtStamp(data.matches_updated_at) + ' (بتوقيت القاهرة)';
             }
             return;
           }
