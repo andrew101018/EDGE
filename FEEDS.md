@@ -18,8 +18,24 @@ So:
 
 - No batch TheSportsDB calls within two hours of any kickoff in the leagues we follow.
 - No job other than the two live chains may call TheSportsDB on a schedule during match hours.
-- Any 429 from TheSportsDB means stop the job, do not retry in a loop, and say so.
+- A 429 is a message about our own polling rate, not about the source being broken. Back off and retry a
+  bounded number of times (three, with growing waits); never retry in a tight loop, and say so when it happens.
 - If a job needs bulk historical data, use a source that does not share that quota.
+
+## A self-dispatching chain must survive its own failures
+
+`pl-tsdb`, `leagues-tsdb` and `seriea-tsdb` each dispatch the next run from inside the current run. If that
+dispatch sits at the end of a successful run, then any failure - a 429, a timeout, a bad response, a bug -
+ends the chain, and nothing restarts it until a person notices. The ten-minute cron is not a substitute: on
+13 December 2026 one 429 at 16:31 left the Premier League feed 42 minutes stale inside a live match window,
+and the cron did not fill the gap.
+
+So the dispatch step carries `if: always()` and fires whether the run succeeded or failed:
+
+    if: always() && (steps.<fetch>.outputs.active == 'true' || steps.<fetch>.outcome == 'failure' || github.event.inputs.test_chain == 'true')
+
+A transient failure then costs one cycle instead of an evening. The bounded retry above exists to cut noise,
+not to hold the chain up.
 
 ## Where bulk results come from
 
