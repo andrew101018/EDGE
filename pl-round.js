@@ -16,6 +16,10 @@
     });
   }
   new MutationObserver(dropStalePL).observe(round, { childList: true });
+  /* A match cannot be in play for longer than this: 90 minutes plus 15 at half time plus
+     stoppage, and even extra time with penalties fits inside 160 minutes. Past it the source
+     has lost the result, not the match. */
+  var OVERDUE = 160 * 60 * 1000;
   var BASE = null, LIVE = null, LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json';
   function stale0() { var D = pick(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   function pick() { if (LIVE && LIVE.matches && (!BASE || new Date(LIVE.generated_at) >= new Date(BASE.generated_at))) return LIVE; return BASE; }
@@ -31,11 +35,13 @@
         var dl = fmtD.format(t), head = '';
         if (dl !== day) { day = dl; head = '<div class="mstatus" style="padding:8px 12px;background:#111317;color:#ff8a1f">' + esc(dl) + '</div>'; }
         var hs = '', as = '', center;
-        var liveNow = !!m.live && m.hs != null;
+        var liveNow = !!m.live && m.hs != null && (Date.now() - t.getTime()) < OVERDUE;
         if (liveNow || (m.finished && m.hs != null)) {
           hs = '<b class="g' + (m.hs > m.as ? ' win' : '') + '">' + m.hs + '</b>';
           as = '<b class="g' + (m.as > m.hs ? ' win' : '') + '">' + m.as + '</b>';
           center = liveNow ? '<div class="mstatus" style="color:#f87171;font-weight:800">' + (stale0() ? '🟠 جارية (آخر نتيجة مسجلة)' : '⚽ جارية (النتيجة ممكن تتأخر)') + '</div>' : '<div class="mstatus">انتهت</div>';
+        } else if (m.live && (Date.now() - t.getTime()) >= OVERDUE) {
+          center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بانتظار النتيجة من المصدر</div>';
         } else if (t.getTime() <= Date.now()) {
           center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت، بنستنى تحديث النتيجة</div>';
         } else {
@@ -83,11 +89,12 @@
         var t = new Date(m.kickoff), dl = fmtD.format(t), head = '';
         if (dl !== day) { day = dl; head = '<div class="mstatus" style="padding:8px 12px;background:#111317;color:#ff8a1f">' + esc(dl) + '</div>'; }
         var hs = '', as = '', center;
-        var liveNow = !!m.live && m.hs != null;
+        var liveNow = !!m.live && m.hs != null && (Date.now() - t.getTime()) < OVERDUE;
         if (liveNow || (m.finished && m.hs != null)) {
           hs = '<b class="g' + (m.hs > m.as ? ' win' : '') + '">' + m.hs + '</b>'; as = '<b class="g' + (m.as > m.hs ? ' win' : '') + '">' + m.as + '</b>';
           center = liveNow ? '<div class="mstatus" style="color:#f87171;font-weight:800">⚽ جارية (النتيجة ممكن تتأخر)</div>' : '<div class="mstatus">انتهت</div>';
-        } else if (t.getTime() <= now) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
+        } else if (m.live && (now - t.getTime()) >= OVERDUE) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بانتظار النتيجة من المصدر</div>';
+        else if (t.getTime() <= now) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
         else center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div>';
         return head + '<div class="mrow"><div class="team home"><span>' + esc(m.home) + '</span>' + hs + '</div><div class="center">' + center + '</div><div class="team away"><span>' + esc(m.away) + '</span>' + as + '</div></div>';
       }).join('');
