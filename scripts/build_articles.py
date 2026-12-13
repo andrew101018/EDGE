@@ -93,12 +93,29 @@ def clean(value, field, limit=None):
                 "%s: odds written as a pair (%s) — write words instead, e.g. بفرص 150 إلى 1"
                 % (field, m.group(0))
             )
-    text = raw  # one digit style on the site: Latin digits everywhere, pairs included
+    text = no_pair_in_prose(raw, field)
     if "<" in text or ">" in text:
         WARNINGS.append("%s: contains < or > — escaped as text, plain text only is better" % field)
     if limit and len(text) > limit:
         WARNINGS.append("%s: %d chars (soft limit %d)" % (field, len(text), limit))
     return text
+
+
+SCORE_PAIR = re.compile(r"(?<![\d/.\u2013-])(\d{1,2})(\s*-\s*)(\d{1,2})(?![\d/\u2013-])(?!\.\d)")
+PROSE_SKIP = ("table cell", "table head")
+
+
+def no_pair_in_prose(raw, field):
+    """No Arabic sentence carries a hyphenated pair: 4-3 becomes 4 مقابل 3.
+
+    A Latin pair inside an Arabic line is laid out as one left-to-right block, so
+    the reader meets the second number first. Two numbers separated by a word keep
+    their order and each stays next to what it belongs to. Scoreboard cells keep
+    the pair, because there the columns carry the meaning.
+    """
+    if field in PROSE_SKIP:
+        return raw
+    return SCORE_PAIR.sub(lambda m: "%s مقابل %s" % (m.group(1), m.group(3)), raw)
 
 
 def validate(slug, data):
