@@ -134,7 +134,8 @@
     if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
     nb.innerHTML = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (veryStale() ? 'ملحوظة: التحديث واقف من فترة طويلة، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
-      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، أقدم تحديث فيهم: ' + esc(fS.format(new Date(lgOldest()))) + '. ' + ((Date.now() - lgOldest()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
+      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، أقدم تحديث فيهم: ' + esc(fS.format(new Date(lgOldest()))) + '. ' + ((Date.now() - lgOldest()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>' +
+      '<div style="text-align:center;margin:10px 0 2px"><a href="./table.html" style="color:#f59e0b;font-size:.9rem;text-decoration:none">جدول الترتيب: الإنجليزي والإيطالي ←</a></div>';
     if (!items.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
     el.innerHTML = items.map(card).join('');
     flashChanges(el);
