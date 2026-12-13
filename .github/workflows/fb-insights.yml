@@ -8,6 +8,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      # Reach and impressions stay closed until the page token carries read_insights,
+      # and the post list until it carries pages_read_user_content. Both are granted on
+      # the token, not the Page: Business settings > System users > edge-publisher >
+      # Generate new token. Reopen this when the App Dashboard shows either permission
+      # at Advanced Access, or when Facebook becomes a channel the site publishes to.
+      # Until then the gate below names the gap once per run and skips the rest.
       - name: Read-only public engagement counts for Page posts and reels
         env:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
