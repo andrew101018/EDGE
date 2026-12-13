@@ -4,7 +4,8 @@ Premier League fixtures and scores from TheSportsDB's free API (official endpoin
 requests per pass; terms: https://www.thesportsdb.com/docs_terms_of_use.php). Publishes pl-tsdb.json to the
 `live` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source can lag by minutes.
 Usage: python3 scripts/pl_tsdb.py <worktree_dir_on_live_branch> [run_seconds] [interval_seconds]"""
-import json, os, subprocess, sys, time, urllib.request
+import json, os, subprocess, sys, time
+import tsdb_http
 from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
@@ -17,18 +18,8 @@ DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
 NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None}
 
 def get(path):
-    # The free API answers 429 when the shared key is busy. One 429 used to end the run,
-    # and a failed run does not re-dispatch the next one, so the whole feed stopped for
-    # 42 minutes on 13 Dec. Back off and retry instead of dying.
-    req = urllib.request.Request(BASE + path, headers={'User-Agent': 'EDGE site (free API, paced)'})
-    for attempt in range(3):
-        try:
-            with urllib.request.urlopen(req, timeout=25) as r:
-                return json.load(r).get('events') or []
-        except urllib.error.HTTPError as e:
-            if e.code not in (429, 500, 502, 503, 504) or attempt == 2:
-                raise
-            time.sleep(20 * (attempt + 1))
+    # The bounded 429/5xx backoff lives in the shared request path, scripts/tsdb_http.py (see FEEDS.md).
+    return tsdb_http.get_events(BASE, path)
 
 def to_int(v):
     try: return int(v)
