@@ -66,8 +66,24 @@ def ar_date(iso):
     return "%d %s %d" % (d.day, MONTHS[d.month - 1], d.year)
 
 
+AR_DIGITS = str.maketrans("0123456789", "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")
+
+# A pair of numbers joined by a hyphen (a score, a season span, a range) reads
+# backwards in RTL when both numbers are Latin: "4-3" is laid out as one
+# left-to-right run, so an Arabic reader meets the 3 first. Arabic-Indic digits
+# are laid out right to left, so the first number sits next to the first team.
+NUM_PAIR = re.compile(r"(?<![\d/.-])(\d{1,4})(\s*[-–]\s*)(\d{1,4})(?![\d/-])(?!\.\d)")
+
+
+def ar_number_pairs(text):
+    return NUM_PAIR.sub(
+        lambda m: m.group(1).translate(AR_DIGITS) + m.group(2) + m.group(3).translate(AR_DIGITS),
+        text,
+    )
+
+
 def clean(value, field, limit=None):
-    text = " ".join(str(value).split())
+    text = ar_number_pairs(" ".join(str(value).split()))
     if "<" in text or ">" in text:
         WARNINGS.append("%s: contains < or > — escaped as text, plain text only is better" % field)
     if limit and len(text) > limit:
@@ -226,7 +242,7 @@ def render_page(slug, data):
 
     sources = " · ".join(
         '<a href="%s" style="color:#ff8a1f;" rel="noopener">%s</a>'
-        % (esc(s["url"]), esc(clean(s["name"], "source name"))) for s in data["sources"])
+        % (esc(s["url"]), esc(" ".join(str(s["name"]).split()))) for s in data["sources"])
 
     socials = "".join(
         '<a href="%s" target="_blank" rel="noopener" style="background:#111317;border:1px solid #2b2f36;'
