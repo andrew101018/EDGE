@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جدول الترتيب — الدوري الإنجليزي والإيطالي | Edge Football</title>
+<meta name="description" content="جدول ترتيب الدوري الإنجليزي والدوري الإيطالي، محدَّث من TheSportsDB، مع وقت آخر تحديث لكل جدول.">
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#262b35; --txt:#e8e6e3; --mut:#a8a29a; --acc:#f59e0b; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--txt); font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", Arial, sans-serif; }
+  a { color: var(--acc); text-decoration: none; }
+  header { padding:18px 16px 6px; text-align:center; }
+  header h1 { margin:0 0 6px; font-size:1.35rem; }
+  header p { margin:0; color:var(--mut); font-size:.85rem; }
+  main { max-width: 760px; margin: 0 auto; padding: 8px 12px 40px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px 12px; margin:16px 0; }
+  section h2 { margin:0 0 4px; font-size:1.1rem; }
+  .stamp { color:var(--mut); font-size:.78rem; margin:0 0 10px; line-height:1.7; }
+  .stamp b { color:var(--txt); font-weight:600; }
+  .warn { color:var(--acc); }
+  table { width:100%; border-collapse:collapse; font-size:.86rem; }
+  th, td { padding:7px 4px; text-align:center; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { color:var(--mut); font-weight:600; font-size:.75rem; }
+  td.team { text-align:right; white-space:normal; }
+  tr:last-child td { border-bottom:none; }
+  .num { font-variant-numeric: tabular-nums; }
+  .pts { font-weight:700; color:var(--txt); }
+  .top { color:#22c55e; }
+  .rel { color:#ef4444; }
+  .empty { color:var(--mut); font-size:.9rem; padding:12px 4px; }
+  footer { color:var(--mut); font-size:.78rem; text-align:center; padding:0 16px 28px; line-height:1.8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>جدول الترتيب</h1>
+  <p>الدوري الإنجليزي والدوري الإيطالي · من TheSportsDB</p>
+</header>
+<main>
+  <section id="pl"></section>
+  <section id="seriea"></section>
+</main>
+<footer>
+  الجدول بيتحدث كل نص ساعة تقريباً، وممكن يتأخر عن آخر ماتش. وقت آخر تحديث مكتوب فوق كل جدول.<br>
+  <a href="./index.html">رجوع للصفحة الرئيسية</a>
+</footer>
+<script src="app-matches.js" defer></script>
+<script>
+(function () {
+  var SRC = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-tables/tables.json';
+  var DATA = null, FAILED = false;
+  var fT = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit' });
+  var fD = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short' });
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function ar(name) { try { return (typeof arClub === 'function') ? arClub(name) : name; } catch (e) { return name; } }
+  function num(v) { return v == null ? '—' : '<bdi dir="ltr">' + v + '</bdi>'; }
+  function when(iso) {
+    if (!iso) return 'مش متاح';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return 'مش متاح';
+    var today = new Date();
+    var same = d.toDateString() === today.toDateString();
+    return (same ? '' : esc(fD.format(d)) + ' · ') + esc(fT.format(d));
+  }
+  function tableHtml(L) {
+    if (!L || !L.rows || !L.rows.length) return '<h2>' + esc(L ? L.name : '') + '</h2><p class="empty">الجدول مش متاح دلوقتي، وهنرجّعه أول ما التحديث ينجح.</p>';
+    var head = '<tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>+/-</th><th>نقاط</th></tr>';
+    var body = L.rows.map(function (r) {
+      var cls = r.rank <= 4 ? 'top' : (r.rank >= 18 ? 'rel' : '');
+      return '<tr><td class="num ' + cls + '">' + num(r.rank) + '</td><td class="team">' + esc(ar(r.team)) + '</td>' +
+        '<td class="num">' + num(r.played) + '</td><td class="num">' + num(r.win) + '</td><td class="num">' + num(r.draw) + '</td>' +
+        '<td class="num">' + num(r.loss) + '</td><td class="num">' + num(r.gf) + '</td><td class="num">' + num(r.ga) + '</td>' +
+        '<td class="num">' + num(r.gd) + '</td><td class="num pts">' + num(r.points) + '</td></tr>';
+    }).join('');
+    var stamp = 'آخر تحديث من المصدر: <b>' + when(L.fetched_at) + '</b>';
+    if (L.stale) stamp += ' · <span class="warn">التحديث الأخير فشل، ده آخر جدول صحيح</span>';
+    return '<h2>' + esc(L.name) + '</h2><p class="stamp">' + stamp + ' (بتوقيت القاهرة)</p>' +
+      '<table><thead>' + head + '</thead><tbody>' + body + '</tbody></table>';
+  }
+  function render() {
+    ['pl', 'seriea'].forEach(function (key) {
+      var el = document.getElementById(key);
+      if (!el) return;
+      var L = null;
+      if (DATA && DATA.leagues) { for (var i = 0; i < DATA.leagues.length; i++) { if (DATA.leagues[i].key === key) { L = DATA.leagues[i]; break; } } }
+      if (!L) { el.innerHTML = '<h2>' + (key === 'pl' ? 'الدوري الإنجليزي' : 'الدوري الإيطالي') + '</h2><p class="empty">' + (FAILED ? 'مش قادرين نجيب الجدول دلوقتي.' : 'بيتم التحميل…') + '</p>'; return; }
+      el.innerHTML = tableHtml(L);
+    });
+  }
+  function load() {
+    fetch(SRC + '?t=' + Math.floor(Date.now() / 300000)).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d && d.leagues) { DATA = d; FAILED = false; render(); } else { FAILED = true; render(); } })
+      .catch(function () { FAILED = true; render(); });
+  }
+  render(); load(); setInterval(load, 300000);
+})();
+</script>
+</body>
+</html>
