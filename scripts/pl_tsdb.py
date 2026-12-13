@@ -56,7 +56,7 @@ def build():
             active = True
         if not (lo <= k <= hi): continue
         h, a = e.get('strHomeTeam'), e.get('strAwayTeam')
-        out.append({'kickoff': k.strftime('%Y-%m-%dT%H:%M:%SZ'), 'gw': to_int(e.get('intRound')),
+        out.append({'id': e.get('idEvent'), 'kickoff': k.strftime('%Y-%m-%dT%H:%M:%SZ'), 'gw': to_int(e.get('intRound')),
                     'home': NAMES.get(h, h), 'away': NAMES.get(a, a),
                     'hs': hs if (done or live) else None, 'as': as_ if (done or live) else None,
                     'finished': done, 'live': live})
@@ -66,8 +66,38 @@ def build():
 def git(d, *a):
     return subprocess.run(['git', '-C', d, *a], capture_output=True, text=True)
 
-def publish(d, matches):
+def load_lag(d):
+    """The lag log from the previous publish: when our own clock first saw each match in play,
+    with a score, and final. Keyed by event id, pruned to the last 14 days. Never fatal."""
+    try:
+        prev = json.load(open(os.path.join(d, 'pl-tsdb.json'), encoding='utf-8'))
+        lag = prev.get('lag') or {}
+        cut = (datetime.now(timezone.utc) - timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
+        return {k: v for k, v in lag.items() if (v.get('kickoff') or '') >= cut}
+    except Exception:
+        return {}
+
+def update_lag(lag, matches):
+    now = datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    for m in matches:
+        mid = m.get('id')
+        if not mid:
+            continue
+        rec = lag.setdefault(mid, {'kickoff': m['kickoff'], 'home': m['home'], 'away': m['away']})
+        if m.get('live') and not rec.get('first_live'):
+            rec['first_live'] = now
+        if m.get('hs') is not None and not rec.get('first_score'):
+            rec['first_score'] = now
+            rec['first_score_value'] = '%s-%s' % (m.get('hs'), m.get('as'))
+        if m.get('finished') and not rec.get('first_final'):
+            rec['first_final'] = now
+            rec['final_value'] = '%s-%s' % (m.get('hs'), m.get('as'))
+    return lag
+
+def publish(d, matches, lag=None):
     data = {'source': 'TheSportsDB (free API)', 'generated_at': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'matches': matches}
+    if lag:
+        data['lag'] = lag
     for old in ('pl-live.json',):
         p = os.path.join(d, old)
         if os.path.exists(p): git(d, 'rm', '-q', '-f', old)
@@ -84,9 +114,14 @@ def main():
     run = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     interval = int(sys.argv[3]) if len(sys.argv) > 3 else 120
     end = time.time() + run
+    lag = load_lag(d)
     while True:
         matches, active = build()
-        publish(d, matches)
+        try:
+            lag = update_lag(lag, matches)
+        except Exception as ex:
+            print('lag log skipped', str(ex)[:80], flush=True)
+        publish(d, matches, lag)
         if not active or time.time() + interval > end: break
         time.sleep(interval)
     out = os.environ.get('GITHUB_OUTPUT')
