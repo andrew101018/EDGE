@@ -1,0 +1,36 @@
+name: tables
+# Premier League and Serie A league tables from TheSportsDB's free API, published to the `live-tables`
+# branch as tables.json. Every half hour. If a fetch fails the last good table stays, stamped with when it
+# was actually fetched, so the page shows an old time rather than an empty table.
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tables
+  cancel-in-progress: false
+jobs:
+  tables:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare live-tables branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin live-tables >/dev/null 2>&1; then
+            git fetch --depth 1 origin live-tables
+            git worktree add /tmp/live FETCH_HEAD
+            git -C /tmp/live checkout -B live-tables
+          else
+            git worktree add --detach /tmp/live
+            git -C /tmp/live checkout --orphan live-tables
+            git -C /tmp/live rm -rf . -q
+          fi
+      - name: Fetch and publish
+        env:
+          TSDB_KEY: ${{ secrets.TSDB_KEY }}
+        run: python3 scripts/tables.py /tmp/live
