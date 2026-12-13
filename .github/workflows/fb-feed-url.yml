@@ -1,0 +1,47 @@
+name: FB Feed Video from URL (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_url:
+        description: "public https URL of the mp4"
+        required: true
+      caption:
+        description: "caption (use \\n for new lines)"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  fb-feed-url:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      VID_URL: ${{ inputs.video_url }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: Download video from URL
+        run: |
+          set -e
+          curl -sSL -o feed.mp4 "$VID_URL"
+          stat -c 'size=%s' feed.mp4
+          sha256sum feed.mp4
+          file feed.mp4
+      - name: Publish to the page feed
+        run: |
+          set -e
+          PT=$(curl -s "https://graph.facebook.com/v21.0/${FB_PAGE_ID}?fields=access_token&access_token=${FB_PAGE_TOKEN}" | python3 -c "import sys,json;print(json.load(sys.stdin)['access_token'])")
+          echo "::add-mask::$PT"
+          python3 - <<'PY'
+          import os
+          cap = os.environ['CAPTION'].replace('\\n', chr(10))
+          open('cap.txt', 'w', encoding='utf-8').write(cap)
+          PY
+          RESP=$(curl -s -X POST "https://graph.facebook.com/v21.0/${FB_PAGE_ID}/videos" -F "source=@feed.mp4" -F "description=<cap.txt" -F "access_token=${PT}")
+          echo "$RESP" | sed -E 's/"access_token"[[:space:]]*:[[:space:]]*"[^"]*"/"access_token":"***"/g' | head -c 800
+          echo
+          VID=$(echo "$RESP" | python3 -c "import sys,json;d=json.load(sys.stdin);print(d.get('id',''))" 2>/dev/null || true)
+          echo "video_id=$VID"
