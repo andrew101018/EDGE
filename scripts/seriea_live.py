@@ -5,7 +5,8 @@ Rewrites only the `seriea` entry of leagues-tsdb.json on the `live-leagues` bran
 leagues stay exactly as the leagues-tsdb job left them.
 NOT live: the source's in-play scores are community-fed and can lag, and GitHub scheduling can start late.
 Usage: python3 scripts/seriea_live.py <worktree_dir_on_live-leagues_branch> [run_seconds] [interval_seconds]"""
-import json, os, subprocess, sys, time, urllib.request
+import json, os, subprocess, sys, time
+import tsdb_http
 from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
@@ -16,15 +17,12 @@ NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None
 PAUSE = 4
 
 def get(path):
-    for attempt in range(2):
-        try:
-            req = urllib.request.Request(BASE + path, headers={'User-Agent': 'EDGE site (free API, paced)'})
-            with urllib.request.urlopen(req, timeout=25) as r:
-                return json.load(r).get('events') or []
-        except Exception as ex:
-            print('request failed', path, str(ex)[:80], flush=True)
-            time.sleep(15)
-    return None
+    # Bounded 429/5xx backoff lives in the shared request path, scripts/tsdb_http.py (see FEEDS.md).
+    try:
+        return tsdb_http.get_events(BASE, path)
+    except tsdb_http.TsdbError as ex:
+        print('request failed', path, str(ex)[:80], flush=True)
+        return None
 
 def to_int(v):
     try: return int(v)
