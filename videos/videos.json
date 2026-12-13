@@ -4,6 +4,13 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "-ZqyNkMKTnM",
+   "title": "حكاية أبو تريكة: أربع لحظات مفيش واحدة كانت مضمونة",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
    "id": "lsRMCvg3RQI",
    "title": "أسرع 5 أهداف في تاريخ دوري الأبطال ⚡",
    "topics": [
@@ -120,6 +127,20 @@
   }
  ],
  "shorts": [
+  {
+   "id": "nrUOSc4ev80",
+   "title": "الحظ مش بييجي أربع مرات",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "H6XbIXXMeX8",
+   "title": "أول نقطة لمصر في كأس العالم، من ضربة جزاء في التلاتة وتمانين.",
+   "topics": [
+    "nt"
+   ]
+  },
   {
    "id": "n_K_-ytG_EU",
    "title": "رجعت للنهائي وخسرته | مصر ٢٠١٧",
