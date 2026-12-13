@@ -25,7 +25,7 @@ TEAM_AR = {
     'Cremonese': 'كريمونيزي', 'Fiorentina': 'فيورنتينا', 'Genoa': 'جنوى', 'Hellas Verona': 'هيلاس فيرونا',
     'Inter': 'إنتر ميلان', 'Juventus': 'يوفنتوس', 'Lazio': 'لاتسيو', 'Lecce': 'ليتشي', 'Milan': 'ميلان',
     'Napoli': 'نابولي', 'Parma': 'بارما', 'Pisa': 'بيزا', 'Roma': 'روما', 'Sassuolo': 'ساسولو',
-    'Torino': 'تورينو', 'Udinese': 'أودينيزي',
+    'Torino': 'تورينو', 'Udinese': 'أودينيزي', 'Frosinone': 'فروزينوني', 'Monza': 'مونزا', 'Venezia': 'فينيسيا',
 }
 
 def fetch(code):
