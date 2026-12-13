@@ -1,0 +1,39 @@
+name: TG photo by public URL
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_url:
+        description: "public image URL (Pages)"
+        required: true
+      caption:
+        description: "Telegram caption (use \\n for new lines)"
+        required: false
+        default: ""
+
+permissions: {}
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      IMAGE: ${{ inputs.image_url }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: sendPhoto
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse
+          tok = os.environ["TELEGRAM_BOT_TOKEN"]
+          chat = os.environ["TELEGRAM_CHANNEL_ID"]
+          cap = os.environ["CAPTION"].replace(chr(92) + "n", chr(10))
+          payload = {"chat_id": chat, "photo": os.environ["IMAGE"], "caption": cap}
+          data = urllib.parse.urlencode(payload).encode()
+          req = urllib.request.Request("https://api.telegram.org/bot%s/sendPhoto" % tok, data=data)
+          resp = json.loads(urllib.request.urlopen(req, timeout=120).read().decode())
+          print("ok=", resp.get("ok"), "message_id=", (resp.get("result") or {}).get("message_id"))
+          print("description=", (resp.get("description") or "")[:200])
+          PY
