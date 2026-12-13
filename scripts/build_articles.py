@@ -93,7 +93,7 @@ def clean(value, field, limit=None):
                 "%s: odds written as a pair (%s) — write words instead, e.g. بفرص 150 إلى 1"
                 % (field, m.group(0))
             )
-    text = ar_number_pairs(raw)
+    text = raw  # one digit style on the site: Latin digits everywhere, pairs included
     if "<" in text or ">" in text:
         WARNINGS.append("%s: contains < or > — escaped as text, plain text only is better" % field)
     if limit and len(text) > limit:
