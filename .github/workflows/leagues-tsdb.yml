@@ -14,7 +14,7 @@ concurrency:
 jobs:
   leagues:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Prepare live-leagues branch
@@ -33,7 +33,13 @@ jobs:
       - name: Fetch and publish
         env:
           TSDB_KEY: ${{ secrets.TSDB_KEY }}
-        run: python3 scripts/leagues_tsdb.py /tmp/live
+        run: |
+          # One pass is short. Repeat it so a single scheduled fire keeps this feed fresh for ~30
+          # minutes, because GitHub's scheduler skips fires for long stretches.
+          for i in 1 2 3 4 5 6; do
+            python3 scripts/leagues_tsdb.py /tmp/live
+            if [ "$i" -lt 6 ]; then sleep 300; fi
+          done
       - name: Refresh the home snapshot
         # index.html carries the last known strip so the page paints it before the feed answers.
         run: |
@@ -69,3 +75,4 @@ jobs:
             echo "wake attempt $i failed"; sleep $((i * 8))
           done
           exit 1
+
