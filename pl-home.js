@@ -20,6 +20,20 @@
     if (t) return t;
     return (LG && LG.generated_at) ? new Date(LG.generated_at).getTime() : Date.now();
   }
+  /* The news fragment used to be read back out of lu.innerHTML and re-injected, so every render
+     added another layer of &amp;amp; until the strip filled with escaped markup. Read the visible text
+     instead, cut it at the next field, and refuse anything that still looks like markup. */
+  function newsLine(lu) {
+    var t = (lu.textContent || '').replace(/\u00a0/g, ' ');
+    var i = t.indexOf('آخر تحديث الأخبار:');
+    if (i < 0) return '';
+    var rest = t.slice(i);
+    var cut = rest.search(/\s·\s|الدوري الإنجليزي|باقي الدوريات|مش لحظي|المواعيد بتوقيت/);
+    if (cut > 0) rest = rest.slice(0, cut);
+    rest = rest.replace(/\s+/g, ' ').trim();
+    if (rest.length > 120 || /&[a-z]+;|</.test(rest)) return '';
+    return rest;
+  }
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   /* The note under the list describes the day, not a live badge: the feed refreshes
      a few times a day, so it only calls the update stopped after half a day. */
@@ -151,7 +165,7 @@
     if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
     var lu = document.getElementById('lastUpdate');
     if (lu) {
-      var news = (lu.innerHTML.match(/آخر تحديث الأخبار:[^<]*(<bdi>[^<]*<\/bdi>)?/) || [''])[0]; if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';
+      var news = newsLine(lu); if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';
       var html = small
         ? ((news ? news + ' · ' : '') + pl + ' · ' + other + '<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.')
         : ((news ? news + '<br>' : '') + pl + '<br>' + other);
@@ -162,6 +176,12 @@
         if (host.dataset.plsrc !== html || host.innerHTML !== host.dataset.plout) { host.dataset.plsrc = html; host.innerHTML = html; host.dataset.plout = host.innerHTML; }
         lu.dataset.plsrc = html; lu.dataset.plout = lu.innerHTML;
       } else if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
+      /* A page left open across the old bug keeps a pile of escaped markup; once the clean html is
+         written, drop any host still carrying it. */
+      var hosts = lu.querySelectorAll('.lu-n, .lu-w');
+      for (var hi = 0; hi < hosts.length; hi++) {
+        if ((hosts[hi].textContent || '').length > 400) hosts[hi].textContent = small ? (pl + ' · ' + other) : (pl + ' · ' + other);
+      }
     }
   }
   var watched = false;
