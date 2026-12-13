@@ -6,7 +6,8 @@ TheSportsDB's free API (official endpoints; terms: https://www.thesportsdb.com/d
 One paced pass per run (about 4 s between calls, well under the free rate limit). Publishes leagues-tsdb.json to the
 `live-leagues` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source's community-fed scores lag.
 Usage: python3 scripts/leagues_tsdb.py <worktree_dir_on_live-leagues_branch>"""
-import json, os, subprocess, sys, time, urllib.request
+import json, os, subprocess, sys, time
+import tsdb_http
 from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
@@ -19,15 +20,12 @@ NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None
 PAUSE = 4
 
 def get(path):
-    for attempt in range(2):
-        try:
-            req = urllib.request.Request(BASE + path, headers={'User-Agent': 'EDGE site (free API, paced)'})
-            with urllib.request.urlopen(req, timeout=25) as r:
-                return json.load(r).get('events') or []
-        except Exception as ex:
-            print('request failed', path, str(ex)[:80], flush=True)
-            time.sleep(20)
-    return None
+    # Bounded 429/5xx backoff lives in the shared request path, scripts/tsdb_http.py (see FEEDS.md).
+    try:
+        return tsdb_http.get_events(BASE, path)
+    except tsdb_http.TsdbError as ex:
+        print('request failed', path, str(ex)[:80], flush=True)
+        return None
 
 def to_int(v):
     try: return int(v)
