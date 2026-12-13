@@ -1,0 +1,50 @@
+name: seriea-tsdb
+# Serie A fixtures and in-play scores from TheSportsDB's free API, written into the `live-leagues` branch's
+# leagues-tsdb.json (only the `seriea` entry is replaced). While a Serie A match is on, or starts within
+# ~50 min, the run re-dispatches itself; it stops when no match is active.
+# Not live: the source's in-play scores are community-fed and can lag, and scheduled runs can start late.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: seriea-tsdb
+  cancel-in-progress: false
+jobs:
+  seriea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare live-leagues branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin live-leagues >/dev/null 2>&1; then
+            git fetch --depth 1 origin live-leagues
+            git worktree add /tmp/live FETCH_HEAD
+            git -C /tmp/live checkout -B live-leagues
+          else
+            git worktree add --detach /tmp/live
+            git -C /tmp/live checkout --orphan live-leagues
+            git -C /tmp/live rm -rf . -q
+          fi
+      - name: Fetch and publish
+        id: seriea
+        env:
+          TSDB_KEY: ${{ secrets.TSDB_KEY }}
+        run: python3 scripts/seriea_live.py /tmp/live 270 120
+      - name: Continue only while a match is on or about to start
+        if: steps.seriea.outputs.active == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub's API sometimes answers 502/5xx for a second; retry so one blip cannot end the chain.
+          for i in 1 2 3 4 5 6; do
+            if gh workflow run seriea-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main; then exit 0; fi
+            echo "dispatch attempt $i failed, retrying"; sleep $((i * 8))
+          done
+          exit 1
