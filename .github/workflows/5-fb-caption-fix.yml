@@ -1,0 +1,68 @@
+name: FB fix caption by keyword
+on:
+  workflow_dispatch:
+    inputs:
+      keyword:
+        description: "text that identifies the post"
+        required: true
+      caption:
+        description: "new caption (use \\n for new lines)"
+        required: true
+permissions: {}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      KW: ${{ inputs.keyword }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: find, edit, verify
+        run: |
+          python3 - <<'PY'
+          import os, sys, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]; page = os.environ["FB_PAGE_ID"]
+          kw = os.environ["KW"].strip()
+          want = os.environ["CAPTION"].replace(chr(92) + "n", chr(10)).strip()
+          def get(url):
+              try:
+                  r = urllib.request.urlopen(url, timeout=60)
+                  return r.status, json.loads(r.read().decode() or "{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, {"error": e.read().decode()[:300]}
+          def post(url):
+              req = urllib.request.Request(url, method="POST")
+              try:
+                  r = urllib.request.urlopen(req, timeout=60)
+                  return r.status, json.loads(r.read().decode() or "{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, {"error": e.read().decode()[:300]}
+          base = "https://graph.facebook.com/v21.0"
+          tokq = urllib.parse.quote(tok)
+          target = None; field = "message"
+          st, d = get("%s/%s/feed?fields=id,message,created_time&limit=25&access_token=%s" % (base, page, tokq))
+          print("feed http", st, "count", len(d.get("data") or []))
+          for p in (d.get("data") or []):
+              if kw in (p.get("message") or ""):
+                  target = p["id"]; break
+          if not target:
+              st, d = get("%s/%s/photos?fields=id,name,created_time&limit=25&access_token=%s" % (base, page, tokq))
+              print("photos http", st, "count", len(d.get("data") or []))
+              for p in (d.get("data") or []):
+                  if kw in (p.get("name") or ""):
+                      target = p["id"]; field = "name"; break
+          if not target:
+              print("NO_MATCH", kw); sys.exit(2)
+          print("target", target, "field", field)
+          st, res = post("%s/%s?%s=%s&access_token=%s" % (base, target, field, urllib.parse.quote(want), tokq))
+          print("edit http", st, str(res)[:300])
+          if st >= 400:
+              sys.exit(4)
+          st, after = get("%s/%s?fields=message,name&access_token=%s" % (base, target, tokq))
+          got = (after.get("message") or after.get("name") or "").strip()
+          print("after", repr(got[:200]))
+          print("MATCH", got == want)
+          sys.exit(0 if got == want else 3)
+          PY
