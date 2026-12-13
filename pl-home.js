@@ -8,6 +8,18 @@
     LG_NAMES = { laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', bundesliga: 'الدوري الألماني', ligue1: 'الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: 'الدوري المصري', eredivisie: 'الدوري الهولندي', superlig: 'الدوري التركي', mls: 'الدوري الأمريكي', ligamx: 'الدوري المكسيكي' },
     LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json',
     PL_NAME = 'الدوري الإنجليزي';
+  /* The oldest of the per-league update times: the file timestamp moves whenever any one league is
+     rewritten, so it cannot stand in for all of them. */
+  function lgOldest() {
+    var t = 0;
+    ((LG && LG.leagues) || []).forEach(function (L) {
+      var u = L.updated_at || (LG && LG.generated_at);
+      var v = u ? new Date(u).getTime() : 0;
+      if (v && (!t || v < t)) t = v;
+    });
+    if (t) return t;
+    return (LG && LG.generated_at) ? new Date(LG.generated_at).getTime() : Date.now();
+  }
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   /* The note under the list describes the day, not a live badge: the feed refreshes
      a few times a day, so it only calls the update stopped after half a day. */
@@ -108,7 +120,7 @@
     if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
     nb.innerHTML = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (veryStale() ? 'ملحوظة: التحديث واقف من فترة طويلة، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
-      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، آخر تحديث: ' + esc(fS.format(new Date(LG.generated_at))) + '. ' + ((Date.now() - new Date(LG.generated_at).getTime()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
+      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، أقدم تحديث فيهم: ' + esc(fS.format(new Date(lgOldest()))) + '. ' + ((Date.now() - lgOldest()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>';
     if (!items.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
     el.innerHTML = items.map(card).join('');
     flashChanges(el);
@@ -125,14 +137,14 @@
     var fresh = age < 3 * 60 * 60 * 1000;
     var stale = age >= 12 * 60 * 60 * 1000;
     var small = window.innerWidth <= 640;
-    var lgOld = !!(LG && LG.generated_at) && (Date.now() - new Date(LG.generated_at).getTime()) > 43200000;
+    var lgOld = !!(LG && LG.leagues) && (Date.now() - lgOldest()) > 43200000;
     /* Phones get the same facts on fewer lines: every timestamp stays, the "not live" warning stays. */
     var pl = small
       ? 'إنجلترا ' + esc(hhmm(D.generated_at)) + (stale ? ' (التحديث واقف)' : '')
       : 'الدوري الإنجليزي: ' + (stale ? 'التحديث واقف، آخر تحديث ' : (fresh ? 'بيتحدث كل شوية (مش لحظي) · ' : 'آخر تحديث ')) + esc(hhmm(D.generated_at));
-    var other = (LG && LG.generated_at)
-      ? (small ? 'باقي الدوريات ' + esc(hhmm(LG.generated_at)) + (lgOld ? ' (التحديث واقف)' : '')
-               : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(LG.generated_at))))
+    var other = (LG && LG.leagues)
+      ? (small ? 'باقي الدوريات ' + esc(hhmm(new Date(lgOldest()).toISOString())) + (lgOld ? ' (التحديث واقف)' : '')
+               : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(new Date(lgOldest()).toISOString()))))
       : 'باقي الدوريات: مش متاحة دلوقتي';
     var u = document.querySelector('.edge-hm-update');
     var line = small ? ('آخر تحديث · ' + pl + ' · ' + other + ' — مش لحظي') : ('المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other);
@@ -182,7 +194,7 @@
   var render0 = render; render = function () { render0(); fixStatus(); watch(); };
   window.renderHomeMatches = render; renderHomeMatches = render;
   function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
-  function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LG_URL + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LG = d; render(); } }).catch(function () {}); }
+  function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LG_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LG = d; render(); } }).catch(function () {}); }
   /* First paint uses the snapshot the build wrote into the page, so the strip has its
      final height before the network answers. The polls replace it when they land. */
   (function () {
@@ -194,6 +206,12 @@
       if (s.lg && s.lg.leagues) LG = s.lg;
     } catch (e) {}
   })();
-  setInterval(pollLive, 60000); pollLive(); setInterval(pollLg, 600000); pollLg();
+  setInterval(pollLive, 60000); pollLive();
+  /* The other leagues used to refresh every ten minutes. While one of their matches is in play the
+     Serie A chain republishes every couple of minutes, so poll every minute then and keep the slow
+     cadence when nothing is on. */
+  function lgLive() { return !!(LG && LG.leagues && LG.leagues.some(function (L) { return (L.matches || []).some(function (m) { return !!m.live; }); })); }
+  function lgTick() { pollLg(); setTimeout(lgTick, lgLive() ? 60000 : 600000); }
+  lgTick();
     render();
 })();
