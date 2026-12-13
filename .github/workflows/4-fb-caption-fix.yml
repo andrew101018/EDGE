@@ -1,0 +1,54 @@
+name: FB fix caption by keyword
+on:
+  workflow_dispatch:
+    inputs:
+      keyword:
+        description: "text that identifies the post"
+        required: true
+      caption:
+        description: "new caption (use \\n for new lines)"
+        required: true
+permissions: {}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+      KW: ${{ inputs.keyword }}
+      CAPTION: ${{ inputs.caption }}
+    steps:
+      - name: find, edit, verify
+        run: |
+          python3 - <<'PY'
+          import os, sys, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_PAGE_TOKEN"]; page = os.environ["FB_PAGE_ID"]
+          kw = os.environ["KW"].strip()
+          want = os.environ["CAPTION"].replace(chr(92) + "n", chr(10)).strip()
+          def call(url, method="GET"):
+              req = urllib.request.Request(url, method=method)
+              try:
+                  r = urllib.request.urlopen(req, timeout=60)
+                  return r.status, json.loads(r.read().decode() or "{}")
+              except urllib.error.HTTPError as e:
+                  return e.code, {"error": e.read().decode()[:500]}
+          u = "https://graph.facebook.com/v21.0/%s/posts?fields=id,message,created_time&limit=20&access_token=%s" % (page, urllib.parse.quote(tok))
+          st, data = call(u)
+          posts = data.get("data") or []
+          print("posts", len(posts), "http", st)
+          hit = [p for p in posts if kw in (p.get("message") or "")]
+          if not hit:
+              print("NO_MATCH for", kw); sys.exit(2)
+          pid = hit[0]["id"]
+          print("target", pid)
+          print("before", repr((hit[0].get("message") or "")[:200]))
+          st, res = call("https://graph.facebook.com/v21.0/%s?message=%s&access_token=%s" % (pid, urllib.parse.quote(want), urllib.parse.quote(tok)), method="POST")
+          print("edit http", st, str(res)[:300])
+          st, after = call("https://graph.facebook.com/v21.0/%s?fields=message&access_token=%s" % (pid, urllib.parse.quote(tok)))
+          got = (after.get("message") or "").strip()
+          print("after", repr(got[:200]))
+          ok = got == want
+          print("MATCH", ok)
+          sys.exit(0 if ok else 3)
+          PY
