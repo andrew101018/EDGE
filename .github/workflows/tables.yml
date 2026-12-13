@@ -4,7 +4,7 @@ name: tables
 # was actually fetched, so the page shows an old time rather than an empty table.
 on:
   schedule:
-    - cron: '20 */3 * * *''
+    - cron: '20 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
