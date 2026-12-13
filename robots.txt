@@ -1,4 +1,6 @@
 User-agent: *
 Allow: /
+# build source for the product pages, not a page for visitors
+Disallow: /store/_designs.html
 
 Sitemap: https://andrew101018.github.io/EDGE/sitemap.xml
