@@ -7,6 +7,10 @@
     LG_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json',
     LG_NAMES = { laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', bundesliga: 'الدوري الألماني', ligue1: 'الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: 'الدوري المصري', eredivisie: 'الدوري الهولندي', superlig: 'الدوري التركي', mls: 'الدوري الأمريكي', ligamx: 'الدوري المكسيكي' },
     LIVE_URL = 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json',
+    /* A match cannot be in play for longer than this: 90 minutes plus 15 at half time plus stoppage,
+       and even extra time with penalties fits inside 160 minutes. Past it the source has lost the
+       result, not the match, and the card must stop calling it live. */
+    OVERDUE = 160 * 60 * 1000,
     PL_NAME = 'الدوري الإنجليزي';
   /* The oldest of the per-league update times: the file timestamp moves whenever any one league is
      rewritten, so it cannot stand in for all of them. */
@@ -56,9 +60,10 @@
     function add(league, m) {
       var t = new Date(m.kickoff);
       if (isNaN(t.getTime())) return;
-      var liveNow = !!m.live && m.hs != null, has = (m.finished || liveNow) && m.hs != null, center;
+      var liveNow = !!m.live && m.hs != null && (Date.now() - t.getTime()) < OVERDUE, has = (m.finished || liveNow) && m.hs != null, center;
       if (liveNow) center = '<div class="edge-mstatus edge-live">' + (stale0() ? '🟠 جارية (آخر نتيجة مسجلة)' : '⚽ جارية (النتيجة ممكن تتأخر)') + '</div>';
       else if (m.finished && m.hs != null) center = '<div class="edge-mstatus">انتهت</div>';
+      else if (m.live && (Date.now() - t.getTime()) >= OVERDUE) center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div><div class="edge-mstatus">بانتظار النتيجة من المصدر</div>';
       else if (t.getTime() <= Date.now()) center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div><div class="edge-mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
       else center = '<div class="edge-mscore edge-pre">' + esc(fT.format(t)) + '</div>';
       out.push({ league: league, m: m, t: t, center: center, live: liveNow, hs: has ? m.hs : null, as: has ? m.as : null });
