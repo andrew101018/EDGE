@@ -38,10 +38,15 @@ jobs:
           TSDB_KEY: ${{ secrets.TSDB_KEY }}
         run: python3 scripts/seriea_live.py /tmp/live 270 120
       - name: Continue only while a match is on or about to start
-        if: steps.seriea.outputs.active == 'true'
+        # Dispatch on success always. On failure, only while the failure streak is under three, so a
+        # permanent failure cannot become a retry storm (see FEEDS.md).
+        if: always() && (steps.seriea.outputs.active == 'true' || steps.seriea.outcome == 'failure')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          failed=""
+          if [ "${{ steps.seriea.outcome }}" = "failure" ]; then failed="--current-failed"; fi
+          if ! python3 scripts/chain_guard.py seriea-tsdb.yml $failed; then exit 1; fi
           # GitHub's API sometimes answers 502/5xx for a second; retry so one blip cannot end the chain.
           for i in 1 2 3 4 5 6; do
             if gh workflow run seriea-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main; then exit 0; fi
