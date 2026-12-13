@@ -37,6 +37,20 @@ So the dispatch step carries `if: always()` and fires whether the run succeeded 
 A transient failure then costs one cycle instead of an evening. The bounded retry above exists to cut noise,
 not to hold the chain up.
 
+### A dispatch-on-failure chain needs a loop guard
+
+Dispatching on failure without a limit turns a permanent failure - a 429 that will not clear, a schema change, a
+bad commit - into a chain that re-dispatches every cycle forever, burning the very quota that caused the first
+failure. That is worse than a gap, because it is invisible until the day's allowance is gone.
+
+So the dispatch step counts consecutive failures before it fires: read the workflow's own recent runs with the
+run token, count the trailing runs that concluded failure including this one, and dispatch only while that streak
+is below three. On the third, do not dispatch: exit non-zero with a one-line summary naming the streak and the
+last error, and leave the run red so a later pass sees it. The watchdog steps obey the same guard, so a chain
+that has hit its limit is not resurrected by the other feed's wake.
+
+Dispatch on success always. Dispatch on failure up to three times in a row. Then stop and shout.
+
 ## Where bulk results come from
 
 League tables are computed from the season results published by football-data.co.uk:
