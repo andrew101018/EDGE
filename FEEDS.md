@@ -1,0 +1,45 @@
+# Feed and job rules
+
+Read this before adding a job that calls a sports data API.
+
+## The live feed's quota is not available to batch work. Ever.
+
+The Premier League and Serie A live chains (`pl-tsdb`, `seriea-tsdb`) run every ten minutes and
+re-dispatch themselves while a match is on or within fifty minutes of kickoff. They share one free
+TheSportsDB key with everything else in this repo, and during a match window that key is theirs.
+
+On 13 December 2026 a table job I added crawled twenty rounds per league to build a standings table.
+It hit HTTP 429 after nine rounds, at about fifteen requests a minute, minutes before a Premier League
+kickoff. Nothing broke that day because the crawl was stopped, but the failure mode is the bad one:
+the live chain would have started returning nothing, and it would have looked like the source being
+unreliable rather than us eating our own allowance during a match.
+
+So:
+
+- No batch TheSportsDB calls within two hours of any kickoff in the leagues we follow.
+- No job other than the two live chains may call TheSportsDB on a schedule during match hours.
+- Any 429 from TheSportsDB means stop the job, do not retry in a loop, and say so.
+- If a job needs bulk historical data, use a source that does not share that quota.
+
+## Where bulk results come from
+
+League tables are computed from the season results published by football-data.co.uk:
+`https://www.football-data.co.uk/mmz4281/<season>/E0.csv` (Premier League) and `I1.csv` (Serie A),
+season code `2627` for 2026-27. Two downloads per run, no key, no per-match calls, no shared quota.
+The table is computed here rather than served whole by an API, so the page says so.
+
+TheSportsDB's own table endpoint is not usable for this: the free tier returns five rows.
+
+## Branches
+
+- `live` — `pl-tsdb.json`, rewritten and force-pushed by `pl-tsdb` on every run. It holds one file.
+  Do not put anything else there: the next run will drop it.
+- `live-leagues` — `leagues-tsdb.json`, rewritten by `leagues-tsdb` and, for the `seriea` entry only,
+  by `seriea-tsdb`.
+- `live-tables` — `tables.json`, rewritten by `tables`.
+
+## What each feed records
+
+Both live feeds keep a `lag` map keyed by event id: `kickoff`, `first_live`, `first_score`,
+`first_final`, all stamped by our own clock. That is how the site's real delay is measured rather than
+guessed. Sampling is one to two minutes while a match is on, so the numbers are only that precise.
