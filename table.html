@@ -42,7 +42,7 @@
   <section id="seriea"></section>
 </main>
 <footer>
-  الجدول بيتحدث كل نص ساعة تقريباً، وممكن يتأخر عن آخر ماتش. وقت آخر تحديث مكتوب فوق كل جدول.<br>
+  الجدول محسوب من نتايج الماتشات المنشورة على football-data.co.uk، وبيتحدّث كل كام ساعة. وقت آخر تحديث مكتوب فوق كل جدول.<br>
   <a href="./index.html">رجوع للصفحة الرئيسية</a>
 </footer>
 <script src="app-matches.js" defer></script>
@@ -68,7 +68,7 @@
     var head = '<tr><th>#</th><th style="text-align:right">الفريق</th><th>لعب</th><th>ف</th><th>ت</th><th>خ</th><th>له</th><th>عليه</th><th>+/-</th><th>نقاط</th></tr>';
     var body = L.rows.map(function (r) {
       var cls = r.rank <= 4 ? 'top' : (r.rank >= 18 ? 'rel' : '');
-      return '<tr><td class="num ' + cls + '">' + num(r.rank) + '</td><td class="team">' + esc(ar(r.team)) + '</td>' +
+      return '<tr><td class="num ' + cls + '">' + num(r.rank) + '</td><td class="team">' + esc(r.name_ar || ar(r.team)) + '</td>' +
         '<td class="num">' + num(r.played) + '</td><td class="num">' + num(r.win) + '</td><td class="num">' + num(r.draw) + '</td>' +
         '<td class="num">' + num(r.loss) + '</td><td class="num">' + num(r.gf) + '</td><td class="num">' + num(r.ga) + '</td>' +
         '<td class="num">' + num(r.gd) + '</td><td class="num pts">' + num(r.points) + '</td></tr>';
