@@ -1,6 +1,6 @@
 name: Bump the pl-home cache version
-# One-off: index.html pins pl-home.js with a ?v= query so a browser keeps the old script after a change.
-# This rewrites that number from 16 to 17. Safe to re-run: it exits when 17 is already there.
+# index.html pins pl-home.js with a ?v= query so a browser keeps the old script after a change.
+# This adds one to that number. Safe to re-run: it exits when nothing needs changing.
 on:
   workflow_dispatch:
 permissions:
@@ -14,21 +14,20 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - name: Rewrite the version query
+      - name: Add one to the version query
         run: |
           python3 - <<'PY'
-          import io
+          import io, re
           p = 'index.html'
           s = io.open(p, encoding='utf-8').read()
-          if 'pl-home.js?v=17' in s:
-              print('already at 17')
-              raise SystemExit(0)
-          n = s.count('pl-home.js?v=16')
-          if n != 1:
-              print('unexpected count', n)
+          m = re.search(r'pl-home\.js\?v=(\d+)', s)
+          if not m:
+              print('no version query found')
               raise SystemExit(1)
-          io.open(p, 'w', encoding='utf-8').write(s.replace('pl-home.js?v=16', 'pl-home.js?v=17'))
-          print('rewrote 1 occurrence')
+          n = int(m.group(1)) + 1
+          s = s[:m.start()] + ('pl-home.js?v=%d' % n) + s[m.end():]
+          io.open(p, 'w', encoding='utf-8').write(s)
+          print('bumped to', n)
           PY
       - name: Commit
         run: |
@@ -36,5 +35,5 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add index.html
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
-          git commit -q -m "home: bump pl-home.js to v=17"
+          git commit -q -m "home: bump pl-home.js cache version"
           git push -q origin HEAD:main
