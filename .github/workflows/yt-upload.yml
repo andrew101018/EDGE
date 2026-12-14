@@ -32,6 +32,18 @@ on:
         description: "public or draft (draft fetches the asset through the API with the run token)"
         required: false
         default: "public"
+      caption_asset:
+        description: "optional: SRT filename in the same release to attach as captions"
+        required: false
+        default: ""
+      video_id:
+        description: "for mode=captions: the video id to attach the SRT to"
+        required: false
+        default: ""
+      language:
+        description: "for mode=captions: caption language code"
+        required: false
+        default: "ar"
 
 permissions:
   contents: write
@@ -51,6 +63,9 @@ jobs:
       DESC: ${{ inputs.description }}
       TAGS: ${{ inputs.tags }}
       PRIV: ${{ inputs.privacy }}
+      CAPTION: ${{ inputs.caption_asset }}
+      VID: ${{ inputs.video_id }}
+      LANG: ${{ inputs.language }}
     steps:
       - name: Download asset
         if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' }}
@@ -367,3 +382,129 @@ jobs:
               print("published=%s" % out.get("status", {}).get("privacyStatus"))
           print("DONE video_id=%s ready=%s" % (vid, ready))
           PY
+
+      - name: Report granted scopes
+        if: ${{ inputs.mode == 'scopes' }}
+        run: |
+          python3 - <<'PYS'
+          import os, json, base64, urllib.request, urllib.parse, urllib.error
+          repo = os.environ["GITHUB_REPOSITORY"]
+          gh = (os.environ.get("GH_TOKEN") or "").strip()
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          body = urllib.parse.urlencode({"client_id": blob["client_id"], "client_secret": blob["client_secret"],
+                                         "refresh_token": blob["refresh_token"], "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=body,
+                                      headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          scopes = tok.get("scope") or ""
+          print("granted_scope=%s" % scopes)
+          info = ""
+          try:
+              with urllib.request.urlopen("https://oauth2.googleapis.com/tokeninfo?access_token=" + urllib.parse.quote(acc), timeout=60) as r:
+                  info = r.read().decode()
+          except Exception as e:
+              info = "tokeninfo_error=%s" % e
+          captions_ok = ("youtube.force-ssl" in scopes) or ("youtube" in scopes.split())
+          print("captions_scope_present=%s" % captions_ok)
+          lines = ["granted_scope=" + scopes, "captions_scope_present=%s" % captions_ok, "tokeninfo=" + info[:800]]
+          content = "\n".join(lines) + "\n"
+          path = "docs/yt-scopes.txt"
+          url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
+          hdr = {"Authorization": "Bearer " + gh, "Accept": "application/vnd.github+json",
+                 "User-Agent": "edge-yt-scopes", "Content-Type": "application/json"}
+          sha = None
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url, headers=hdr), timeout=60) as r:
+                  sha = json.loads(r.read().decode()).get("sha")
+          except urllib.error.HTTPError as e:
+              if e.code != 404:
+                  print("read_existing_http=%s" % e.code)
+          payload = {"message": "Record granted YouTube scopes", "content": base64.b64encode(content.encode()).decode()}
+          if sha:
+              payload["sha"] = sha
+          req = urllib.request.Request(url, data=json.dumps(payload).encode(), method="PUT", headers=hdr)
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  print("committed=%s" % json.loads(r.read().decode()).get("commit", {}).get("sha", "")[:12])
+          except urllib.error.HTTPError as e:
+              print("commit_http=%s body=%s" % (e.code, e.read().decode()[:200]))
+          PYS
+      - name: Attach SRT captions
+        if: ${{ inputs.mode == 'captions' }}
+        run: |
+          python3 - <<'PYC'
+          import os, json, base64, urllib.request, urllib.parse, urllib.error, uuid
+          repo = os.environ["GITHUB_REPOSITORY"]
+          rel = os.environ["REL"]; name = os.environ.get("CAPTION") or ""
+          vid = (os.environ.get("VID") or "").strip(); lang = (os.environ.get("LANG") or "ar").strip()
+          gh = (os.environ.get("GH_TOKEN") or "").strip()
+          def ghopen(url, accept):
+              h = {"Accept": accept, "User-Agent": "edge-yt-captions"}
+              if gh: h["Authorization"] = "Bearer " + gh
+              return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=300)
+          result = {"release": rel, "asset": name, "video_id": vid, "language": lang}
+          if not vid or not name:
+              print("CAPTIONS_INPUT_MISSING video_id=%r asset=%r" % (vid, name)); raise SystemExit(1)
+          direct = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, name)
+          try:
+              resp = ghopen(direct, "application/octet-stream"); srt = resp.read()
+          except Exception as e:
+              print("caption_asset_failed: %s" % e)
+              raise SystemExit(1)
+          print("srt_bytes=%d" % len(srt))
+          cues = sum(1 for ln in srt.decode("utf-8", "replace").splitlines() if "-->" in ln)
+          print("srt_cues=%d" % cues)
+          result["srt_bytes"] = len(srt); result["srt_cues"] = cues
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          body = urllib.parse.urlencode({"client_id": blob["client_id"], "client_secret": blob["client_secret"],
+                                         "refresh_token": blob["refresh_token"], "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=body,
+                                      headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]; scopes = tok.get("scope") or ""
+          print("granted_scope=%s" % scopes)
+          result["granted_scope"] = scopes
+          boundary = "----edge" + uuid.uuid4().hex
+          meta = json.dumps({"snippet": {"videoId": vid, "language": lang, "name": name, "isDraft": False}}).encode()
+          parts = []
+          parts.append(("--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n").encode() + meta + b"\r\n")
+          parts.append(("--" + boundary + "\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + srt + b"\r\n")
+          parts.append(("--" + boundary + "--\r\n").encode())
+          payload = b"".join(parts)
+          url = "https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart"
+          req = urllib.request.Request(url, data=payload, method="POST",
+                                       headers={"Authorization": "Bearer " + acc,
+                                                "Content-Type": "multipart/related; boundary=" + boundary,
+                                                "Content-Length": str(len(payload))})
+          try:
+              with urllib.request.urlopen(req, timeout=300) as r:
+                  out = json.loads(r.read().decode())
+              result["caption_id"] = out.get("id"); print("CAPTION_OK id=%s" % out.get("id"))
+          except urllib.error.HTTPError as e:
+              txt = e.read().decode()[:400]
+              result["http"] = e.code; result["body"] = txt
+              print("CAPTION_HTTP=%s body=%s" % (e.code, txt))
+              if e.code in (401, 403) and "insufficient" in txt.lower():
+                  print("CAPTIONS_SCOPE_MISSING")
+          content = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
+          path = "docs/yt-caption-result.json"
+          u = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
+          hdr = {"Authorization": "Bearer " + gh, "Accept": "application/vnd.github+json",
+                 "User-Agent": "edge-yt-captions", "Content-Type": "application/json"}
+          sha = None
+          try:
+              with urllib.request.urlopen(urllib.request.Request(u, headers=hdr), timeout=60) as r:
+                  sha = json.loads(r.read().decode()).get("sha")
+          except Exception:
+              pass
+          pl = {"message": "Record caption attach result", "content": base64.b64encode(content.encode()).decode()}
+          if sha: pl["sha"] = sha
+          try:
+              with urllib.request.urlopen(urllib.request.Request(u, data=json.dumps(pl).encode(), method="PUT", headers=hdr), timeout=60) as r:
+                  print("result_committed")
+          except urllib.error.HTTPError as e:
+              print("result_commit_http=%s" % e.code)
+          PYC
