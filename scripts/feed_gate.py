@@ -67,9 +67,50 @@ def should_run(path, league_key=None, now=None):
     return False
 
 
+def next_kickoff(path, league_key=None, now=None):
+    """Earliest kickoff still in the future, or None."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception:
+        return None
+    soon = None
+    for m in _matches(data, league_key):
+        if m.get('finished'):
+            continue
+        k = _parse_kickoff(m.get('kickoff'))
+        if k and k > now and (soon is None or k < soon):
+            soon = k
+    return soon
+
+
+def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max_wait=600, now=None):
+    """Seconds to sleep before the heartbeat dispatches the next run, or 0 for no heartbeat.
+
+    The heartbeat exists because GitHub's cron skipped 98.8 percent of this repo's scheduled fires in
+    the 24 hours to 14 December 2026, so a chain that stops cannot rely on the cron to restart it. It
+    only runs in the run-up to a fixture, because a heartbeat that runs all night costs runner minutes
+    for nothing.
+    """
+    now = now or datetime.now(timezone.utc)
+    lead = int(os.environ.get('EDGE_HEARTBEAT_LEAD') or lead_minutes)
+    k = next_kickoff(path, league_key, now)
+    if not k:
+        return 0
+    if (k - now) > timedelta(minutes=lead):
+        return 0
+    target = k - timedelta(minutes=open_minutes)
+    secs = (target - now).total_seconds()
+    if secs <= 0:
+        return 0
+    return int(min(secs, max_wait))
+
+
 def main():
     path = None
     league = None
+    heartbeat = False
     args = sys.argv[1:]
     i = 0
     while i < len(args):
@@ -77,10 +118,15 @@ def main():
             path = args[i + 1]; i += 2
         elif args[i] == '--league' and i + 1 < len(args):
             league = args[i + 1]; i += 2
+        elif args[i] == '--heartbeat':
+            heartbeat = True; i += 1
         else:
             print('gate: unknown argument %s' % args[i]); return 3
     if not path:
         print('gate: need --file'); return 3
+    if heartbeat:
+        print(heartbeat_wait(path, league))
+        return 0
     if should_run(path, league):
         print('gate: window open for %s; running' % os.path.basename(path))
         return 0
