@@ -4,6 +4,20 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "sNBy5bLWpio",
+   "title": "حداشر وتلاتة — مصر في أمستردام ١٩٢٨ وكأس العالم ١٩٣٤",
+   "topics": [
+    "nt"
+   ]
+  },
+  {
+   "id": "M7KKerba7PU",
+   "title": "«الباب»: ست سنين ريال مدريد بيخرج من دور واحد",
+   "topics": [
+    "madrid"
+   ]
+  },
+  {
    "id": "-ZqyNkMKTnM",
    "title": "حكاية أبو تريكة: أربع لحظات مفيش واحدة كانت مضمونة",
    "topics": [
@@ -127,6 +141,13 @@
   }
  ],
  "shorts": [
+  {
+   "id": "bXMZJFGUeI4",
+   "title": "خرج من دور الستاشر على أرضه | مصر ٢٠١٩",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "nrUOSc4ev80",
    "title": "الحظ مش بييجي أربع مرات",
