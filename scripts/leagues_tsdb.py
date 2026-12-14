@@ -88,6 +88,10 @@ def git(d, *a):
 def main():
     d = sys.argv[1]
     if not feed_gate.should_run(os.path.join(d, 'leagues-tsdb.json')):
+        out = os.environ.get('GITHUB_OUTPUT')
+        if out:
+            with open(out, 'a') as f:
+                f.write('gated=true\n')
         return
     now = datetime.now(timezone.utc)
     lo, hi = now - timedelta(days=4), now + timedelta(days=8)
