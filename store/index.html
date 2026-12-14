@@ -327,7 +327,7 @@ document.querySelectorAll('.bun').forEach(function(box){
     oEl.dataset.msg=done?msg(ps,sum):'';
     const tg=oEl.querySelector('.ob-tg');if(tg)tg.href=done?CONTACT.telegram+'?text='+encodeURIComponent(oEl.dataset.msg):CONTACT.telegram;
   }
-  function msg(ps,sum){return 'أهلا EDGE، عايز أطلب '+cfg.ar+' ('+cfg.en+'): '+ps.map(function(p,i){return (i+1)+') '+KA[p.k]+' - '+p.n+' - '+p.c+' - مقاس '+p.s+' - '+p.p+' جنيه'}).join(' ، ')+'. الإجمالي بعد خصم 10%: '+Math.round(sum*0.9)+' جنيه. ابعتولي السعر مع الشحن وطريقة الدفع.'}
+  function msg(ps,sum){return 'أهلا EDGE، عايز أطلب '+cfg.ar+' ('+cfg.en+'): '+ps.map(function(p,i){return (i+1)+') '+KA[p.k]+' - '+p.n+' - '+p.c+' - مقاس '+p.s+' - '+p.p+' جنيه'}).join(' ، ')+'. الإجمالي بعد خصم ١٠٪: '+Math.round(sum*0.9)+' جنيه. ابعتولي السعر مع الشحن وطريقة الدفع.'}
   oEl.innerHTML='<a class="ob-ig" target="_blank" rel="noopener" href="'+CONTACT.instagram+'">إنستجرام</a><a class="ob-fb" target="_blank" rel="noopener" href="'+CONTACT.facebook+'">فيسبوك</a><a class="ob-tg" target="_blank" rel="noopener" href="'+CONTACT.telegram+'">اطلب على تليجرام</a>';
   oEl.addEventListener('click',function(e){const a=e.target.closest('a');if(!a)return;
     if(!oEl.dataset.msg){e.preventDefault();toast('اختار التصميم واللون والمقاس لكل قطعة الأول');return;}
