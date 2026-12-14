@@ -1,10 +1,12 @@
 name: pl-tsdb
 # Premier League fixtures and scores from TheSportsDB's free API, published to the `live` branch as pl-tsdb.json.
 # While a match is on (or starts within ~50 min) the run re-dispatches itself with the built-in token; it stops when no match is active.
+# The cron is every five minutes, not ten: a fire outside the match window now costs seconds and zero API calls (feed_gate.py),
+# so the denser cron narrows the gap a skipped fire could leave near kickoff without spending quota.
 # Not live: scheduled runs can start late, and the source updates in-play scores with some delay.
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       test_chain:
