@@ -146,13 +146,37 @@ def block(rows, team, side):
             % (side, html.escape(team["name"]), html.escape(team["formation"]), body))
 
 
+
+def flat_players(t):
+    """Every player on one flat list, for the fallback card: no rows, no shape needed."""
+    ps = t.get("players")
+    if not ps:
+        ps = [p for row in t.get("rows", []) for p in row]
+    out = []
+    for p in ps:
+        if isinstance(p, dict):
+            nm, num = p.get("name", ""), p.get("n")
+        else:
+            nm, num = p, None
+        badge = "" if num in (None, "") else "<i>%s</i>" % html.escape(str(num))
+        out.append("<li>%s<span>%s</span></li>" % (badge, html.escape(nm)))
+    return "".join(out)
+
+
+def plain_body(d):
+    def col(t):
+        return ('<div class="pc"><div class="pt">%s</div><ul>%s</ul></div>'
+                % (html.escape(t.get("name", "?")), flat_players(t)))
+    return '<div class="plain">%s%s</div>' % (col(d["home"]), col(d["away"]))
+
+
 BASE_CSS = """*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;overflow:hidden}
 .top{height:200px;text-align:center;padding-top:44px}.comp{font-size:34px;color:#fbbf24;font-weight:700}.vs{font-size:44px;font-weight:900;margin-top:2px;line-height:1.3}.ko{font-size:34px;color:#eef3fb;font-weight:700;margin-top:4px}
 .pitch{position:absolute;left:30px;right:30px;top:210px;bottom:84px;background:linear-gradient(#14532d,#166534);border:4px solid #e5e7eb;border-radius:18px;display:flex;flex-direction:column}
 .mid{position:absolute;left:0;right:0;top:50%;border-top:4px solid #e5e7eb}.half{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:10px 0;position:relative}
 .tn{display:flex;justify-content:center;align-items:baseline;gap:12px;font-size:26px;font-weight:900;color:#fbbf24;padding:6px 0}.tn small{font-size:26px;color:#eef3fb;font-weight:800}
 .r{display:grid;grid-template-columns:repeat(var(--n,1),1fr);width:100%;padding:0 10px}.p{display:flex;flex-direction:column;align-items:center;min-width:0}.p i{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#1d4ed8;line-height:1;font-family:'DejaVu Sans',Arial,sans-serif}.p span{font-size:26px;font-weight:700;text-align:center;margin-top:3px;text-shadow:0 2px 4px #000;line-height:1.1;max-width:100%;overflow-wrap:break-word;min-height:2.2em;display:flex;align-items:flex-start;justify-content:center}
-.brand{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:24px;font-weight:900;color:#fbbf24;letter-spacing:8px}"""
+.brand{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:24px;font-weight:900;color:#fbbf24;letter-spacing:8px}.plain{position:absolute;left:30px;right:30px;top:210px;bottom:84px;display:grid;grid-template-columns:1fr 1fr;gap:26px;background:linear-gradient(#14532d,#166534);border:4px solid #e5e7eb;border-radius:18px;padding:16px 24px}.pc{display:flex;flex-direction:column;min-width:0}.pt{font-size:34px;font-weight:900;color:#fbbf24;text-align:center;padding-bottom:8px;border-bottom:3px solid #e5e7eb;margin-bottom:8px}.pc ul{list-style:none;display:flex;flex-direction:column;justify-content:space-around;flex:1;padding:0;margin:0}.pc li{display:flex;align-items:center;gap:10px;font-size:27px;font-weight:700;color:#fff;line-height:1.15;padding:2px 0}.pc li i{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#1d4ed8;flex:0 0 auto;font-family:'DejaVu Sans',Arial,sans-serif}"""
 
 PROBE = ("<script>document.fonts.ready.then(function(){var c=document.createElement('canvas').getContext('2d');"
          "c.font='40px EDGECard';var w1=c.measureText('\\u0646\\u0627\\u0628\\u0648\\u0644\\u064a').width;"
@@ -165,15 +189,22 @@ def main():
     src, out = sys.argv[1], os.path.abspath(sys.argv[2])
     d = arabic_digits(json.load(open(src, encoding="utf-8")))
 
-    home_keeper, home_attack = order_rows(d["home"])
-    away_keeper, away_attack = order_rows(d["away"])
+    plain = not all(t.get("formation") and t.get("rows") for t in (d["home"], d["away"]))
+    if not plain:
+        try:
+            home_keeper, home_attack = order_rows(d["home"])
+            away_keeper, away_attack = order_rows(d["away"])
+        except SystemExit:
+            print("FALLBACK: rows do not match the formation, using the flat two-column card")
+            plain = True
     # Each keeper stands on the goal he defends: home keeper first row of the top block,
     # away keeper last row of the bottom block. Forwards meet at the halfway line.
-    home_rows = [home_keeper] + list(reversed(home_attack))
-    away_rows = away_attack + [away_keeper]
-    assert len(home_rows[0]) == 1 and home_rows[0] == home_keeper, "home keeper is not alone at his own end"
-    assert len(away_rows[-1]) == 1 and away_rows[-1] == away_keeper, "away keeper is not alone at his own end"
-    assert sum(len(r) for r in home_rows) == 11 and sum(len(r) for r in away_rows) == 11
+    if not plain:
+        home_rows = [home_keeper] + list(reversed(home_attack))
+        away_rows = away_attack + [away_keeper]
+        assert len(home_rows[0]) == 1 and home_rows[0] == home_keeper, "home keeper is not alone at his own end"
+        assert len(away_rows[-1]) == 1 and away_rows[-1] == away_keeper, "away keeper is not alone at his own end"
+        assert sum(len(r) for r in home_rows) == 11 and sum(len(r) for r in away_rows) == 11
 
     ar = base64.b64encode(noto_naskh()).decode()
     la = base64.b64encode(latin_font()).decode()
@@ -183,14 +214,20 @@ def main():
         faces += ("@font-face{font-family:'EDGELatin';src:url(data:font/woff2;base64,%s) format('woff2');"
                   "font-weight:400 900;font-style:normal;}" % la)
     over = (faces +
-            ".comp,.vs,.ko,.tn,.p span{font-family:'EDGECard',sans-serif !important;}"
+            ".comp,.vs,.ko,.tn,.p span,.pt,.pc li{font-family:'EDGECard',sans-serif !important;}"
             ".brand{font-family:'EDGELatin','EDGECard',sans-serif !important;}")
 
-    body = ('<div class="top"><div class="comp">%s</div><div class="vs">%s \u00d7 %s</div>'
-            '<div class="ko">%s</div></div><div class="pitch">%s<div class="mid"></div>%s</div>'
-            '<div class="brand">EDGE</div>'
+    head = ('<div class="top"><div class="comp">%s</div><div class="vs">%s \u00d7 %s</div>'
+            '<div class="ko">%s</div></div>'
             % (html.escape(d["comp"]), html.escape(d["home"]["name"]), html.escape(d["away"]["name"]),
-               html.escape(d["ko"]), block(home_rows, d["home"], "top"), block(away_rows, d["away"], "bot")))
+               html.escape(d["ko"])))
+    if plain:
+        body = head + plain_body(d) + '<div class="brand">EDGE</div>'
+        print("PLAIN LAYOUT: two columns, no rows and no numbers")
+    else:
+        body = (head + '<div class="pitch">%s<div class="mid"></div>%s</div>'
+                '<div class="brand">EDGE</div>'
+                % (block(home_rows, d["home"], "top"), block(away_rows, d["away"], "bot")))
     page = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<style>%s</style><style>%s</style></head><body>%s%s</body></html>'
             % (BASE_CSS, over, body, PROBE))
