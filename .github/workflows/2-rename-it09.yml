@@ -1,0 +1,27 @@
+name: rename it09 master
+on:
+  push:
+    paths:
+      - '.github/workflows/*rename-it09.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: move file to its intended path
+        run: |
+          set -e
+          if [ ! -f media/shorts/1-it09.mp4 ]; then echo "no prefixed file to move"; exit 0; fi
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git mv media/shorts/1-it09.mp4 media/shorts/it09.mp4
+          git commit -m "media/shorts: rename it09 master to it09.mp4"
+          git push
+      - name: verify bytes
+        run: |
+          set -e
+          ls -l media/shorts/it09.mp4
+          sha256sum media/shorts/it09.mp4
