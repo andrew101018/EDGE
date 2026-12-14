@@ -1,0 +1,142 @@
+name: Lineup card render, commit and FB post
+
+on:
+  workflow_dispatch:
+    inputs:
+      match_json:
+        description: "match JSON (comp, ko, home{name,formation,rows}, away{...})"
+        required: true
+      caption:
+        description: "Arabic caption (literal \\n becomes a newline)"
+        required: false
+        default: ""
+      commit_path:
+        description: "repo path to commit the rendered card to (blank = do not commit)"
+        required: false
+        default: "media/card.png"
+      dry_run:
+        description: "true = render and commit only, do not post"
+        required: false
+        default: "true"
+
+permissions:
+  contents: write
+
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Render card
+        env:
+          MATCH_JSON: ${{ inputs.match_json }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os
+          d = json.loads(os.environ["MATCH_JSON"])
+          json.dump(d, open("match.json", "w"), ensure_ascii=False)
+          print("rows home", [len(r) for r in d["home"]["rows"]], "away", [len(r) for r in d["away"]["rows"]])
+          PY
+          python3 scripts/lineup.py match.json card.png
+          python3 - <<'PY'
+          import base64
+          html = open("card.png.html", encoding="utf-8").read()
+          ar = base64.b64encode(open("fonts/cairo-arabic.woff2", "rb").read()).decode()
+          la = base64.b64encode(open("fonts/cairo-latin.woff2", "rb").read()).decode()
+          css = (" @font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "@font-face{font-family:'EDGECard';font-style:normal;font-weight:400 900;"
+                 "src:url(data:font/woff2;base64,%s) format('woff2');}"
+                 "body,.comp,.vs,.ko,.tn,.p span,.brand{font-family:'EDGECard',sans-serif !important;}"
+                 " " % (ar, la))
+          if "<head>" in html:
+              html = html.replace("<head>", "<head><style>" + css + "</style>", 1)
+          else:
+              html = "<style>" + css + "</style>" + html
+          open("card.png.html", "w", encoding="utf-8").write(html)
+          print("font injected")
+          PY
+          if command -v google-chrome >/dev/null; then CHROME=google-chrome; else CHROME=chromium; fi
+          $CHROME --headless=new --no-sandbox --disable-gpu --hide-scrollbars --allow-file-access-from-files \
+            --window-size=1080,1350 --virtual-time-budget=8000 --screenshot=card.png "file://$PWD/card.png.html"
+          ls -l card.png
+
+      - name: Commit the card
+        if: inputs.commit_path != ''
+        env:
+          TARGET: ${{ inputs.commit_path }}
+        run: |
+          set -e
+          mkdir -p "$(dirname "$TARGET")"
+          cp card.png "$TARGET"
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add "$TARGET"
+          if git diff --cached --quiet; then echo "no change to commit"; exit 0; fi
+          git commit -m "card: $TARGET"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo "pushed"; break; fi
+            sleep 3
+          done
+          echo "committed $TARGET"
+
+      - name: Upload card artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: lineup-card
+          path: card.png
+
+      - name: Post to Facebook
+        env:
+          FB_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          CAPTION: ${{ inputs.caption }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -e
+          if [ "$DRY" = "true" ]; then echo "dry run: nothing posted"; exit 0; fi
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_TOKEN"]
+          page = "412961341902191"
+          G = "https://graph.facebook.com/v21.0/"
+          print("::add-mask::" + tok)
+          def call(url, data=None):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, data=data), timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {}
+          code, d = call(G + "me/accounts?" + urllib.parse.urlencode({"fields": "id,access_token", "access_token": tok}))
+          ptok = None
+          for p in (d.get("data", []) if code == 200 else []):
+              if p.get("id") == page:
+                  ptok = p.get("access_token")
+          if not ptok:
+              print("no_page_token", code, str(d)[:200])
+              raise SystemExit(1)
+          open("/tmp/ptok.txt", "w").write(ptok)
+          print("page_token_ok")
+          PY
+          CAP=$(printf '%b' "$CAPTION")
+          code=$(curl -s -o /tmp/fb.json -w "%{http_code}" \
+            -F "source=@card.png;type=image/png" \
+            -F "caption=${CAP}" \
+            -F "access_token=$(cat /tmp/ptok.txt)" \
+            "https://graph.facebook.com/v21.0/412961341902191/photos") || echo "curl_exit=$?"
+          echo "http=$code"
+          cat /tmp/fb.json || true
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/fb.json"))
+          if not d.get("id"):
+              raise SystemExit("no post id: " + json.dumps(d, ensure_ascii=False))
+          print("post_id=", d["id"])
+          PY
+          if [ "$code" != "200" ]; then exit 1; fi
