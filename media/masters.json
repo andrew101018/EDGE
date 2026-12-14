@@ -18,5 +18,9 @@
   "media/shorts/short20.mp4": {
     "bytes": 1103289,
     "sha256": "f4efca58c7f7cdb0e7178250ffe6cd91cb474af1d3bb7eac8ad8e5b29518a422"
+  },
+  "media/shorts/s57.mp4": {
+    "bytes": 1346134,
+    "sha256": "2bbcc4513d420623c895cfe29ba14e21a446cc6e5598ad158a37f19d65681b50"
   }
 }
