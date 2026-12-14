@@ -23,4 +23,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add round.html
           git commit -m "round: refresh the baked snapshot from site/data.json"
-          git push
+          for i in 1 2 3; do
+            if git pull --rebase --autostash --quiet origin main && git push --quiet; then echo "pushed"; exit 0; fi
+            echo "push attempt $i failed"; sleep $((i * 5))
+          done
+          exit 1
