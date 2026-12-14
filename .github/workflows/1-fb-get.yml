@@ -1,0 +1,47 @@
+name: FB get (Graph GET + commit JSON)
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "graph path: page id, or page id/published_posts"
+        required: true
+        default: "412961341902191"
+      fields:
+        description: "comma separated fields"
+        required: true
+        default: "id,name,username,link"
+      limit:
+        description: "edge limit, blank for none"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  get:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: GET and commit
+        env:
+          T: ${{ secrets.FB_PAGE_TOKEN }}
+          P: ${{ inputs.path }}
+          F: ${{ inputs.fields }}
+          L: ${{ inputs.limit }}
+        run: |
+          set -e
+          Q="fields=$F&access_token=$T"
+          if [ -n "$L" ]; then Q="$Q&limit=$L"; fi
+          code=$(curl -sS -o /tmp/out.json -w '%{http_code}' "https://graph.facebook.com/v21.0/$P?$Q")
+          echo "http $code"
+          jq . /tmp/out.json || cat /tmp/out.json
+          jq -n --arg p "$P" --argjson h "$code" --slurpfile d /tmp/out.json '{path:$p, http:$h, checked_at:(now|todate), data:$d[0]}' > media/fb-get.json
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add media/fb-get.json
+          git commit -m "fb get: $P" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; break; fi
+            sleep 3
+          done
