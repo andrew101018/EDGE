@@ -17,6 +17,11 @@ NAMES = {'Manchester United': 'Man Utd', 'Manchester City': 'Man City', 'Tottenh
 DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
 NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None}
 
+# A match cannot still be in progress this long after kickoff, extra time and penalties included. The source
+# sometimes leaves a status open for hours past kickoff. Past this cap a score is a final score, so stop
+# calling it live: a stale flag keeps the feed gate open long after the match ended.
+STALE_LIVE = timedelta(hours=4)
+
 def get(path):
     # The bounded 429/5xx backoff lives in the shared request path, scripts/tsdb_http.py (see FEEDS.md).
     return tsdb_http.get_events(BASE, path)
@@ -50,8 +55,9 @@ def build():
         st = e.get('strStatus')
         if st == 'PST': continue
         hs, as_ = to_int(e.get('intHomeScore')), to_int(e.get('intAwayScore'))
-        done = st in DONE
-        live = (st not in NOT_PLAYING) and hs is not None
+        stale = hs is not None and k < now - STALE_LIVE
+        done = st in DONE or stale
+        live = (st not in NOT_PLAYING) and hs is not None and not stale
         if live or (not done and timedelta(minutes=-50) <= now - k < timedelta(hours=3)):
             active = True
         if not (lo <= k <= hi): continue
