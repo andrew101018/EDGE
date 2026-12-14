@@ -5,7 +5,7 @@ requests per pass; terms: https://www.thesportsdb.com/docs_terms_of_use.php). Pu
 `live` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source can lag by minutes.
 Usage: python3 scripts/pl_tsdb.py <worktree_dir_on_live_branch> [run_seconds] [interval_seconds]"""
 import json, os, subprocess, sys, time
-import tsdb_http
+import feed_gate, tsdb_http
 from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
@@ -111,6 +111,11 @@ def publish(d, matches, lag=None):
 
 def main():
     d = sys.argv[1]
+    if not feed_gate.should_run(os.path.join(d, 'pl-tsdb.json')):
+        out = os.environ.get('GITHUB_OUTPUT')
+        if out:
+            with open(out, 'a') as f: f.write('active=false\n')
+        return
     run = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     interval = int(sys.argv[3]) if len(sys.argv) > 3 else 120
     end = time.time() + run
