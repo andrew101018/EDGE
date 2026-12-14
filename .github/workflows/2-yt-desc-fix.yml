@@ -1,0 +1,71 @@
+name: YT description fix (GET, replace, PUT, commit proof)
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id"
+        required: true
+      find:
+        description: "text to find"
+        required: true
+      replace:
+        description: "replacement text"
+        required: true
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix description and prove it
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+          FIND: ${{ inputs.find }}
+          REPL: ${{ inputs.replace }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error, datetime
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          vid = os.environ["VID"].strip()
+          find = os.environ["FIND"]; repl = os.environ["REPL"]
+          H = {"Authorization": "Bearer " + acc, "Content-Type": "application/json"}
+          u = "https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + urllib.parse.quote(vid)
+          with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60) as r:
+              sn = (json.loads(r.read().decode()).get("items") or [{}])[0].get("snippet") or {}
+          before = sn.get("description") or ""
+          after = before.replace(find, repl)
+          print("changed:", before != after, "occurrences_before:", before.count(find))
+          body = {"id": vid, "snippet": {"title": sn.get("title"), "description": after,
+                  "categoryId": sn.get("categoryId"), "tags": sn.get("tags") or [],
+                  "defaultLanguage": sn.get("defaultLanguage"), "defaultAudioLanguage": sn.get("defaultAudioLanguage")}}
+          body["snippet"] = {k: v for k, v in body["snippet"].items() if v is not None}
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=snippet",
+                                       data=json.dumps(body, ensure_ascii=False).encode(), headers=H, method="PUT")
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  print("put_http=", r.status)
+          except urllib.error.HTTPError as e:
+              print("put_http=", e.code, e.read().decode()[:400])
+          with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60) as r:
+              sn2 = (json.loads(r.read().decode()).get("items") or [{}])[0].get("snippet") or {}
+          out = {"checked_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "video_id": vid,
+                 "find": find, "still_present": find in (sn2.get("description") or ""),
+                 "title": sn2.get("title"), "description": sn2.get("description")}
+          json.dump(out, open("media/yt-probe.json", "w"), ensure_ascii=False, indent=1)
+          print("still_present:", out["still_present"])
+          PY
+          git config user.name "EDGE bot"; git config user.email "bot@users.noreply.github.com"
+          git add media/yt-probe.json
+          git commit -m "yt desc fix: ${{ inputs.video_id }}" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash origin main >/dev/null 2>&1 || true; if git push origin HEAD:main; then echo pushed; break; fi; sleep 3; done
