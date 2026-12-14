@@ -186,6 +186,48 @@ jobs:
           items = d.get("items") or []
           print("CHECK_OK channel=%s" % (items[0]["snippet"]["title"] if items else "none"))
           PY3
+      - name: Assert description links resolve
+        if: ${{ inputs.mode == 'upload' }}
+        run: |
+          python3 - <<'PYLC'
+          import os, re, sys, time, urllib.request, urllib.error
+          desc = os.environ.get("DESC", "").replace("\\n", "\n")
+          urls = [u.rstrip('.,;') for u in re.findall(r'https?://[^\s"<>)]+', desc)]
+          seen = []
+          for u in urls:
+              if u not in seen:
+                  seen.append(u)
+          print("links_in_description=%d" % len(seen))
+          bad = []
+          for u in seen:
+              ok = False
+              last = ""
+              for attempt in (1, 2):
+                  try:
+                      req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (compatible; EDGE-link-check)"})
+                      with urllib.request.urlopen(req, timeout=25) as r:
+                          print("link_ok %s -> %s" % (u, getattr(r, "status", r.getcode())))
+                      ok = True
+                      break
+                  except urllib.error.HTTPError as e:
+                      last = "HTTP %s" % e.code
+                      if e.code in (401, 403, 405, 429):
+                          print("link_warn %s -> %s (site answered and refused this client, not counted dead)" % (u, last))
+                          ok = True
+                          break
+                  except Exception as e:
+                      last = "%s: %s" % (type(e).__name__, e)
+                  time.sleep(3)
+              if not ok:
+                  print("link_FAIL %s -> %s" % (u, last))
+                  bad.append((u, last))
+          if bad:
+              print("DEAD_LINKS=%d - refusing to upload a video whose description points nowhere" % len(bad))
+              for u, why in bad:
+                  print("  %s  %s" % (u, why))
+              sys.exit(1)
+          print("all_links_ok")
+          PYLC
       - name: Upload
         if: ${{ inputs.mode == 'upload' }}
         run: |
