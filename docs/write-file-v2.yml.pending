@@ -1,0 +1,80 @@
+name: Write a file to the repo
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "repo path to write, e.g. scripts/lineup.py"
+        required: true
+      content_b64:
+        description: "file content as base64 (single line, no newlines)"
+        required: true
+      message:
+        description: "commit message"
+        required: false
+        default: "write file"
+permissions:
+  contents: write
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Write and commit
+        env:
+          P_IN: ${{ inputs.path }}
+          B64: ${{ inputs.content_b64 }}
+          MSG: ${{ inputs.message }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import base64, os
+          p = os.environ["P_IN"]
+          if p.startswith("/") or ".." in p.split("/"):
+              raise SystemExit("refusing path outside the repository: " + p)
+          raw = os.environ["B64"].strip()
+          data = base64.b64decode(raw, validate=True)
+          d = os.path.dirname(p)
+          if d:
+              os.makedirs(d, exist_ok=True)
+          open(p, "wb").write(data)
+          print("wrote", p, len(data), "bytes")
+          PY
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git add -- "$P_IN"
+          if git diff --cached --quiet; then
+            echo "no change to commit"
+          else
+            git commit -m "${MSG:-write $P_IN}"
+            ok=""
+            for i in 1 2 3 4 5; do
+              git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+              if git push origin HEAD:main; then ok=yes; break; fi
+              sleep 3
+            done
+            if [ -z "$ok" ]; then
+              echo "PUSH FAILED after 5 attempts"
+              exit 1
+            fi
+            echo "pushed"
+          fi
+      - name: Verify the remote copy
+        env:
+          P_IN: ${{ inputs.path }}
+        run: |
+          set -e
+          git fetch origin main --depth=1
+          if ! git cat-file -e "origin/main:$P_IN" 2>/dev/null; then
+            echo "MISSING ON REMOTE: $P_IN"
+            exit 1
+          fi
+          a=$(git show "origin/main:$P_IN" | sha256sum | cut -d' ' -f1)
+          b=$(sha256sum "$P_IN" | cut -d' ' -f1)
+          echo "remote_sha256=$a"
+          echo "local_sha256=$b"
+          if [ "$a" != "$b" ]; then
+            echo "REMOTE CONTENT DIFFERS FROM WHAT WAS WRITTEN"
+            exit 1
+          fi
+          echo "verified on the remote"
