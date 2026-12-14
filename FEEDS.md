@@ -51,6 +51,18 @@ that has hit its limit is not resurrected by the other feed's wake.
 
 Dispatch on success always. Dispatch on failure up to three times in a row. Then stop and shout.
 
+## Running a chain by hand
+
+Two things that cost half an hour on the night of 13 December, when the three-pass leagues change was
+being measured.
+
+- Check for an in-flight run before dispatching. A run started on the old code holds the workflow's
+  `concurrency` group, so the new dispatch queues behind it and can wait the whole job timeout. That
+  night a six-pass cron run started twenty-one seconds before the fix and blocked the first run on the
+  new code for about twenty-five minutes, until it was cancelled by hand.
+- Read queue state from the run page, not from the API. The page said "Cancelled" for a run while the
+  API still reported `in_progress`, so the API alone will tell you the group is busy when it is not.
+
 ## Where bulk results come from
 
 League tables are computed from the season results published by football-data.co.uk:
