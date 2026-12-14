@@ -1,0 +1,32 @@
+name: Append post-log rows
+on:
+  workflow_dispatch:
+    inputs:
+      rows:
+        description: "CSV rows to append, one per line, no header"
+        required: true
+permissions:
+  contents: write
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append and commit
+        env:
+          ROWS: ${{ inputs.rows }}
+        run: |
+          set -e
+          f=docs/post-log-readings.csv
+          printf '%s\n' "$ROWS" | sed '/^[[:space:]]*$/d' >> "$f"
+          echo "lines now: $(wc -l < "$f")"
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add "$f"
+          git commit -m "post log: append readings" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; break; fi
+            sleep 3
+          done
