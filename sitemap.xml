@@ -71,11 +71,6 @@
     <priority>0.6</priority>
   </url>
   <url>
-    <loc>https://andrew101018.github.io/EDGE/articles/1-art70.html</loc>
-    <lastmod>2026-12-14</lastmod>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://andrew101018.github.io/EDGE/articles/afcon-1959-cairo-three-teams.html</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.6</priority>
@@ -172,6 +167,11 @@
   </url>
   <url>
     <loc>https://andrew101018.github.io/EDGE/articles/history-of-football-6-world-cup-1966.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://andrew101018.github.io/EDGE/articles/history-of-football-7-world-cup-1970.html</loc>
     <lastmod>2026-12-14</lastmod>
     <priority>0.6</priority>
   </url>
