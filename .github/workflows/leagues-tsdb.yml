@@ -42,6 +42,10 @@ jobs:
           fail=0
           for i in 1 2 3; do
             if ! python3 scripts/leagues_tsdb.py /tmp/live; then fail=1; echo "pass $i failed"; fi
+            # A closed gate means the script exited before calling the API. Sleeping five minutes for the
+            # next pass would hold a runner for ten minutes to do nothing, which is what the gate exists to
+            # avoid, so stop here and let the heartbeat bring the chain back when the window opens.
+            if grep -q '^gated=true' "$GITHUB_OUTPUT" 2>/dev/null; then echo "gate closed on pass $i; not sleeping for the rest"; break; fi
             if [ "$i" -lt 3 ]; then sleep 300; fi
           done
           exit $fail
