@@ -3,9 +3,10 @@ name: seriea-tsdb
 # leagues-tsdb.json (only the `seriea` entry is replaced). While a Serie A match is on, or starts within
 # ~50 min, the run re-dispatches itself; it stops when no match is active.
 # Not live: the source's in-play scores are community-fed and can lag, and scheduled runs can start late.
+# The cron is every five minutes: a fire outside the match window costs seconds and no API calls (feed_gate.py).
 on:
   schedule:
-    - cron: '*/10 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
