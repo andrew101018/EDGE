@@ -17,7 +17,9 @@ LEAGUES = [('laliga', '4335'), ('seriea', '4332'), ('bundesliga', '4331'), ('lig
            ('mls', '4346'), ('ligamx', '4350')]
 DONE = {'FT', 'AET', 'PEN', 'Match Finished'}
 NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None}
-PAUSE = 4
+# Eight seconds between calls, not four. The 429s on this chain appear at a rate, not a total: slowing the pace
+# tests that without changing how many calls a pass makes (see FEEDS.md).
+PAUSE = 8
 # The per-round detail is only worth a call while a match is on or about to start; outside that
 # window nothing in a round changes, and those calls are up to half of this pass (see FEEDS.md).
 NEAR_BEFORE = timedelta(minutes=180)
