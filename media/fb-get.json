@@ -1,13 +1,40 @@
 {
-  "path": "412961341902191_122228106434526208",
-  "http": 400,
-  "checked_at": "2026-12-14T16:55:31Z",
+  "path": "412961341902191/published_posts",
+  "http": 200,
+  "checked_at": "2026-12-14T19:28:56Z",
   "data": {
-    "error": {
-      "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
-      "code": 10,
-      "type": "OAuthException",
-      "fbtrace_id": "AZUV-wC6kfCowde22vKslW5"
+    "data": [
+      {
+        "id": "412961341902191_122228118656526208",
+        "created_time": "2026-12-14T19:26:32+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228118656526208",
+        "message": "أتالانتا ٣-٠ جنوى | الدوري الإيطالي — الجولة ١٥\n|| #الدوري_الإيطالي #إيدج\n|| متجر Edge Store — الطلب من واتساب أو رسائل إنستجرام أو فيسبوك."
+      },
+      {
+        "id": "412961341902191_122228116394526208",
+        "created_time": "2026-12-14T18:55:08+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228116394526208",
+        "message": "التشكيل الرسمي ليوفنتوس ومونزا | الدوري الإيطالي — الجولة ١٥\n\n#الدوري_الإيطالي #إيدج"
+      },
+      {
+        "id": "412961341902191_122228113400526208",
+        "created_time": "2026-12-14T18:14:32+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228113400526208",
+        "message": "بن قلبي والهدف الاول ❤️"
+      },
+      {
+        "id": "412961341902191_122228113274526208",
+        "created_time": "2026-12-14T18:13:56+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228113274526208",
+        "message": "الرجل الحديدي يعود لبرشلونة ❤️💙"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVFRqQTREaGZAHRUs0LXVCTnhnb1d1dWxBSGlYN1FnSTB5c210QzdrSWZApQW9Rancxb3VtcHdnb29xbldxSGtIVU9kcklIUm4weWhWb3JQZA0dOSHJ0bDNCb21pWklFZAzE5M3FKQ0tnQ2poeG9pUklTdHlGU0ZAUaW9GdWNSd2FvejZAvWU1HM3VBdHFTd3E1aXZAuQVJBSlVJdDVqRHRlQ0k0WEZA5TV82MEs2UFJhV1VwQzY0R1l6QzI4WWM1OGNhV25yVHZAUQnVjbFdwcVl6TmQ5U3E1aHVHR25UbWVtUG9HRVE0SWRKbHZAKNkdrb05XTTk3b1NJUkU3RnE5WVMtNDVjeGZAMZA0VEdEFlYTE4aVd0ZAkp4NHJiRElwTS0tREpjdWtTaUVDZAEQzZAWowU0ozLXA5Y3Y3Tll0QUpVSlR4ZAmVoZAlJRSVloalR3QlNaTEZApdFhjTzd2MjhDejF5S2NYOVJmR0dQWko5S2JGVUgzcnJUQmR4WWJoUkp3d056M1gyRXhGTkJMNTJHN3k2Sk5KYTJPNE1KRmJNTnJWR05hTnBUM3NaX0xtWmtrQTkxdHQ2eEZAzSVltZAmJxdHloYW1Ub3ZAZANlhvRHFxQTVVLVM3a2JMeGxPR3pIR1lUalpiX21rdnY4OEdHaWhLZA1dISHFtck9BX3F4QXpSZAmU0X1NkRkhpZAUNPZAVFaV2I5V1kyYXFwNkM1a04yT2kzbGRIYS1aTmZARcFZADWm8yOGRlVlBnQWlFXzJDLW1odGkxR0pvTVprVmFrcwZDZD",
+        "after": "QVFIVGFkOUdoZAHNJb0pzZA3ZAPZA3podC1NVVZAEOVM1elJNZA3R5Vko0MlczbXNhUWFTd2VqUjlsVE14Sjh6azlGemx6N1d1VnJOR1dTWTRodXRBVTlEcGsyUmljbFEzSDdrOF85MWJNNndzQ1BnNkdabUotcnZAiYWZAGaHBRbkJrWS1rMWJCdXBMWHZAoalJsNWZAVcGFnTmNCUVJieUVOclZAleWpDWVFWZAGQwUTdPd01kSnViUmdURlFtSWo4YmZAXSEZASaHY1ajVPdm44MlJPQnBJQl8wSEs0UmstdFNBYmFZARDkyMTVPLTU3dzhfUGNmbUNfT0tBLWZAtMHNXblNFN0RkakJBUUlIRXhneTNpOFZAmenA0dVRKZAkhXOFBfQ25JUVA1NTBxdkpHQXFoOTl4UzB0NjUzamlfdmpYQ2VLSnpiYnR6YmZA6MEFweV9aNWVHc0JpTGxoc290LVljNHdhWXllU1QwUkxDUGxrZAnh6V2JCY1ZArNmY4ZAF9VUmVRaTN5d3htZAlZAIZA01TV2Rhb1hXQ2pwZAEhXdmJBbkhFQzZAaVXVTMGxQY0o4SXZAPN18xMVdlUVNySks2cFJQcWxpYTZAxVThfZAlpRcE9uQ3JJSHljbHdfZAlhoZAXo0RVVWOFlKNm00dXFFVjI2al9jVTN3Y0ZAselpVRVNTY2NsVzQ2Sm9vaGM5M2RQS3FyaWdjeWtvTWVXLWZARQWEwR3NfT2FoenpkcmlSazB5Vm1ldkJ5RDVJV2V3T0tYOG5uX3FSRXd1bWFEamYwUWZAxNQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,permalink_url,message&access_token=EAATDyy2gFm8BTEjZC3JOCQWUCM6xtbFazZCFMgoea6lRj0BUdZAFenvKYn0ge9WvsP2wwdv4HJdZAwK83Fost4LGuYY0zgEjkpzvZCMJ12MrFsMAZA1ZBfwJ1626BgJddnHYqHiBd1ZCENXsWSfQRSAv1OA3CZC4hBlxXHRs2Ug3wZAjRcbwHP1lPfAN2pFOMsD1f1UA59&limit=4&after=QVFIVGFkOUdoZAHNJb0pzZA3ZAPZA3podC1NVVZAEOVM1elJNZA3R5Vko0MlczbXNhUWFTd2VqUjlsVE14Sjh6azlGemx6N1d1VnJOR1dTWTRodXRBVTlEcGsyUmljbFEzSDdrOF85MWJNNndzQ1BnNkdabUotcnZAiYWZAGaHBRbkJrWS1rMWJCdXBMWHZAoalJsNWZAVcGFnTmNCUVJieUVOclZAleWpDWVFWZAGQwUTdPd01kSnViUmdURlFtSWo4YmZAXSEZASaHY1ajVPdm44MlJPQnBJQl8wSEs0UmstdFNBYmFZARDkyMTVPLTU3dzhfUGNmbUNfT0tBLWZAtMHNXblNFN0RkakJBUUlIRXhneTNpOFZAmenA0dVRKZAkhXOFBfQ25JUVA1NTBxdkpHQXFoOTl4UzB0NjUzamlfdmpYQ2VLSnpiYnR6YmZA6MEFweV9aNWVHc0JpTGxoc290LVljNHdhWXllU1QwUkxDUGxrZAnh6V2JCY1ZArNmY4ZAF9VUmVRaTN5d3htZAlZAIZA01TV2Rhb1hXQ2pwZAEhXdmJBbkhFQzZAaVXVTMGxQY0o4SXZAPN18xMVdlUVNySks2cFJQcWxpYTZAxVThfZAlpRcE9uQ3JJSHljbHdfZAlhoZAXo0RVVWOFlKNm00dXFFVjI2al9jVTN3Y0ZAselpVRVNTY2NsVzQ2Sm9vaGM5M2RQS3FyaWdjeWtvTWVXLWZARQWEwR3NfT2FoenpkcmlSazB5Vm1ldkJ5RDVJV2V3T0tYOG5uX3FSRXd1bWFEamYwUWZAxNQZDZD"
     }
   }
 }
