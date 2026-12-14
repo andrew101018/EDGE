@@ -25,6 +25,12 @@ PAUSE = 8
 NEAR_BEFORE = timedelta(minutes=180)
 NEAR_AFTER = timedelta(minutes=50)
 
+# A match cannot still be in progress this long after kickoff, extra time and penalties included. The source
+# sometimes leaves a status open for hours (Liga MX, 14 Dec: still "live" 14 hours after kickoff). Past this
+# cap a score is a final score, so stop calling it live: a stale flag keeps the feed gate open all night and
+# draws a live badge for a match that ended hours ago.
+STALE_LIVE = timedelta(hours=4)
+
 def get(path):
     # Bounded 429/5xx backoff lives in the shared request path, scripts/tsdb_http.py (see FEEDS.md).
     try:
@@ -73,8 +79,9 @@ def league(lid, now, lo, hi):
         if not k or not (lo <= k <= hi) or e.get('strStatus') == 'PST': continue
         st = e.get('strStatus')
         hs, as_ = to_int(e.get('intHomeScore')), to_int(e.get('intAwayScore'))
-        done = st in DONE
-        live = (st not in NOT_PLAYING) and hs is not None
+        stale = hs is not None and k < now - STALE_LIVE
+        done = st in DONE or stale
+        live = (st not in NOT_PLAYING) and hs is not None and not stale
         out.append({'kickoff': k.strftime('%Y-%m-%dT%H:%M:%SZ'), 'round': to_int(e.get('intRound')),
                     'home': e.get('strHomeTeam'), 'away': e.get('strAwayTeam'),
                     'hs': hs if (done or live) else None, 'as': as_ if (done or live) else None,
