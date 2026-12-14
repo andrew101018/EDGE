@@ -1,34 +1,13 @@
 {
-  "path": "412961341902191/published_posts",
-  "http": 200,
-  "checked_at": "2026-12-14T16:53:57Z",
+  "path": "412961341902191_122228106434526208",
+  "http": 400,
+  "checked_at": "2026-12-14T16:55:31Z",
   "data": {
-    "data": [
-      {
-        "id": "412961341902191_122228106434526208",
-        "created_time": "2026-12-14T16:52:34+0000",
-        "permalink_url": "https://www.facebook.com/reel/4732286200338308/",
-        "message": "خمس كؤوس، وأول واحدة في تلاتة ورا بعض.\n\nمصر ٢٠٠٦ على أرضها: ليبيا تلاتة صفر، تعادل مع المغرب، وكوت ديفوار تلاتة واحد في المجموعة، والسنغال اتنين واحد في النص، وكوت ديفوار تاني في النهائي صفر صفر، والترجيح أربعة اتنين.\n\nبعد ٨ سنين من آخر كأس. إيدج.\n\n#كأس_أمم_أفريقيا #EDGE"
-      },
-      {
-        "id": "412961341902191_122228099612526208",
-        "created_time": "2026-12-14T15:17:45+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228099612526208",
-        "message": "وليد الركراكي مدرب جديد لرين الفرنسي ✍️\nالمغربي اللي قاد منتخب المغرب، بدأ شغله النهاردة في الدوري الفرنسي بعد ما رين قرر تغيير الجهاز الفني بسبب النتايج.\nإيدج."
-      },
-      {
-        "id": "412961341902191_122228097806526208",
-        "created_time": "2026-12-14T15:05:05+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228097806526208",
-        "message": "🤍🤍🤍"
-      }
-    ],
-    "paging": {
-      "cursors": {
-        "before": "QVFIVEdnMU9DcHFScS12Wmx0S0NnakxiZAUNsSl83dkdrb0ZATSGQ3S0RzX3lnYW1mMmFybnRUT0lfTzVTTU5rUWtrNGJ5RF9zeGdjdzdDWDZAtRWJsTFVCbTFLYWV0aWxvQ1EtMGNmci1kME13ek41MnFiWmVGR09LcGtlLWxoYkFSOFlpdVd6anl5V2N5TFVWVjA0b180LWRSZAE9lWDhIeXdjV1RHREp0VDAtanhIY2hUN3R6R3V6dE9RRXVpVFFUb0xNZAUp0bGtyeG0wc19HRGE0dVdNRllRaTZAUTHR1MUFqU3ltRzVTMGhHRDJEZAkM3RHBRbHBGVV9aVVFrcWU0cDNjMUJEV214YjJubjRzXzR5NkVGSmJSY245aldYR25odnVLbDUzT284Q0NjYktGdGFncjBzNEs4aWNTZAm1iMUJldS1TRGF1LUNZANk12bzBEaTlCLUNydmJMSzBud3d6al9vX3drSUxBem5nUW5CWDN0RXVnQmI0TDJFSUtINXBRbENTYUJ3NF8zZAm80WWlGX0VKampDUHpNLXJZAVnByQk1ZANW1zUWs5dTB6c0hvWF9aeHI2a2trdnRGemdBYW5lZAHh2SkhUa2pkUHhVMnVwTk1tRGZAGemJYdnllS2tUQU9zQ25EZAjdZAN3VPY001cWZACS3lZAZAUhzbDduVjcyLS1mT0Yya3RGcGNCUUZAyZATRDQmlGNWlBTmtSWUhLdldLby1LS1hzemNVRFdIWGZAJaVBkLWszaXMyYldiTDBPUHUxc3lSRlFzbgZDZD",
-        "after": "QVFIVDFFRkdvY2YwM2E5bHlaWmx3ZAnRZAUnM5TlEyamkzMDI5azBtTDBXUTFQYnZA3NmRTb2hjTHREc0pwTUNkdFV3MG8xZA0dTYUdQbm90UWVQZAFlkY3ZA5TG1KSVhnSFJrb3NWVXltR1pXakx0dkZAyN19xampHZA3gxUnRNVGMtQ1FVWURCajg4VWloLU90WmNOeWdrV21qUjIxTEM5WGJ6MUlRNFlFWTdYREFmblRzX1VUMTRGenFJSjhWRVZAjMXIxTW9MbG04dFROamFHSUhDajdocHRqUGpQQmhUX2VDeGtPNW91YnFxMEEyNW1HanlEeThxUzBYMnEyX2NOd3lZAeXZA1T2ZAYc19sbXhZAUTRfUnV1WnV3WkNPR0JzYkd3Tk81RThiNlR1SHdQbnRmaDMyaXFlMGY3TVlDeG4zeGNIZAm51N29XNHpRMjI1cHVHTmZApbzlmNVRoV1BnMHFmTG8ya1VtN1pZANW5fNFp0VC0tdVZAJcWsxUkZAvdTVRMVRFYmNQeUt6WmZAsQU5zUVBLWk9uWEkyTk9vLTRlVDctNFpxYkM3SGwxYXlMSWo0WWpNUk5QcEhUNkl0ZA3JNSFRJdFpZAX3JvOFlWUlgtS2QxWjhtVFpTU2E3MExxWUp0d1BJRzZAfMUtDbXRPTXBLNlBwelJJMWxNU0g0U0dPSjFDNUhnNDFaa2k1N0lQTlpKcWMxMjVCWi1HN2lsNW1aano4dHV5amlVTWw3SExKMFAxaDlrQ0dhNEtDdGN6T1NUNWp6WktOTTM5VwZDZD"
-      },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,permalink_url,message&access_token=EAATDyy2gFm8BTCMylESO1Iyn97DmQgLoplFUxggNHcf9B0neWYgKwVgUl4S2ExoeSPcIxary988IABMffJ5QemxO0ap9aZBCUJY8CwhbZBAHQtVTSMp7FyZA16EY0cfGs3pKq6Rc7cXy7x3OGKUErsRATNat3kZBPXaWHh6ZCS7x7HcqN1JvYce7HO2JgsRB3ZB1ZBp&limit=3&after=QVFIVDFFRkdvY2YwM2E5bHlaWmx3ZAnRZAUnM5TlEyamkzMDI5azBtTDBXUTFQYnZA3NmRTb2hjTHREc0pwTUNkdFV3MG8xZA0dTYUdQbm90UWVQZAFlkY3ZA5TG1KSVhnSFJrb3NWVXltR1pXakx0dkZAyN19xampHZA3gxUnRNVGMtQ1FVWURCajg4VWloLU90WmNOeWdrV21qUjIxTEM5WGJ6MUlRNFlFWTdYREFmblRzX1VUMTRGenFJSjhWRVZAjMXIxTW9MbG04dFROamFHSUhDajdocHRqUGpQQmhUX2VDeGtPNW91YnFxMEEyNW1HanlEeThxUzBYMnEyX2NOd3lZAeXZA1T2ZAYc19sbXhZAUTRfUnV1WnV3WkNPR0JzYkd3Tk81RThiNlR1SHdQbnRmaDMyaXFlMGY3TVlDeG4zeGNIZAm51N29XNHpRMjI1cHVHTmZApbzlmNVRoV1BnMHFmTG8ya1VtN1pZANW5fNFp0VC0tdVZAJcWsxUkZAvdTVRMVRFYmNQeUt6WmZAsQU5zUVBLWk9uWEkyTk9vLTRlVDctNFpxYkM3SGwxYXlMSWo0WWpNUk5QcEhUNkl0ZA3JNSFRJdFpZAX3JvOFlWUlgtS2QxWjhtVFpTU2E3MExxWUp0d1BJRzZAfMUtDbXRPTXBLNlBwelJJMWxNU0g0U0dPSjFDNUhnNDFaa2k1N0lQTlpKcWMxMjVCWi1HN2lsNW1aano4dHV5amlVTWw3SExKMFAxaDlrQ0dhNEtDdGN6T1NUNWp6WktOTTM5VwZDZD"
+    "error": {
+      "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
+      "code": 10,
+      "type": "OAuthException",
+      "fbtrace_id": "AZUV-wC6kfCowde22vKslW5"
     }
   }
 }
