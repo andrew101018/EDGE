@@ -406,9 +406,22 @@ jobs:
                   info = r.read().decode()
           except Exception as e:
               info = "tokeninfo_error=%s" % e
-          captions_ok = ("youtube.force-ssl" in scopes) or ("youtube" in scopes.split())
+          caps = [s.strip() for s in scopes.split() if s.strip()]
+          captions_ok = any(s.endswith("/youtube") or s.endswith("/youtube.force-ssl") for s in caps)
           print("captions_scope_present=%s" % captions_ok)
-          lines = ["granted_scope=" + scopes, "captions_scope_present=%s" % captions_ok, "tokeninfo=" + info[:800]]
+          vid_test = (os.environ.get("VID") or "").strip() or "5MTbrBLHDho"
+          probe = ""
+          try:
+              cu = "https://www.googleapis.com/youtube/v3/captions?part=snippet&videoId=" + vid_test
+              with urllib.request.urlopen(urllib.request.Request(cu, headers={"Authorization": "Bearer " + acc}), timeout=60) as r:
+                  cd = json.loads(r.read().decode())
+              probe = "CAPTIONS_LIST_OK tracks=%d" % len(cd.get("items") or [])
+          except urllib.error.HTTPError as e:
+              probe = "CAPTIONS_LIST_HTTP=%s body=%s" % (e.code, e.read().decode()[:300])
+          except Exception as e:
+              probe = "CAPTIONS_LIST_ERR=%s" % e
+          print(probe)
+          lines = ["granted_scope=" + scopes, "captions_scope_present=%s" % captions_ok, probe, "tokeninfo=" + info[:600]]
           content = "\n".join(lines) + "\n"
           path = "docs/yt-scopes.txt"
           url = "https://api.github.com/repos/%s/contents/%s" % (repo, path)
