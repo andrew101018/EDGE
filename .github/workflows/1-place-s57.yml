@@ -1,0 +1,62 @@
+name: place s57 master from its release
+on:
+  push:
+    paths:
+      - '.github/workflows/*place-s57.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: download the release asset and write it to media/shorts/s57.mp4
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, urllib.request
+          tok = os.environ["GH_TOKEN"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          def get(u, raw=False):
+              r = urllib.request.Request(u, headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "User-Agent": "edge-bot"})
+              with urllib.request.urlopen(r, timeout=300) as resp:
+                  return resp.read()
+          rel = json.loads(get("https://api.github.com/repos/%s/releases/tags/s57" % repo))
+          names = [a["name"] for a in rel.get("assets", [])]
+          print("assets:", names)
+          pick = [a for a in rel.get("assets", []) if "s57" in a["name"]]
+          if not pick:
+              raise SystemExit("no s57 asset on the release")
+          data = get(pick[0]["url"], raw=True) if False else None
+          # the asset API needs the binary accept header
+          r = urllib.request.Request(pick[0]["url"], headers={"Authorization": "Bearer " + tok, "Accept": "application/octet-stream", "User-Agent": "edge-bot"})
+          with urllib.request.urlopen(r, timeout=600) as resp:
+              data = resp.read()
+          print("downloaded bytes=%d" % len(data))
+          open("media/shorts/s57.mp4", "wb").write(data)
+          PY
+      - name: verify, record, commit
+        run: |
+          set -e
+          python3 - <<'PY'
+          import hashlib, json, os
+          t = "media/shorts/s57.mp4"
+          b = open(t, "rb").read()
+          h = hashlib.sha256(b).hexdigest()
+          print("s57 bytes=%d sha256=%s" % (len(b), h))
+          if h != "2bbcc4513d420623c895cfe29ba14e21a446cc6e5598ad158a37f19d65681b50":
+              raise SystemExit("hash mismatch: refusing to commit")
+          p = "media/masters.json"
+          d = json.load(open(p)) if os.path.isfile(p) else {}
+          d[t] = {"bytes": len(b), "sha256": h}
+          json.dump(d, open(p, "w"), indent=2, ensure_ascii=False)
+          PY
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git add -A media
+          git commit -m "media/shorts: add the 1957 piece (s57) from its release asset"
+          git push
