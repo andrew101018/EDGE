@@ -91,6 +91,22 @@ jobs:
             echo "wake attempt $i failed"; sleep $((i * 8))
           done
           exit 1
+      - name: Continue while a match is on or about to start
+        # The leagues chain had no in-window self-dispatch: a run whose window was open published and then
+        # stopped, and only the cron could restart it, which fires about once in a hundred tries. This is the
+        # same continuation pl-tsdb and seriea-tsdb already get from their own scripts.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ! python3 scripts/feed_gate.py --file /tmp/live/leagues-tsdb.json; then echo "window closed; nothing to continue"; exit 0; fi
+          if ! python3 scripts/chain_guard.py leagues-tsdb.yml; then echo "chain has hit its failure limit; not continuing"; exit 1; fi
+          if python3 scripts/chain_guard.py leagues-tsdb.yml --in-flight; then echo "another run is already in flight; not continuing"; exit 0; fi
+          for i in 1 2 3; do
+            if gh workflow run leagues-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main; then echo "continued the chain"; exit 0; fi
+            echo "continue attempt $i failed"; sleep $((i * 5))
+          done
+          exit 1
       - name: Heartbeat while a fixture is near
         # GitHub's cron skipped almost every scheduled fire on 13-14 December, so a chain that stops cannot
         # count on the cron to restart it. This keeps the chain alive in the run-up to a fixture and does
