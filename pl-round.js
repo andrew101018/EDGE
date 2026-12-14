@@ -63,7 +63,8 @@
   /* Other leagues (La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Egyptian league) from live-leagues/leagues-tsdb.json.
      Replaces the frozen Nov 26 snapshot blocks of the same leagues. Not live: refreshed a few times a day. */
   var LGU = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json';
-  var LGN = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري' };
+  var LGN = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري',
+              eredivisie: '🇳🇱 الدوري الهولندي', superlig: '🇹🇷 الدوري التركي', mls: '🇺🇸 الدوري الأمريكي', ligamx: '🇲🇽 الدوري المكسيكي' };
   var LGRE = /الإسباني|الإيطالي|الألماني|الفرنسي|أبطال|المصري/;
   var lbox = document.createElement('div'); lbox.id = 'lground'; box.parentNode.insertBefore(lbox, box.nextSibling);
   var LGD = null;
@@ -101,7 +102,7 @@
       return '<div class="league-block"><div class="league-name">' + esc(LGN[L.key] || L.key) + '</div>' + rows + '</div>';
     }).join('');
     var g = new Date(LGD.generated_at);
-    lbox.innerHTML = html + '<div class="mstatus" style="padding:10px 12px;text-align:center;color:#a8a29a">باقي الدوريات من TheSportsDB. ' + (old ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت. ' : 'بتتحدث كام مرة في اليوم (مش لحظي) والنتيجة ممكن تتأخر. ') + 'آخر تحديث: ' + esc(fmtD.format(g) + ' ' + fmtT.format(g)) + ' (بتوقيت القاهرة)</div>';
+    lbox.innerHTML = html + '<div class="mstatus" style="padding:10px 12px;text-align:center;color:#a8a29a">باقي الدوريات من TheSportsDB. ' + (old ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت. ' : 'بتتحدث أثناء الماتشات كل شوية، والنتيجة ممكن تتأخر عن الماتش بدقايق أو أكتر. ') + 'آخر تحديث: ' + esc(fmtD.format(g) + ' ' + fmtT.format(g)) + ' (بتوقيت القاهرة)</div>';
     dropOldLeagues();
   }
   function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LGU + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LGD = d; showLg(); } }).catch(function () {}); }
