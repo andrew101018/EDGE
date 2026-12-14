@@ -1,13 +1,52 @@
 {
   "path": "412961341902191/published_posts",
-  "http": 403,
-  "checked_at": "2026-12-14T16:31:14Z",
+  "http": 200,
+  "checked_at": "2026-12-14T16:38:20Z",
   "data": {
-    "error": {
-      "message": "(#210) A page access token is required to request this resource.",
-      "type": "OAuthException",
-      "code": 210,
-      "fbtrace_id": "ACPpAGufgwMp8jWbEco8Uig"
+    "data": [
+      {
+        "id": "412961341902191_122228099612526208",
+        "created_time": "2026-12-14T15:17:45+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228099612526208",
+        "message": "وليد الركراكي مدرب جديد لرين الفرنسي ✍️\nالمغربي اللي قاد منتخب المغرب، بدأ شغله النهاردة في الدوري الفرنسي بعد ما رين قرر تغيير الجهاز الفني بسبب النتايج.\nإيدج."
+      },
+      {
+        "id": "412961341902191_122228097806526208",
+        "created_time": "2026-12-14T15:05:05+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228097806526208",
+        "message": "🤍🤍🤍"
+      },
+      {
+        "id": "412961341902191_122228081582526208",
+        "created_time": "2026-12-14T11:50:44+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228081582526208",
+        "message": "كورة النهاردة ⚽\nأتالانتا × جنوى — ٧:٣٠ م\nيوفنتوس × مونزا — ٩:٤٥ م\nهال سيتي × توتنهام — ١٠:٠٠ م\nإسبانيول × سيلتا — ١٠:٠٠ م\n|| ولو عايز تيشيرت فريقك، اطلبه من Edge Store على واتساب أو رسايل الصفحة.\n|| #إيدج #الدوري_الإيطالي #البريميرليج"
+      },
+      {
+        "id": "412961341902191_122228061512526208",
+        "created_time": "2026-12-14T08:25:47+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228061512526208",
+        "message": "النهارده يوم مزدحم في الكورة الأوروبية، وأغلب الاهتمام هيكون على إيطاليا.\nأتالانتا يستقبل جنوى في السابعة والنصف مساءً، ويوفنتوس يلاقي مونزا في التاسعة وخمس وأربعين دقيقة، الاتنين في الدوري الإيطالي.\nوفي إنجلترا، هال سيتي يواجه توتنهام في العاشرة مساءً، وإسبانيول يستقبل سيلتا فيجو في نفس التوقيت في الدوري الإسباني.\nكل المواعيد بتوقيت القاهرة."
+      },
+      {
+        "id": "412961341902191_122228022158526208",
+        "created_time": "2026-12-13T21:46:46+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228022158526208",
+        "message": "نابولي ١-١ ميلان.\nبوليسيتش قدّم ميلان في أول دقيقة من الشوط التاني، وماكتوميناي تعادل بتسديدة من بره المنطقة في الدقيقة ٥٢.\n|| #الدوري_الإيطالي #إيدج"
+      },
+      {
+        "id": "412961341902191_122228019860526208",
+        "created_time": "2026-12-13T21:02:03+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228019860526208",
+        "message": "كريستال بالاس ٢-١ مانشستر يونايتد.\nماتيتا سجل مرتين، ومبومو قلّص الفارق في الدقيقة ٨١، وبالاس خد التلات نقاط على أرضه.\n|| #الدوري_الإنجليزي #إيدج"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVHNZANzhkbHl0LUpLQVVHb2VIMkZA0RjJaY0tkY0dfQUtsYktnZAmU4b005WlZAGZATQ4NDdRbGtHZA3I2MkxXbThMSVRvdlQyaTJOaGVTS0k2eUVPNGVkcm1EM25aU2E3TnBWc3MzYUpKcXVzeGtWVzZARUmVpUU9MLXF4Vlg2R1F3aTE2eG9KWjlNSjJibkUtU0NYU3NPS1NKckpoYl9JUnhlenR6cXhmVnBaSWtPRXFUU05leXdWdlVnQThlY0JMMV9Ud2tNb2tEZAU9FaWt2cU04NHBJcmxQYXNOR3BIeUk1NTVfcHFaaHgxQ004ZAjZAuQnJwMXd0dWtLYWl3VkExQW5UQnBSN1llZAzk2M01GNG9YbDE0ajFCOUdKTHo0STFCSkVtNVM2OWE5bC1sYnFheEcxS0YzZAjd5WHRmb3NBR2ZAOT3NjamtVaDBnSHlYOVk2alY3RVZAJMFhseGwyWjdQTnpCNkswSWl6cWc3Q2F3V1N4MjdWZAE9NT01tLWkzVGJpV3VoaE5hOFo3RW1VckVtN1JjcDFWMFdFbVpXXzk4S0Q3UThhS3JWczVXblpHNWJLSTFkeWVRUjgxdExMMXNPdzhGMGZAsY2p0ZATc5RzRWRVU5UUJJbURJdFpDS3dMTXZALa2U3bV95NzBIQjlGRlIwR3d2TWZACSVVCT1U2OHNkYUZAGTGZA5YW1GaV9lS3IwbXFpNTlXRnRqZAnVwMU9xNjZA3eGFMallHUFZA1YzlHeVVBSTJiUW1PTzFQdU04U3pOZAC1XUTVGdAZDZD",
+        "after": "QVFIVENlSlhqYTVSZAUVDWGhaX09fMVdDVU43UFlRbUVsMTFkQndfaTR0TzYxRmRFWHdhY1lVRUJfWnpzdXFOM05NX0RHZAGx2bDF4dGZAXUFZADWDhnRk9IdVcxellmSHBZASjNRVVd4LVptMi1lanZArVnR4YVk2SGpRcXBWejdYSEtXZAnVmX1R1aGNFZAExJX3ZAvcmxpc01PejUwQkZAmeU1TVXgtVzV4bUNQQ2JHUnVReElDSHg2U01Mb21tWXRiNVBJcEdPVnhFX19UQ0IxOWhMeDFSNVFJV1d4MFhSNGYyUGJkX2hVYWV6MkROQUtfbXIwaTJWT2JsQ1Q1YV9pdUpQWk11Q2JsdmRHQlFXUjlwdG9FU0Vadk1lVkVzZAV90T3BfVFJPdVo1VTJ4MkF5MC1XdnVQNlZAhNnNVWHFmSU8yTVgzWEdNdmw2MHk4YkE0dkRDeFJJbkZA4WlJxLTFMYXJTb2R0bkYwVEN4MTZAqTWl2cHNxRlljV2g1VTVGeXF6QjR0VE9lTE5neXBZAT0xGdTRyNjdtdW1PWlo1M1hFTktKZAzNRYTMtMHdIWkpuc3hXbnRxUnl6LVc4V3BCeHMyOE93Yk5FY29JU3hGb3NSMjBRRVdpSW9QOEhtQTBOQV9LUXNOdzV6QlFzUnBpdnZAyWDJtMmdBV2lYeVpqQVNlTGNyUnNwTkVMV25xckYwQmVOWTBESm90MUJLRWJfN2lUdUtaSzV0dERzbk5HT1RVWV9SRW9ubzlXSEFweFF2RV9sOVV4Y0VRegZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,permalink_url,message&access_token=EAATDyy2gFm8BTHa1cE2gVML7OuzmwvDZBD9LZBl3EHeOxg1jcV7GoVAwMdgBZC0955bzbT0OKHeEVy9mDB2Mfoe542hEmbv75x13qZBPPCGL1xJByjzdcsZCyFR1hxngTWFTvqZBhmDepOj7wNuNFVqYvPZCQPqU3sOK1vm0d1KZCpiFPnuAtHHS1vfwIrTexIfi7jbE&limit=6&after=QVFIVENlSlhqYTVSZAUVDWGhaX09fMVdDVU43UFlRbUVsMTFkQndfaTR0TzYxRmRFWHdhY1lVRUJfWnpzdXFOM05NX0RHZAGx2bDF4dGZAXUFZADWDhnRk9IdVcxellmSHBZASjNRVVd4LVptMi1lanZArVnR4YVk2SGpRcXBWejdYSEtXZAnVmX1R1aGNFZAExJX3ZAvcmxpc01PejUwQkZAmeU1TVXgtVzV4bUNQQ2JHUnVReElDSHg2U01Mb21tWXRiNVBJcEdPVnhFX19UQ0IxOWhMeDFSNVFJV1d4MFhSNGYyUGJkX2hVYWV6MkROQUtfbXIwaTJWT2JsQ1Q1YV9pdUpQWk11Q2JsdmRHQlFXUjlwdG9FU0Vadk1lVkVzZAV90T3BfVFJPdVo1VTJ4MkF5MC1XdnVQNlZAhNnNVWHFmSU8yTVgzWEdNdmw2MHk4YkE0dkRDeFJJbkZA4WlJxLTFMYXJTb2R0bkYwVEN4MTZAqTWl2cHNxRlljV2g1VTVGeXF6QjR0VE9lTE5neXBZAT0xGdTRyNjdtdW1PWlo1M1hFTktKZAzNRYTMtMHdIWkpuc3hXbnRxUnl6LVc4V3BCeHMyOE93Yk5FY29JU3hGb3NSMjBRRVdpSW9QOEhtQTBOQV9LUXNOdzV6QlFzUnBpdnZAyWDJtMmdBV2lYeVpqQVNlTGNyUnNwTkVMV25xckYwQmVOWTBESm90MUJLRWJfN2lUdUtaSzV0dERzbk5HT1RVWV9SRW9ubzlXSEFweFF2RV9sOVV4Y0VRegZDZD"
     }
   }
 }
