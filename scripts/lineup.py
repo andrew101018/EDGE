@@ -96,22 +96,38 @@ def order_rows(team):
     if len(digits) != len(set(digits)) and len(digits) < 3:
         raise SystemExit("cannot read a formation from %r for %s" % (formation, name))
     rows = team["rows"]
-    keepers = [r for r in rows if len(r) == 1]
-    outfield = [r for r in rows if len(r) != 1]
-    if len(keepers) != 1:
-        raise SystemExit("%s: expected exactly one keeper row, found %d" % (name, len(keepers)))
-    counts = [len(r) for r in outfield]
-    if counts == digits:
-        attack = list(reversed(outfield))
-    elif counts == list(reversed(digits)):
-        attack = outfield
-    else:
-        raise SystemExit("%s: rows %s do not match formation %s" % (name, counts, digits))
+    # The keeper is a one-player row at one END of the sheet, not any one-player row: a formation
+    # that ends in a lone striker (4-2-3-1, 3-4-2-1) also produces a one-player outfield row, and
+    # counting by length alone refused those sheets.
+    keeper = None
+    attack = None
+    for k, rest in ([(rows[0], rows[1:])] if len(rows) > 1 and len(rows[0]) == 1 else []) + \
+                   ([(rows[-1], rows[:-1])] if len(rows) > 1 and len(rows[-1]) == 1 else []):
+        counts = [len(r) for r in rest]
+        if counts == digits:
+            keeper, attack = k, list(reversed(rest))
+            break
+        if counts == list(reversed(digits)):
+            keeper, attack = k, rest
+            break
+    if keeper is None:
+        singles = [r for r in rows if len(r) == 1]
+        rest = [r for r in rows if len(r) != 1]
+        counts = [len(r) for r in rest]
+        if len(singles) == 1 and counts == digits:
+            keeper, attack = singles[0], list(reversed(rest))
+        elif len(singles) == 1 and counts == list(reversed(digits)):
+            keeper, attack = singles[0], rest
+        else:
+            raise SystemExit("%s: cannot place the keeper; rows %s against formation %s"
+                             % (name, [len(r) for r in rows], digits))
     if sum(len(r) for r in attack) != 10:
         raise SystemExit("%s: %d outfield players, expected 10" % (name, sum(len(r) for r in attack)))
+    first = keeper[0]
+    shown = first.get("name", "?") if isinstance(first, dict) else first
     print("%s: rows %s -> attack-first %s, keeper %s" % (
-        name, counts, [len(r) for r in attack], keepers[0][0]))
-    return keepers[0], attack
+        name, [len(r) for r in rows], [len(r) for r in attack], shown))
+    return keeper, attack
 
 
 def player(p):
