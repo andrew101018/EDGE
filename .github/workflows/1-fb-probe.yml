@@ -1,0 +1,57 @@
+name: FB post probe (GET + commit JSON)
+on:
+  workflow_dispatch:
+    inputs:
+      post_ids:
+        description: "comma separated post ids"
+        required: true
+        default: "412961341902191_122227976030526208,412961341902191_122227982060526208"
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: GET posts and commit the result
+        env:
+          FB_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+          IDS: ${{ inputs.post_ids }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error, datetime
+          tok = os.environ["FB_TOKEN"]
+          ids = [x.strip() for x in os.environ["IDS"].split(",") if x.strip()]
+          G = "https://graph.facebook.com/v21.0/"
+          out = {"checked_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "posts": []}
+          for pid in ids:
+              q = urllib.parse.urlencode({"fields": "id,created_time,permalink_url,status_type", "access_token": tok})
+              rec = {"id": pid}
+              try:
+                  r = urllib.request.urlopen(G + pid + "?" + q, timeout=60)
+                  rec["http"] = r.status
+                  rec["data"] = json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  raw = e.read().decode()
+                  try:
+                      rec["error"] = json.loads(raw)
+                  except Exception:
+                      rec["error"] = {"raw": raw}
+                  rec["http"] = e.code
+              except Exception as e:
+                  rec["error"] = {"exception": str(e)}
+              out["posts"].append(rec)
+              print(pid, rec.get("http"))
+          json.dump(out, open("media/fb-probe.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add media/fb-probe.json
+          git commit -m "fb probe: post existence check" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; break; fi
+            sleep 3
+          done
