@@ -819,11 +819,11 @@ async function showTeam(slug, teamId, teamName) {
     return;
   }
   try {
-    const teams = ((await get('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(q))).teams || []).filter(t => (t.strGender || 'Male') !== 'Female');
+    const teams = ((await get('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=' + encodeURIComponent(q))).teams || []).filter(t => (t.strGender || 'Male') !== 'Female');
     const team = teams.find(t => (t.strTeam || '').toLowerCase() === q.toLowerCase()) || teams[0];
     if (team) {
-      let players = ((await get('https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=' + team.idTeam)).player || []).filter(p => p.strPlayer);
-      if (!players.length) players = ((await get('https://www.thesportsdb.com/api/v1/json/3/searchplayers.php?t=' + encodeURIComponent(team.strTeam))).player || []).filter(p => p.strPlayer);
+      let players = ((await get('https://www.thesportsdb.com/api/v1/json/123/lookup_all_players.php?id=' + team.idTeam)).player || []).filter(p => p.strPlayer);
+      if (!players.length) players = ((await get('https://www.thesportsdb.com/api/v1/json/123/searchplayers.php?t=' + encodeURIComponent(team.strTeam))).player || []).filter(p => p.strPlayer);
       if (players.length) {
         players.sort((a, b) => (order[a.strPosition] ?? 5) - (order[b.strPosition] ?? 5));
         let gp = 0;
@@ -978,11 +978,11 @@ async function showNational(en, ar, flag) {
   const get = async u => { try { return JSON.parse(await (await fetch(u)).text()); } catch (e) { return {}; } };
   let html = `<div style="text-align:center;margin-bottom:14px;"><div style="font-size:3em;">${flag}</div><div style="font-weight:bold;font-size:1.3em;">منتخب ${ar}</div></div>`;
   try {
-    const teams = ((await get('https://www.thesportsdb.com/api/v1/json/3/searchteams.php?t=' + encodeURIComponent(en))).teams || []);
+    const teams = ((await get('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t=' + encodeURIComponent(en))).teams || []);
     const team = teams.find(t => (t.strTeam || '').toLowerCase() === en.toLowerCase()) || teams[0];
     if (team) {
-      const next = ((await get('https://www.thesportsdb.com/api/v1/json/3/eventsnext.php?id=' + team.idTeam)).events || []);
-      const last = ((await get('https://www.thesportsdb.com/api/v1/json/3/eventslast.php?id=' + team.idTeam)).events || []);
+      const next = ((await get('https://www.thesportsdb.com/api/v1/json/123/eventsnext.php?id=' + team.idTeam)).events || []);
+      const last = ((await get('https://www.thesportsdb.com/api/v1/json/123/eventslast.php?id=' + team.idTeam)).events || []);
       if (next.length) {
         html += '<h3 style="color:#ff8a1f;margin:12px 0 8px;">🕐 المباريات القادمة</h3>';
         html += next.slice(0, 6).map(e => {
@@ -994,7 +994,7 @@ async function showNational(en, ar, flag) {
         html += '<h3 style="color:#ff8a1f;margin:14px 0 8px;">🏁 آخر النتائج</h3>';
         html += last.slice(0, 6).map(e => `<div class="result-item">🏁 ${e.strHomeTeam} ${e.intHomeScore ?? '-'} - ${e.intAwayScore ?? '-'} ${e.strAwayTeam}</div>`).join('');
       }
-      const squad = ((await get('https://www.thesportsdb.com/api/v1/json/3/lookup_all_players.php?id=' + team.idTeam)).player || []).filter(p => p.strPlayer);
+      const squad = ((await get('https://www.thesportsdb.com/api/v1/json/123/lookup_all_players.php?id=' + team.idTeam)).player || []).filter(p => p.strPlayer);
       if (squad.length) {
         html += '<h3 style="color:#ff8a1f;margin:14px 0 8px;">👥 القائمة</h3><div style="overflow-x:auto;"><table class="stand"><tr><th style="text-align:right;">اللاعب</th><th>المركز</th><th>الجنسية</th></tr>' +
           squad.slice(0, 30).map(p => `<tr><td style="text-align:right;">${p.strCutout || p.strThumb ? `<img class="p-face" style="width:24px;height:24px;vertical-align:middle;margin-left:5px;" src="${p.strCutout || p.strThumb}" onerror="this.style.display='none'">` : '👤'} ${p.strPlayer}</td><td>${p.strPosition || '-'}</td><td>${p.strNationality || '-'}</td></tr>`).join('') + '</table></div>';
