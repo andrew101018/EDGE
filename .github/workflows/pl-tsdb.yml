@@ -88,6 +88,9 @@ jobs:
         run: |
           if [ ! -f heartbeat.enabled ]; then echo "heartbeat off: no heartbeat.enabled file"; exit 0; fi
           wait=$(python3 scripts/feed_gate.py --file /tmp/live/pl-tsdb.json --heartbeat)
+          # heartbeat.allday: add that file and the chain keeps hopping through the quiet hours too.
+          # Each hop holds a runner for the whole wait, so this costs one runner-minute per six seconds of wait.
+          if [ -f heartbeat.allday ] && [ "$wait" -le 0 ]; then wait=600; echo "all-day hop: no fixture near, waiting ${wait}s anyway"; fi
           echo "heartbeat wait: ${wait}s"
           if [ "$wait" -le 0 ]; then echo "no fixture inside the lead window; no heartbeat"; exit 0; fi
           if ! python3 scripts/chain_guard.py pl-tsdb.yml; then echo "chain has failed three times in a row; not heartbeating"; exit 1; fi
