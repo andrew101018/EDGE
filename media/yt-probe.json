@@ -1,8 +1,16 @@
 {
- "checked_at": "2026-12-14T08:43:16Z",
+ "checked_at": "2026-12-14T09:38:34Z",
+ "scope": "https://www.googleapis.com/auth/youtube",
  "video_id": "bXMZJFGUeI4",
- "find": "Grup_A",
- "still_present": true,
+ "status": {
+  "uploadStatus": "processed",
+  "privacyStatus": "public",
+  "license": "youtube",
+  "embeddable": false,
+  "publicStatsViewable": false,
+  "madeForKids": false,
+  "selfDeclaredMadeForKids": false
+ },
  "title": "خرج من دور الستاشر على أرضه | مصر ٢٠١٩",
- "description": "مصر ٢٠١٩: تلات ماتشات كسبها وتسع نقط في المجموعة، وبعدين لورش في الخمسة وتمانين.\nإيدج.\nhttps://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_Grup_A\nhttps://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_Group_D\nhttps://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_knockout_stage\nhttps://www.rsssf.org/tables/2019a.html\n#كأس_أمم_أفريقيا #مصر #Shorts"
+ "description": "مصر ٢٠١٩: تلات ماتشات كسبها وتسع نقط في المجموعة، وبعدين لورش في الخمسة وتمانين.\nإيدج.\nhttps://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_Group_A\nhttps://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_Group_D\nhttps://en.wikipedia.org/wiki/2019_Africa_Cup_of_Nations_knockout_stage\nhttps://www.rsssf.org/tables/2019a.html\n#كأس_أمم_أفريقيا #مصر #Shorts"
 }
