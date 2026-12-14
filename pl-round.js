@@ -68,7 +68,9 @@
      everywhere, so it stays. */
   var LGN = { laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', bundesliga: 'الدوري الألماني', ligue1: 'الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: 'الدوري المصري',
               eredivisie: 'الدوري الهولندي', superlig: 'الدوري التركي', mls: 'الدوري الأمريكي', ligamx: 'الدوري المكسيكي' };
-  var LGRE = /الإسباني|الإيطالي|الألماني|الفرنسي|أبطال|المصري/;
+  /* Every league the live feed now supplies. The four on the second line were added when they got Arabic
+     names: without them the frozen snapshot block stayed and the league appeared twice. */
+  var LGRE = /الإسباني|الإيطالي|الألماني|الفرنسي|أبطال|المصري|الهولندي|التركي|الأمريكي|المكسيكي/;
   var lbox = document.createElement('div'); lbox.id = 'lground'; box.parentNode.insertBefore(lbox, box.nextSibling);
   var LGD = null;
   function cd(d) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d); }
