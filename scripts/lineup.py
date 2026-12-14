@@ -147,10 +147,10 @@ def block(rows, team, side):
 
 
 BASE_CSS = """*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;overflow:hidden}
-.top{height:200px;text-align:center;padding-top:56px}.comp{font-size:34px;color:#fbbf24;font-weight:700}.vs{font-size:44px;font-weight:900;margin-top:2px;line-height:1.3}.ko{font-size:28px;color:#b6c6e6;margin-top:2px}
+.top{height:200px;text-align:center;padding-top:44px}.comp{font-size:34px;color:#fbbf24;font-weight:700}.vs{font-size:44px;font-weight:900;margin-top:2px;line-height:1.3}.ko{font-size:34px;color:#eef3fb;font-weight:700;margin-top:4px}
 .pitch{position:absolute;left:30px;right:30px;top:210px;bottom:84px;background:linear-gradient(#14532d,#166534);border:4px solid #e5e7eb;border-radius:18px;display:flex;flex-direction:column}
 .mid{position:absolute;left:0;right:0;top:50%;border-top:4px solid #e5e7eb}.half{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:10px 0;position:relative}
-.tn{display:flex;justify-content:center;align-items:baseline;gap:10px;font-size:26px;font-weight:900;color:#fbbf24;padding:6px 0}.tn small{font-size:20px;color:#fde68a}
+.tn{display:flex;justify-content:center;align-items:baseline;gap:12px;font-size:26px;font-weight:900;color:#fbbf24;padding:6px 0}.tn small{font-size:26px;color:#eef3fb;font-weight:800}
 .r{display:grid;grid-template-columns:repeat(var(--n,1),1fr);width:100%;padding:0 10px}.p{display:flex;flex-direction:column;align-items:center;min-width:0}.p i{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#1d4ed8;line-height:1;font-family:'DejaVu Sans',Arial,sans-serif}.p span{font-size:26px;font-weight:700;text-align:center;margin-top:3px;text-shadow:0 2px 4px #000;line-height:1.1;max-width:100%;overflow-wrap:break-word;min-height:2.2em;display:flex;align-items:flex-start;justify-content:center}
 .brand{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:24px;font-weight:900;color:#fbbf24;letter-spacing:8px}"""
 
