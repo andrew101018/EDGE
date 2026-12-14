@@ -1,0 +1,54 @@
+name: FB delete post (page token)
+on:
+  workflow_dispatch:
+    inputs:
+      post_id:
+        description: "page post id to delete"
+        required: true
+      confirm:
+        description: "type DELETE to confirm"
+        required: true
+permissions: {}
+jobs:
+  del:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FB_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      PID: ${{ inputs.post_id }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: DELETE with the page access token
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tok = os.environ["FB_TOKEN"]
+          pid = os.environ["PID"].strip()
+          if os.environ["CONFIRM"].strip() != "DELETE":
+              raise SystemExit("not confirmed: pass confirm=DELETE")
+          page = "412961341902191"
+          G = "https://graph.facebook.com/v21.0/"
+          def call(url, method="GET"):
+              try:
+                  r = urllib.request.urlopen(urllib.request.Request(url, method=method), timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  raw = e.read().decode()
+                  try:
+                      return e.code, json.loads(raw)
+                  except Exception:
+                      return e.code, {"raw": raw}
+          code, d = call(G + "me/accounts?" + urllib.parse.urlencode({"fields": "id,access_token", "access_token": tok}))
+          ptok = None
+          for p in (d.get("data", []) if code == 200 else []):
+              if p.get("id") == page:
+                  ptok = p.get("access_token")
+          if not ptok:
+              print("no_page_token", code, str(d)[:300])
+              raise SystemExit(1)
+          print("page_token_ok")
+          code, d = call(G + pid + "?" + urllib.parse.urlencode({"access_token": ptok}), method="DELETE")
+          print("delete_http", code, json.dumps(d, ensure_ascii=False)[:400])
+          if code != 200 or not (isinstance(d, dict) and d.get("success")):
+              raise SystemExit(1)
+          PY
