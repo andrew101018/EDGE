@@ -7,7 +7,7 @@ One paced pass per run (about 4 s between calls, well under the free rate limit)
 `live-leagues` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source's community-fed scores lag.
 Usage: python3 scripts/leagues_tsdb.py <worktree_dir_on_live-leagues_branch>"""
 import json, os, subprocess, sys, time
-import tsdb_http
+import feed_gate, tsdb_http
 from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
@@ -85,6 +85,8 @@ def git(d, *a):
 
 def main():
     d = sys.argv[1]
+    if not feed_gate.should_run(os.path.join(d, 'leagues-tsdb.json')):
+        return
     now = datetime.now(timezone.utc)
     lo, hi = now - timedelta(days=4), now + timedelta(days=8)
     prev = {}
