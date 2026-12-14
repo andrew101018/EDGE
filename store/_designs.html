@@ -115,7 +115,7 @@ footer a{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color
   <a class="small" href="./">← الرئيسية</a><a class="small" href="#all">كل التصميمات</a>
 </div></div>
 
-<div class="offer"><b>🎁 خصم 10% عند طلب قطعتين أو أكتر</b><span>الأسعار المعروضة زي ما هي، والخصم بيتحسب لما نأكد طلبك في الرسايل.</span></div>
+<div class="offer"><b>🎁 خصم ١٠٪ عند طلب قطعتين أو أكتر</b><span>الأسعار المعروضة زي ما هي، والخصم بيتحسب لما نأكد طلبك في الرسايل.</span></div>
 <div class="wrap"><section class="hero">
   <div class="hero-txt">
     <span class="kicker">EDGE · لبس الكورة</span>
@@ -143,7 +143,7 @@ footer a{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color
   <div class="titem"><b>فودافون كاش أو إنستاباي</b><span>الدفع قبل الطباعة</span></div>
 </section>
 <section id="bundles" class="bundles"><h2 class="sec">Bundles <small>باقات توفير</small></h2>
-<p class="lead">اختار القطع وخصم 10% على الباقة. القطع الكاملة السعر بس (تيشيرت ٦٠٠ وهودي ٩٠٠).</p>
+<p class="lead">اختار القطع وخصم ١٠٪ على الباقة. القطع الكاملة السعر بس (تيشيرت ٦٠٠ وهودي ٩٠٠).</p>
 <div class="bgrid">
 <article class="bun" data-b="derby"><div class="bh"><h3>Derby Bundle</h3><span class="bar-ar">باقة الديربي</span></div><p class="bd">تيشيرتين من اختيارك</p><div class="bslots"></div><div class="bp"></div><div class="bo"></div></article>
 <article class="bun" data-b="winter"><div class="bh"><h3>Winter Bundle</h3><span class="bar-ar">باقة الشتا</span></div><p class="bd">هودي + تيشيرت من اختيارك</p><div class="bslots"></div><div class="bp"></div><div class="bo"></div></article>
@@ -161,7 +161,7 @@ footer a{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color
   <p><b>الشحن:</b> قطعة واحدة بسعر محافظتك. قطعتين أو أكتر ٧٥ جنيه لكل الطلب. المناطق البعيدة (أسوان والأقصر ومطروح وغيرها) ١٢٠ جنيه لو الطلب قطعتين أو أكتر، والقطعة الواحدة هناك بسعر محافظتها. شمال سيناء مفيش توصيل دلوقتي.</p>
   <p><b>الدفع:</b> فودافون كاش أو إنستاباي. بتدفع الأول وبعدها بنطبع. أرقام الدفع بنبعتها في الرسايل بس.</p>
   <p>التجهيز والتوصيل: بنأكد الميعاد في الرسالة قبل أي دفع.</p>
-  <p>خصم 10% لو طلبت قطعتين أو أكتر.</p>
+  <p>خصم ١٠٪ لو طلبت قطعتين أو أكتر.</p>
   <p><b>الاسترجاع:</b> إحنا بنتحمل مصاريف شحن الاسترجاع. استرجاع أو استبدال خلال ١٤ يوم لو القطعة ما اتلبستش، و٣٠ يوم لو فيها عيب. الفلوس بترجع خلال ٣ أيام عمل من استلام القطعة، والإلغاء مجاني قبل الطباعة.</p>
   <p><b>الاسترجاع مش بيشمل:</b> القطعة اللي اتلبست أو اتغسلت، ومقاس أو لون أو موديل اتطلب غلط (بنحاول نحلها معاك)، والقطعة اللي ناقصها حاجة من علبتها. وبنحتاج صور للقطعة الأول قبل ما نأكد الاسترجاع.</p>
   <p><b>المقاس:</b> <a href="/EDGE/store/sizes.html">جدول المقاسات كامل بالسنتيمتر</a>. <b>الاسترجاع والاستبدال:</b> <a href="/EDGE/store/policy.html">الشروط كاملة</a>.</p></section>
@@ -283,13 +283,13 @@ document.querySelectorAll('.bun').forEach(function(box){
   function upd(){
     const ps=pieces();const done=ps.every(Boolean);
     const sum=ps.reduce(function(a,p){return a+(p?p.p:0)},0);
-    if(done){const now=Math.round(sum*0.9);pEl.innerHTML='<s>'+sum+' جنيه</s>'+now+' جنيه (خصم 10%)';}
-    else{pEl.textContent=box.dataset.b==='squad'?'خصم 10% على إجمالي القطع التلاتة':'خصم 10% على الباقة';}
+    if(done){const now=Math.round(sum*0.9);pEl.innerHTML='<s>'+sum+' جنيه</s>'+now+' جنيه (خصم ١٠٪)';}
+    else{pEl.textContent=box.dataset.b==='squad'?'خصم ١٠٪ على إجمالي القطع التلاتة':'خصم ١٠٪ على الباقة';}
     oEl.className='bo'+(done?'':' off');
     oEl.dataset.msg=done?msg(ps,sum):'';
     const tg=oEl.querySelector('.ob-tg');if(tg)tg.href=done?CONTACT.telegram+'?text='+encodeURIComponent(oEl.dataset.msg):CONTACT.telegram;
   }
-  function msg(ps,sum){return 'أهلا EDGE، عايز أطلب '+cfg.ar+' ('+cfg.en+'): '+ps.map(function(p,i){return (i+1)+') '+KA[p.k]+' - '+p.n+' - '+p.c+' - مقاس '+p.s+' - '+p.p+' جنيه'}).join(' ، ')+'. الإجمالي بعد خصم 10%: '+Math.round(sum*0.9)+' جنيه. ابعتولي السعر مع الشحن وطريقة الدفع.'}
+  function msg(ps,sum){return 'أهلا EDGE، عايز أطلب '+cfg.ar+' ('+cfg.en+'): '+ps.map(function(p,i){return (i+1)+') '+KA[p.k]+' - '+p.n+' - '+p.c+' - مقاس '+p.s+' - '+p.p+' جنيه'}).join(' ، ')+'. الإجمالي بعد خصم ١٠٪: '+Math.round(sum*0.9)+' جنيه. ابعتولي السعر مع الشحن وطريقة الدفع.'}
   oEl.innerHTML='<a class="ob-ig" target="_blank" rel="noopener" href="'+CONTACT.instagram+'">إنستجرام</a><a class="ob-fb" target="_blank" rel="noopener" href="'+CONTACT.facebook+'">فيسبوك</a><a class="ob-tg" target="_blank" rel="noopener" href="'+CONTACT.telegram+'">اطلب على تليجرام</a>';
   oEl.addEventListener('click',function(e){const a=e.target.closest('a');if(!a)return;
     if(!oEl.dataset.msg){e.preventDefault();toast('اختار التصميم واللون والمقاس لكل قطعة الأول');return;}
