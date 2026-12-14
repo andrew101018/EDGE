@@ -63,8 +63,11 @@
   /* Other leagues (La Liga, Serie A, Bundesliga, Ligue 1, Champions League, Egyptian league) from live-leagues/leagues-tsdb.json.
      Replaces the frozen Nov 26 snapshot blocks of the same leagues. Not live: refreshed a few times a day. */
   var LGU = 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json';
-  var LGN = { laliga: '🇪🇸 الدوري الإسباني', seriea: '🇮🇹 الدوري الإيطالي', bundesliga: '🇩🇪 الدوري الألماني', ligue1: '🇫🇷 الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: '🇪🇬 الدوري المصري',
-              eredivisie: '🇳🇱 الدوري الهولندي', superlig: '🇹🇷 الدوري التركي', mls: '🇺🇸 الدوري الأمريكي', ligamx: '🇲🇽 الدوري المكسيكي' };
+  /* No flag emoji here: on systems without flag glyphs a flag falls back to its two-letter code, and a heading
+     that reads "الدوري الهولندي NL" looks like a leaked data key. The trophy for the Champions League renders
+     everywhere, so it stays. */
+  var LGN = { laliga: 'الدوري الإسباني', seriea: 'الدوري الإيطالي', bundesliga: 'الدوري الألماني', ligue1: 'الدوري الفرنسي', ucl: '🏆 دوري أبطال أوروبا', egypt: 'الدوري المصري',
+              eredivisie: 'الدوري الهولندي', superlig: 'الدوري التركي', mls: 'الدوري الأمريكي', ligamx: 'الدوري المكسيكي' };
   var LGRE = /الإسباني|الإيطالي|الألماني|الفرنسي|أبطال|المصري/;
   var lbox = document.createElement('div'); lbox.id = 'lground'; box.parentNode.insertBefore(lbox, box.nextSibling);
   var LGD = null;
