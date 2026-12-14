@@ -1,0 +1,85 @@
+name: FB page rename (one shot)
+on:
+  workflow_dispatch:
+    inputs:
+      new_name:
+        description: "target page name"
+        required: true
+        default: "Edge Football"
+      page_id:
+        description: "page id"
+        required: true
+        default: "412961341902191"
+permissions:
+  contents: write
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename and record
+        env:
+          T: ${{ secrets.FB_PAGE_TOKEN }}
+          PAGE: ${{ inputs.page_id }}
+          NEW: ${{ inputs.new_name }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error, datetime
+          T = os.environ["T"]
+          PAGE = os.environ["PAGE"]
+          NEW = os.environ["NEW"]
+          G = "https://graph.facebook.com/v21.0/"
+          def call(method, path, params, tok):
+              params = dict(params)
+              params["access_token"] = tok
+              if method == "GET":
+                  req = urllib.request.Request(G + path + "?" + urllib.parse.urlencode(params))
+              else:
+                  req = urllib.request.Request(G + path, data=urllib.parse.urlencode(params).encode(), method="POST")
+              try:
+                  r = urllib.request.urlopen(req, timeout=60)
+                  return r.status, json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  try:
+                      return e.code, json.loads(e.read().decode())
+                  except Exception:
+                      return e.code, {"raw": "unreadable"}
+              except Exception as e:
+                  return 0, {"exception": str(e)}
+          out = {"run_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "target_name": NEW}
+          c, d = call("GET", "me/accounts", {"fields": "id,access_token"}, T)
+          ptok = T
+          for p in ((d.get("data") or []) if c == 200 else []):
+              if p.get("id") == PAGE and p.get("access_token"):
+                  ptok = p["access_token"]
+          out["token_source"] = "page" if ptok != T else "user"
+          cb, b = call("GET", PAGE, {"fields": "id,name,username"}, ptok)
+          out["before_http"] = cb
+          out["before"] = b
+          cur = (b.get("name") or "") if cb == 200 else ""
+          if cur == NEW:
+              out["action"] = "skipped: name already equals target"
+          else:
+              cr, r = call("POST", PAGE, {"name": NEW}, ptok)
+              out["rename_http"] = cr
+              out["rename"] = r
+              out["action"] = "posted"
+          ca, a = call("GET", PAGE, {"fields": "id,name,username"}, ptok)
+          out["after_http"] = ca
+          out["after"] = a
+          cp, p = call("GET", PAGE + "/published_posts", {"fields": "id,created_time,permalink_url,message", "limit": "5"}, ptok)
+          out["posts_http"] = cp
+          out["posts"] = p
+          print(json.dumps(out, ensure_ascii=False, indent=1))
+          json.dump(out, open("media/fb-rename.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add media/fb-rename.json
+          git commit -m "fb page rename attempt recorded" || exit 0
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; break; fi
+            sleep 3
+          done
