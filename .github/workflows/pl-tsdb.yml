@@ -78,6 +78,26 @@ jobs:
             echo "dispatch attempt $i failed, retrying"; sleep $((i * 8))
           done
           exit 1
+      - name: Heartbeat while a fixture is near
+        # GitHub's cron skipped almost every scheduled fire on 13-14 December, so a chain that stops cannot
+        # count on the cron to restart it. This keeps the chain alive in the run-up to a fixture and does
+        # nothing the rest of the time. Turn it off with one commit: delete heartbeat.enabled.
+        if: always() && steps.pl.outputs.gated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f heartbeat.enabled ]; then echo "heartbeat off: no heartbeat.enabled file"; exit 0; fi
+          wait=$(python3 scripts/feed_gate.py --file /tmp/live/pl-tsdb.json --heartbeat)
+          echo "heartbeat wait: ${wait}s"
+          if [ "$wait" -le 0 ]; then echo "no fixture inside the lead window; no heartbeat"; exit 0; fi
+          if ! python3 scripts/chain_guard.py pl-tsdb.yml; then echo "chain has failed three times in a row; not heartbeating"; exit 1; fi
+          if python3 scripts/chain_guard.py pl-tsdb.yml --in-flight; then echo "another run is already in flight; not heartbeating"; exit 0; fi
+          sleep "$wait"
+          for i in 1 2 3; do
+            if gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false; then echo "heartbeat dispatched"; exit 0; fi
+            echo "heartbeat dispatch attempt $i failed"; sleep $((i * 5))
+          done
+          exit 1
       - name: Wake the leagues feed if its schedule has gone quiet
         # The cron on either workflow can stop firing without an error, so each run checks the
         # other feed's age and dispatches it when it is older than its own cron allows.
