@@ -1,10 +1,23 @@
 granted_scope=https://www.googleapis.com/auth/youtube
-captions_scope_present=False
+captions_scope_present=True
+CAPTIONS_LIST_HTTP=403 body={
+  "error": {
+    "code": 403,
+    "message": "Request had insufficient authentication scopes.",
+    "errors": [
+      {
+        "message": "Insufficient Permission",
+        "domain": "global",
+        "reason": "insufficientPermissions"
+      }
+    ],
+    "status": "PERMISSION_DENIED",
+    "detai
 tokeninfo={
   "azp": "455999406825-1f4vfnhchbbc608qitj8gqi81jn5csau.apps.googleusercontent.com",
   "aud": "455999406825-1f4vfnhchbbc608qitj8gqi81jn5csau.apps.googleusercontent.com",
   "scope": "https://www.googleapis.com/auth/youtube",
-  "exp": "1797262695",
+  "exp": "1797262804",
   "expires_in": "3599",
   "access_type": "offline"
 }
