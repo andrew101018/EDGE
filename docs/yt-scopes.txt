@@ -1,0 +1,11 @@
+granted_scope=https://www.googleapis.com/auth/youtube
+captions_scope_present=False
+tokeninfo={
+  "azp": "455999406825-1f4vfnhchbbc608qitj8gqi81jn5csau.apps.googleusercontent.com",
+  "aud": "455999406825-1f4vfnhchbbc608qitj8gqi81jn5csau.apps.googleusercontent.com",
+  "scope": "https://www.googleapis.com/auth/youtube",
+  "exp": "1797262695",
+  "expires_in": "3599",
+  "access_type": "offline"
+}
+
