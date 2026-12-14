@@ -1,11 +1,13 @@
 {
-  "path": "412961341902191",
-  "http": 200,
-  "checked_at": "2026-12-14T16:30:49Z",
+  "path": "412961341902191/published_posts",
+  "http": 403,
+  "checked_at": "2026-12-14T16:31:14Z",
   "data": {
-    "id": "412961341902191",
-    "name": "Edge Footballl",
-    "username": "andygmall",
-    "link": "https://www.facebook.com/412961341902191"
+    "error": {
+      "message": "(#210) A page access token is required to request this resource.",
+      "type": "OAuthException",
+      "code": 210,
+      "fbtrace_id": "ACPpAGufgwMp8jWbEco8Uig"
+    }
   }
 }
