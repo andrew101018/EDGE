@@ -1,0 +1,60 @@
+name: place masters by hash
+on:
+  push:
+    paths:
+      - '.github/workflows/*masters-place.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: move each staged file to its path by sha256
+        run: |
+          set -e
+          declare -A T
+          T[379d0c03e27cf36d9e725618c3a10cca23529d0bf6bddcc3885cd824f71f2a3b]=media/reels/reel06.mp4
+          T[97337cf281c336ae0b51586924aa83cd573b7b1a7d1e616f12751d5293ad61e1]=media/reels/reel10.mp4
+          T[76efec27ba0ce7d96c51062cba62c145b2f4725459a7b4bb4940f47b462bd6ae]=media/shorts/short90.mp4
+          T[5bd83a38706e81bacb494e3b68ec67d9dd68a15482c82a5535bd2ec4d3a1e946]=media/shorts/short19.mp4
+          T[f4efca58c7f7cdb0e7178250ffe6cd91cb474af1d3bb7eac8ad8e5b29518a422]=media/shorts/short20.mp4
+          shopt -s nullglob
+          n=0
+          for f in media/_incoming/*.mp4; do
+            h=$(sha256sum "$f" | cut -d' ' -f1)
+            tgt="${T[$h]:-}"
+            if [ -z "$tgt" ]; then echo "UNMAPPED $f $h"; exit 1; fi
+            if [ -f "$tgt" ]; then
+              old=$(sha256sum "$tgt" | cut -d' ' -f1)
+              if [ "$old" != "$h" ]; then echo "REFUSING to overwrite $tgt: different bytes ($old vs $h)"; exit 1; fi
+            fi
+            mkdir -p "$(dirname "$tgt")"
+            git mv "$f" "$tgt"
+            echo "moved $f -> $tgt"
+            n=$((n+1))
+          done
+          echo "moved_count=$n"
+          rmdir media/_incoming 2>/dev/null || true
+      - name: record sizes and hashes, commit
+        run: |
+          set -e
+          python3 - <<'PY'
+          import hashlib, json, os
+          targets = ["media/reels/reel06.mp4","media/reels/reel10.mp4","media/shorts/short90.mp4","media/shorts/short19.mp4","media/shorts/short20.mp4"]
+          out = {}
+          for t in targets:
+              if not os.path.isfile(t):
+                  raise SystemExit("missing after move: " + t)
+              b = open(t, "rb").read()
+              out[t] = {"bytes": len(b), "sha256": hashlib.sha256(b).hexdigest()}
+              print("%s %d %s" % (t, len(b), out[t]["sha256"]))
+          json.dump(out, open("media/masters.json", "w"), indent=2, ensure_ascii=False)
+          PY
+          git config user.name "edge-bot"
+          git config user.email "edge-bot@users.noreply.github.com"
+          git add -A media
+          git commit -m "media: place five masters at their archive paths (reels/ and shorts/)"
+          git push
