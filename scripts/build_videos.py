@@ -344,6 +344,27 @@ def ar_date(iso):
     except Exception:
         return iso
 
+def redirect_page(old_id, new_id):
+    """A page that sends an old video URL to the new one.
+
+    YouTube ids are the page names here, so replacing an upload with a new id would otherwise leave the old
+    address dead. The map lives in videos.json under "redirects" (old id to new id), so every rebuild regenerates
+    these pages and the pruner keeps them.
+    """
+    new_url = BASE + 'videos/' + new_id + '.html'
+    return ('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+            '<meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>الفيديو اتنقل | Edge Football</title>'
+            '<meta name="robots" content="noindex">'
+            '<link rel="canonical" href="' + _esc(new_url) + '">'
+            '<meta http-equiv="refresh" content="0; url=' + _esc(new_id) + '.html">'
+            '<style>body{background:#0b0d10;color:#f4f1ea;font-family:\'Segoe UI\',Tahoma,sans-serif;'
+            'direction:rtl;text-align:center;padding:60px 18px}a{color:#ff8a1f;font-weight:bold}</style>'
+            '</head><body><p>الفيديو ده اتنقل لصفحة تانية.</p>'
+            '<p><a href="' + _esc(new_id) + '.html">اضغط هنا لو ما اتنقلتش لوحدك</a></p>'
+            '</body></html>')
+
+
 def main():
     data = json.load(open(DATA, encoding='utf-8'))
     reviewed = ar_date(data.get('reviewed', ''))
@@ -363,7 +384,11 @@ def main():
         items = [v for v in allv if t in v.get('topics', [])]
         if items:
             open(os.path.join(OUT, f'topic-{t}.html'), 'w', encoding='utf-8').write(hub_page(t, items, reviewed))
-    keep = {v['id'] + '.html' for v in allv} | {'index.html'} | {f'topic-{t}.html' for t in TOPIC_ORDER}
+    redirects = data.get('redirects') or {}
+    for old_id, new_id in redirects.items():
+        open(os.path.join(OUT, old_id + '.html'), 'w', encoding='utf-8').write(redirect_page(old_id, new_id))
+    keep = ({v['id'] + '.html' for v in allv} | {'index.html'} | {f'topic-{t}.html' for t in TOPIC_ORDER}
+            | {old_id + '.html' for old_id in redirects})
     for f in sorted(os.listdir(OUT)):
         if f.endswith('.html') and f not in keep:
             os.remove(os.path.join(OUT, f))
