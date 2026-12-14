@@ -31,10 +31,13 @@ def main():
         return 1
     workflow = sys.argv[1]
     current_failed = '--current-failed' in sys.argv[2:]
+    in_flight = '--in-flight' in sys.argv[2:]
     repo = os.environ.get('GITHUB_REPOSITORY', '')
     streak = 0
+    runs = []
     try:
-        for run in recent_runs(repo, workflow):
+        runs = recent_runs(repo, workflow)
+        for run in runs:
             conclusion = run.get('conclusion')
             if conclusion is None:
                 continue  # this run, still in progress, or one queued behind it
@@ -46,6 +49,18 @@ def main():
         # A read error must not stop the feed. Say so and allow the dispatch.
         print('chain_guard: could not read run history (%s), allowing the dispatch' % str(ex)[:100])
         return 0
+    if in_flight:
+        live = 0
+        for run in runs:
+            if str(run.get('id')) == os.environ.get('GITHUB_RUN_ID'):
+                continue
+            if run.get('status') in ('in_progress', 'queued') and run.get('conclusion') is None:
+                live += 1
+        if live:
+            print('chain_guard: %d run(s) of %s already in flight; not starting another' % (live, workflow))
+            return 0
+        print('chain_guard: nothing else in flight for %s' % workflow)
+        return 1
     if current_failed:
         streak += 1
     print('chain_guard: %s has %d consecutive failed runs (limit %d)' % (workflow, streak, LIMIT))
