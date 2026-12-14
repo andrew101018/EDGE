@@ -30,7 +30,10 @@ jobs:
           L: ${{ inputs.limit }}
         run: |
           set -e
-          Q="fields=$F&access_token=$T"
+          PAGE="${P%%/*}"
+          AT=$(curl -sS "https://graph.facebook.com/v21.0/me/accounts?fields=id,access_token&access_token=$T" | jq -r --arg pg "$PAGE" '[.data[]? | select(.id==$pg) | .access_token][0] // empty')
+          if [ -z "$AT" ]; then AT="$T"; echo "no page token found, using the stored token"; else echo "using the page token for $PAGE"; fi
+          Q="fields=$F&access_token=$AT"
           if [ -n "$L" ]; then Q="$Q&limit=$L"; fi
           code=$(curl -sS -o /tmp/out.json -w '%{http_code}' "https://graph.facebook.com/v21.0/$P?$Q")
           echo "http $code"
