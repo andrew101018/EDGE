@@ -6,7 +6,7 @@ leagues stay exactly as the leagues-tsdb job left them.
 NOT live: the source's in-play scores are community-fed and can lag, and GitHub scheduling can start late.
 Usage: python3 scripts/seriea_live.py <worktree_dir_on_live-leagues_branch> [run_seconds] [interval_seconds]"""
 import json, os, subprocess, sys, time
-import tsdb_http
+import feed_gate, tsdb_http
 from datetime import datetime, timedelta, timezone
 
 KEY = (os.environ.get('TSDB_KEY') or '123').strip()
@@ -135,6 +135,12 @@ def publish(d, matches, lag=None):
 
 def main():
     d = sys.argv[1]
+    if not feed_gate.should_run(os.path.join(d, 'leagues-tsdb.json'), 'seriea'):
+        out = os.environ.get('GITHUB_OUTPUT')
+        if out:
+            with open(out, 'a') as f:
+                f.write('active=false\n')
+        return
     run = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     interval = int(sys.argv[3]) if len(sys.argv) > 3 else 120
     end = time.time() + run
