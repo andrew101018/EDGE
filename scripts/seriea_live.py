@@ -139,7 +139,7 @@ def main():
         out = os.environ.get('GITHUB_OUTPUT')
         if out:
             with open(out, 'a') as f:
-                f.write('active=false\n')
+                f.write('active=false\ngated=true\n')
         return
     run = int(sys.argv[2]) if len(sys.argv) > 2 else 0
     interval = int(sys.argv[3]) if len(sys.argv) > 3 else 120
