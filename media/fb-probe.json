@@ -1,0 +1,29 @@
+{
+ "checked_at": "2026-12-14T08:19:39Z",
+ "posts": [
+  {
+   "id": "412961341902191_122227976030526208",
+   "error": {
+    "error": {
+     "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
+     "code": 10,
+     "type": "OAuthException",
+     "fbtrace_id": "ASGcE8oNSeyGQK4bNvimck9"
+    }
+   },
+   "http": 400
+  },
+  {
+   "id": "412961341902191_122227982060526208",
+   "error": {
+    "error": {
+     "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
+     "code": 10,
+     "type": "OAuthException",
+     "fbtrace_id": "AuvUeW4VyeY465vrHA-CR6F"
+    }
+   },
+   "http": 400
+  }
+ ]
+}
