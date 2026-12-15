@@ -139,11 +139,19 @@ def player(p):
     return '<div class="p"><i>%s</i><span>%s</span></div>' % (badge, html.escape(nm))
 
 
+_AR2EN = {ord(a): ord(b) for a, b in zip("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", "0123456789")}
+
+
+def form_label(f):
+    """A formation must read left-to-right: ASCII digits inside a bidi isolate."""
+    return "\u2066%s\u2069" % html.escape(str(f).translate(_AR2EN))
+
+
 def block(rows, team, side):
     body = "".join('<div class="r" style="--n:%d">%s</div>' % (len(r), "".join(player(p) for p in r))
                    for r in rows)
     return ('<div class="half %s"><div class="tn">%s<small dir="ltr">%s</small></div>%s</div>'
-            % (side, html.escape(team["name"]), html.escape(team["formation"]), body))
+            % (side, html.escape(team["name"]), form_label(team["formation"]), body))
 
 
 
@@ -189,17 +197,29 @@ def main():
     src, out = sys.argv[1], os.path.abspath(sys.argv[2])
     d = arabic_digits(json.load(open(src, encoding="utf-8")))
 
-    plain = not all(t.get("formation") and t.get("rows") for t in (d["home"], d["away"]))
+    sides = [t for t in (d["home"], d["away"]) if t.get("formation") and t.get("rows")]
+    solo = len(sides) == 1
+    plain = not sides
+    ordered = []
     if not plain:
         try:
-            home_keeper, home_attack = order_rows(d["home"])
-            away_keeper, away_attack = order_rows(d["away"])
+            for t in sides:
+                k, a = order_rows(t)
+                ordered.append((t, k, a))
         except SystemExit:
             print("FALLBACK: rows do not match the formation, using the flat two-column card")
             plain = True
     # Each keeper stands on the goal he defends: home keeper first row of the top block,
     # away keeper last row of the bottom block. Forwards meet at the halfway line.
-    if not plain:
+    if not plain and solo:
+        team, keeper, attack = ordered[0]
+        solo_rows = [keeper] + list(reversed(attack))
+        assert len(solo_rows[0]) == 1, "single-team card: keeper is not alone at his own end"
+        assert sum(len(r) for r in solo_rows) == 11, "single-team card: %d players" % sum(len(r) for r in solo_rows)
+        assert len(solo_rows) >= 4, "single-team card collapsed to %d rows" % len(solo_rows)
+    elif not plain:
+        home_keeper, home_attack = ordered[0][1], ordered[0][2]
+        away_keeper, away_attack = ordered[1][1], ordered[1][2]
         home_rows = [home_keeper] + list(reversed(home_attack))
         away_rows = away_attack + [away_keeper]
         assert len(home_rows[0]) == 1 and home_rows[0] == home_keeper, "home keeper is not alone at his own end"
@@ -226,10 +246,17 @@ def main():
     if plain:
         body = head + plain_body(d) + '<div class="brand">EDGE</div>'
         print("PLAIN LAYOUT: two columns, no rows and no numbers")
+    elif solo:
+        body = (head + '<div class="pitch">%s</div><div class="brand">EDGE</div>'
+                % block(solo_rows, ordered[0][0], "top"))
+        print("SOLO PITCH LAYOUT: one confirmed eleven, %d rows, %d players"
+              % (len(solo_rows), sum(len(r) for r in solo_rows)))
     else:
         body = (head + '<div class="pitch">%s<div class="mid"></div>%s</div>'
                 '<div class="brand">EDGE</div>'
                 % (block(home_rows, d["home"], "top"), block(away_rows, d["away"], "bot")))
+        print("PITCH LAYOUT: two elevens, %d + %d players"
+              % (sum(len(r) for r in home_rows), sum(len(r) for r in away_rows)))
     page = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<style>%s</style><style>%s</style></head><body>%s%s</body></html>'
             % (BASE_CSS, over, body, PROBE))
