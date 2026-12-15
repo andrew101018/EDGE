@@ -80,6 +80,17 @@ h1,h2,h3{font-family:'Bebas Neue','Bebas Fallback','Cairo','Cairo Fallback','Seg
       a: '<span class="eg-sb' + (aWin ? ' win' : '') + '">' + esc(as) + '</span>'
     };
   }
+  /* أسماء الأندية بالعربي: نفس الخريطة المعتمدة على باقي الموقع (site/club-ar.json).
+     أي اسم مش موجود في الخريطة يظهر زي ما المصدر كتبه - عمره ما يظهر فاضي. */
+  var CLUB_AR = {};
+  function normClub(n) {
+    var s = String(n == null ? '' : n).toLowerCase()
+      .replace(/\u0131/g, 'i').replace(/\u015f/g, 's').replace(/\u011f/g, 'g')
+      .replace(/\u00f6/g, 'o').replace(/\u00fc/g, 'u').replace(/\u00e7/g, 'c');
+    try { s = s.normalize('NFKD').replace(/[\u0300-\u036f]/g, ''); } catch (e) {}
+    return s.replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+  function clubAr(n) { return CLUB_AR[normClub(n)] || n; }
   function matchCard(m) {
     var played = (m.state === 'post' || m.detail === 'FT');
     var live = (m.state === 'in' || m.state === 'live');
@@ -87,8 +98,8 @@ h1,h2,h3{font-family:'Bebas Neue','Bebas Fallback','Cairo','Cairo Fallback','Seg
     var mid = played ? '<span class="eg-vs">انتهت</span>' : (live ? '<span class="eg-live">مباشر 🔴</span>' : '<span class="eg-vs">' + esc(fmtTime(m.date, m.time)) + '</span>');
     var meta = esc(m.dateAr || '') + (m.detail && m.state !== 'pre' ? ' · ' + esc(m.detail) : '');
     return '<div class="eg-mcard"><div class="eg-teams">' +
-      '<span class="eg-team">' + teamImg(m.homeLogo) + esc(m.home) + sb.h + '</span>' + mid +
-      '<span class="eg-team">' + sb.a + esc(m.away) + teamImg(m.awayLogo) + '</span></div>' +
+      '<span class="eg-team">' + teamImg(m.homeLogo) + esc(clubAr(m.home)) + sb.h + '</span>' + mid +
+      '<span class="eg-team">' + sb.a + esc(clubAr(m.away)) + teamImg(m.awayLogo) + '</span></div>' +
       '<div class="eg-meta">' + meta + '</div></div>';
   }
   function fill(box, cards, emptyText) {
@@ -170,7 +181,11 @@ h1,h2,h3{font-family:'Bebas Neue','Bebas Fallback','Cairo','Cairo Fallback','Seg
       }
     });
   }
-  fetch('site/data.json', { cache: 'no-store' })
+  fetch('site/club-ar.json', { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (m) { if (m) CLUB_AR = m; })
+    .catch(function () {})
+    .then(function () { return fetch('site/data.json', { cache: 'no-store' }); })
     .then(function (r) { return r.ok ? r.json() : null; })
     .then(function (d) {
       if (!d) throw 0;
