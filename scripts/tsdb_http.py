@@ -20,6 +20,7 @@ class TsdbError(Exception):
 # Requests made in this process, retries included. The scripts print one line per pass so the
 # real call volume can be read from a run log instead of inferred from the code path.
 CALLS = 0
+STAMPS = []
 
 
 def calls(reset=False):
@@ -30,12 +31,33 @@ def calls(reset=False):
     return n
 
 
+def peak(window=10.0, reset=False):
+    """Most requests in any `window` seconds of this process, retries included.
+
+    The provider limits requests per minute, and a limit is met by the densest moment, not by the
+    average: a pass that fires its calls back to back is a burst even when the hourly total is low.
+    """
+    global STAMPS
+    ts = STAMPS
+    best = 0
+    j = 0
+    for i in range(len(ts)):
+        while ts[i] - ts[j] > window:
+            j += 1
+        if i - j + 1 > best:
+            best = i - j + 1
+    if reset:
+        STAMPS = []
+    return best
+
+
 def get_events(base, path, timeout=25):
     """GET one TheSportsDB path and return its events list, or raise TsdbError."""
     global CALLS
     last = None
     for attempt in range(len(WAITS) + 1):
         CALLS += 1
+        STAMPS.append(time.monotonic())
         req = urllib.request.Request(base + path, headers={'User-Agent': UA})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
