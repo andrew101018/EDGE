@@ -217,10 +217,12 @@ def main():
             ".comp,.vs,.ko,.tn,.p span,.pt,.pc li{font-family:'EDGECard',sans-serif !important;}"
             ".brand{font-family:'EDGELatin','EDGECard',sans-serif !important;}")
 
-    head = ('<div class="top"><div class="comp">%s</div><div class="vs">%s \u00d7 %s</div>'
+    away_name = d["away"].get("name", "")
+    vs = ("%s \u00d7 %s" % (html.escape(d["home"]["name"]), html.escape(away_name))
+          if str(away_name).strip() else html.escape(d["home"]["name"]))
+    head = ('<div class="top"><div class="comp">%s</div><div class="vs">%s</div>'
             '<div class="ko">%s</div></div>'
-            % (html.escape(d["comp"]), html.escape(d["home"]["name"]), html.escape(d["away"]["name"]),
-               html.escape(d["ko"])))
+            % (html.escape(d["comp"]), vs, html.escape(d["ko"])))
     if plain:
         body = head + plain_body(d) + '<div class="brand">EDGE</div>'
         print("PLAIN LAYOUT: two columns, no rows and no numbers")
