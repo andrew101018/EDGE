@@ -133,6 +133,7 @@ def main():
         except Exception as ex:
             print('lag log skipped', str(ex)[:80], flush=True)
         publish(d, matches, lag)
+        print('calls: %d' % tsdb_http.calls(reset=True), flush=True)
         if not active or time.time() + interval > end: break
         time.sleep(interval)
     out = os.environ.get('GITHUB_OUTPUT')
