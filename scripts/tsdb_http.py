@@ -17,10 +17,25 @@ class TsdbError(Exception):
     pass
 
 
+# Requests made in this process, retries included. The scripts print one line per pass so the
+# real call volume can be read from a run log instead of inferred from the code path.
+CALLS = 0
+
+
+def calls(reset=False):
+    global CALLS
+    n = CALLS
+    if reset:
+        CALLS = 0
+    return n
+
+
 def get_events(base, path, timeout=25):
     """GET one TheSportsDB path and return its events list, or raise TsdbError."""
+    global CALLS
     last = None
     for attempt in range(len(WAITS) + 1):
+        CALLS += 1
         req = urllib.request.Request(base + path, headers={'User-Agent': UA})
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
