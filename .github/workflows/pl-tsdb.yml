@@ -62,6 +62,18 @@ jobs:
             echo "push attempt $i failed"; sleep $((i * 5))
           done
           echo "snapshot push failed after 5 attempts"; exit 1
+      - name: Ask the site to copy the new match feed
+        # GitHub does not start workflows from a push made with GITHUB_TOKEN, so the site cannot watch
+        # the feed branches; it has to be dispatched. workflow_dispatch via GITHUB_TOKEN always creates
+        # a run, and the site's copy script skips itself if it already ran in the last 15 minutes.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3; do
+            if gh workflow run matches-refresh.yml --repo "$GITHUB_REPOSITORY" --ref main; then echo "woke matches-refresh"; exit 0; fi
+            echo "wake attempt $i failed"; sleep $((i * 5))
+          done
+          exit 1
       - name: Continue only while a match is on or about to start
         # Dispatch on success always. On failure, only while the failure streak is under three, so a
         # permanent failure cannot become a retry storm (see FEEDS.md).
