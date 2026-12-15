@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-14",
+ "reviewed": "2026-12-15",
  "channel": "https://www.youtube.com/@andygamall",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -141,6 +141,20 @@
   }
  ],
  "shorts": [
+  {
+   "id": "5MTbrBLHDho",
+   "title": "أول كأس أمم في التاريخ | مصر ٤ إثيوبيا ٠ | الخرطوم ١٩٥٧",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "uA4y2B2UOQM",
+   "title": "خمس كؤوس، وأول واحدة في تلاتة ورا بعض.",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "bXMZJFGUeI4",
    "title": "خرج من دور الستاشر على أرضه | مصر ٢٠١٩",
