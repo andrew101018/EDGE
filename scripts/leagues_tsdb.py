@@ -116,6 +116,7 @@ def main():
         leagues.append({'key': key, 'matches': m, 'updated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ')})
     if not any_ok:
         print('all requests failed; not publishing'); return
+    print('calls: %d' % tsdb_http.calls(reset=True), flush=True)
     data = {'source': 'TheSportsDB (free API)', 'generated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ'),
             'window_start': lo.strftime('%Y-%m-%dT%H:%M:%SZ'), 'leagues': leagues}
     open(p, 'w', encoding='utf-8').write(json.dumps(data, ensure_ascii=False, separators=(',', ':')) + '\n')
