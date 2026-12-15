@@ -156,7 +156,7 @@ def main():
             publish(d, matches, lag)
         else:
             print('source unreachable, keeping the published file', flush=True)
-        print('calls: %d' % tsdb_http.calls(reset=True), flush=True)
+        print('calls: %d peak10: %d' % (tsdb_http.calls(reset=True), tsdb_http.peak(reset=True)), flush=True)
         if not active or time.time() + interval > end:
             break
         time.sleep(interval)
