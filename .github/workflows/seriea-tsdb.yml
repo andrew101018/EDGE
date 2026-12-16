@@ -6,7 +6,7 @@ name: seriea-tsdb
 # The cron is every five minutes: a fire outside the match window costs seconds and no API calls (feed_gate.py).
 on:
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-57/5 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
