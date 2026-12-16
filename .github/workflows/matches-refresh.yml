@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: matches-refresh
+  group: pages-writers
   cancel-in-progress: false
 
 jobs:
