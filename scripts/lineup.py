@@ -231,14 +231,15 @@ def plain_body(d):
 
 BASE_CSS = """*{box-sizing:border-box;margin:0;padding:0}
 body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;overflow:hidden}
-.hdr{position:absolute;top:0;left:0;right:0;height:150px;background:linear-gradient(#0b1220,#101c33);display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.hdr{position:absolute;top:0;left:0;right:0;height:196px;background:linear-gradient(#0b1220,#101c33);display:flex;align-items:center;justify-content:space-between;padding:0 40px}
 .hside{width:96px;display:flex;align-items:center;justify-content:center}
 .hcrest{width:86px;height:86px;object-fit:contain}
 .hmid{flex:1;text-align:center}
-.lock{font-size:40px;font-weight:900;color:#f2b52e;letter-spacing:12px;line-height:1}
-.hcomp{font-size:25px;font-weight:800;color:#eef3fb;margin-top:6px;line-height:1.2}
-.rule{width:180px;height:4px;background:#f2b52e;margin:9px auto 0}
-.main{position:absolute;left:24px;right:24px;top:170px;bottom:112px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.lock{font-size:34px;font-weight:900;color:#f2b52e;letter-spacing:12px;line-height:1}
+.fix{font-size:31px;font-weight:900;color:#fff;margin-top:5px;line-height:1.15}
+.hcomp{font-size:22px;font-weight:800;color:#f2b52e;margin-top:4px;line-height:1.2}
+.rule{width:170px;height:4px;background:#f2b52e;margin:8px auto 0}
+.main{position:absolute;left:24px;right:24px;top:212px;bottom:108px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
 .main.solo{grid-template-columns:1fr}
 .panel{background:linear-gradient(#12502c,#177a3d);border:3px solid #e8eef7;border-radius:16px;display:flex;flex-direction:column;padding:10px 8px 12px;overflow:hidden}
 .ptitle{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:2px 0 8px;color:#f2b52e;font-weight:900;font-size:26px}
@@ -254,9 +255,9 @@ body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;
 .mk .no{font-size:40px;font-weight:900;color:#0b1220;line-height:1}
 .p .nm{font-size:22px;font-weight:800;text-align:center;margin-top:5px;text-shadow:0 2px 5px #000;line-height:1.12;max-width:100%;overflow-wrap:break-word}
 .p .no{font-size:20px;font-weight:900;color:#ffe6a3;margin-top:1px;line-height:1.1}
-.ftr{position:absolute;bottom:0;left:0;right:0;height:96px;background:linear-gradient(#101c33,#0b1220);display:flex;align-items:center;justify-content:center;padding:0 34px;border-top:3px solid #f2b52e}
+.ftr{position:absolute;bottom:0;left:0;right:0;height:92px;background:linear-gradient(#101c33,#0b1220);display:flex;align-items:center;justify-content:center;padding:0 34px;border-top:3px solid #f2b52e}
 .ftr .ko{font-size:30px;font-weight:900;color:#f2b52e}
-.plain{position:absolute;left:24px;right:24px;top:170px;bottom:112px;display:grid;grid-template-columns:1fr 1fr;gap:22px;background:linear-gradient(#12502c,#177a3d);border:3px solid #e8eef7;border-radius:16px;padding:14px 22px}
+.plain{position:absolute;left:24px;right:24px;top:212px;bottom:108px;display:grid;grid-template-columns:1fr 1fr;gap:22px;background:linear-gradient(#12502c,#177a3d);border:3px solid #e8eef7;border-radius:16px;padding:14px 22px}
 .pc{display:flex;flex-direction:column;min-width:0}
 .pt{font-size:32px;font-weight:900;color:#f2b52e;text-align:center;padding-bottom:8px;border-bottom:3px solid #e8eef7;margin-bottom:8px}
 .pc ul{list-style:none;display:flex;flex-direction:column;justify-content:space-around;flex:1}
@@ -332,7 +333,7 @@ def gate(path, expect_rows):
     bright_cols = set()
     bright = 0
     total = 0
-    for y in range(170, 1240, 4):
+    for y in range(212, 1230, 4):
         line = rows[y]
         for x in range(0, width, 4):
             o = x * bpp
@@ -413,11 +414,11 @@ def main():
     first_crest = home_crest or away_crest
     second_crest = "" if solo else away_crest
     head = ('<div class="hdr"><div class="hside">%s</div>'
-            '<div class="hmid"><div class="lock">EDGE</div><div class="hcomp">%s</div>'
-            '<div class="rule"></div></div>'
+            '<div class="hmid"><div class="lock">EDGE</div><div class="fix">%s</div>'
+            '<div class="hcomp">%s</div><div class="rule"></div></div>'
             '<div class="hside">%s</div></div>'
             % (('<img class="hcrest" src="%s" alt="">' % first_crest) if first_crest else "",
-               html.escape(d["comp"]),
+               vs, html.escape(d["comp"]),
                ('<img class="hcrest" src="%s" alt="">' % second_crest) if second_crest else ""))
     # the competition sits in the header once; the footer carries the kick-off alone
     foot = '<div class="ftr"><div class="ko">%s</div></div>' % html.escape(d["ko"])
