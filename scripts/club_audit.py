@@ -188,9 +188,40 @@ def get(path, **params):
     raise last
 
 
+def decide(site_clubs, found, club_ar=None, entries=1):
+    """Decide using the player records, not just the name.
+
+    A common name can belong to two men. The old path compared the site's club
+    with one source record and called any difference a mismatch, which turned
+    "the source found the other Luis Suarez" into "the site has the wrong club".
+    Here the site's club is tested against every record returned for that name;
+    if none of them match and the name returns more than one record, the honest
+    answer is ambiguous, not a disagreement.
+    """
+    teams = [(p.get("strTeam") or "").strip() for p in found]
+    wanted = set()
+    for c in site_clubs:
+        wanted.add(norm(c))
+        for en in AR2EN.get(c, []):
+            wanted.add(norm(en))
+    for t in teams:
+        if norm(t) in wanted:
+            return ("match", t)
+    if len(found) > 1:
+        return ("ambiguous", sorted({t for t in teams if t}))
+    # One record and it does not play where the site says. That is only a
+    # disagreement if we know the record is the same man. When the site itself
+    # carries the same name more than once, we do not: the source may have
+    # answered for the other entry. Two men can share a name; a row cannot.
+    if entries > 1:
+        return ("ambiguous", [teams[0]])
+    return (classify(site_clubs, teams[0], club_ar), teams[0])
+
+
 def main():
     data = json.load(open("site/data.json", encoding="utf-8"))
     players = {}
+    entries = {}
     for league, cats in (data.get("leaders") or {}).items():
         for label, items in (cats or {}).items():
             for p in items or []:
@@ -198,6 +229,7 @@ def main():
                 club = (p.get("team") or "").strip()
                 if nm and club:
                     players.setdefault(nm, set()).add(club)
+                    entries[nm] = entries.get(nm, 0) + 1
 
     out = {"checked": 0, "match": 0, "variant": [], "national_team": [], "no_club": [],
            "mismatch": [], "not_found": [], "ambiguous": []}
@@ -214,25 +246,18 @@ def main():
         out["checked"] += 1
         if not found:
             out["not_found"].append({"player": name, "site_club": site_clubs})
-        elif len({(p.get("strTeam") or "").strip() for p in found}) > 1:
-            out["ambiguous"].append({"player": name, "site_club": site_clubs,
-                                     "source": sorted({(p.get("strTeam") or "").strip() for p in found})})
         else:
-            src = (found[0].get("strTeam") or "").strip()
-            wanted = set()
-            for c in site_clubs:
-                wanted.add(norm(c))
-                for en in AR2EN.get(c, []):
-                    wanted.add(norm(en))
-            if norm(src) in wanted:
+            kind, src = decide(site_clubs, found, entries=entries.get(name, 1))
+            if kind == "match":
                 out["match"] += 1
+            elif kind == "ambiguous":
+                out["ambiguous"].append({"player": name, "site_club": site_clubs,
+                                         "source": src if isinstance(src, list) else [src]})
+            elif kind == "mismatch":
+                out["mismatch"].append({"player": name, "site_club": site_clubs, "source_club": src})
             else:
-                kind = classify(site_clubs, src)
-                if kind == "mismatch":
-                    out["mismatch"].append({"player": name, "site_club": site_clubs, "source_club": src})
-                else:
-                    out.setdefault(kind, []).append({"player": name, "site_club": site_clubs,
-                                                     "source_club": src})
+                out.setdefault(kind, []).append({"player": name, "site_club": site_clubs,
+                                                 "source_club": src})
         time.sleep(PAUSE)
         if out["checked"] % 20 == 0:
             print("checked", out["checked"], "mismatch", len(out["mismatch"]), flush=True)
