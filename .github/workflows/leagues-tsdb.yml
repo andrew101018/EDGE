@@ -3,7 +3,7 @@ name: leagues-tsdb
 # published to the `live-leagues` branch as leagues-tsdb.json. One paced pass per run. Not live.
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '4-59/30 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
