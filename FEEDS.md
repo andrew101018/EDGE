@@ -100,3 +100,23 @@ TheSportsDB's own table endpoint is not usable for this: the free tier returns f
 Both live feeds keep a `lag` map keyed by event id: `kickoff`, `first_live`, `first_score`,
 `first_final`, all stamped by our own clock. That is how the site's real delay is measured rather than
 guessed. Sampling is one to two minutes while a match is on, so the numbers are only that precise.
+
+## A birth wake has to land inside the gate, not on its edge
+
+The gate (`scripts/feed_gate.py`) opens a window 50 minutes before kickoff and holds it until 180
+minutes after: `BEFORE = 180`, `AFTER = 50`. A wake that fires before the gate opens does not start
+the chain. It runs, the gate says no, the run stops in seconds, and the feed sits stale through the
+match exactly as if nothing had been scheduled.
+
+So a wake's whole fire window must sit inside the gate window, never straddle its edge. A wake at
+kickoff-55 with a 15-minute threshold can fire at kickoff-55, gate false and die. Birth wakes go at
+kickoff-48 minutes with a threshold of 8: every possible fire lands between 48 and 40 minutes before
+the whistle, comfortably after the gate opens.
+
+One birth covers several kickoffs when the gate never closes between them. The gate stays open until
+180 minutes after a kickoff, so any next kickoff within that span keeps the same chain alive; do not
+create a second wake for a window the first one already covers.
+
+GitHub's scheduler is a bonus, not the trigger. A five-minute cron fired three times in seven days in
+December 2026, at minutes that did not match its own expression, so the wake is what starts a chain and
+the cron is what occasionally saves one.
