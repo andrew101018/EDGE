@@ -61,7 +61,7 @@ footer{color:#a8a29a;font-size:.8em;text-align:center;margin-top:28px}
 <div class="toc">%s</div>
 """
 
-FOOT = """<footer>الفيديوهات من قناة <a href="https://youtube.com/@andygamall" target="_blank" rel="noopener">يوتيوب إيدج</a>. • <a href="sources.html">المصادر وسياسة التصحيح</a></footer>
+FOOT = """<footer>الفيديوهات من قناة <a href="https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg" target="_blank" rel="noopener">يوتيوب إيدج</a>. • <a href="sources.html">المصادر وسياسة التصحيح</a></footer>
 </main>
 </body>
 </html>
