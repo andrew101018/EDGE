@@ -1,0 +1,81 @@
+name: Place a master from a URL and publish it as a release asset
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "direct download URL (must be fetchable without auth)"
+        required: true
+      path:
+        description: "repo path to write, e.g. media/shorts/egy2018_return_v5.mp4"
+        required: true
+      expected_sha256:
+        description: "expected sha256 of the downloaded bytes; the run fails if it differs"
+        required: true
+      expected_bytes:
+        description: "expected byte size; the run fails if it differs"
+        required: true
+      release_tag:
+        description: "release tag to create holding the file as its only asset"
+        required: true
+      asset_name:
+        description: "asset filename inside the release"
+        required: true
+permissions:
+  contents: write
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      URL_IN: ${{ inputs.url }}
+      P_IN: ${{ inputs.path }}
+      SHA: ${{ inputs.expected_sha256 }}
+      NBYTES: ${{ inputs.expected_bytes }}
+      REL: ${{ inputs.release_tag }}
+      ASSET: ${{ inputs.asset_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: download and verify
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, hashlib, urllib.request
+          url = os.environ["URL_IN"].strip()
+          p = os.environ["P_IN"].strip()
+          sha = os.environ["SHA"].strip().lower()
+          nb = os.environ["NBYTES"].strip()
+          req = urllib.request.Request(url, headers={"User-Agent": "edge-bot"})
+          with urllib.request.urlopen(req, timeout=600) as r:
+              data = r.read()
+          h = hashlib.sha256(data).hexdigest()
+          print("downloaded bytes=%d sha256=%s" % (len(data), h))
+          if len(data) < 100000:
+              raise SystemExit("refusing: download looks like an error page, not a video")
+          if nb and str(len(data)) != nb:
+              raise SystemExit("size mismatch: got %d want %s" % (len(data), nb))
+          if h != sha:
+              raise SystemExit("sha256 mismatch: got %s want %s" % (h, sha))
+          d = os.path.dirname(p)
+          if d:
+              os.makedirs(d, exist_ok=True)
+          open(p, "wb").write(data)
+          print("wrote", p, len(data), "bytes")
+          PY
+      - name: commit the master
+        run: |
+          set -e
+          git config user.name edge-bot
+          git config user.email edge-bot@users.noreply.github.com
+          git add "$P_IN"
+          if git diff --cached --quiet; then echo "no change to commit"; else git commit -m "place master: $P_IN (sha256 verified)"; git push; fi
+      - name: create release with the file as its only asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view "$REL" >/dev/null 2>&1; then
+            gh release upload "$REL" "$P_IN#$ASSET" --clobber
+          else
+            gh release create "$REL" "$P_IN#$ASSET" --title "$REL" --notes "master placed from url, sha256 $SHA"
+          fi
+          gh release view "$REL" --json tagName,assets --jq '.tagName, (.assets[]|.name+" "+(.size|tostring))'
