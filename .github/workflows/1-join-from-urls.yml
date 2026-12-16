@@ -1,0 +1,75 @@
+name: Join parts from URLs into one release asset
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: "comma separated direct download URLs, joined IN ORDER"
+        required: true
+      expected_sha256:
+        description: "expected sha256 of the joined bytes; the run fails if it differs"
+        required: true
+      expected_bytes:
+        description: "expected byte size of the joined file"
+        required: true
+      release_tag:
+        description: "release tag to create holding the joined file as its only asset"
+        required: true
+      asset_name:
+        description: "asset filename inside the release"
+        required: true
+permissions:
+  contents: write
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      URLS: ${{ inputs.urls }}
+      SHA: ${{ inputs.expected_sha256 }}
+      NBYTES: ${{ inputs.expected_bytes }}
+      REL: ${{ inputs.release_tag }}
+      ASSET: ${{ inputs.asset_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: download in order, join, verify
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, hashlib, urllib.request
+          urls = [u.strip() for u in os.environ["URLS"].split(",") if u.strip()]
+          sha = os.environ["SHA"].strip().lower()
+          nb = os.environ["NBYTES"].strip()
+          out = os.environ["ASSET"].strip()
+          print("parts:", len(urls))
+          h = hashlib.sha256()
+          total = 0
+          with open(out, "wb") as f:
+              for i, u in enumerate(urls, 1):
+                  req = urllib.request.Request(u, headers={"User-Agent": "edge-bot"})
+                  with urllib.request.urlopen(req, timeout=600) as r:
+                      while True:
+                          b = r.read(8 * 1024 * 1024)
+                          if not b:
+                              break
+                          f.write(b)
+                          h.update(b)
+                          total += len(b)
+                  print("part %d done, running total %d" % (i, total))
+          got = h.hexdigest()
+          print("joined bytes=%d sha256=%s" % (total, got))
+          if nb and str(total) != nb:
+              raise SystemExit("size mismatch: got %d want %s" % (total, nb))
+          if got != sha:
+              raise SystemExit("sha256 mismatch: got %s want %s" % (got, sha))
+          PY
+      - name: create release with the joined file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          if gh release view "$REL" >/dev/null 2>&1; then
+            gh release upload "$REL" "$ASSET" --clobber
+          else
+            gh release create "$REL" "$ASSET" --title "$REL" --notes "joined from urls, sha256 verified $SHA"
+          fi
+          gh release view "$REL" --json tagName,assets --jq '.tagName, (.assets[]|.name+" "+(.size|tostring))'
