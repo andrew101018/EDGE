@@ -1,31 +1,69 @@
 name: Append post-log rows
+
 on:
   workflow_dispatch:
     inputs:
       rows:
-        description: "CSV rows to append, one per line, no header"
+        description: "CSV rows, one per line (write \\n to separate rows if the field will not take newlines), no header"
         required: true
+      dry_run:
+        description: "true = validate and print the rows without writing anything"
+        required: false
+        default: "false"
+
 permissions:
   contents: write
+
 jobs:
   append:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      ROWS: ${{ inputs.rows }}
+      DRY: ${{ inputs.dry_run }}
     steps:
       - uses: actions/checkout@v4
-      - name: Append and commit
-        env:
-          ROWS: ${{ inputs.rows }}
+      - name: Append
+        run: |
+          set -e
+          python3 - <<'PY'
+          import csv, os
+
+          raw = os.environ["ROWS"]
+          text = raw.replace("\\r\\n", "\n").replace("\\n", "\n")
+          lines = [l for l in text.split("\n") if l.strip()]
+          if not lines:
+              raise SystemExit("no rows after parsing the input")
+          parsed = []
+          for l in lines:
+              fields = next(csv.reader([l]))
+              if len(fields) != 11:
+                  raise SystemExit("row has %d fields, expected 11: %r" % (len(fields), l[:60]))
+              parsed.append(l.rstrip("\r"))
+          print("rows_parsed=%d" % len(parsed))
+          for p in parsed:
+              print("row:", p[:90])
+          if os.environ.get("DRY", "").lower() == "true":
+              print("dry_run: nothing written")
+              raise SystemExit(0)
+          path = "docs/post-log-readings.csv"
+          with open(path, "a", encoding="utf-8", newline="") as fh:
+              for p in parsed:
+                  fh.write(p + "\n")
+          print("appended", len(parsed))
+          PY
+      - name: Commit
+        if: ${{ inputs.dry_run != 'true' }}
         run: |
           set -e
           f=docs/post-log-readings.csv
-          printf '%s\n' "$ROWS" | sed '/^[[:space:]]*$/d' >> "$f"
           echo "lines now: $(wc -l < "$f")"
           git config user.name "EDGE bot"
           git config user.email "bot@users.noreply.github.com"
           git add "$f"
-          git commit -m "post log: append readings" || exit 0
-          for i in 1 2 3; do
+          if git diff --cached --quiet; then echo "no change to commit"; exit 0; fi
+          git commit -m "post log: append readings"
+          for i in 1 2 3 4 5; do
             git pull --rebase --autostash origin main >/dev/null 2>&1 || true
             if git push origin HEAD:main; then echo pushed; break; fi
             sleep 3
