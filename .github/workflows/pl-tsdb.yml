@@ -76,6 +76,20 @@ jobs:
             git add index.html
             if git diff --cached --quiet; then echo "snapshot unchanged"; exit 0; fi
             git commit -q -m "Home snapshot: refresh from the live feeds"
+            # Checked immediately before the push, and it waits rather than dropping the work: a Pages
+            # build lasts about 35 seconds and a commit landing inside one cancels it (16 Dec, measured:
+            # an 8-second gap cancelled a build, a 35-second gap let both finish). The snapshot is delayed
+            # here, never lost.
+            tries=0
+            while [ "$tries" -lt 12 ]; do
+              pages=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+                "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds?per_page=1" \
+                | python3 -c 'import json,sys;b=json.load(sys.stdin);print(b[0]["status"] if b else "none")' 2>/dev/null || echo none)
+              case "$pages" in
+                building|queued) echo "pages build $pages; waiting before the push"; sleep 20; tries=$((tries + 1)) ;;
+                *) break ;;
+              esac
+            done
             if git push -q origin HEAD:main; then echo "snapshot pushed"; exit 0; fi
             echo "push attempt $i failed"; sleep $((i * 5))
           done
