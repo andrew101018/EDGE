@@ -138,3 +138,26 @@ So each window gets two wakes, and they do not depend on each other:
   window (created since the gate opened at kickoff-50); if not, dispatch one and say so.
 
 Two cheap checks that cannot both be skipped are worth more than one clever check that can.
+
+## When the feed loses a live match, the gate closes on itself
+
+16 December, Egyptian league, a match live and the site showing nothing for thirty-two minutes. The
+mechanism is worth knowing because it is a deadlock, not a delay.
+
+The 14:59 publish dropped Al-Mokawloon v Modern Sport: the source's own past/next lists were momentarily
+short and the publisher kept only what they returned. The gate decides from the committed feed, so from
+that moment every run was told "nothing in the window", exited cleanly, and published nothing. Green runs,
+stale feed, no way out without a person. Two fixes came out of it:
+
+- `scripts/leagues_tsdb.py` carries a fixture forward. A match that was in the last published feed and is
+  missing from the new fetch is kept if it kicked off in the last six hours or starts within the next one,
+  and the run prints what it carried. A momentary gap in the source can no longer erase a live match.
+- `EDGE_FORCE=1` opens the gate for one run (`scripts/feed_gate.py`). The `force` input on the publisher
+  workflow passes it through. This is the lever for a deadlocked chain: one run past the gate republishes
+  the feed and the chain carries on by itself.
+
+And one trap inside the rescue: GitHub keeps only one pending run per concurrency group, so a forced run
+queued behind a heartbeating chain is cancelled by the chain's next hop. Five rescue attempts died that
+way in ten minutes. Forced runs therefore get their own concurrency group, which the chain cannot cancel.
+If you ever remove that, remove the force lever with it, or a rescue will look like it ran and change
+nothing.
