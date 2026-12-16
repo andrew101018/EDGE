@@ -14,7 +14,7 @@ on:
         default: "write file"
 permissions:
   contents: write
-  workflows: write
+
 jobs:
   write:
     runs-on: ubuntu-latest
