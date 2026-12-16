@@ -46,6 +46,14 @@ def _matches(data, league_key=None):
 def should_run(path, league_key=None, now=None):
     """True when the committed feed shows a match live, or starting within the window."""
     now = now or datetime.now(timezone.utc)
+    # The gate decides from the committed feed, so a feed that lost a live fixture closes the gate on
+    # itself and every later run does nothing: the chain deadlocks and cannot recover without a person.
+    # On 16 Dec the publisher dropped Al-Mokawloon v Modern Sport at 14:59 and no run after it published
+    # again. EDGE_FORCE=1 is the lever for that case: one run past the gate, which republishes the feed
+    # and lets the chain carry on by itself.
+    if (os.environ.get('EDGE_FORCE') or '').strip().lower() in ('1', 'yes', 'true', 'on'):
+        print('gate: forced open by EDGE_FORCE', flush=True)
+        return True
     try:
         with open(path, encoding='utf-8') as f:
             data = json.load(f)
