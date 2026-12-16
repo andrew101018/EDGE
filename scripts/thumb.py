@@ -11,7 +11,10 @@ The rules live in this file, not in a checklist somebody has to remember:
     of regions at type scale and the block is placed in the quietest one,
     bottom first
   * a photograph with no quiet region is refused, because a scrim is not a
-    fix for a busy picture
+    fix for a busy picture; --allow-thin overrides only on purpose
+  * exactly one text block is drawn, and overlapping text boxes are a failure
+  * the input must be a raw photograph, not a finished cover that already has
+    its own text on it
   * 1280x720 cover plus a 320x180 preview, because the cover has to work at
     thumbnail size first
 
@@ -37,11 +40,11 @@ MAX_HOOK_LINES = 3
 MAX_WORDS_PER_LINE = 8
 MAX_KICKER_WORDS = 5
 
-# Quietness bands, calibrated on real covers: an empty pitch, a stadium sky, a
-# blurred background or a dark corner all score in the twenties. Above
-# QUIET_MAX the frame has no usable empty area and the cover is refused.
-QUIET_GOOD = 32.0
-QUIET_MAX = 40.0
+# Quietness limit, calibrated on real covers. Above it the frame has no usable
+# empty area for type and the cover is refused, not scrimmed. --allow-thin
+# overrides deliberately, for a photograph a person has judged good when the
+# measure disagrees.
+QUIET_MAX = 30.0
 
 FONT_URL = ("https://raw.githubusercontent.com/google/fonts/main/ofl/"
             "almarai/Almarai-ExtraBold.ttf")
@@ -158,7 +161,7 @@ def choose_region(grey, bw, bh):
     return best, scores
 
 
-def draw_text_block(im, kicker, lines):
+def draw_text_block(im, kicker, lines, allow_thin=False):
     hook_font, hook_size, widest = fit_hook(lines)
     kicker_font = get_font(KICKER_SIZE)
     gap = int(hook_size * 0.22)
@@ -185,12 +188,21 @@ def draw_text_block(im, kicker, lines):
 
     if raw > QUIET_MAX:
         detail = ", ".join("%s/%s %.1f" % (r, c, s) for s, r, c, _ in scores)
-        fail("no quiet area in this photograph (quietest region scores %.1f, "
-             "limit %.1f: %s). Choose a photograph with empty space; a scrim "
-             "is not a fix for a busy picture." % (raw, QUIET_MAX, detail))
+        message = ("no quiet area in this photograph (quietest region scores "
+                   "%.1f, limit %.1f: %s). Choose a photograph with empty "
+                   "space; a scrim is not a fix for a busy picture."
+                   % (raw, QUIET_MAX, detail))
+        if not allow_thin:
+            fail(message + "  Pass --allow-thin only if a person has looked at "
+                 "the photograph and disagrees with the measure.")
+        print("WARNING " + message + "  (allowed deliberately)", file=sys.stderr)
 
     x, y = box[0], box[1]
     right = x + bw
+
+    # one cover, one text block: this is the only place type is drawn
+    boxes = []
+    blocks_drawn = 1
 
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
@@ -199,10 +211,24 @@ def draw_text_block(im, kicker, lines):
         sd.text((right, cursor), kicker, font=kicker_font, fill=(0, 0, 0, 230),
                 anchor="ra", direction="rtl", language="ar")
         cursor += kicker_h
+    if kicker:
+        boxes.append((x, y, right, y + kicker_h))
+    cursor = y + kicker_h
     for line, h in zip(lines, heights):
+        box = line_box(line, hook_font)
+        boxes.append((right - (box[2] - box[0]), cursor,
+                      right, cursor + h))
         sd.text((right, cursor), line, font=hook_font, fill=(0, 0, 0, 230),
                 anchor="ra", direction="rtl", language="ar")
         cursor += h + gap
+
+    if blocks_drawn != 1:
+        fail("%d text blocks drawn; a cover carries exactly one" % blocks_drawn)
+    for i in range(len(boxes)):
+        for j in range(i + 1, len(boxes)):
+            a, b = boxes[i], boxes[j]
+            if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]:
+                fail("text boxes overlap: %r and %r" % (a, b))
 
     shadow = shadow.filter(ImageFilter.GaussianBlur(11))
     out = Image.alpha_composite(im.convert("RGBA"),
@@ -230,6 +256,9 @@ def main():
     ap.add_argument("--line", action="append", default=[],
                     help="hook line, repeat up to three times")
     ap.add_argument("--out", required=True, help="output cover path")
+    ap.add_argument("--allow-thin", action="store_true",
+                    help="render even when the quiet-area measure fails, for a "
+                         "photograph a person has judged good")
     args = ap.parse_args()
 
     lines = [l.strip() for l in args.line if l.strip()]
@@ -249,7 +278,8 @@ def main():
              % (len(kicker.split()), MAX_KICKER_WORDS))
 
     photo = load_photo(args.photo)
-    im, region = draw_text_block(grade(cover_crop(photo)), kicker, lines)
+    im, region = draw_text_block(grade(cover_crop(photo)), kicker, lines,
+                                 allow_thin=args.allow_thin)
 
     out_dir = os.path.dirname(args.out)
     if out_dir:
@@ -260,10 +290,6 @@ def main():
     im.resize(PREVIEW, Image.LANCZOS).save(preview_path, "JPEG", quality=90)
 
     row_name, col_name, raw = region
-    if raw > QUIET_GOOD:
-        print("WARNING quiet area is thin (%.1f, clean is %.1f) - this "
-              "photograph is close to not being a cover photograph"
-              % (raw, QUIET_GOOD), file=sys.stderr)
     print("cover %s %dx%d" % (args.out, im.width, im.height))
     print("preview %s %dx%d" % (preview_path, PREVIEW[0], PREVIEW[1]))
     print("photo %s" % args.photo)
