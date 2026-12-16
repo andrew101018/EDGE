@@ -1,13 +1,26 @@
 {
-  "path": "412961341902191_122228569964526208",
-  "http": 400,
-  "checked_at": "2026-12-16T14:37:58Z",
+  "path": "412961341902191/published_posts",
+  "http": 200,
+  "checked_at": "2026-12-16T14:39:36Z",
   "data": {
-    "error": {
-      "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
-      "code": 10,
-      "type": "OAuthException",
-      "fbtrace_id": "AN3gVzigxFjUFUjb2FOSj8V"
+    "data": [
+      {
+        "id": "412961341902191_122228569964526208",
+        "message": "صلاح خارج قائمة طرابزون لمواجهة النجم الأحمر\nالنادي قال إنه بيكمّل علاجه وتدريباته الفردية بسبب شد وتورم في مقدمة الفخذ الشمالي، ومش هيكون في القائمة.\nالمباراة الخميس ١٧ ديسمبر، في الجولة الأخيرة من دوري المؤتمر الأوروبي.\n#صلاح #طرابزون #دوري_المؤتمر",
+        "created_time": "2026-12-16T14:03:37+0000"
+      },
+      {
+        "id": "412961341902191_122228569736526208",
+        "message": "مباريات النهاردة في الدوري المصري:\n٥:٠٠ م — المقاولون العرب × مودرن سبورت\n٨:٠٠ م — إنبي × طلائع الجيش\n٨:٠٠ م — المصري × غزل المحلة\n#الدوري_المصري #إيدج",
+        "created_time": "2026-12-16T14:02:54+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVE9YZAzlKTTg4RExnQ0c0ZAkF6YUw2Um5FY2xLZAWxsbUVjUjBYczNETmNzOEs0RUtYR2tWVlNUeFUzUEw5cFV1R19PUkVTWlhMcVNMcWNuYlFoNUF5SUFNbERuem93T0h5YWV1akg0TEVBcWdwb2MzX084S3pYYjZARV19LX0R2TWpuM1laWW5WUUlkbnpsN1NSQ1lnVkM0eXpLX1R6aEhpU0xCbS1pSE5uMmlDdERCWF9pNnpTV29fQ3Axc2Q4bXhNb21NcGZAsMzNpMXNGTXRiWi12UkZALN2tEOVFrbzhMWkthUDI5WEctR19tcWd2b0hlX0NzSHdFbjB0eWExN3FMV3daZADR2OE1VT01sTnFYaG5iZAFI4dmRmUE9uUE5GcFRTcUN6SFV1VUlDeWxIcUxZAUDVnbkZAHdjlqM2dzNm1mZAjg4TG5xY3p2ZAHR1dDh2TzZACTXVPRDZAFWHNMY3h5Mms5bGM3OW1mMjFGX2xzeFhQQ1E0Tlo4cVlnYWZARN2NmSTlUN2ZAkTGZA2RUF3WVE2dGJWbmthWWtqcEt1RDduTHZAJSy1YTkQ0d2l0VGJlc1dGM2JTazFrdWpPbUpYdTBIWUIwNTNhQ25fbnlNSVlQRWVnTWV5cXBSZADgydzF2WjNBM080RHM5N1Y0OVRMLW1veDJUdlFOVkVaUDV6VEJ5TXBmS291cjY1cmpTTnhvdmk3aml4UXFmamZAGZAWVyMUt6a2VwT2tzb19EcTdCR29nS2xYREdmT29RUVpSS3VsMGxpSVdTZAgZDZD",
+        "after": "QVFIVGRVdVJVYm1fUzNTRmpoVFJPaGJmam1waDduZAmdGVW9KSmxFSDJIWGZAzbTB6MkR6TEdGTTJRMklHLUNudWQ3MmpmZAkZA3NHJMT2hGVGp2OXZAEdVNXRVpQZAW4zTGNNX0NnUjBZAVTVlblFxLXNFQVROUXhQcVJrN2pkaElEdXdnTVJwa1dfSEZAZANXN4TGk0VFVQX1hxZA2JHQ29iR3BqNkNsQmpoVUZA4bFdDYWhRSFNYaVg2dzZA3eFVFN3dwSmcyZAGF4TE9HRWNZANDJKanotMF9JMEZADMWdUR0g5MDlxb041VklrVVZACOXBLWnFEWmdYUk8xOVhTRUJFbU5kazVTU0xTR3hxT2ZAxSzhxYlVvYko3N2I2OUFaakFfSTgydmttal9SODZAObzNTUWFFS0h5emZAHTjc3MkpIZA0NJOGFod0xaYUpXcGRSN3EzQUl1YXh2cTZADSS0yNlBGUk5TWVhmUUlhMFJzS0wzWkhBaDN0LUxGWnFjalNLZATBfbzRzc3hYcllCNGhVLU10ZA19BdjlvSUFiSGM3U3h4UUQ3S2FEQU5qUmtQQm1acndUSFl2Sk1ZAQVZAhcldXZA1ZAndi1wYnlPcmo4MHEteHpnR1F0UmxqenFhYzlzeFVJczJCTVlNYnJ5N1FYRnVlSVlacmZATbFI1VFNJRnJJWnpJMy05MmlOZA255UkFoRVFZAU2NnTW1ZAX1hWOHlia2J6TWhWcXdVaTVNQ3BOMjR1RXktU2htMTFCN1duRkItUi1PMHpnOGM3TkdQU2xNNAZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time&access_token=EAATDyy2gFm8BTdg1ZCaFlj6a2bHJ9qqAL3HX8Cdld57u904L9tNGfXGZAYmjX0ebAZBsvk3MAQK4a82hxBVYVsy1zQdp6LSvZBiBZB2EkI24ymkiLDzpL05ELMp7RaZC7t2AH5pAmOec0uv5jEavd9fUphmgCoSBm8x1KOWYrqBnbcCtGG4FVyVZCAL5fZCZCRUakYxEY&limit=2&after=QVFIVGRVdVJVYm1fUzNTRmpoVFJPaGJmam1waDduZAmdGVW9KSmxFSDJIWGZAzbTB6MkR6TEdGTTJRMklHLUNudWQ3MmpmZAkZA3NHJMT2hGVGp2OXZAEdVNXRVpQZAW4zTGNNX0NnUjBZAVTVlblFxLXNFQVROUXhQcVJrN2pkaElEdXdnTVJwa1dfSEZAZANXN4TGk0VFVQX1hxZA2JHQ29iR3BqNkNsQmpoVUZA4bFdDYWhRSFNYaVg2dzZA3eFVFN3dwSmcyZAGF4TE9HRWNZANDJKanotMF9JMEZADMWdUR0g5MDlxb041VklrVVZACOXBLWnFEWmdYUk8xOVhTRUJFbU5kazVTU0xTR3hxT2ZAxSzhxYlVvYko3N2I2OUFaakFfSTgydmttal9SODZAObzNTUWFFS0h5emZAHTjc3MkpIZA0NJOGFod0xaYUpXcGRSN3EzQUl1YXh2cTZADSS0yNlBGUk5TWVhmUUlhMFJzS0wzWkhBaDN0LUxGWnFjalNLZATBfbzRzc3hYcllCNGhVLU10ZA19BdjlvSUFiSGM3U3h4UUQ3S2FEQU5qUmtQQm1acndUSFl2Sk1ZAQVZAhcldXZA1ZAndi1wYnlPcmo4MHEteHpnR1F0UmxqenFhYzlzeFVJczJCTVlNYnJ5N1FYRnVlSVlacmZATbFI1VFNJRnJJWnpJMy05MmlOZA255UkFoRVFZAU2NnTW1ZAX1hWOHlia2J6TWhWcXdVaTVNQ3BOMjR1RXktU2htMTFCN1duRkItUi1PMHpnOGM3TkdQU2xNNAZDZD"
     }
   }
 }
