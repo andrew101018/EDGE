@@ -1,9 +1,29 @@
 {
   "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-15T20:32:32Z",
+  "checked_at": "2026-12-16T06:03:43Z",
   "data": {
     "data": [
+      {
+        "id": "412961341902191_122228531390526208",
+        "created_time": "2026-12-16T06:02:58+0000",
+        "message": "نتايج كؤوس ليلة أمس\nمانشستر سيتي ٥-٠ برادفورد سيتي | كأس الرابطة الإنجليزية — ربع النهائي\nسرقسطة ٠-٣ برشلونة | كأس ملك إسبانيا — دور الـ٣٢\nبولونيا ١-١ باليرمو، وتأهل بولونيا بركلات الترجيح | كأس إيطاليا — دور الـ١٦\n#كأس_إيطاليا #كأس_الرابطة #كأس_الملك"
+      },
+      {
+        "id": "412961341902191_122228459396526208",
+        "created_time": "2026-12-15T21:12:39+0000",
+        "message": "صارت 4"
+      },
+      {
+        "id": "412961341902191_122228447120526208",
+        "created_time": "2026-12-15T20:45:26+0000",
+        "message": "The magic 🪄"
+      },
+      {
+        "id": "412961341902191_122228445398526208",
+        "created_time": "2026-12-15T20:41:33+0000",
+        "message": "الجنرال يعود شيئا فشيئا ❤️💙"
+      },
       {
         "id": "412961341902191_122228441402526208",
         "created_time": "2026-12-15T20:31:44+0000",
@@ -108,34 +128,14 @@
         "id": "412961341902191_122228081582526208",
         "created_time": "2026-12-14T11:50:44+0000",
         "message": "كورة النهاردة ⚽\nأتالانتا × جنوى — ٧:٣٠ م\nيوفنتوس × مونزا — ٩:٤٥ م\nهال سيتي × توتنهام — ١٠:٠٠ م\nإسبانيول × سيلتا — ١٠:٠٠ م\n|| ولو عايز تيشيرت فريقك، اطلبه من Edge Store على واتساب أو رسايل الصفحة.\n|| #إيدج #الدوري_الإيطالي #البريميرليج"
-      },
-      {
-        "id": "412961341902191_122228061512526208",
-        "created_time": "2026-12-14T08:25:47+0000",
-        "message": "النهارده يوم مزدحم في الكورة الأوروبية، وأغلب الاهتمام هيكون على إيطاليا.\nأتالانتا يستقبل جنوى في السابعة والنصف مساءً، ويوفنتوس يلاقي مونزا في التاسعة وخمس وأربعين دقيقة، الاتنين في الدوري الإيطالي.\nوفي إنجلترا، هال سيتي يواجه توتنهام في العاشرة مساءً، وإسبانيول يستقبل سيلتا فيجو في نفس التوقيت في الدوري الإسباني.\nكل المواعيد بتوقيت القاهرة."
-      },
-      {
-        "id": "412961341902191_122228022158526208",
-        "created_time": "2026-12-13T21:46:46+0000",
-        "message": "نابولي ١-١ ميلان.\nبوليسيتش قدّم ميلان في أول دقيقة من الشوط التاني، وماكتوميناي تعادل بتسديدة من بره المنطقة في الدقيقة ٥٢.\n|| #الدوري_الإيطالي #إيدج"
-      },
-      {
-        "id": "412961341902191_122228019860526208",
-        "created_time": "2026-12-13T21:02:03+0000",
-        "message": "كريستال بالاس ٢-١ مانشستر يونايتد.\nماتيتا سجل مرتين، ومبومو قلّص الفارق في الدقيقة ٨١، وبالاس خد التلات نقاط على أرضه.\n|| #الدوري_الإنجليزي #إيدج"
-      },
-      {
-        "id": "412961341902191_122228011790526208",
-        "created_time": "2026-12-13T19:08:40+0000",
-        "message": "بارما ١-٠ فيورنتينا | الدوري الإيطالي - الجولة ١٥\n\nإلفيجه برأسية في الدقيقة ٣٨، ودافارا صد بلنتي من ماتستوانتونو. أول فوز لبارما بعد أربع هزائم ورا بعض.\n\n#الدوري_الإيطالي #إيدج"
       }
     ],
     "paging": {
       "cursors": {
-        "before": "QVFIVG11M1pkQzNiOEJVV1R2dWRacV96LWJiaUlCc09pd1IzR2p6X29ZASHA0Qml6WXlqb2hpSURnTXFtV2NHaU9HeFZAzRVNHdXkzM3daaHZALMnY0VzliVDl5RUhzbE55NVlWU09fdGtkWlFsdDhVajZAmWG45WmR2MmphczhPb2t3MDJNWEtFSnVvR2YwT3huZAnlCZA2M0QnIyMnF1RERSbHJIZAm91RzJhMTJOSkJvT1BaZAWtrSm4zaVJNMG5sZADNRRXowVEJ0QlRjdXpNWl90M01Wd2llNk5mLVA4WlJlbHoxVlBtVFNyY183aFN1ZA0VuWktRLUs0VDBoU1kwMnMyRUVZANVloNFhuSVc3WUN6UDRBSUljMW14SkNTT1lVMERoeFlBSWk0dm9lVnJLdWFObkZAteTdQOXB6d1ZANbVhTZAHVIRUhNVTloTG1ad21ubHRLOWxuVmRwd010YXctLUJvNzN1YVdmQnY5MDVpcWFSQUk3TnZAMcUFGMjJkS3dvTUhKb2wtNkFxY053WU9sMW1VQ2dBNVVMWHAwR1g2bFhRb1lOenQ3ZAmYwRmZA3b1pmM3FxNXRwSVZAma3JNdzZAudDNfX2dDNDExSkZAsLTQ5NHdnSE9IMjU3R0N2a0puUzNmSTVJSFZAqNFY4bEEzS1p2MWwzVFFFN3V0eGtGUTd2dWs3OEJ2N2VEWFpsMFJwNHg5X0d4VmZA5QkdacEpXcDNlYTdYVGJ1aDNhYkJ2SEFBeEVBR2g5c1d5VU4zV25DQ2pkTDNFWDNGUgZDZD",
-        "after": "QVFIVFcydVpNMVladUstSDRoZAW8wdmxRdmoxY3lFTzhSOVgzUzBGTnF0SGJLV3pQclU3NTdiSkkteFZAIMnd2ZAUtMMF9EanoyVlREVzE2enJidTlGOXU3c2sxM2xZATmw3WUMxU3RjbTkxeEViM3JrdHdnSlVtc0FHRE5EQ0xRZAFRPaXV5RHF2LXRqR3hSQk1VREJsVXBIbERCa2gzVDZAlcGdJWUtwWjNxZAVUwRDdtNTVKdktoYWU3OTFDTG5faERnOXRaRnlCVVVzZAFpBbEJaUGM0MW00TWVVRHBHVVpEa1N5bXJuNnQ1S0FZAZAWJTYU13MW5FcU1RU1N2bFZAvaUNZAU25NdTFQS1ItV05aeng4cGdmNmlhWUhWRmtIa2FfVGF4REZAILVlXYTZAYT1hSZAlF6eEUxbG8teWwyVUE5X2JnMzRXQnNqVVZALMkp0VGdPR2tOOVh6TkR2V3k3VjNnUWRBRXVSSUtYU2c5Vjhnb29mbWJXYmdFSm5valBaRWZAWbTVuSzkzMDFsa3NHa3FDX3pYNFhaVjI2WTJmdVkxX0tuMjVmb3AzWkZApaTJBZA09CdEtpekhCTVZAybHFLa1NrTTlwcjc4NjNka0kyQkxQdVROQ1hSdHF0dlg5bU9fZAUNrTGxzdnZAUYTJDakI5eGtlV1JvWTZAQQlhWQ0N2MWhvaFF1YzRtX1B5anFDQ091YmZAiR2lhdU40VEQzMm5BUUFCV09la2RQLWxvMjNwVFQ4ZAjBIVHNMTXozMTBLTHNrcXlKT0VSM1huNAZDZD"
+        "before": "QVFIVHdPZAVZArUlVBdjFGN2xXZAE9pWU5fdmJiakw3ZAGhBMXRXeUxRbjRCMElzVlVzOXJXRzRKUUJSWkVnU01URy1xZA2JCMTRINVZAVSVVXaTJfUExpNFQtcWp0LWduRFl3YVhiNVFDRjJTYTVDQlhwV1Q5OGktbTBEYnZAydWdWMlk1aFJsd1RRbDlfMFF1dFFOSFhBU1dlMVIwZAlk4TnBMV0ZAiUEEwSjBGbTBSNklFQ0dsaXlENDFsUkxMNkd4bTltQU51bmVJSmJjdUdfTGh3VDBSNDctZADY4Tjg5T2pMOG1YRGpKR0dZAbnZANaFVTeTItbTczOU1kUm5Ga0VVWnRGWXVxVlZAQZATBMaENkM2U5WU9LSUtBclhYb05vWXM3R2tHQmtNX2xqRzFaajgtWnJ0ZAnFLTnA1em1Hbk43NVdPaHAxcHQ2T0duVVhBQm9lZAnJjM0xBVmRUSHBvemlBZAmE5ZAlFqLXBOTURVSVlyMFd3RGNtMXZA3ZAm1FWkpOS05wMXlnSnhCajZAqWEM2M0hlaWpIWWZAkODRCeXhUMzh2a2FLVWlXaklRT1dBalp4LXNqTGhFUVgyclpFV2cwZAERvMDlidWRpT21qOE5HSDhPRXMxU1dYQzZAZAY3RyajhzMnFTdzRna3FQeGRXS0pFdFVKTUJuZAHM3Ny0wM1R3Y05nSVlTUlVMWkpycHdVV0FxTmhfaFJ4ZAmR2cTc0bnZAKSHlsb0hNVjljMzgtbXZAzZAnlicWRwdjRJN1hTUFFIakVLdTZAvVHhNYjdSaAZDZD",
+        "after": "QVFIVDR0VmFVdXVna2JmeDRTS3NSd1IwZAVJFUERDOEFnUm9sX1EwZAUVfX2V0VFhDb3NwOGN3OC1hNFU5bHFoeXdlUmsxd251U3UzWUlNd2hKbDlmMGxaMmVrN1ZAPbXpkMHFQMEFhU0YyWWJQQTJJQi0wOG9WMGoxVDdDSzdPNlcwMTU0cDJZAMHFBNUM3dkdSWkRPSHFPTElzcFNzNWtVdnN4R0Y3OVl0TThkOElTV1hNQW9RSzJCV0VmUGZA0aVVKV3RQWlJaOHJpMlVDVEc2N2UtNDdNQ2tKbkJzUXU0SlhUanJIMmZAwMEF1SVRobEc1bEJGOEp1NS1OTTd3MWVjR08xOUhIRXVyVnozdGItanZAVbjctNW1qOTN0dXJTS1Q0N3pFaXZAEY2xWNDJuVVNMSldRRmxHaGtobC1yNV9CNHdodVVySWlLN0V0RVcxeFFvQ2tNeTNZAM3pQdm9FblNsNGcwMkc0UkdJTFZAwLU5BX3FGa0xhVDg4ZAW43QnA2czQ0bXdCcUdtVm4tcVpOQzRlWUgzbFVyZA2o2RFlWTTNMUXRKZAi1FdGlKa3o3UFdtdTZATdDdEUjVVRExrV0pGazF4WVBzSkhpdGJsUzktSkdBZAjA0TVg5Y092ZAXN3V3NPc3ZAVYm9kOFJlNmpDVF96RnlCTWZAHdmJTUGtEMkg1YUNKMjZANeW4zNmgycmhDUDFscGZAYQk9xcmVnczlqbkt3ZA2pUcF9qWWxzQWtQeWlaRm5oUlZA2eGlYZA0xTWVdWOEU0UXl3ZAWRJNgZDZD"
       },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTc8jWpZBEWfflX8CP7GXitrsqElwSJLoArZAVGZBk3Q2ZBTrn65iA0vNgrMowpt6LwjudZAsU0MZAPMzuESPy9SCFZCsa3pYXZAzFm5uTFBzHykkvhtIvsk5P0UNwu4lAVhwwusbWDKW6wLwcd4KlZBDW7PIpSy8mKzE0VkCIYOBLMushpL1MkM0HWsZA5rs8j&limit=25&after=QVFIVFcydVpNMVladUstSDRoZAW8wdmxRdmoxY3lFTzhSOVgzUzBGTnF0SGJLV3pQclU3NTdiSkkteFZAIMnd2ZAUtMMF9EanoyVlREVzE2enJidTlGOXU3c2sxM2xZATmw3WUMxU3RjbTkxeEViM3JrdHdnSlVtc0FHRE5EQ0xRZAFRPaXV5RHF2LXRqR3hSQk1VREJsVXBIbERCa2gzVDZAlcGdJWUtwWjNxZAVUwRDdtNTVKdktoYWU3OTFDTG5faERnOXRaRnlCVVVzZAFpBbEJaUGM0MW00TWVVRHBHVVpEa1N5bXJuNnQ1S0FZAZAWJTYU13MW5FcU1RU1N2bFZAvaUNZAU25NdTFQS1ItV05aeng4cGdmNmlhWUhWRmtIa2FfVGF4REZAILVlXYTZAYT1hSZAlF6eEUxbG8teWwyVUE5X2JnMzRXQnNqVVZALMkp0VGdPR2tOOVh6TkR2V3k3VjNnUWRBRXVSSUtYU2c5Vjhnb29mbWJXYmdFSm5valBaRWZAWbTVuSzkzMDFsa3NHa3FDX3pYNFhaVjI2WTJmdVkxX0tuMjVmb3AzWkZApaTJBZA09CdEtpekhCTVZAybHFLa1NrTTlwcjc4NjNka0kyQkxQdVROQ1hSdHF0dlg5bU9fZAUNrTGxzdnZAUYTJDakI5eGtlV1JvWTZAQQlhWQ0N2MWhvaFF1YzRtX1B5anFDQ091YmZAiR2lhdU40VEQzMm5BUUFCV09la2RQLWxvMjNwVFQ4ZAjBIVHNMTXozMTBLTHNrcXlKT0VSM1huNAZDZD"
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTX44pkLev2WH4JMiKxHrbgHCWBaXRSdRw2nj8pGsEtxWp4KnmCGF6Lsz4gvENXrhHLZCGFyLcjsSZAZA7KgejzDi8gcv2gnMNCG2ICZA1mto1mn7Sk8ZC83wTkxcPoZCNYXC7qMnG1ref5FZC2jen1cq9ZCaOUSAWjFxVSWubZBZAPOQZCEO8CHZAn3k28kYj360&limit=25&after=QVFIVDR0VmFVdXVna2JmeDRTS3NSd1IwZAVJFUERDOEFnUm9sX1EwZAUVfX2V0VFhDb3NwOGN3OC1hNFU5bHFoeXdlUmsxd251U3UzWUlNd2hKbDlmMGxaMmVrN1ZAPbXpkMHFQMEFhU0YyWWJQQTJJQi0wOG9WMGoxVDdDSzdPNlcwMTU0cDJZAMHFBNUM3dkdSWkRPSHFPTElzcFNzNWtVdnN4R0Y3OVl0TThkOElTV1hNQW9RSzJCV0VmUGZA0aVVKV3RQWlJaOHJpMlVDVEc2N2UtNDdNQ2tKbkJzUXU0SlhUanJIMmZAwMEF1SVRobEc1bEJGOEp1NS1OTTd3MWVjR08xOUhIRXVyVnozdGItanZAVbjctNW1qOTN0dXJTS1Q0N3pFaXZAEY2xWNDJuVVNMSldRRmxHaGtobC1yNV9CNHdodVVySWlLN0V0RVcxeFFvQ2tNeTNZAM3pQdm9FblNsNGcwMkc0UkdJTFZAwLU5BX3FGa0xhVDg4ZAW43QnA2czQ0bXdCcUdtVm4tcVpOQzRlWUgzbFVyZA2o2RFlWTTNMUXRKZAi1FdGlKa3o3UFdtdTZATdDdEUjVVRExrV0pGazF4WVBzSkhpdGJsUzktSkdBZAjA0TVg5Y092ZAXN3V3NPc3ZAVYm9kOFJlNmpDVF96RnlCTWZAHdmJTUGtEMkg1YUNKMjZANeW4zNmgycmhDUDFscGZAYQk9xcmVnczlqbkt3ZA2pUcF9qWWxzQWtQeWlaRm5oUlZA2eGlYZA0xTWVdWOEU0UXl3ZAWRJNgZDZD"
     }
   }
 }
