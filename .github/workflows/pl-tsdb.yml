@@ -45,9 +45,27 @@ jobs:
         run: python3 scripts/pl_tsdb.py /tmp/live 270 120
       - name: Refresh the home snapshot
         # index.html carries the last known strip so the page paints it before the feed answers.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          # Batched on purpose: at most one snapshot commit every fifteen minutes, and never while a
+          # Pages build is running. Every commit to main cancels an in-progress Pages build, so during a
+          # live window the frequent snapshot commits stopped new pages deploying at all (16 Dec). The
+          # page fetches the feed in the browser, so a snapshot up to fifteen minutes old costs nothing.
+          last=$(git log -1 --format=%ct -- index.html 2>/dev/null || echo 0)
+          now=$(date +%s)
+          if [ -n "$last" ] && [ $((now - last)) -lt 900 ]; then
+            echo "snapshot is $((now - last))s old; skipping this cycle"; exit 0
+          fi
+          pages=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds?per_page=1" \
+            | python3 -c 'import json,sys;b=json.load(sys.stdin);print(b[0]["status"] if b else "none")' 2>/dev/null || echo none)
+          echo "pages build status: $pages"
+          case "$pages" in
+            building|queued) echo "a Pages build is in progress; carrying this snapshot to the next cycle"; exit 0 ;;
+          esac
           # Both feed workflows write index.html, so a run that rebases its own snapshot commit
           # conflicts whenever the other feed pushed in the same minutes. Regenerate from the
           # branch tip on each attempt instead, so the last writer carries both feeds.
