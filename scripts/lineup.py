@@ -1,11 +1,20 @@
 # usage: python3 scripts/lineup.py match.json out.png   (EDGE lineup card, 1080x1350, no credits)
 # Shirt numbers come from the official team sheet only: pass a player as {"name": "...", "n": 10}
-# (or a plain string when the sheet gives no number) and the number is drawn inside the marker.
-# A player with no number keeps an empty marker rather than a guessed one.
+# (or a plain string when the sheet gives no number).
 #
-# Everything the card needs lives here on purpose: the Arabic font, the numeral system, the row
-# order and the assertions that refuse to draw a wrong card. Nothing after this script needs to
-# touch the html it writes.
+# Card language (Andrew's reference, Main 15 Dec 21:22):
+#   navy header with the EDGE lockup and a short gold rule under it;
+#   formation and team name in gold above each pitch;
+#   two green pitch panels side by side, or one full-width pitch for a single confirmed eleven;
+#   a marker per player holding a photo, else the club crest, else the shirt number;
+#   player name under every marker, with the shirt number under the name when the marker is a photo
+#   or a crest;
+#   footer bar carrying the competition and the kick-off time.
+#
+# Image policy (Main 15 Dec 21:53): club-issued press/handout photos first, CC0 or public-domain
+# second, nothing that demands attribution, and no credit or source line anywhere on the card.
+# Where no usable photo exists the crest stands alone - never a blank and never a made-up face.
+# Both are optional fields: "img" on a player, "crest" on a team.
 import base64
 import html
 import json
@@ -15,12 +24,14 @@ import struct
 import subprocess
 import sys
 import urllib.request
+import zlib
 
 FONT_URL = ("https://raw.githubusercontent.com/google/fonts/main/ofl/"
             "notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf")
 FONT_CACHE = os.environ.get("EDGE_FONT_CACHE", "/tmp/edge-noto-naskh.ttf")
 LATIN_URL = ("https://raw.githubusercontent.com/andrew101018/EDGE/main/fonts/cairo-latin.woff2")
 LATIN_CACHE = os.environ.get("EDGE_LATIN_CACHE", "/tmp/edge-cairo-latin.woff2")
+IMG_CACHE = os.environ.get("EDGE_IMG_CACHE", "/tmp/edge-card-images")
 
 AR = str.maketrans("0123456789", "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")
 DIGIT = {c: i for i, c in enumerate("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669")}
@@ -28,13 +39,14 @@ DIGIT.update({c: i for i, c in enumerate("0123456789")})
 
 
 def arabic_digits(value):
-    """Every digit on the card is Arabic-Indic: comp, kickoff and formation alike."""
+    """Every digit a reader sees is Arabic-Indic: comp, kickoff and formation alike."""
     if isinstance(value, str):
         return value.translate(AR)
     if isinstance(value, list):
         return [arabic_digits(v) for v in value]
     if isinstance(value, dict):
-        return {k: arabic_digits(v) for k, v in value.items()}
+        # image addresses keep their own digits: only what a reader sees is converted
+        return {k: (v if k in ("img", "crest") else arabic_digits(v)) for k, v in value.items()}
     return value
 
 
@@ -88,6 +100,33 @@ def latin_font():
         return b""
 
 
+def image_data_uri(url):
+    """Inline a crest or a player photo. A miss is a soft miss: the slot simply stays empty."""
+    if not url:
+        return ""
+    os.makedirs(IMG_CACHE, exist_ok=True)
+    key = re.sub(r"[^A-Za-z0-9]+", "_", url)[-120:]
+    path = os.path.join(IMG_CACHE, key)
+    try:
+        blob = _download(url, path, 200)
+    except Exception as exc:
+        print("image unavailable (%s): %s" % (exc, url))
+        return ""
+    head = blob[:12]
+    if head[:8] == b"\x89PNG\r\n\x1a\n":
+        mime = "image/png"
+    elif head[:3] == b"\xff\xd8\xff":
+        mime = "image/jpeg"
+    elif head[:4] == b"RIFF" and blob[8:12] == b"WEBP":
+        mime = "image/webp"
+    elif head[:6] in (b"GIF87a", b"GIF89a"):
+        mime = "image/gif"
+    else:
+        print("image is not a png/jpeg/webp/gif, skipped: %s" % url)
+        return ""
+    return "data:%s;base64,%s" % (mime, base64.b64encode(blob).decode())
+
+
 def order_rows(team):
     """Rows arrive in either order. Return (keeper, attack-first rows) after checking them."""
     name = team.get("name", "?")
@@ -130,15 +169,6 @@ def order_rows(team):
     return keeper, attack
 
 
-def player(p):
-    if isinstance(p, dict):
-        nm, num = p.get("name", ""), p.get("n")
-    else:
-        nm, num = p, None
-    badge = "" if num in (None, "") else html.escape(str(num))
-    return '<div class="p"><i>%s</i><span>%s</span></div>' % (badge, html.escape(nm))
-
-
 _AR2EN = {ord(a): ord(b) for a, b in zip("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669", "0123456789")}
 
 
@@ -147,12 +177,33 @@ def form_label(f):
     return "\u2066%s\u2069" % html.escape(str(f).translate(_AR2EN))
 
 
-def block(rows, team, side):
-    body = "".join('<div class="r" style="--n:%d">%s</div>' % (len(r), "".join(player(p) for p in r))
-                   for r in rows)
-    return ('<div class="half %s"><div class="tn">%s<small dir="ltr">%s</small></div>%s</div>'
-            % (side, html.escape(team["name"]), form_label(team["formation"]), body))
+def marker(p, crest):
+    """One player: a photo, else the club crest, else the shirt number; name, then number."""
+    if isinstance(p, dict):
+        nm, num = p.get("name", ""), p.get("n")
+        photo = image_data_uri(p.get("img"))
+    else:
+        nm, num = p, None
+        photo = ""
+    art = photo or image_data_uri(crest)
+    num_txt = "" if num in (None, "") else html.escape(str(num))
+    under = '<span class="nm">%s</span>' % html.escape(nm)
+    if art:
+        cls = "mk art" if photo else "mk art badge"
+        if num_txt:
+            under += '<b class="no">%s</b>' % num_txt
+        return '<div class="p"><div class="%s"><img src="%s" alt=""></div>%s</div>' % (cls, art, under)
+    inside = ('<b class="no">%s</b>' % num_txt) if num_txt else ""
+    return '<div class="p"><div class="mk">%s</div>%s</div>' % (inside, under)
 
+
+def block(rows, team, side):
+    crest = team.get("crest")
+    body = "".join('<div class="r" style="--n:%d">%s</div>'
+                   % (len(r), "".join(marker(p, crest) for p in r)) for r in rows)
+    return ('<div class="panel %s"><div class="ptitle"><span class="tname">%s</span>'
+            '<small class="form" dir="ltr">%s</small></div><div class="rows">%s</div></div>'
+            % (side, html.escape(team["name"]), form_label(team["formation"]), body))
 
 
 def flat_players(t):
@@ -166,7 +217,7 @@ def flat_players(t):
             nm, num = p.get("name", ""), p.get("n")
         else:
             nm, num = p, None
-        badge = "" if num in (None, "") else "<i>%s</i>" % html.escape(str(num))
+        badge = "" if num in (None, "") else '<b class="no">%s</b>' % html.escape(str(num))
         out.append("<li>%s<span>%s</span></li>" % (badge, html.escape(nm)))
     return "".join(out)
 
@@ -178,19 +229,131 @@ def plain_body(d):
     return '<div class="plain">%s%s</div>' % (col(d["home"]), col(d["away"]))
 
 
-BASE_CSS = """*{box-sizing:border-box;margin:0}body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;overflow:hidden}
-.top{height:200px;text-align:center;padding-top:44px}.comp{font-size:34px;color:#fbbf24;font-weight:700}.vs{font-size:44px;font-weight:900;margin-top:2px;line-height:1.3}.ko{font-size:34px;color:#eef3fb;font-weight:700;margin-top:4px}
-.pitch{position:absolute;left:30px;right:30px;top:210px;bottom:84px;background:linear-gradient(#14532d,#166534);border:4px solid #e5e7eb;border-radius:18px;display:flex;flex-direction:column}
-.mid{position:absolute;left:0;right:0;top:50%;border-top:4px solid #e5e7eb}.half{flex:1;display:flex;flex-direction:column;justify-content:space-around;padding:10px 0;position:relative}
-.tn{display:flex;justify-content:center;align-items:baseline;gap:12px;font-size:26px;font-weight:900;color:#fbbf24;padding:6px 0}.tn small{font-size:26px;color:#eef3fb;font-weight:800}
-.r{display:grid;grid-template-columns:repeat(var(--n,1),1fr);width:100%;padding:0 10px}.p{display:flex;flex-direction:column;align-items:center;min-width:0}.p i{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#1d4ed8;line-height:1;font-family:'DejaVu Sans',Arial,sans-serif}.p span{font-size:26px;font-weight:700;text-align:center;margin-top:3px;text-shadow:0 2px 4px #000;line-height:1.1;max-width:100%;overflow-wrap:break-word;min-height:2.2em;display:flex;align-items:flex-start;justify-content:center}
-.brand{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:24px;font-weight:900;color:#fbbf24;letter-spacing:8px}.plain{position:absolute;left:30px;right:30px;top:210px;bottom:84px;display:grid;grid-template-columns:1fr 1fr;gap:26px;background:linear-gradient(#14532d,#166534);border:4px solid #e5e7eb;border-radius:18px;padding:16px 24px}.pc{display:flex;flex-direction:column;min-width:0}.pt{font-size:34px;font-weight:900;color:#fbbf24;text-align:center;padding-bottom:8px;border-bottom:3px solid #e5e7eb;margin-bottom:8px}.pc ul{list-style:none;display:flex;flex-direction:column;justify-content:space-around;flex:1;padding:0;margin:0}.pc li{display:flex;align-items:center;gap:10px;font-size:27px;font-weight:700;color:#fff;line-height:1.15;padding:2px 0}.pc li i{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid #1d4ed8;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#1d4ed8;flex:0 0 auto;font-family:'DejaVu Sans',Arial,sans-serif}"""
+BASE_CSS = """*{box-sizing:border-box;margin:0;padding:0}
+body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;overflow:hidden}
+.hdr{position:absolute;top:0;left:0;right:0;height:150px;background:linear-gradient(#0b1220,#101c33);display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+.hside{width:96px;display:flex;align-items:center;justify-content:center}
+.hcrest{width:86px;height:86px;object-fit:contain}
+.hmid{flex:1;text-align:center}
+.lock{font-size:44px;font-weight:900;color:#f2b52e;letter-spacing:12px;line-height:1}
+.rule{width:180px;height:4px;background:#f2b52e;margin:12px auto 0}
+.main{position:absolute;left:24px;right:24px;top:170px;bottom:112px;display:grid;gap:18px;grid-template-columns:1fr 1fr}
+.main.solo{grid-template-columns:1fr}
+.panel{background:linear-gradient(#12502c,#177a3d);border:3px solid #e8eef7;border-radius:16px;display:flex;flex-direction:column;padding:10px 8px 12px;overflow:hidden}
+.ptitle{display:flex;align-items:baseline;justify-content:center;gap:10px;padding:2px 0 8px;color:#f2b52e;font-weight:900;font-size:26px}
+.ptitle .form{font-size:24px;color:#ffe6a3;font-weight:800}
+.rows{flex:1;display:flex;flex-direction:column;justify-content:space-around}
+.r{display:grid;grid-template-columns:repeat(var(--n,1),1fr);width:100%;justify-items:center}
+.p{display:flex;flex-direction:column;align-items:center;min-width:0}
+.mk{width:88px;height:88px;border-radius:50%;background:#fff;border:4px solid #f2b52e;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:0 0 auto}
+.mk.art{border-color:#e8eef7;background:#0b1220}
+.mk img{width:100%;height:100%;object-fit:cover;display:block}
+.mk.badge{background:#fff;border-color:#e8eef7;padding:9px}
+.mk.badge img{object-fit:contain}
+.mk .no{font-size:40px;font-weight:900;color:#0b1220;line-height:1}
+.p .nm{font-size:22px;font-weight:800;text-align:center;margin-top:5px;text-shadow:0 2px 5px #000;line-height:1.12;max-width:100%;overflow-wrap:break-word}
+.p .no{font-size:20px;font-weight:900;color:#ffe6a3;margin-top:1px;line-height:1.1}
+.ftr{position:absolute;bottom:0;left:0;right:0;height:96px;background:linear-gradient(#101c33,#0b1220);display:flex;align-items:center;justify-content:space-between;padding:0 34px;border-top:3px solid #f2b52e}
+.ftr .comp{font-size:27px;font-weight:900;color:#fff}
+.ftr .ko{font-size:27px;font-weight:900;color:#f2b52e}
+.plain{position:absolute;left:24px;right:24px;top:170px;bottom:112px;display:grid;grid-template-columns:1fr 1fr;gap:22px;background:linear-gradient(#12502c,#177a3d);border:3px solid #e8eef7;border-radius:16px;padding:14px 22px}
+.pc{display:flex;flex-direction:column;min-width:0}
+.pt{font-size:32px;font-weight:900;color:#f2b52e;text-align:center;padding-bottom:8px;border-bottom:3px solid #e8eef7;margin-bottom:8px}
+.pc ul{list-style:none;display:flex;flex-direction:column;justify-content:space-around;flex:1}
+.pc li{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;line-height:1.15;padding:2px 0}
+.pc li .no{width:44px;height:44px;border-radius:50%;background:#fff;border:3px solid #f2b52e;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#0b1220;flex:0 0 auto}"""
 
 PROBE = ("<script>document.fonts.ready.then(function(){var c=document.createElement('canvas').getContext('2d');"
          "c.font='40px EDGECard';var w1=c.measureText('\\u0646\\u0627\\u0628\\u0648\\u0644\\u064a').width;"
          "c.font='40px monospace';var w2=c.measureText('\\u0646\\u0627\\u0628\\u0648\\u0644\\u064a').width;"
          "document.title=JSON.stringify({edgCardLoaded:document.fonts.check('26px EDGECard'),"
          "widthEdgCard:w1,widthFallback:w2,differs:w1!==w2});});</script>")
+
+
+# ---------------------------------------------------------------- pixel gate
+
+def _png_pixels(path):
+    """Decode an 8-bit non-interlaced PNG to (width, height, bytes-per-pixel, rows). No PIL."""
+    blob = open(path, "rb").read()
+    if blob[:8] != b"\x89PNG\r\n\x1a\n":
+        raise SystemExit("render gate: %s is not a PNG" % path)
+    pos, idat, width, height, depth, ctype = 8, b"", 0, 0, 0, 0
+    while pos < len(blob):
+        ln = struct.unpack(">I", blob[pos:pos + 4])[0]
+        tag = blob[pos + 4:pos + 8]
+        data = blob[pos + 8:pos + 8 + ln]
+        if tag == b"IHDR":
+            width, height, depth, ctype = struct.unpack(">IIBB", data[:10])
+        elif tag == b"IDAT":
+            idat += data
+        elif tag == b"IEND":
+            break
+        pos += 12 + ln
+    if depth != 8 or ctype not in (2, 6):
+        raise SystemExit("render gate: unsupported PNG (depth %s, colour type %s)" % (depth, ctype))
+    bpp = 3 if ctype == 2 else 4
+    raw = zlib.decompress(idat)
+    stride = width * bpp
+    rows, prev, i = [], bytearray(stride), 0
+    for _ in range(height):
+        ft = raw[i]
+        line = bytearray(raw[i + 1:i + 1 + stride])
+        i += 1 + stride
+        if ft == 1:
+            for x in range(bpp, stride):
+                line[x] = (line[x] + line[x - bpp]) & 0xFF
+        elif ft == 2:
+            for x in range(stride):
+                line[x] = (line[x] + prev[x]) & 0xFF
+        elif ft == 3:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                line[x] = (line[x] + ((a + prev[x]) >> 1)) & 0xFF
+        elif ft == 4:
+            for x in range(stride):
+                a = line[x - bpp] if x >= bpp else 0
+                b = prev[x]
+                c = prev[x - bpp] if x >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                pr = a if (pa <= pb and pa <= pc) else (b if pb <= pc else c)
+                line[x] = (line[x] + pr) & 0xFF
+        rows.append(bytes(line))
+        prev = line
+    return width, height, bpp, rows
+
+
+def gate(path, expect_rows):
+    """Refuse to hand back a card that is empty, blank or collapsed into one column."""
+    width, height, bpp, rows = _png_pixels(path)
+    if (width, height) != (1080, 1350):
+        raise SystemExit("render gate: %dx%d, expected 1080x1350" % (width, height))
+    colours = set()
+    bright_cols = set()
+    bright = 0
+    total = 0
+    for y in range(170, 1240, 4):
+        line = rows[y]
+        for x in range(0, width, 4):
+            o = x * bpp
+            r, g, b = line[o], line[o + 1], line[o + 2]
+            colours.add((r >> 3, g >> 3, b >> 3))
+            total += 1
+            if r > 225 and g > 225 and b > 225:
+                bright += 1
+                bright_cols.add(x // 90)
+    if len(colours) < 300:
+        raise SystemExit("render gate: only %d colour buckets, the card is blank" % len(colours))
+    share = bright / float(total)
+    if share < 0.004:
+        raise SystemExit("render gate: %.4f of the pitch is marker white, nothing was drawn" % share)
+    if len(bright_cols) < 5:
+        raise SystemExit("render gate: markers occupy %d of 12 width bands, the layout collapsed"
+                         % len(bright_cols))
+    print("render gate: %dx%d, %d colour buckets, marker white %.3f, %d/12 width bands"
+          % (width, height, len(colours), share, len(bright_cols)))
+    if expect_rows and len(bright_cols) < expect_rows:
+        print("render gate note: %d width bands for %d expected rows" % (len(bright_cols), expect_rows))
 
 
 def main():
@@ -209,8 +372,8 @@ def main():
         except SystemExit:
             print("FALLBACK: rows do not match the formation, using the flat two-column card")
             plain = True
-    # Each keeper stands on the goal he defends: home keeper first row of the top block,
-    # away keeper last row of the bottom block. Forwards meet at the halfway line.
+    # Each keeper stands on the goal he defends: home keeper first row of his block,
+    # away keeper last row of his. Forwards meet in the middle.
     if not plain and solo:
         team, keeper, attack = ordered[0]
         solo_rows = [keeper] + list(reversed(attack))
@@ -234,29 +397,44 @@ def main():
         faces += ("@font-face{font-family:'EDGELatin';src:url(data:font/woff2;base64,%s) format('woff2');"
                   "font-weight:400 900;font-style:normal;}" % la)
     over = (faces +
-            ".comp,.vs,.ko,.tn,.p span,.pt,.pc li{font-family:'EDGECard',sans-serif !important;}"
-            ".brand{font-family:'EDGELatin','EDGECard',sans-serif !important;}")
+            ".comp,.ko,.tname,.form,.nm,.pt,.pc li{font-family:'EDGECard',sans-serif !important;}"
+            ".lock,.mk .no,.p .no,.pc li .no{font-family:'EDGELatin','EDGECard',sans-serif !important;}")
 
     away_name = d["away"].get("name", "")
     vs = ("%s \u00d7 %s" % (html.escape(d["home"]["name"]), html.escape(away_name))
           if str(away_name).strip() else html.escape(d["home"]["name"]))
-    head = ('<div class="top"><div class="comp">%s</div><div class="vs">%s</div>'
-            '<div class="ko">%s</div></div>'
-            % (html.escape(d["comp"]), vs, html.escape(d["ko"])))
+    print("match:", vs)
+
+    # Header: crests in the band, EDGE lockup, gold rule. A crest that cannot be fetched simply
+    # leaves its slot empty; nothing is drawn in its place. In RTL the first flex cell lands on
+    # the right, so home goes first and reads on the right.
+    home_crest = image_data_uri(d["home"].get("crest"))
+    away_crest = image_data_uri(d["away"].get("crest")) if not solo else ""
+    first_crest = home_crest or away_crest
+    second_crest = "" if solo else away_crest
+    head = ('<div class="hdr"><div class="hside">%s</div>'
+            '<div class="hmid"><div class="lock">EDGE</div><div class="rule"></div></div>'
+            '<div class="hside">%s</div></div>'
+            % (('<img class="hcrest" src="%s" alt="">' % first_crest) if first_crest else "",
+               ('<img class="hcrest" src="%s" alt="">' % second_crest) if second_crest else ""))
+    foot = ('<div class="ftr"><div class="comp">%s</div><div class="ko">%s</div></div>'
+            % (html.escape(d["comp"]), html.escape(d["ko"])))
+
     if plain:
-        body = head + plain_body(d) + '<div class="brand">EDGE</div>'
+        body = head + plain_body(d) + foot
         print("PLAIN LAYOUT: two columns, no rows and no numbers")
+        expect = 0
     elif solo:
-        body = (head + '<div class="pitch">%s</div><div class="brand">EDGE</div>'
-                % block(solo_rows, ordered[0][0], "top"))
+        body = head + '<div class="main solo">%s</div>' % block(solo_rows, ordered[0][0], "top") + foot
         print("SOLO PITCH LAYOUT: one confirmed eleven, %d rows, %d players"
               % (len(solo_rows), sum(len(r) for r in solo_rows)))
+        expect = max(len(r) for r in solo_rows)
     else:
-        body = (head + '<div class="pitch">%s<div class="mid"></div>%s</div>'
-                '<div class="brand">EDGE</div>'
-                % (block(home_rows, d["home"], "top"), block(away_rows, d["away"], "bot")))
+        body = (head + '<div class="main">%s%s</div>'
+                % (block(home_rows, d["home"], "top"), block(away_rows, d["away"], "bot")) + foot)
         print("PITCH LAYOUT: two elevens, %d + %d players"
               % (sum(len(r) for r in home_rows), sum(len(r) for r in away_rows)))
+        expect = max(max(len(r) for r in home_rows), max(len(r) for r in away_rows))
     page = ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<style>%s</style><style>%s</style></head><body>%s%s</body></html>'
             % (BASE_CSS, over, body, PROBE))
@@ -279,6 +457,9 @@ def main():
                          capture_output=True, text=True).stdout
     probe = re.search(r"<title>(.*?)</title>", dom, re.S)
     print("FONT PROBE:", probe.group(1) if probe else "none")
+    if not os.path.exists(out) or os.path.getsize(out) < 20000:
+        raise SystemExit("render gate: %s missing or too small to be a card" % out)
+    gate(out, expect)
     print("wrote", out)
 
 
