@@ -357,6 +357,25 @@ def gate(path, expect_rows):
         print("render gate note: %d width bands for %d expected rows" % (len(bright_cols), expect_rows))
 
 
+def check_shape(team, rows):
+    """The label is the first thing a reader checks: count the rows and refuse a mismatch.
+
+    rows are the rows as they will be drawn, top to bottom, keeper row first. The formation string
+    describes the outfield rows in that same order, so the counts below the keeper must equal the
+    digits exactly. Anything else is a label that lies about the picture.
+    """
+    digits = [DIGIT[c] for c in str(team.get("formation", "")) if c in DIGIT]
+    drawn = [len(r) for r in rows]
+    outfield = drawn[1:] if drawn and drawn[0] == 1 else drawn
+    name = team.get("name", "?")
+    if outfield != digits:
+        raise SystemExit("%s: formation %s says %s but the rows are %s - refusing to draw a card "
+                         "whose label does not match its shape"
+                         % (name, team.get("formation"), digits, outfield))
+    print("%s: shape check ok - label %s, rows under the keeper %s"
+          % (name, team.get("formation"), outfield))
+
+
 def main():
     src, out = sys.argv[1], os.path.abspath(sys.argv[2])
     d = arabic_digits(json.load(open(src, encoding="utf-8")))
@@ -384,11 +403,20 @@ def main():
     elif not plain:
         home_keeper, home_attack = ordered[0][1], ordered[0][2]
         away_keeper, away_attack = ordered[1][1], ordered[1][2]
+        # Both panels are drawn the same way round: keeper at the top of his own pitch, then the
+        # formation order downward. A label at the top of a panel must describe the rows under it.
         home_rows = [home_keeper] + list(reversed(home_attack))
-        away_rows = away_attack + [away_keeper]
+        away_rows = [away_keeper] + list(reversed(away_attack))
         assert len(home_rows[0]) == 1 and home_rows[0] == home_keeper, "home keeper is not alone at his own end"
-        assert len(away_rows[-1]) == 1 and away_rows[-1] == away_keeper, "away keeper is not alone at his own end"
+        assert len(away_rows[0]) == 1 and away_rows[0] == away_keeper, "away keeper is not alone at his own end"
         assert sum(len(r) for r in home_rows) == 11 and sum(len(r) for r in away_rows) == 11
+
+    if not plain:
+        if solo:
+            check_shape(ordered[0][0], solo_rows)
+        else:
+            check_shape(d["home"], home_rows)
+            check_shape(d["away"], away_rows)
 
     ar = base64.b64encode(noto_naskh()).decode()
     la = base64.b64encode(latin_font()).decode()
