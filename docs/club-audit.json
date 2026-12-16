@@ -38,6 +38,13 @@
    "source_club": "Universitatea Craiova"
   },
   {
+   "player": "Besfort Zeneli",
+   "site_club": [
+    "Union St.-Gilloise"
+   ],
+   "source_club": "Union Saint-Gilloise"
+  },
+  {
    "player": "Borja Sainz",
    "site_club": [
     "FC Porto"
@@ -57,13 +64,6 @@
     "Erzurum BB"
    ],
    "source_club": "Erzurumspor"
-  },
-  {
-   "player": "Ermedin Demirovic",
-   "site_club": [
-    "VfB Stuttgart"
-   ],
-   "source_club": "Stuttgart"
   },
   {
    "player": "Esteban Lepaul",
@@ -248,13 +248,6 @@
    "source_club": "Paderborn"
   },
   {
-   "player": "Tolu Arokodare",
-   "site_club": [
-    "Ajax Amsterdam"
-   ],
-   "source_club": "Ajax"
-  },
-  {
    "player": "Yanis Begraoui",
    "site_club": [
     "Estoril"
@@ -408,25 +401,11 @@
    "source_club": "FC Basel"
   },
   {
-   "player": "Besfort Zeneli",
-   "site_club": [
-    "Union St.-Gilloise"
-   ],
-   "source_club": "Union Saint-Gilloise"
-  },
-  {
    "player": "Hector Hernández",
    "site_club": [
     "Gil Vicente"
    ],
    "source_club": "Pontevedra"
-  },
-  {
-   "player": "Luis Suárez",
-   "site_club": [
-    "سبورتينج لشبونة"
-   ],
-   "source_club": "Inter Miami"
   },
   {
    "player": "Reinaldo",
@@ -524,16 +503,44 @@
    ]
   }
  ],
- "ambiguous": [],
+ "ambiguous": [
+  {
+   "player": "Ermedin Demirovic",
+   "site_club": [
+    "VfB Stuttgart"
+   ],
+   "source": [
+    "Stuttgart"
+   ]
+  },
+  {
+   "player": "Luis Suárez",
+   "site_club": [
+    "سبورتينغ لشبونة"
+   ],
+   "source": [
+    "Inter Miami"
+   ]
+  },
+  {
+   "player": "Tolu Arokodare",
+   "site_club": [
+    "Ajax Amsterdam"
+   ],
+   "source": [
+    "Ajax"
+   ]
+  }
+ ],
  "summary": {
   "players": 171,
   "checked": 171,
   "match": 96,
-  "variant": 39,
+  "variant": 38,
   "national_team": 11,
   "no_club": 6,
-  "mismatch": 7,
+  "mismatch": 5,
   "not_found": 12,
-  "ambiguous": 0
+  "ambiguous": 3
  }
 }
