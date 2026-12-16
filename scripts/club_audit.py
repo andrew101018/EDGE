@@ -117,6 +117,7 @@ CLUB_ALIAS = {
     "koln": "fc cologne",
     "fc copenhagen": "f c kobenhavn",
     "inter milan": "internazionale",
+ "union st gilloise": "union saint gilloise",
 }
 
 # A national team is not a club. The leaders feed carries a country in the team
