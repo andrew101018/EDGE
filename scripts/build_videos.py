@@ -40,7 +40,7 @@ h1 { color:#ff8a1f; font-size:1.5em; margin:18px 0 4px; }
 """
 SOCIAL_LINKS = [
     ('https://t.me/edgefootballplatform', '📲 تيليجرام'),
-    ('https://youtube.com/@andygamall', '📺 يوتيوب'),
+    ('https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg', '📺 يوتيوب'),
     ('https://www.facebook.com/share/1Gohnia7GU/', '📘 فيسبوك'),
     ('https://www.tiktok.com/@andr8w_10?_r=1&_t=ZS-99DBAk3ILae', '🎵 تيك توك'),
     ('https://www.instagram.com/edge_footballl?igsi=cHU5dGY0ZTZvdmN4', '📸 إنستجرام'),
@@ -295,7 +295,7 @@ def index_page(videos, shorts, reviewed):
 <h1>🎬 فيديوهات EDGE</h1>
 """ + '\n'.join(body) + f"""
 <div class="vd-empty" id="vdEmpty">مفيش فيديو بالاسم ده — جرّب كلمة تانية.</div>
-<div class="sub" style="margin-top:16px;">المصدر: <a style="color:#a8a29a;" href="https://www.youtube.com/@andygamall" target="_blank" rel="noopener">قناة EDGE - ايدج على يوتيوب</a> · آخر مراجعة {reviewed}</div>
+<div class="sub" style="margin-top:16px;">المصدر: <a style="color:#a8a29a;" href="https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg" target="_blank" rel="noopener">قناة EDGE - ايدج على يوتيوب</a> · آخر مراجعة {reviewed}</div>
 </div>
 <script>
 var vdTopic='', vdQuery='';
@@ -488,8 +488,8 @@ def sync():
             if len(parts) == 2 and parts[0].strip() and parts[0] != 'NA':
                 rows.append((parts[0].strip(), parts[1].strip()))
         return rows
-    vids = tab('https://www.youtube.com/@andygamall/videos')
-    shos = tab('https://www.youtube.com/@andygamall/shorts')
+    vids = tab('https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg/videos')
+    shos = tab('https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg/shorts')
     if not vids and not shos:
         raise SystemExit('sync aborted: empty channel enumeration')
     data = json.load(open(DATA, encoding='utf-8'))
