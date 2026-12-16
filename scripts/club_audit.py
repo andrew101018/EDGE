@@ -6,6 +6,7 @@ changes nothing else. Paced for the shared free key.
 Run: python3 scripts/club_audit.py
 """
 import json
+import datetime
 import os
 import re
 import time
@@ -218,6 +219,52 @@ def decide(site_clubs, found, club_ar=None, entries=1):
     return (classify(site_clubs, teams[0], club_ar), teams[0])
 
 
+# ---------------------------------------------------------------------------
+# Rows checked by hand against a dated source.
+#
+# The source this audit reads is not always right: on 2026-12-16 five rows it
+# flagged were all correct on the site and stale in the source. A hand check is
+# worth more than the source, but only while it is recent, so every entry here
+# carries the date it was checked and the source it was checked against, and it
+# expires VERIFIED_TTL_DAYS later. An expired entry is ignored and the row goes
+# back to being flagged, because a fact verified in December is not a fact in
+# March. Reported as verified_by_hand, never as match, so a hand check and a
+# database agreement never look like the same thing.
+# ---------------------------------------------------------------------------
+VERIFIED_TTL_DAYS = 90
+
+VERIFIED_BY_HAND = {
+    "Albian Ajeti": {"club": "FC Lugano", "checked": "2026-12-16",
+                     "source": "fclugano.com 2026-09-01: on loan from Basel to the end of the season"},
+    "Hector Hernández": {"club": "Gil Vicente", "checked": "2026-12-16",
+                         "source": "gilvicentefc.pt 2026-01-27: signed to 2027"},
+    "Reinaldo": {"club": "Levski Sofia", "checked": "2026-12-16",
+                 "source": "record.pt 2026-05-25: from Santa Clara, 1.5m"},
+    "Roberto Fernández": {"club": "Espanyol", "checked": "2026-12-16",
+                          "source": "Mundo Deportivo 2026-12-05, COPE 2026-12-11: their top scorer"},
+    "Rômulo": {"club": "RB Leipzig", "checked": "2026-12-16",
+               "source": "bundesliga.com player profile, read 2026-12-16 (undated page)"},
+}
+
+
+def verified_entry(name, today=None):
+    """The live hand-check for this name, or (None, reason)."""
+    key = name if name in VERIFIED_BY_HAND else None
+    if key is None:
+        folded = {norm(k): k for k in VERIFIED_BY_HAND}
+        key = folded.get(norm(name))
+    if key is None:
+        return None, None
+    entry = dict(VERIFIED_BY_HAND[key])
+    checked = datetime.date.fromisoformat(entry["checked"])
+    expires = checked + datetime.timedelta(days=VERIFIED_TTL_DAYS)
+    entry["expires"] = expires.isoformat()
+    today = today or datetime.date.today()
+    if today > expires:
+        return None, entry
+    return entry, None
+
+
 def main():
     data = json.load(open("site/data.json", encoding="utf-8"))
     players = {}
@@ -232,9 +279,37 @@ def main():
                     entries[nm] = entries.get(nm, 0) + 1
 
     out = {"checked": 0, "match": 0, "variant": [], "national_team": [], "no_club": [],
-           "mismatch": [], "not_found": [], "ambiguous": []}
+           "mismatch": [], "not_found": [], "ambiguous": [], "verified_by_hand": [],
+           "verified_conflict": [], "verified_expired": []}
     for name in sorted(players):
         site_clubs = sorted(players[name])
+        entry, expired = verified_entry(name)
+        if expired:
+            out["verified_expired"].append({"player": name, "site_club": site_clubs,
+                                            "checked": expired["checked"],
+                                            "expired": expired["expires"],
+                                            "source": expired["source"]})
+        if entry:
+            wanted = set()
+            for c in site_clubs:
+                wanted.add(norm(c))
+                for en in AR2EN.get(c, []):
+                    wanted.add(norm(en))
+            if norm(entry["club"]) in wanted:
+                out["verified_by_hand"].append({"player": name, "site_club": site_clubs,
+                                                "verified_club": entry["club"],
+                                                "checked": entry["checked"],
+                                                "expires": entry["expires"],
+                                                "source": entry["source"]})
+            else:
+                # The site no longer says what a person checked. That is worth
+                # a look, so it is its own bucket and never a quiet match.
+                out["verified_conflict"].append({"player": name, "site_club": site_clubs,
+                                                 "verified_club": entry["club"],
+                                                 "checked": entry["checked"],
+                                                 "expires": entry["expires"],
+                                                 "source": entry["source"]})
+            continue
         try:
             res = get("searchplayers.php", p=name)
         except Exception as e:
@@ -265,7 +340,11 @@ def main():
     out["summary"] = {"players": len(players), "checked": out["checked"], "match": out["match"],
                       "variant": len(out["variant"]), "national_team": len(out["national_team"]),
                       "no_club": len(out["no_club"]), "mismatch": len(out["mismatch"]),
-                      "not_found": len(out["not_found"]), "ambiguous": len(out["ambiguous"])}
+                      "not_found": len(out["not_found"]), "ambiguous": len(out["ambiguous"]),
+                      "verified_by_hand": len(out["verified_by_hand"]),
+                      "verified_conflict": len(out["verified_conflict"]),
+                      "verified_expired": len(out["verified_expired"]),
+                      "verified_ttl_days": VERIFIED_TTL_DAYS}
     os.makedirs("docs", exist_ok=True)
     json.dump(out, open("docs/club-audit.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(out["summary"], ensure_ascii=False))
