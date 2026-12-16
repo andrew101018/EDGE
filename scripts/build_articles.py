@@ -314,7 +314,7 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 a{color:#ff8a1f}
 nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
 nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}
-@media (max-width:520px){.art-tbl th,.art-tbl td{padding:4px 5px}.art-tbl th{font-size:.78em}.art-tbl td:first-child{white-space:nowrap}}
+@media (max-width:520px){.art-tbl th,.art-tbl td{padding:4px 5px!important}.art-tbl th{font-size:.78em!important}.art-tbl td:first-child{white-space:nowrap}}
 </style>
 <script type="application/ld+json">
 %(ld)s
