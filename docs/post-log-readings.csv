@@ -114,3 +114,12 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-16,22:21,Instagram,DhBcxIEIJ1v,باريس سان جيرمان ٢-٠ صن داونز,2h,,,2026-12-16T22:53:00+02:00,ig post page,type=photo; Telegram card 4709 reused on owner decision
 2026-12-16,22:21,Facebook,412961341902191_122228607854526208,باريس سان جيرمان ٢-٠ صن داونز,2h,,,2026-12-16T22:53:00+02:00,fb post,type=photo; Telegram card 4709 reused on owner decision
 2026-12-16,22:57,TikTok,7720008900388457748,اتنين واحد — مصر رجعت المونديال بعد ٢٨ سنة,2h,,,2026-12-16T22:58:00+02:00,TikTok Studio content list,type=video; v4 real-photo cut sha256 ce76e445 24.033s uploaded; platform shows 00:24; Everyone; single-line caption; 2h mark due 00:57
+2026-12-16,20:07,Threads,DhBNd1-kUL6,باريس سان جيرمان ٢-٠ صن داونز,2h,5,177,2026-12-16T23:03:00+02:00,threads post page,reading filled; 5 views shown on the post page at 23:03 Cairo
+2026-12-16,20:20,Threads,DhBO7dvFmJT,الفيحاء ٢-٤ النصر,2h,UNAVAILABLE,,2026-12-16T23:04:00+02:00,threads post page,post page displays no views counter
+2026-12-16,20:50,Telegram,4709,باريس سان جيرمان ٢-٠ صن داونز,2h,2,134,2026-12-16T23:02:00+02:00,t.me/s/edgefootballplatform,views read from the channel web view
+2026-12-16,21:05,Telegram,4710,كريستال بالاس × سندرلاند,2h,2,119,2026-12-16T23:04:00+02:00,t.me/s/edgefootballplatform,views read from the channel web view
+2026-12-16,21:06,Telegram,4711,ليفربول × بورنموث,2h,2,118,2026-12-16T23:04:00+02:00,t.me/s/edgefootballplatform,views read from the channel web view
+2026-12-16,20:06,Facebook,412961341902191_122228596400526208,باريس سان جيرمان ٢-٠ صن داونز,2h,BLOCKED-SOURCE,,2026-12-16T23:04:00+02:00,Facebook Graph,read-only route does not expose views; not zero
+2026-12-16,20:17,Facebook,412961341902191_122228597282526208,الفيحاء ٢-٤ النصر,2h,BLOCKED-SOURCE,,2026-12-16T23:04:00+02:00,Facebook Graph,read-only route does not expose views; not zero
+2026-12-16,18:45,Threads,DhBEFHfEQWD,الفتح ١-٢ الخلود,2h,SKIPPED,,2026-12-16T23:04:00+02:00,threads post page,mark passed more than 90 minutes ago and is not backfilled
+2026-12-16,19:02,Threads,DhBGFVhEff-,الشباب ٤-٢ نيوم,2h,SKIPPED,,2026-12-16T23:04:00+02:00,threads post page,mark passed more than 90 minutes ago and is not backfilled
