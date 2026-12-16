@@ -199,6 +199,13 @@ CARD_OPEN = ('<div style="background:#111317;border:1px solid #2b2f36;border-rad
 H3 = '<h3 style="color:#ff8a1f;margin-bottom:6px;font-size:1.05em;">'
 P = '<p style="line-height:1.9;">'
 
+SCORE_RE = re.compile(r'(\d+-\d+)')
+
+
+def score_run(text):
+    """Keep a score like 2-1 as one left-to-right run that cannot wrap mid-score."""
+    return SCORE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
+
 
 def render_blocks(blocks):
     out = []
@@ -216,9 +223,9 @@ def render_blocks(blocks):
             rows = ""
             for row in table["rows"]:
                 cells = "".join('<td style="padding:6px 8px;border-bottom:1px solid #1b1e23;">%s</td>'
-                                % esc(clean(c, "table cell")) for c in row)
+                                % score_run(esc(clean(c, "table cell"))) for c in row)
                 rows += "<tr>%s</tr>" % cells
-            body = ('<table style="width:100%;border-collapse:collapse;font-size:.95em;margin-top:6px;">'
+            body = ('<table class="art-tbl" style="width:100%;border-collapse:collapse;font-size:.95em;margin-top:6px;">'
                     "<thead><tr>" + thead + "</tr></thead><tbody>" + rows + "</tbody></table>")
         else:
             body = ""
@@ -307,6 +314,7 @@ main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
 a{color:#ff8a1f}
 nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
 nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}
+@media (max-width:520px){.art-tbl th,.art-tbl td{padding:4px 5px}.art-tbl th{font-size:.78em}.art-tbl td:first-child{white-space:nowrap}}
 </style>
 <script type="application/ld+json">
 %(ld)s
