@@ -1,5 +1,5 @@
 {
- "checked": 171,
+ "checked": 166,
  "match": 96,
  "variant": [
   {
@@ -64,6 +64,13 @@
     "Erzurum BB"
    ],
    "source_club": "Erzurumspor"
+  },
+  {
+   "player": "Ermedin Demirovic",
+   "site_club": [
+    "VfB Stuttgart"
+   ],
+   "source_club": "Stuttgart"
   },
   {
    "player": "Esteban Lepaul",
@@ -248,6 +255,13 @@
    "source_club": "Paderborn"
   },
   {
+   "player": "Tolu Arokodare",
+   "site_club": [
+    "Ajax Amsterdam"
+   ],
+   "source_club": "Ajax"
+  },
+  {
    "player": "Yanis Begraoui",
    "site_club": [
     "Estoril"
@@ -392,43 +406,7 @@
    "source_club": "_Retired-Soccer"
   }
  ],
- "mismatch": [
-  {
-   "player": "Albian Ajeti",
-   "site_club": [
-    "FC Lugano"
-   ],
-   "source_club": "FC Basel"
-  },
-  {
-   "player": "Hector Hernández",
-   "site_club": [
-    "Gil Vicente"
-   ],
-   "source_club": "Pontevedra"
-  },
-  {
-   "player": "Reinaldo",
-   "site_club": [
-    "Levski Sofia"
-   ],
-   "source_club": "Mirassol"
-  },
-  {
-   "player": "Roberto Fernández",
-   "site_club": [
-    "Espanyol"
-   ],
-   "source_club": "Akron Tolyatti"
-  },
-  {
-   "player": "Rômulo",
-   "site_club": [
-    "RB Leipzig"
-   ],
-   "source_club": "Brescia"
-  }
- ],
+ "mismatch": [],
  "not_found": [
   {
    "player": "Alexey Batrakov",
@@ -505,15 +483,6 @@
  ],
  "ambiguous": [
   {
-   "player": "Ermedin Demirovic",
-   "site_club": [
-    "VfB Stuttgart"
-   ],
-   "source": [
-    "Stuttgart"
-   ]
-  },
-  {
    "player": "Luis Suárez",
    "site_club": [
     "سبورتينغ لشبونة"
@@ -521,26 +490,75 @@
    "source": [
     "Inter Miami"
    ]
-  },
-  {
-   "player": "Tolu Arokodare",
-   "site_club": [
-    "Ajax Amsterdam"
-   ],
-   "source": [
-    "Ajax"
-   ]
   }
  ],
+ "verified_by_hand": [
+  {
+   "player": "Albian Ajeti",
+   "site_club": [
+    "FC Lugano"
+   ],
+   "verified_club": "FC Lugano",
+   "checked": "2026-12-16",
+   "expires": "2027-03-16",
+   "source": "fclugano.com 2026-09-01: on loan from Basel to the end of the season"
+  },
+  {
+   "player": "Hector Hernández",
+   "site_club": [
+    "Gil Vicente"
+   ],
+   "verified_club": "Gil Vicente",
+   "checked": "2026-12-16",
+   "expires": "2027-03-16",
+   "source": "gilvicentefc.pt 2026-01-27: signed to 2027"
+  },
+  {
+   "player": "Reinaldo",
+   "site_club": [
+    "Levski Sofia"
+   ],
+   "verified_club": "Levski Sofia",
+   "checked": "2026-12-16",
+   "expires": "2027-03-16",
+   "source": "record.pt 2026-05-25: from Santa Clara, 1.5m"
+  },
+  {
+   "player": "Roberto Fernández",
+   "site_club": [
+    "Espanyol"
+   ],
+   "verified_club": "Espanyol",
+   "checked": "2026-12-16",
+   "expires": "2027-03-16",
+   "source": "Mundo Deportivo 2026-12-05, COPE 2026-12-11: their top scorer"
+  },
+  {
+   "player": "Rômulo",
+   "site_club": [
+    "RB Leipzig"
+   ],
+   "verified_club": "RB Leipzig",
+   "checked": "2026-12-16",
+   "expires": "2027-03-16",
+   "source": "bundesliga.com player profile, read 2026-12-16 (undated page)"
+  }
+ ],
+ "verified_conflict": [],
+ "verified_expired": [],
  "summary": {
   "players": 171,
-  "checked": 171,
+  "checked": 166,
   "match": 96,
-  "variant": 38,
+  "variant": 40,
   "national_team": 11,
   "no_club": 6,
-  "mismatch": 5,
+  "mismatch": 0,
   "not_found": 12,
-  "ambiguous": 3
+  "ambiguous": 1,
+  "verified_by_hand": 5,
+  "verified_conflict": 0,
+  "verified_expired": 0,
+  "verified_ttl_days": 90
  }
 }
