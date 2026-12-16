@@ -208,6 +208,12 @@ def decide(site_clubs, found, club_ar=None, entries=1):
     for t in teams:
         if norm(t) in wanted:
             return ("match", t)
+        # The site writes "VfB Stuttgart" where the source writes "Stuttgart".
+        # Those are the same club, and the folding that knows it lives in
+        # same_club(); without this the identity guard turned a plain spelling
+        # difference into "cannot tell".
+        if same_club(site_clubs, t, club_ar):
+            return ("variant", t)
     if len(found) > 1:
         return ("ambiguous", sorted({t for t in teams if t}))
     # One record and it does not play where the site says. That is only a
@@ -278,6 +284,7 @@ def main():
                     players.setdefault(nm, set()).add(club)
                     entries[nm] = entries.get(nm, 0) + 1
 
+    club_ar = load_club_ar()
     out = {"checked": 0, "match": 0, "variant": [], "national_team": [], "no_club": [],
            "mismatch": [], "not_found": [], "ambiguous": [], "verified_by_hand": [],
            "verified_conflict": [], "verified_expired": []}
@@ -322,7 +329,7 @@ def main():
         if not found:
             out["not_found"].append({"player": name, "site_club": site_clubs})
         else:
-            kind, src = decide(site_clubs, found, entries=entries.get(name, 1))
+            kind, src = decide(site_clubs, found, club_ar, entries=entries.get(name, 1))
             if kind == "match":
                 out["match"] += 1
             elif kind == "ambiguous":
