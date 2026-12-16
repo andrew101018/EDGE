@@ -20,7 +20,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: articles-build
+  group: pages-writers
   cancel-in-progress: false
 
 jobs:
