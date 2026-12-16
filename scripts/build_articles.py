@@ -38,7 +38,7 @@ NAV = ('<nav><a href="{s}/">Edge Football \u26bd الصفحة الرئيسية</
 
 SOCIAL_LINKS = [
     ("https://t.me/edgefootballplatform", "📲 تيليجرام"),
-    ("https://youtube.com/@andygamall", "📺 يوتيوب"),
+    ("https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg", "📺 يوتيوب"),
     ("https://www.facebook.com/share/1Gohnia7GU/", "📘 فيسبوك"),
     ("https://www.tiktok.com/@andr8w_10?_r=1&_t=ZS-99DBAk3ILae", "🎵 تيك توك"),
     ("https://www.instagram.com/edge_footballl?igsi=cHU5dGY0ZTZvdmN4", "📸 إنستجرام"),
