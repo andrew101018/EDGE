@@ -14,6 +14,7 @@ on:
         default: "write file"
 permissions:
   contents: write
+  workflows: write
 jobs:
   write:
     runs-on: ubuntu-latest
@@ -43,18 +44,31 @@ jobs:
           git add -- "$P_IN"
           if git diff --cached --quiet; then
             echo "no change to commit"
-          else
-            git commit -m "${MSG:-write $P_IN}"
-            for i in 1 2 3 4 5; do
-              git pull --rebase --autostash origin main >/dev/null 2>&1 || true
-              if git push origin HEAD:main; then echo "pushed"; break; fi
-              sleep 3
-            done
+            exit 0
           fi
-      - name: Read back
+          git commit -m "${MSG:-write $P_IN}"
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo "pushed"; pushed=1; break; fi
+            echo "push attempt $i failed"
+            sleep 3
+          done
+          if [ "$pushed" -ne 1 ]; then
+            echo "PUSH FAILED: $P_IN was committed locally but never reached main" >&2
+            exit 1
+          fi
+      - name: Read back from the remote
         env:
           P_IN: ${{ inputs.path }}
         run: |
           set -e
-          test -f "$P_IN" || { echo "MISSING $P_IN"; exit 1; }
-          echo "sha256=$(sha256sum "$P_IN" | cut -d' ' -f1) size=$(stat -c%s "$P_IN")"
+          git fetch -q origin main
+          LOCAL=$(sha256sum "$P_IN" | cut -d' ' -f1)
+          REMOTE=$(git cat-file -p "origin/main:$P_IN" | sha256sum | cut -d' ' -f1)
+          echo "local=$LOCAL remote=$REMOTE"
+          if [ "$LOCAL" != "$REMOTE" ]; then
+            echo "READ BACK MISMATCH: main does not hold what was just written" >&2
+            exit 1
+          fi
+          echo "verified on main"
