@@ -1,34 +1,13 @@
 {
-  "path": "412961341902191/published_posts",
-  "http": 200,
-  "checked_at": "2026-12-16T14:05:57Z",
+  "path": "412961341902191_122228569964526208",
+  "http": 400,
+  "checked_at": "2026-12-16T14:37:58Z",
   "data": {
-    "data": [
-      {
-        "id": "412961341902191_122228569964526208",
-        "created_time": "2026-12-16T14:03:37+0000",
-        "message": "صلاح خارج قائمة طرابزون لمواجهة النجم الأحمر\nالنادي قال إنه بيكمّل علاجه وتدريباته الفردية بسبب شد وتورم في مقدمة الفخذ الشمالي، ومش هيكون في القائمة.\nالمباراة الخميس ١٧ ديسمبر، في الجولة الأخيرة من دوري المؤتمر الأوروبي.\n#صلاح #طرابزون #دوري_المؤتمر",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228569964526208"
-      },
-      {
-        "id": "412961341902191_122228569736526208",
-        "created_time": "2026-12-16T14:02:54+0000",
-        "message": "مباريات النهاردة في الدوري المصري:\n٥:٠٠ م — المقاولون العرب × مودرن سبورت\n٨:٠٠ م — إنبي × طلائع الجيش\n٨:٠٠ م — المصري × غزل المحلة\n#الدوري_المصري #إيدج",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228569736526208"
-      },
-      {
-        "id": "412961341902191_122228531390526208",
-        "created_time": "2026-12-16T06:02:58+0000",
-        "message": "نتايج كؤوس ليلة أمس\nمانشستر سيتي ٥-٠ برادفورد سيتي | كأس الرابطة الإنجليزية — ربع النهائي\nسرقسطة ٠-٣ برشلونة | كأس ملك إسبانيا — دور الـ٣٢\nبولونيا ١-١ باليرمو، وتأهل بولونيا بركلات الترجيح | كأس إيطاليا — دور الـ١٦\n#كأس_إيطاليا #كأس_الرابطة #كأس_الملك",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228531390526208"
-      }
-    ],
-    "paging": {
-      "cursors": {
-        "before": "QVFIVFhoQTQ2T3N1M0hOVWFmZA2FlQ3U5VWhlVElUQUpiQU5INHV0SUZAxSEViWU50SHNmX0VYeHBMM0o4NS03emlrQktkUHE4TzN6OTNLWXdhUlhBY3ZAoQm1HaWhkeFBWcDhYRDhqZAFl0Q2J4bG9KVXdPbjZAaYVZA2amI1YVczODVyNGwxMGlfZAG5yQlU2bXh1c2NIdnVCdUZA3M0ctOFZA2blpKNHhYeHZAxZAFdHb1dkY0RFaS1lNlBSblo4RG9nclpGR1pBMFRDTk5CcE1xVG5Ua0hwSnB2STdTRUhNYWdTWmpYLVk4elZApYVotWFpoRlEtMzZAlTVluOTNpdlF5RmxWMTB3SkFiYW9xUU5kX1J1MEJOLTB4T2RmcTdQWG5SM25CQTBaU0VzMEZARY2xyNGJMYmFxbUFLbHdMUEV5ZAlZAuVHNZAUk1COW1lZAUpxVjZAiZATZAwaHM2T1ZAsU0h3VUJFdGtmbUVPYnFxSU1WWXdtcUJrV3hfUkdZAYmlyWHRCYjh1TXhwTXhLWmoxb2loeFgzcmNrY0wwQzB4U2t4X2xNd3AxbTU3eE10Q1BjTUd1aXpuSGM0ZAFd0WDVacS1Vem1kYk1MeV9yWVF3V19RSVp5WGlPY1F6S1l1cjhoSnB3UGJ2Wk1RUmVPUFlUTzI5NFBHNEFXRTBGUnVNMjlIVDZAaV0VYMTM1NzBacXJBRUhrdmN2U2FFZAzZAPS3RDS2R4YWNzRlNBWjB6d05pMW9VNVZAoSEQ3cFU2WXFaR2lkNDlPMVVsdWJfVUtheAZDZD",
-        "after": "QVFIVHE2cVJyUVdWREJmeXVfU1lXYjhtMDA2TFdtM1RjYXZA0OEVqeXBNajR1ZA3RMQy1UeEJsUkUyQ2NWX0NQc0s4Q3ZAFQ1BncWdtRmE1dlZAUVEFaTFBXRDdrMDcyOWZAlTy1mLUxGOXcyc2xUMWhQZA1JYVmJQRERIZAjRlcGFMUVZABd1JRdC1MdnBqME55X00zOGNFQmpCUzFsbWxhODlFd09tOW5POUs2a2hsZAm5HQkVfR2VJSkdsbDRSTk1KU3pOYVVrMkh0Tm03ZA1dvZAUpoOWo0emFWWWJJTlRIR0E4bzFQTU5MZA3lwdmNoc2V0MGg4am9iTGRjNDV6YlpqbmFRQUJuZA04teG5YaWRncVprT3QtLTRfUGQ0Qko2eXRvbDFpOXlvblUycmFJYnNkLTNlOVBrQW9pU2RZAZAEsxbDR5MUtPUnZAIX0F0bUtPMUQxcVIzTkgwLVBveUZAxbEhtYUlxSUpnRUlvbm1ENGQ5M3ZAZAT05CbndLSW9tR0xaa05ZAVDg5MTBRR0IydDE0UEhYY0ZApLU9tQVAzaHhEb3Y1QUE4YjVOZAHZAuR3pIRmdKVE1CaEVyTGVaNm8wZA3prOHJxZAm5mMUpiODBhQTNyaHh6ZAVpFTjhZASEY0R3lvcDNYRG5xY1cydTFBckdWM29nb3NTN1UtUUJ3eDV3UEl4ejMxVVNsVWd5ckgzRmVPdFQ5Wm0wUWhxZAm1jRDJBN0ZAQMkZANYURuWW9aeTFLRHhPTmxYT0xuYVByVFQzd2Q2ZAU5NLUozT0pLSDZA1RgZDZD"
-      },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message,permalink_url&access_token=EAATDyy2gFm8BTUKUGnEdTwPqjSOzf7IdeS5Fmq7omfsZAnAiYXZAakA6KGEAh0rMLePrgyFmAZAE3ig1aiANDhkYJlOOweg569wqA3tZCcr7MvpH3ZCcqZCwZAWRVVhiuSBYNq9W1KZBCTFrI7zl9yMZCfAeO2xOjDh7qyDHWoNXseZCLJqQteT2imN21wJUfvN5M5F0B8KjMA&limit=3&after=QVFIVHE2cVJyUVdWREJmeXVfU1lXYjhtMDA2TFdtM1RjYXZA0OEVqeXBNajR1ZA3RMQy1UeEJsUkUyQ2NWX0NQc0s4Q3ZAFQ1BncWdtRmE1dlZAUVEFaTFBXRDdrMDcyOWZAlTy1mLUxGOXcyc2xUMWhQZA1JYVmJQRERIZAjRlcGFMUVZABd1JRdC1MdnBqME55X00zOGNFQmpCUzFsbWxhODlFd09tOW5POUs2a2hsZAm5HQkVfR2VJSkdsbDRSTk1KU3pOYVVrMkh0Tm03ZA1dvZAUpoOWo0emFWWWJJTlRIR0E4bzFQTU5MZA3lwdmNoc2V0MGg4am9iTGRjNDV6YlpqbmFRQUJuZA04teG5YaWRncVprT3QtLTRfUGQ0Qko2eXRvbDFpOXlvblUycmFJYnNkLTNlOVBrQW9pU2RZAZAEsxbDR5MUtPUnZAIX0F0bUtPMUQxcVIzTkgwLVBveUZAxbEhtYUlxSUpnRUlvbm1ENGQ5M3ZAZAT05CbndLSW9tR0xaa05ZAVDg5MTBRR0IydDE0UEhYY0ZApLU9tQVAzaHhEb3Y1QUE4YjVOZAHZAuR3pIRmdKVE1CaEVyTGVaNm8wZA3prOHJxZAm5mMUpiODBhQTNyaHh6ZAVpFTjhZASEY0R3lvcDNYRG5xY1cydTFBckdWM29nb3NTN1UtUUJ3eDV3UEl4ejMxVVNsVWd5ckgzRmVPdFQ5Wm0wUWhxZAm1jRDJBN0ZAQMkZANYURuWW9aeTFLRHhPTmxYT0xuYVByVFQzd2Q2ZAU5NLUozT0pLSDZA1RgZDZD"
+    "error": {
+      "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
+      "code": 10,
+      "type": "OAuthException",
+      "fbtrace_id": "AN3gVzigxFjUFUjb2FOSj8V"
     }
   }
 }
