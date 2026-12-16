@@ -211,12 +211,17 @@ def render_blocks(blocks):
     out = []
     for block in blocks:
         head = H3 + esc(clean(block["h"], "heading")) + "</h3>" if block.get("h") else ""
+        # Every body part a block carries is rendered. These used to be an if/elif
+        # chain, so a block holding both a paragraph and a table drew the paragraph
+        # and dropped the table without a word. Content is never discarded silently:
+        # anything unknown here is a hard error, not an empty body.
+        body = ""
         if block.get("p"):
-            body = P + esc(clean(block["p"], "paragraph")) + "</p>"
-        elif block.get("list"):
+            body += P + esc(clean(block["p"], "paragraph")) + "</p>"
+        if block.get("list"):
             items = "".join("<li>%s</li>" % esc(clean(x, "list item")) for x in block["list"])
-            body = '<ul style="margin:0;padding-inline-start:22px;line-height:1.9;">%s</ul>' % items
-        elif block.get("table"):
+            body += '<ul style="margin:0;padding-inline-start:22px;line-height:1.9;">%s</ul>' % items
+        if block.get("table"):
             table = block["table"]
             thead = "".join('<th style="text-align:right;padding:6px 8px;border-bottom:1px solid #2b2f36;">%s</th>'
                             % esc(clean(c, "table head")) for c in table["head"])
@@ -225,10 +230,10 @@ def render_blocks(blocks):
                 cells = "".join('<td style="padding:6px 8px;border-bottom:1px solid #1b1e23;">%s</td>'
                                 % score_run(esc(clean(c, "table cell"))) for c in row)
                 rows += "<tr>%s</tr>" % cells
-            body = ('<table class="art-tbl" style="width:100%;border-collapse:collapse;font-size:.95em;margin-top:6px;">'
-                    "<thead><tr>" + thead + "</tr></thead><tbody>" + rows + "</tbody></table>")
-        else:
-            body = ""
+            body += ('<table class="art-tbl" style="width:100%;border-collapse:collapse;font-size:.95em;margin-top:6px;">'
+                     "<thead><tr>" + thead + "</tr></thead><tbody>" + rows + "</tbody></table>")
+        if not body and not head and not block.get("quote"):
+            raise SystemExit("block has nothing renderable: %r" % sorted(block))
         if head or body:
             out.append(CARD_OPEN + head + body + "</div>")
         if block.get("quote"):
