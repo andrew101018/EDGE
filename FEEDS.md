@@ -120,3 +120,21 @@ create a second wake for a window the first one already covers.
 GitHub's scheduler is a bonus, not the trigger. A five-minute cron fired three times in seven days in
 December 2026, at minutes that did not match its own expression, so the wake is what starts a chain and
 the cron is what occasionally saves one.
+
+## Two wakes per window, and neither of them has a trigger
+
+A birth wake exists to start a chain at a moment a chain must start. There is nothing for it to be
+"relevant" to, so it carries no trigger: a trigger that can skip leaves the window uncovered and the
+wake still looks like it did its job. On 16 December the 16:12 birth for the leagues chain had a
+trigger, fired, was skipped, and no run existed until a person dispatched one at 16:20 with kickoff
+40 minutes away.
+
+So each window gets two wakes, and they do not depend on each other:
+
+- the birth, at kickoff-48 with threshold 8. When it fires it looks for a run created in the last ten
+  minutes and dispatches only if there is none, so a wake that fires twice costs nothing and a wake
+  whose earlier dispatch silently failed is caught by the same wake.
+- the backstop, at kickoff-38 with threshold 5. Its only instruction: is there a run inside this
+  window (created since the gate opened at kickoff-50); if not, dispatch one and say so.
+
+Two cheap checks that cannot both be skipped are worth more than one clever check that can.
