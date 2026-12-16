@@ -22,6 +22,21 @@ So:
   bounded number of times (three, with growing waits); never retry in a tight loop, and say so when it happens.
 - If a job needs bulk historical data, use a source that does not share that quota.
 
+### The sleep between calls is what protects the limit
+
+Measured on 15 December 2026: one leagues pass made 21 calls and never put more than two requests
+into any ten-second window, because `leagues_tsdb.py` sleeps 8s between calls. The other two are
+paced as well: `seriea_live.py` sleeps 4s, and `pl_tsdb.py` sleeps 2s between its round fetches with
+one pass every two minutes while a match is live.
+
+So a chain's burst is bounded by its sleep, not by its schedule. That sleep is what keeps us under
+the documented free limit of 30 requests a minute. At 8s a chain runs about 7.5 requests a minute,
+at 4s about 15, at 2s about 30, which makes `pl_tsdb.py`'s 2s the one closest to the ceiling.
+
+Any change to those sleeps, or a new chain added beside them, gets checked against 30 a minute at the
+densest ten seconds, never against the hourly total. Changing a cron moves when a chain fires; it
+does not change how hard it hits when it does.
+
 ## A self-dispatching chain must survive its own failures
 
 `pl-tsdb`, `leagues-tsdb` and `seriea-tsdb` each dispatch the next run from inside the current run. If that
