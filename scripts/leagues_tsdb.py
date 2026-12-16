@@ -89,6 +89,43 @@ def league(lid, now, lo, hi):
     out.sort(key=lambda m: (m['kickoff'], m['home'] or ''))
     return out, ok
 
+
+CARRY_BACK = timedelta(hours=6)   # a fixture this recent must not vanish from the feed
+CARRY_FWD = timedelta(hours=1)    # nor one that is about to start
+
+
+def carry_forward(new, old, now):
+    """Keep a fixture the new fetch lost, while it is still relevant.
+
+    On 16 Dec the source's own lists briefly stopped returning Al-Mokawloon v Modern Sport, so the
+    publisher dropped a live fixture. The feed gate decides from the committed feed, so from that moment
+    every run was told there was nothing on and the chain could not recover by itself. A match that was
+    in the last published feed and is missing from this fetch, but kicked off within the last six hours or
+    starts within the next one, is kept as it was rather than dropped.
+    """
+    if not old:
+        return new, []
+    have = {(m.get('home'), m.get('away'), m.get('kickoff')) for m in new}
+    carried = []
+    for m in old:
+        k = _k(m.get('kickoff'))
+        if not k or not (now - CARRY_BACK <= k <= now + CARRY_FWD):
+            continue
+        if (m.get('home'), m.get('away'), m.get('kickoff')) in have:
+            continue
+        carried.append(m)
+        new.append(m)
+    if carried:
+        new.sort(key=lambda m: (m.get('kickoff') or '', m.get('home') or ''))
+    return new, carried
+
+
+def _k(value):
+    try:
+        return datetime.fromisoformat(str(value).replace('Z', '+00:00'))
+    except Exception:
+        return None
+
 def git(d, *a):
     return subprocess.run(['git', '-C', d, *a], capture_output=True, text=True)
 
@@ -113,6 +150,10 @@ def main():
         any_ok = any_ok or ok
         if not ok and key in prev:   # keep the last good data for a league whose requests failed
             leagues.append(prev[key]); continue
+        m, carried = carry_forward(m, (prev.get(key) or {}).get('matches') or [], now)
+        if carried:
+            print('carried forward %d fixture(s) for %s: %s' % (
+                len(carried), key, ', '.join('%s v %s' % (c.get('home'), c.get('away')) for c in carried)), flush=True)
         leagues.append({'key': key, 'matches': m, 'updated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ')})
     if not any_ok:
         print('all requests failed; not publishing'); return
