@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""EDGE photographic thumbnail renderer.
+"""EDGE photographic cover renderer.
 
 The rules live in this file, not in a checklist somebody has to remember:
 
@@ -7,6 +7,11 @@ The rules live in this file, not in a checklist somebody has to remember:
   * white type, soft shadow, no outline
   * gold is the only accent colour
   * at most three hook lines, at most eight words a line
+  * the type goes where the picture is quiet: the frame is scored over a grid
+    of regions at type scale and the block is placed in the quietest one,
+    bottom first
+  * a photograph with no quiet region is refused, because a scrim is not a
+    fix for a busy picture
   * 1280x720 cover plus a 320x180 preview, because the cover has to work at
     thumbnail size first
 
@@ -32,6 +37,12 @@ MAX_HOOK_LINES = 3
 MAX_WORDS_PER_LINE = 8
 MAX_KICKER_WORDS = 5
 
+# Quietness bands, calibrated on real covers: an empty pitch, a stadium sky, a
+# blurred background or a dark corner all score in the twenties. Above
+# QUIET_MAX the frame has no usable empty area and the cover is refused.
+QUIET_GOOD = 32.0
+QUIET_MAX = 40.0
+
 FONT_URL = ("https://raw.githubusercontent.com/google/fonts/main/ofl/"
             "almarai/Almarai-ExtraBold.ttf")
 FONT_CACHE = os.environ.get("EDGE_THUMB_FONT", "/tmp/edge-almarai-extrabold.ttf")
@@ -40,6 +51,9 @@ MARGIN = 64
 HOOK_MAX = 88
 HOOK_MIN = 46
 KICKER_SIZE = 40
+
+# preferring the bottom of the frame, where covers usually put the words
+ROW_PENALTY = {"bottom": 0.0, "bottom-raised": 2.0, "middle": 6.0, "top": 12.0}
 
 
 def fail(msg):
@@ -89,15 +103,6 @@ def grade(im):
     im = ImageEnhance.Color(im).enhance(1.06)
     im = ImageEnhance.Contrast(im).enhance(1.05)
     im = ImageEnhance.Brightness(im).enhance(0.97)
-
-    # scrim: transparent at the top, solid enough at the bottom for white type
-    scrim = Image.new("L", (1, H), 0)
-    for y in range(H):
-        t = max(0.0, (y - H * 0.30) / (H * 0.70))
-        scrim.putpixel((0, y), int(246 * (t ** 1.30)))
-    scrim = scrim.resize((W, H))
-    dark = Image.new("RGB", (W, H), (6, 9, 16))
-    im = Image.composite(dark, im, scrim)
     return im
 
 
@@ -117,13 +122,44 @@ def fit_hook(lines):
             box = line_box(line, font)
             widest = max(widest, box[2] - box[0])
         if widest <= W - 2 * MARGIN:
-            return font, size
+            return font, size, widest
         size -= 2
     fail("hook does not fit: shorten the lines or cut words")
 
 
+def busyness(grey, box):
+    """Higher means busier. Measured at type scale: the region is blurred so
+    fine texture such as grass or crowd detail counts for less than real
+    shapes, then scored by luminance spread."""
+    crop = grey.crop(box)
+    if crop.width < 8 or crop.height < 8:
+        return 999.0
+    return ImageStat.Stat(crop.filter(ImageFilter.GaussianBlur(10))).stddev[0]
+
+
+def choose_region(grey, bw, bh):
+    cols = {"right": W - MARGIN - bw,
+            "centre": (W - bw) // 2,
+            "left": MARGIN}
+    rows = {"bottom": H - MARGIN - bh,
+            "bottom-raised": H - MARGIN - 76 - bh,
+            "middle": (H - bh) // 2,
+            "top": MARGIN}
+    best = None
+    scores = []
+    for row_name, y in rows.items():
+        for col_name, x in cols.items():
+            box = (x, y, x + bw, y + bh)
+            score = busyness(grey, box) + ROW_PENALTY[row_name]
+            raw = score - ROW_PENALTY[row_name]
+            scores.append((raw, row_name, col_name, box))
+            if best is None or score < best[0]:
+                best = (score, raw, row_name, col_name, box)
+    return best, scores
+
+
 def draw_text_block(im, kicker, lines):
-    hook_font, hook_size = fit_hook(lines)
+    hook_font, hook_size, widest = fit_hook(lines)
     kicker_font = get_font(KICKER_SIZE)
     gap = int(hook_size * 0.22)
 
@@ -132,43 +168,59 @@ def draw_text_block(im, kicker, lines):
         box = line_box(line, hook_font)
         heights.append(box[3] - box[1])
     total = sum(heights) + gap * (len(lines) - 1)
+
     kicker_h = 0
+    kicker_w = 0
     if kicker:
         kbox = line_box(kicker, kicker_font)
         kicker_h = (kbox[3] - kbox[1]) + int(KICKER_SIZE * 0.55)
+        kicker_w = kbox[2] - kbox[0]
 
-    right = W - MARGIN
-    y = H - MARGIN - total - kicker_h
+    bw = max(widest, kicker_w)
+    bh = total + kicker_h
+
+    grey = im.convert("L")
+    best, scores = choose_region(grey, bw, bh)
+    _, raw, row_name, col_name, box = best
+
+    if raw > QUIET_MAX:
+        detail = ", ".join("%s/%s %.1f" % (r, c, s) for s, r, c, _ in scores)
+        fail("no quiet area in this photograph (quietest region scores %.1f, "
+             "limit %.1f: %s). Choose a photograph with empty space; a scrim "
+             "is not a fix for a busy picture." % (raw, QUIET_MAX, detail))
+
+    x, y = box[0], box[1]
+    right = x + bw
 
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(shadow)
-
+    cursor = y
     if kicker:
-        sd.text((right, y), kicker, font=kicker_font, fill=(0, 0, 0, 220),
+        sd.text((right, cursor), kicker, font=kicker_font, fill=(0, 0, 0, 230),
                 anchor="ra", direction="rtl", language="ar")
-        y += kicker_h
-
+        cursor += kicker_h
     for line, h in zip(lines, heights):
-        sd.text((right, y), line, font=hook_font, fill=(0, 0, 0, 220),
+        sd.text((right, cursor), line, font=hook_font, fill=(0, 0, 0, 230),
                 anchor="ra", direction="rtl", language="ar")
-        y += h + gap
+        cursor += h + gap
 
-    shadow = shadow.filter(ImageFilter.GaussianBlur(10))
-    im = Image.alpha_composite(im.convert("RGBA"),
-                               Image.new("RGBA", (W, H), (0, 0, 0, 0)))
-    im = Image.alpha_composite(im, shadow)
+    shadow = shadow.filter(ImageFilter.GaussianBlur(11))
+    out = Image.alpha_composite(im.convert("RGBA"),
+                                Image.new("RGBA", (W, H), (0, 0, 0, 0)))
+    out = Image.alpha_composite(out, shadow)
 
-    d = ImageDraw.Draw(im)
-    y = H - MARGIN - total - kicker_h
+    d = ImageDraw.Draw(out)
+    cursor = y
     if kicker:
-        d.text((right, y), kicker, font=kicker_font, fill=GOLD + (255,),
+        d.text((right, cursor), kicker, font=kicker_font, fill=GOLD + (255,),
                anchor="ra", direction="rtl", language="ar")
-        y += kicker_h
+        cursor += kicker_h
     for line, h in zip(lines, heights):
-        d.text((right, y), line, font=hook_font, fill=WHITE + (255,),
+        d.text((right, cursor), line, font=hook_font, fill=WHITE + (255,),
                anchor="ra", direction="rtl", language="ar")
-        y += h + gap
-    return im.convert("RGB")
+        cursor += h + gap
+
+    return out.convert("RGB"), (row_name, col_name, raw)
 
 
 def main():
@@ -197,7 +249,7 @@ def main():
              % (len(kicker.split()), MAX_KICKER_WORDS))
 
     photo = load_photo(args.photo)
-    im = draw_text_block(grade(cover_crop(photo)), kicker, lines)
+    im, region = draw_text_block(grade(cover_crop(photo)), kicker, lines)
 
     out_dir = os.path.dirname(args.out)
     if out_dir:
@@ -207,9 +259,16 @@ def main():
     preview_path = os.path.splitext(args.out)[0] + "-320.jpg"
     im.resize(PREVIEW, Image.LANCZOS).save(preview_path, "JPEG", quality=90)
 
+    row_name, col_name, raw = region
+    if raw > QUIET_GOOD:
+        print("WARNING quiet area is thin (%.1f, clean is %.1f) - this "
+              "photograph is close to not being a cover photograph"
+              % (raw, QUIET_GOOD), file=sys.stderr)
     print("cover %s %dx%d" % (args.out, im.width, im.height))
     print("preview %s %dx%d" % (preview_path, PREVIEW[0], PREVIEW[1]))
     print("photo %s" % args.photo)
+    print("region %s/%s quietness %.1f (limit %.1f)"
+          % (row_name, col_name, raw, QUIET_MAX))
     print("kicker %r" % kicker)
     print("lines %r" % lines)
 
