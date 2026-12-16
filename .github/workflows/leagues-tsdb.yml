@@ -5,6 +5,11 @@ on:
   schedule:
     - cron: '4-59/30 * * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: "set to 1 to skip the feed gate for this run"
+        required: false
+        default: "0"
 permissions:
   contents: write
   actions: write
@@ -34,6 +39,7 @@ jobs:
         id: leagues
         env:
           TSDB_KEY: ${{ secrets.TSDB_KEY }}
+          EDGE_FORCE: ${{ inputs.force }}
         run: |
           # Three passes with five-minute sleeps keep this feed fresh for about half an hour, which is
           # the cron interval, and finish well inside the 40-minute job timeout. It used to be six, which
