@@ -22,7 +22,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: sitemap
+  group: pages-writers
   cancel-in-progress: false
 
 jobs:
