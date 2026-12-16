@@ -125,3 +125,5 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-16,19:02,Threads,DhBGFVhEff-,الشباب ٤-٢ نيوم,2h,SKIPPED,,2026-12-16T23:04:00+02:00,threads post page,mark passed more than 90 minutes ago and is not backfilled
 2026-12-16,23:44,Facebook,412961341902191_122228613518526208,كريستال بالاس ١-٠ سندرلاند,2h,,,2026-12-16T23:46:00+02:00,fb-post run log,type=result; FT 1-0; كأس الرابطة الإنجليزية quarter-final; BBC and ESPN both read after the whistle
 2026-12-16,23:45,Threads,DhBmVYAFhzs,كريستال بالاس ١-٠ سندرلاند,2h,,,2026-12-16T23:46:00+02:00,threads permalink,type=result; FT 1-0; كأس الرابطة الإنجليزية quarter-final; caption verified on the post page
+2026-12-16,23:59,Facebook,412961341902191_122228614250526208,ليفربول ٤-٢ بورنموث,2h,,,2026-12-17T00:01:00+02:00,fb-post run log,type=result; FT 4-2; كأس الرابطة الإنجليزية quarter-final; BBC and This Is Anfield both read after the whistle
+2026-12-16,23:59,Threads,DhBoFjRlhDx,ليفربول ٤-٢ بورنموث,2h,,,2026-12-17T00:01:00+02:00,threads permalink,type=result; FT 4-2; كأس الرابطة الإنجليزية quarter-final; caption verified on the post page
