@@ -1,141 +1,34 @@
 {
   "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-16T06:03:43Z",
+  "checked_at": "2026-12-16T14:05:57Z",
   "data": {
     "data": [
       {
+        "id": "412961341902191_122228569964526208",
+        "created_time": "2026-12-16T14:03:37+0000",
+        "message": "صلاح خارج قائمة طرابزون لمواجهة النجم الأحمر\nالنادي قال إنه بيكمّل علاجه وتدريباته الفردية بسبب شد وتورم في مقدمة الفخذ الشمالي، ومش هيكون في القائمة.\nالمباراة الخميس ١٧ ديسمبر، في الجولة الأخيرة من دوري المؤتمر الأوروبي.\n#صلاح #طرابزون #دوري_المؤتمر",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228569964526208"
+      },
+      {
+        "id": "412961341902191_122228569736526208",
+        "created_time": "2026-12-16T14:02:54+0000",
+        "message": "مباريات النهاردة في الدوري المصري:\n٥:٠٠ م — المقاولون العرب × مودرن سبورت\n٨:٠٠ م — إنبي × طلائع الجيش\n٨:٠٠ م — المصري × غزل المحلة\n#الدوري_المصري #إيدج",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228569736526208"
+      },
+      {
         "id": "412961341902191_122228531390526208",
         "created_time": "2026-12-16T06:02:58+0000",
-        "message": "نتايج كؤوس ليلة أمس\nمانشستر سيتي ٥-٠ برادفورد سيتي | كأس الرابطة الإنجليزية — ربع النهائي\nسرقسطة ٠-٣ برشلونة | كأس ملك إسبانيا — دور الـ٣٢\nبولونيا ١-١ باليرمو، وتأهل بولونيا بركلات الترجيح | كأس إيطاليا — دور الـ١٦\n#كأس_إيطاليا #كأس_الرابطة #كأس_الملك"
-      },
-      {
-        "id": "412961341902191_122228459396526208",
-        "created_time": "2026-12-15T21:12:39+0000",
-        "message": "صارت 4"
-      },
-      {
-        "id": "412961341902191_122228447120526208",
-        "created_time": "2026-12-15T20:45:26+0000",
-        "message": "The magic 🪄"
-      },
-      {
-        "id": "412961341902191_122228445398526208",
-        "created_time": "2026-12-15T20:41:33+0000",
-        "message": "الجنرال يعود شيئا فشيئا ❤️💙"
-      },
-      {
-        "id": "412961341902191_122228441402526208",
-        "created_time": "2026-12-15T20:31:44+0000",
-        "message": "كأس ملك إسبانيا — دور الـ٣٢\nسمورة ٠-٣ ريال بيتيس\nسي إي يوروبا ١-٠ مالاجا\n#كأس_الملك"
-      },
-      {
-        "id": "412961341902191_122228438420526208",
-        "created_time": "2026-12-15T20:24:38+0000",
-        "message": "الدوري المصري — الأسبوع الحادي عشر\nالقناة ٠-٢ الاتحاد السكندري\nوادي دجلة ١-١ سيراميكا كليوباترا\n#الدوري_المصري"
-      },
-      {
-        "id": "412961341902191_122228432324526208",
-        "created_time": "2026-12-15T20:08:38+0000",
-        "message": "الجونة ١-١ أبو قير للأسمدة | الدوري المصري — الأسبوع الحادي عشر\n#الدوري_المصري"
-      },
-      {
-        "id": "412961341902191_122228413712526208",
-        "created_time": "2026-12-15T19:23:19+0000",
-        "message": "الأهلي ٣-١ الاتفاق | دوري روشن السعودي — الجولة ١٦\nجونسالفيس وغالينو وتوني من ركلة جزاء في الوقت بدل الضائع، وهندري للاتفاق.\n#الأهلي #الاتفاق #دوري_روشن"
-      },
-      {
-        "id": "412961341902191_122228410166526208",
-        "created_time": "2026-12-15T19:13:07+0000",
-        "message": "الرسمي 💙"
-      },
-      {
-        "id": "412961341902191_122228407382526208",
-        "created_time": "2026-12-15T19:10:16+0000",
-        "message": "التشكيل الرسمي: بولونيا - باليرمو / كأس إيطاليا، دور الـ16، الساعة ١٠:٠٠ م"
-      },
-      {
-        "id": "412961341902191_122228403818526208",
-        "created_time": "2026-12-15T19:01:36+0000",
-        "message": "التشكيل الرسمي: مانشستر سيتي - برادفورد سيتي / كأس الرابطة الإنجليزية، ربع النهائي، الساعة ١٠:٠٠ م"
-      },
-      {
-        "id": "412961341902191_122228341574526208",
-        "created_time": "2026-12-15T17:03:27+0000",
-        "message": "لاعببينا المصرين في أوروبا ❤️\n\nنظرة ايدج ✨\n\n‏‪https://youtu.be/OQvC3f53DBs?si=diGF0hBL_6r75rcs‬"
-      },
-      {
-        "id": "412961341902191_122228226038526208",
-        "created_time": "2026-12-15T11:23:30+0000",
-        "message": "٣ كؤوس النهاردة، وكلهم ١٠:٠٠ م بتوقيت القاهرة:\nكأس إيطاليا: بولونيا × باليرمو\nكأس الرابطة الإنجليزية: مانشستر سيتي × برادفورد سيتي\nكأس ملك إسبانيا: ريال سرقسطة × برشلونة\n\nوالطلب من Edge Store على واتساب أو رسائل إنستجرام أو فيسبوك.\n\n#إيدج #كأس_إيطاليا #كأس_الرابطة #كأس_الملك"
-      },
-      {
-        "id": "412961341902191_122228197250526208",
-        "created_time": "2026-12-15T07:57:10+0000",
-        "message": "الخرطوم، ١٩٥٧. أول كأس أمم أفريقية في التاريخ، بمشاركة تلات منتخبات بس، وجنوب أفريقيا ما لعبتش. والنهائي: مصر ٤–٠ إثيوبيا، والأربعة كلهم لمحمد دياب العطار، الديبا. وأول لقب من سبعة.\n#EDGE #كأس_أمم_أفريقيا"
-      },
-      {
-        "id": "412961341902191_122228187356526208",
-        "created_time": "2026-12-15T06:13:30+0000",
-        "message": "أربع نتايج في ليلة واحدة\nالدوري الإنجليزي: هال سيتي ٢-٠ توتنهام\nالدوري الإسباني: إسبانيول ١-١ سيلتا فيغو\nالدوري الإيطالي: أتالانتا ٣-٠ جنوى\nالدوري الإيطالي: يوفنتوس ١-٢ مونزا\n#إيدج #الدوري_الإنجليزي #الدوري_الإسباني #الدوري_الإيطالي"
-      },
-      {
-        "id": "412961341902191_122228127962526208",
-        "created_time": "2026-12-14T21:39:53+0000",
-        "message": "يوفنتوس ١-٢ مونزا | الدوري الإيطالي — الجولة ١٥\n#الدوري_الإيطالي #إيدج"
-      },
-      {
-        "id": "412961341902191_122228118656526208",
-        "created_time": "2026-12-14T19:26:32+0000",
-        "message": "أتالانتا ٣-٠ جنوى | الدوري الإيطالي — الجولة ١٥\n\n#الدوري_الإيطالي #إيدج\n\nمتجر Edge Store — الطلب من واتساب أو رسائل إنستجرام أو فيسبوك."
-      },
-      {
-        "id": "412961341902191_122228116394526208",
-        "created_time": "2026-12-14T18:55:08+0000",
-        "message": "التشكيل الرسمي ليوفنتوس ومونزا | الدوري الإيطالي — الجولة ١٥\n\n#الدوري_الإيطالي #إيدج"
-      },
-      {
-        "id": "412961341902191_122228113400526208",
-        "created_time": "2026-12-14T18:14:32+0000",
-        "message": "بن قلبي والهدف الاول ❤️"
-      },
-      {
-        "id": "412961341902191_122228113274526208",
-        "created_time": "2026-12-14T18:13:56+0000",
-        "message": "الرجل الحديدي يعود لبرشلونة ❤️💙"
-      },
-      {
-        "id": "412961341902191_122228107580526208",
-        "created_time": "2026-12-14T17:05:44+0000",
-        "message": "تشكيلة الاهلي لمعركة الليلة ❤️"
-      },
-      {
-        "id": "412961341902191_122228106434526208",
-        "created_time": "2026-12-14T16:52:34+0000",
-        "message": "خمس كؤوس، وأول واحدة في تلاتة ورا بعض.\n\nمصر ٢٠٠٦ على أرضها: ليبيا تلاتة صفر، تعادل مع المغرب، وكوت ديفوار تلاتة واحد في المجموعة، والسنغال اتنين واحد في النص، وكوت ديفوار تاني في النهائي صفر صفر، والترجيح أربعة اتنين.\n\nبعد ٨ سنين من آخر كأس. إيدج.\n\n#كأس_أمم_أفريقيا #EDGE"
-      },
-      {
-        "id": "412961341902191_122228099612526208",
-        "created_time": "2026-12-14T15:17:45+0000",
-        "message": "وليد الركراكي مدرب جديد لرين الفرنسي ✍️\nالمغربي اللي قاد منتخب المغرب، بدأ شغله النهاردة في الدوري الفرنسي بعد ما رين قرر تغيير الجهاز الفني بسبب النتايج.\nإيدج."
-      },
-      {
-        "id": "412961341902191_122228097806526208",
-        "created_time": "2026-12-14T15:05:05+0000",
-        "message": "🤍🤍🤍"
-      },
-      {
-        "id": "412961341902191_122228081582526208",
-        "created_time": "2026-12-14T11:50:44+0000",
-        "message": "كورة النهاردة ⚽\nأتالانتا × جنوى — ٧:٣٠ م\nيوفنتوس × مونزا — ٩:٤٥ م\nهال سيتي × توتنهام — ١٠:٠٠ م\nإسبانيول × سيلتا — ١٠:٠٠ م\n|| ولو عايز تيشيرت فريقك، اطلبه من Edge Store على واتساب أو رسايل الصفحة.\n|| #إيدج #الدوري_الإيطالي #البريميرليج"
+        "message": "نتايج كؤوس ليلة أمس\nمانشستر سيتي ٥-٠ برادفورد سيتي | كأس الرابطة الإنجليزية — ربع النهائي\nسرقسطة ٠-٣ برشلونة | كأس ملك إسبانيا — دور الـ٣٢\nبولونيا ١-١ باليرمو، وتأهل بولونيا بركلات الترجيح | كأس إيطاليا — دور الـ١٦\n#كأس_إيطاليا #كأس_الرابطة #كأس_الملك",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228531390526208"
       }
     ],
     "paging": {
       "cursors": {
-        "before": "QVFIVHdPZAVZArUlVBdjFGN2xXZAE9pWU5fdmJiakw3ZAGhBMXRXeUxRbjRCMElzVlVzOXJXRzRKUUJSWkVnU01URy1xZA2JCMTRINVZAVSVVXaTJfUExpNFQtcWp0LWduRFl3YVhiNVFDRjJTYTVDQlhwV1Q5OGktbTBEYnZAydWdWMlk1aFJsd1RRbDlfMFF1dFFOSFhBU1dlMVIwZAlk4TnBMV0ZAiUEEwSjBGbTBSNklFQ0dsaXlENDFsUkxMNkd4bTltQU51bmVJSmJjdUdfTGh3VDBSNDctZADY4Tjg5T2pMOG1YRGpKR0dZAbnZANaFVTeTItbTczOU1kUm5Ga0VVWnRGWXVxVlZAQZATBMaENkM2U5WU9LSUtBclhYb05vWXM3R2tHQmtNX2xqRzFaajgtWnJ0ZAnFLTnA1em1Hbk43NVdPaHAxcHQ2T0duVVhBQm9lZAnJjM0xBVmRUSHBvemlBZAmE5ZAlFqLXBOTURVSVlyMFd3RGNtMXZA3ZAm1FWkpOS05wMXlnSnhCajZAqWEM2M0hlaWpIWWZAkODRCeXhUMzh2a2FLVWlXaklRT1dBalp4LXNqTGhFUVgyclpFV2cwZAERvMDlidWRpT21qOE5HSDhPRXMxU1dYQzZAZAY3RyajhzMnFTdzRna3FQeGRXS0pFdFVKTUJuZAHM3Ny0wM1R3Y05nSVlTUlVMWkpycHdVV0FxTmhfaFJ4ZAmR2cTc0bnZAKSHlsb0hNVjljMzgtbXZAzZAnlicWRwdjRJN1hTUFFIakVLdTZAvVHhNYjdSaAZDZD",
-        "after": "QVFIVDR0VmFVdXVna2JmeDRTS3NSd1IwZAVJFUERDOEFnUm9sX1EwZAUVfX2V0VFhDb3NwOGN3OC1hNFU5bHFoeXdlUmsxd251U3UzWUlNd2hKbDlmMGxaMmVrN1ZAPbXpkMHFQMEFhU0YyWWJQQTJJQi0wOG9WMGoxVDdDSzdPNlcwMTU0cDJZAMHFBNUM3dkdSWkRPSHFPTElzcFNzNWtVdnN4R0Y3OVl0TThkOElTV1hNQW9RSzJCV0VmUGZA0aVVKV3RQWlJaOHJpMlVDVEc2N2UtNDdNQ2tKbkJzUXU0SlhUanJIMmZAwMEF1SVRobEc1bEJGOEp1NS1OTTd3MWVjR08xOUhIRXVyVnozdGItanZAVbjctNW1qOTN0dXJTS1Q0N3pFaXZAEY2xWNDJuVVNMSldRRmxHaGtobC1yNV9CNHdodVVySWlLN0V0RVcxeFFvQ2tNeTNZAM3pQdm9FblNsNGcwMkc0UkdJTFZAwLU5BX3FGa0xhVDg4ZAW43QnA2czQ0bXdCcUdtVm4tcVpOQzRlWUgzbFVyZA2o2RFlWTTNMUXRKZAi1FdGlKa3o3UFdtdTZATdDdEUjVVRExrV0pGazF4WVBzSkhpdGJsUzktSkdBZAjA0TVg5Y092ZAXN3V3NPc3ZAVYm9kOFJlNmpDVF96RnlCTWZAHdmJTUGtEMkg1YUNKMjZANeW4zNmgycmhDUDFscGZAYQk9xcmVnczlqbkt3ZA2pUcF9qWWxzQWtQeWlaRm5oUlZA2eGlYZA0xTWVdWOEU0UXl3ZAWRJNgZDZD"
+        "before": "QVFIVFhoQTQ2T3N1M0hOVWFmZA2FlQ3U5VWhlVElUQUpiQU5INHV0SUZAxSEViWU50SHNmX0VYeHBMM0o4NS03emlrQktkUHE4TzN6OTNLWXdhUlhBY3ZAoQm1HaWhkeFBWcDhYRDhqZAFl0Q2J4bG9KVXdPbjZAaYVZA2amI1YVczODVyNGwxMGlfZAG5yQlU2bXh1c2NIdnVCdUZA3M0ctOFZA2blpKNHhYeHZAxZAFdHb1dkY0RFaS1lNlBSblo4RG9nclpGR1pBMFRDTk5CcE1xVG5Ua0hwSnB2STdTRUhNYWdTWmpYLVk4elZApYVotWFpoRlEtMzZAlTVluOTNpdlF5RmxWMTB3SkFiYW9xUU5kX1J1MEJOLTB4T2RmcTdQWG5SM25CQTBaU0VzMEZARY2xyNGJMYmFxbUFLbHdMUEV5ZAlZAuVHNZAUk1COW1lZAUpxVjZAiZATZAwaHM2T1ZAsU0h3VUJFdGtmbUVPYnFxSU1WWXdtcUJrV3hfUkdZAYmlyWHRCYjh1TXhwTXhLWmoxb2loeFgzcmNrY0wwQzB4U2t4X2xNd3AxbTU3eE10Q1BjTUd1aXpuSGM0ZAFd0WDVacS1Vem1kYk1MeV9yWVF3V19RSVp5WGlPY1F6S1l1cjhoSnB3UGJ2Wk1RUmVPUFlUTzI5NFBHNEFXRTBGUnVNMjlIVDZAaV0VYMTM1NzBacXJBRUhrdmN2U2FFZAzZAPS3RDS2R4YWNzRlNBWjB6d05pMW9VNVZAoSEQ3cFU2WXFaR2lkNDlPMVVsdWJfVUtheAZDZD",
+        "after": "QVFIVHE2cVJyUVdWREJmeXVfU1lXYjhtMDA2TFdtM1RjYXZA0OEVqeXBNajR1ZA3RMQy1UeEJsUkUyQ2NWX0NQc0s4Q3ZAFQ1BncWdtRmE1dlZAUVEFaTFBXRDdrMDcyOWZAlTy1mLUxGOXcyc2xUMWhQZA1JYVmJQRERIZAjRlcGFMUVZABd1JRdC1MdnBqME55X00zOGNFQmpCUzFsbWxhODlFd09tOW5POUs2a2hsZAm5HQkVfR2VJSkdsbDRSTk1KU3pOYVVrMkh0Tm03ZA1dvZAUpoOWo0emFWWWJJTlRIR0E4bzFQTU5MZA3lwdmNoc2V0MGg4am9iTGRjNDV6YlpqbmFRQUJuZA04teG5YaWRncVprT3QtLTRfUGQ0Qko2eXRvbDFpOXlvblUycmFJYnNkLTNlOVBrQW9pU2RZAZAEsxbDR5MUtPUnZAIX0F0bUtPMUQxcVIzTkgwLVBveUZAxbEhtYUlxSUpnRUlvbm1ENGQ5M3ZAZAT05CbndLSW9tR0xaa05ZAVDg5MTBRR0IydDE0UEhYY0ZApLU9tQVAzaHhEb3Y1QUE4YjVOZAHZAuR3pIRmdKVE1CaEVyTGVaNm8wZA3prOHJxZAm5mMUpiODBhQTNyaHh6ZAVpFTjhZASEY0R3lvcDNYRG5xY1cydTFBckdWM29nb3NTN1UtUUJ3eDV3UEl4ejMxVVNsVWd5ckgzRmVPdFQ5Wm0wUWhxZAm1jRDJBN0ZAQMkZANYURuWW9aeTFLRHhPTmxYT0xuYVByVFQzd2Q2ZAU5NLUozT0pLSDZA1RgZDZD"
       },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTX44pkLev2WH4JMiKxHrbgHCWBaXRSdRw2nj8pGsEtxWp4KnmCGF6Lsz4gvENXrhHLZCGFyLcjsSZAZA7KgejzDi8gcv2gnMNCG2ICZA1mto1mn7Sk8ZC83wTkxcPoZCNYXC7qMnG1ref5FZC2jen1cq9ZCaOUSAWjFxVSWubZBZAPOQZCEO8CHZAn3k28kYj360&limit=25&after=QVFIVDR0VmFVdXVna2JmeDRTS3NSd1IwZAVJFUERDOEFnUm9sX1EwZAUVfX2V0VFhDb3NwOGN3OC1hNFU5bHFoeXdlUmsxd251U3UzWUlNd2hKbDlmMGxaMmVrN1ZAPbXpkMHFQMEFhU0YyWWJQQTJJQi0wOG9WMGoxVDdDSzdPNlcwMTU0cDJZAMHFBNUM3dkdSWkRPSHFPTElzcFNzNWtVdnN4R0Y3OVl0TThkOElTV1hNQW9RSzJCV0VmUGZA0aVVKV3RQWlJaOHJpMlVDVEc2N2UtNDdNQ2tKbkJzUXU0SlhUanJIMmZAwMEF1SVRobEc1bEJGOEp1NS1OTTd3MWVjR08xOUhIRXVyVnozdGItanZAVbjctNW1qOTN0dXJTS1Q0N3pFaXZAEY2xWNDJuVVNMSldRRmxHaGtobC1yNV9CNHdodVVySWlLN0V0RVcxeFFvQ2tNeTNZAM3pQdm9FblNsNGcwMkc0UkdJTFZAwLU5BX3FGa0xhVDg4ZAW43QnA2czQ0bXdCcUdtVm4tcVpOQzRlWUgzbFVyZA2o2RFlWTTNMUXRKZAi1FdGlKa3o3UFdtdTZATdDdEUjVVRExrV0pGazF4WVBzSkhpdGJsUzktSkdBZAjA0TVg5Y092ZAXN3V3NPc3ZAVYm9kOFJlNmpDVF96RnlCTWZAHdmJTUGtEMkg1YUNKMjZANeW4zNmgycmhDUDFscGZAYQk9xcmVnczlqbkt3ZA2pUcF9qWWxzQWtQeWlaRm5oUlZA2eGlYZA0xTWVdWOEU0UXl3ZAWRJNgZDZD"
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message,permalink_url&access_token=EAATDyy2gFm8BTUKUGnEdTwPqjSOzf7IdeS5Fmq7omfsZAnAiYXZAakA6KGEAh0rMLePrgyFmAZAE3ig1aiANDhkYJlOOweg569wqA3tZCcr7MvpH3ZCcqZCwZAWRVVhiuSBYNq9W1KZBCTFrI7zl9yMZCfAeO2xOjDh7qyDHWoNXseZCLJqQteT2imN21wJUfvN5M5F0B8KjMA&limit=3&after=QVFIVHE2cVJyUVdWREJmeXVfU1lXYjhtMDA2TFdtM1RjYXZA0OEVqeXBNajR1ZA3RMQy1UeEJsUkUyQ2NWX0NQc0s4Q3ZAFQ1BncWdtRmE1dlZAUVEFaTFBXRDdrMDcyOWZAlTy1mLUxGOXcyc2xUMWhQZA1JYVmJQRERIZAjRlcGFMUVZABd1JRdC1MdnBqME55X00zOGNFQmpCUzFsbWxhODlFd09tOW5POUs2a2hsZAm5HQkVfR2VJSkdsbDRSTk1KU3pOYVVrMkh0Tm03ZA1dvZAUpoOWo0emFWWWJJTlRIR0E4bzFQTU5MZA3lwdmNoc2V0MGg4am9iTGRjNDV6YlpqbmFRQUJuZA04teG5YaWRncVprT3QtLTRfUGQ0Qko2eXRvbDFpOXlvblUycmFJYnNkLTNlOVBrQW9pU2RZAZAEsxbDR5MUtPUnZAIX0F0bUtPMUQxcVIzTkgwLVBveUZAxbEhtYUlxSUpnRUlvbm1ENGQ5M3ZAZAT05CbndLSW9tR0xaa05ZAVDg5MTBRR0IydDE0UEhYY0ZApLU9tQVAzaHhEb3Y1QUE4YjVOZAHZAuR3pIRmdKVE1CaEVyTGVaNm8wZA3prOHJxZAm5mMUpiODBhQTNyaHh6ZAVpFTjhZASEY0R3lvcDNYRG5xY1cydTFBckdWM29nb3NTN1UtUUJ3eDV3UEl4ejMxVVNsVWd5ckgzRmVPdFQ5Wm0wUWhxZAm1jRDJBN0ZAQMkZANYURuWW9aeTFLRHhPTmxYT0xuYVByVFQzd2Q2ZAU5NLUozT0pLSDZA1RgZDZD"
     }
   }
 }
