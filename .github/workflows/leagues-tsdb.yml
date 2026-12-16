@@ -14,7 +14,11 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: leagues-tsdb
+  # GitHub keeps only one pending run per concurrency group, so a forced run queued behind the
+  # heartbeat is cancelled by the next hop and never executes: five rescue attempts died that way on
+  # 16 Dec while a live match sat without a score. A forced run gets its own group, so the chain it is
+  # rescuing cannot cancel it.
+  group: ${{ inputs.force == '1' && 'leagues-tsdb-force' || 'leagues-tsdb' }}
   cancel-in-progress: false
 jobs:
   leagues:
