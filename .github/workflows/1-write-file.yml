@@ -14,6 +14,7 @@ on:
         default: "write file"
 permissions:
   contents: write
+  actions: write
 
 jobs:
   write:
@@ -86,3 +87,22 @@ jobs:
             exit 1
           fi
           echo "verified on main"
+
+      - name: Build the article pages when this was an article source
+        # GitHub does not start workflows from a push made with GITHUB_TOKEN, so a committed article
+        # source sat on main with no page until someone opened the Actions page by hand (17 Dec:
+        # article 11 needed a manual dispatch). This closes that gap.
+        if: startsWith(inputs.path, 'articles-src/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in 1 2 3; do
+            if gh workflow run articles-build.yml --repo "$GITHUB_REPOSITORY" --ref main; then
+              echo "dispatched articles-build"
+              exit 0
+            fi
+            echo "dispatch attempt $i failed"
+            sleep 5
+          done
+          echo "DISPATCH FAILED: the article source is on main but no build was started" >&2
+          exit 1
