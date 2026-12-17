@@ -4,6 +4,13 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "h3HPQ-T5M8I",
+   "title": "حداشر وتلاتة — مصر في أمستردام ١٩٢٨ وكأس العالم ١٩٣٤",
+   "topics": [
+    "nt"
+   ]
+  },
+  {
    "id": "OQvC3f53DBs",
    "title": "أفضل 10 لاعبين مصريين في أوروبا الموسم ده 🇪🇬",
    "topics": [
@@ -134,6 +141,13 @@
   }
  ],
  "shorts": [
+  {
+   "id": "Jbi7_-YkkMM",
+   "title": "مصر ١-٠ إيطاليا | كأس القارات ٢٠٠٩ — جنوب أفريقيا",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "4BCE5VSITzw",
    "title": "باريس سان جيرمان ٢-٠ ماميلودي صنداونز | نهائي كأس الإنتركونتيننتال — الدوحة",
