@@ -1,52 +1,34 @@
 {
-  "path": "412961341902191/posts",
-  "http": 200200200200,
-  "checked_at": "2026-12-16T20:22:40Z",
+  "path": "412961341902191/published_posts",
+  "http": 200,
+  "checked_at": "2026-12-17T11:15:26Z",
   "data": {
     "data": [
       {
-        "id": "412961341902191_122228607854526208",
-        "message": "باريس سان جيرمان ٢-٠ صن داونز | نهائي كأس الإنتركونتيننتال\n\n#كأس_الإنتركونتيننتال #إيدج",
-        "created_time": "2026-12-16T20:21:50+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228607854526208"
+        "id": "412961341902191_122228672216526208",
+        "created_time": "2026-12-17T11:12:12+0000",
+        "message": "كأس ملك إسبانيا — دور الـ٣٢، نتائج الأربعاء:\nكاستيون ٣-١ ألباسيتي\nجيرونا ٠-٣ ألافيس\nريوس ١-٢ ريال سوسيداد\nأروسا ٠-٥ أتلتيكو مدريد\nميرانديس ١-٢ ديبورتيفو\nرايو ماياداهوندا ٢-١ أوساسونا\nسانت أندريو ١-٢ فالنسيا\n#كأس_ملك_إسبانيا #إيدج",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228672216526208"
       },
       {
-        "id": "412961341902191_122228607536526208",
-        "message": "الشرقية إنبي ١-٠ طلائع الجيش | الدوري المصري، الجولة ١١\n\n#الدوري_المصري #إيدج",
-        "created_time": "2026-12-16T20:18:25+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228607536526208"
+        "id": "412961341902191_122228614250526208",
+        "created_time": "2026-12-16T21:59:59+0000",
+        "message": "ليفربول ٤-٢ بورنموث\nكأس الرابطة الإنجليزية — ربع النهائي\n#كأس_الرابطة_الإنجليزية #إيدج",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228614250526208"
       },
       {
-        "id": "412961341902191_122228607512526208",
-        "message": "المصري ٢-٢ غزل المحلة | الدوري المصري، الجولة ١١\nالمصري لحق التعادل في الوقت بدل الضايع.\n\n#الدوري_المصري #إيدج",
-        "created_time": "2026-12-16T20:18:04+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228607512526208"
-      },
-      {
-        "id": "412961341902191_122228603690526208",
-        "message": "التشكيل الرسمي | نابولي × فيورنتينا\nدور الـ١٦ من كأس إيطاليا، ١٠:٠٠ م بتوقيت القاهرة.\n\nنابولي: ميلينكوفيتش سافيتش، ماريانوتشي، رافا مارين، بادياشيل، دي لورينزو، أنجيسا، لوبوتكا، سبيناتزولا، جيوفاني، لوكا، أليسون سانتوس.\nفيورنتينا: دي خيا، دودو، دراجوشين، فييري، خيمينيز، أتا، فاجيولي، بريشيانيني، نيونتو، نجي، بيتو.\n\n#كأس_إيطاليا #إيدج",
-        "created_time": "2026-12-16T19:26:44+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228603690526208"
-      },
-      {
-        "id": "412961341902191_122228603654526208",
-        "message": "التشكيل الرسمي | أروسا × أتلتيكو مدريد\nدور الـ٣٢ من كأس ملك إسبانيا، ١٠:٠٠ م بتوقيت القاهرة.\n\nأروسا: تشيما، فراجا، كارلوس، مورانتي، توريس، ماتيو، هوجو جارسيا، ريميسيرو، إينياكي، بالماس، أليكس ري.\nأتلتيكو: موسو، بوبيّ، لو نورمان، روميرو، داني مارتينيز، هيولماند، ميندوزا، جوليانو، أرناو أورتيز، كانج إن لي، جوناثان ديفيد.\n\n#كأس_ملك_إسبانيا #إيدج",
-        "created_time": "2026-12-16T19:26:28+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228603654526208"
-      },
-      {
-        "id": "412961341902191_122228601482526208",
-        "message": "التشكيل الرسمي | ليفربول × بورنموث\nربع نهائي كأس الرابطة الإنجليزية، ١٠:٠٠ م بتوقيت القاهرة.\n\nليفربول: مامارداشفيلي، فريمبونج، جوميز، أراوخو، تسيميكاس، ماك أليستر، نيوني، ماكونيل، مونيوز، باركولا، نجوموها.\nبورنموث: دي جريجوريو، سميث، هيل، دياكيتي، سولير، آدامز، كريستي، رايان، تافيرنييه، كروبي، إيفانيلسون.\n\n#كأس_الرابطة #إيدج",
-        "created_time": "2026-12-16T19:07:16+0000",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228601482526208"
+        "id": "412961341902191_122228613518526208",
+        "created_time": "2026-12-16T21:44:31+0000",
+        "message": "كريستال بالاس ١-٠ سندرلاند\nكأس الرابطة الإنجليزية — ربع النهائي\n#كأس_الرابطة_الإنجليزية #إيدج",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228613518526208"
       }
     ],
     "paging": {
       "cursors": {
-        "before": "QVFIVGZAqX0E2bEVuWUdPdVdITUI4RFk5VlpicFl1NW45TE1GSVgzdXpDV2prQzBETkowaHZAqaEEwdUdKdl90ZAE9aTXFyNk5yQWFsdDAtTnZA5TEExVFU3SDUycFJZAV1BKRG95REYtY3h2V2xDQ0UzTU13dV9icFpCTHVaZAHZA2MzlnRk95OVQxN2Y0WUVSemF1Qkdhb3VMemhlMUE4MktOOFBMNGxfSjVlSjhUUmtuNUlBZAjRQS0ZAkNW9NQlp5VWhPZA0p1YzlXTEFMeXRjaXJTdEZADOGFSMjhzeGlodVd5VjZAUODktUG03dVlGbEE3N01PSkVaSm8wNmNVM3JtZAkFXb2FkRDBRRWgxX2xMeDVaQm9MZAU5CQnFna3loMUd0Q1JuVG1LeHZA4QTFZAb2FsNWpmTjNOTDAxcG1jT203ZAUFITm1oLXZAFSURGNG1pdzVOUWo1cV9QT01NcEhCM1JDY2NxTXNaUGxKMGpuTjRTNmRnRUVFTExEbUdVTlhtbVgzdDdCbmNIeHo0YkE5akxHbTZAtQWZAOYzRXOVdqU2lHaEtHMUJDSWVVT1VJMGVXaGFpYm1nbER3bzNobFBDbEFIcmxjcEpfZA21ueGtKSkVmd2pzMzhBOGd3WnM0cjBtaHV0ZA050QzhqdVhCQ2lyUENVUHBCVnpBU3BIMlFYOWpEaVRiUE1PRDBKekhlc1YwMnVlYlkwbGJkSjNYa21qZAkNDQnI1LWJETk9BUVZAXVkJCV2k3UEFxaV9pVDEya1c3RlNfbmYwMUljbwZDZD",
-        "after": "QVFIVGZA1dERtS2x4c1VDYlRCNEFNZAmtPNkYyLTk5WjZAGbmRHdUJTSVhuQ1AzVlNFNHBpcjVhUHRUSG5lQ1Rwb0Y0SEoyV0tralc4OFJma05zZAzZAzNHctOXdlckY5NVpSUldQbUI1bGhwdUpOaE51dmdUMTV5VWdiRWtmdERYTmdJQmYzVzJiNTNBNUdnd0pNZA3owMFM0STl5ajAxZAnk0TnB1bFZAEN1JRcFlHeFdIaXEwZAERhYlhLM0lLbHFzX2JISXc5dzdjaWU2X3FkUzBlTnBJTm1oMHRiNl92WncyMVR3UUZA0dWdxVDR4X1FpSTNISmluZAXNveFJmYTluX0M0R2JiTXpzVE5uWTZAZAdnlrM2RVWHVHbzI4dXA4ZAFFkdzFZARGl1TG82VVdrV25PelM2NThpUk5tR0o5Sm9Kcm9yXzBfWmd1Qm1OZAFZAnRHp3QnVoXy05TmFzeGZAMUmk1dGdNODRjQ1FnZA2EyNVN5LXEzcnpZAUmZAvRWpQWjhMWG93c1pNclhLQXBfTHUzajRUVWZAGT0NobVBQR1Q2SWlKaHB4dTl2eWRBTFVaNTk1SnlXcm9RNDJ6YWN0UzBZAVlBiRjNidUtRNEZAHdVd2dldnZAHliUXVmOVR3MElSQTBBUlphOWZAPMDR6bkoyMG12czkxNnJ5MWdpUk9OYUJRUGFKQk9wLXg2TUdDM1ktek5ad2VqVHNGa05hTlVFTFJYZA3lFMm5iYmhvX3pWX3NCM0QwcTFudHZAHSTRvbkY3OE9PNExiVnMyQnlYbgZDZD"
+        "before": "QVFIVFJHNHdOd1h3a3l0RFVvUWotVWdOeUllRXFjT2oza1hMa0pKakRuUFk2XzRTbHozUG55WHhpcVVYQ0U2bktPUGluWk5lVjFxV1JHSUJZAZAk1GQnJqN1Nla1RwNmh4Y0ZAPMFFqRnBvUWxvRk1JVTJTNHo4YkZA6OG9WbXJXX3dtWGtXTXd0aFpMV2pqX2t0alVDRktfTTFBVjNZARjM5anpMb0JIX2ZAzdjR1RXMzbWpOZAUViWjJtVlJTUUhGV0hRUGlmZAC10Q21tU2ZANWEdlc3h6RVpLRjQtY0w1c056SDY3eXV4UlhnVXZAfTVY0X2V4bWpjWjhhUjRPSnA4OWktRVh6WDI2cHgzVWNSWUpYeDZAWNXB3Q1NtNEhPX1k2S01sWHM0SWhWcXRvbTRPcmo3aGZAYWHplSkZAuX09qeVJNTU4xbUEwbHhJTTFGZAWJNZAHdPSGxNLXBNT293dmRCR0lVR1llT3pmeUFzZAVc3MmFOQ254ZAFZAUR2JJcFdEbHpUZAHFiV3NKR08xTVdKVEpEQlZAmdmhKM3ZAnUlZAzR2ZAXeHRZAaGp3UEtTcm1aOExYUElzbXVWRGp4Y3hEckgzZAW1fQmZAYSTNwczlDYTJrMk13UVlmM2o0VXptcno5SjM3Vi0tYjIycjRLaHNfbEVCb0xzUXh6TkJzWkZAybW5FTG5zZAVJQNDB4aG5PSmYwcURSUUZArYlMteS1PcXk2NDdsX1BLT0xPSXhXdk9iSFk0TEtRMW5ZANU1ReG96T2xaN2FjWkVFM1dEMF9nNgZDZD",
+        "after": "QVFIVFhKVlVTVWRBMWxMUHEzMkpUaTBoOEliY0RjWWJtU0JfS1hxdXVKdVM4bUJwQTlHUkJTUF9jMUZA4RmxUdVdYTENUTWJnR3VCcUpOb2JkRWZAPWG92eG91ZAXpTcnN3YTM3MlhiT2lSMlBfOXBDNEY4MkVNNmtIXzlSTHJYdXhTRUZAjc1YtSXVyRGMxZAHhZAdTFjUGFsS1ZAjZA2lxbGoyNVRhbFpBQmhuaGN4XzBZAT2U0eVU2b1FwNjdsYmxBSkdtanVJUUdZAMWtZARTVVT3I4blpwN0FNTWN2ZAkMxVUJndkRBN1pwOFpLVGpRMkkwZAkhSTnZAGR3ZAIbFNJZAmI0NU9udzdyWENXRjdiYlItM0lYdTl3ZAVg5REp1LVRwOHlSRWZA0MTJGcFUtYXQ4Wjc1TTliVUVZATWJVWkFKMDhjdTA3b3ExSkh4MXBGMDlvSWR0bF9OWFdLYktDbThmamx1a3c5VW92RVNXUWtYT0VMUVg4RVJQa2dyaGtlcGRrUHhfNlRUdGJWU1lWVkR2MENHRVlQWkgwMi1vcUczOU91YjdxWVQxM2ctSXFFRk8wZAjZAxRFBOOUlUbExZAT3dtbXFBVjdUd1FRUmp4VzV3azNHMGtXV2YwVnpCby1pQ1ROYmRraXRDUHJJdnFta2R3ZA1dpa0JMLTlYS0dOQmoxYWt2VWt1bFpLNm52UmJOMHBwX2hWYWxBZAVNMWTdFVkdEbHpjUUV6T2h4TEtVaXhINmlHQWVjNUVzZAm1PZA3A4dEZALS0ttdnQtVk0zZAgZDZD"
       },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/posts?fields=id,message,created_time,permalink_url,attachmentsurl&access_token=EAATDyy2gFm8BTSZCE0iLSWeJbIjFXGhZBVwuxCq26Ris6y8bVLkz108KRaNSZCGNrGVFpvIEjfp1peC1tq9FFQIHHVzgem0FulcZCiIZBSArTC5ZBEN9ssmFbco2ACmBP9ATPJgJx05AOh1JrmXunuXkrZBXEz48kKMPWkPdDtYiSyPZCq8yGqvATYQJQh5EhbZC7ZB8SzZAV9C&limit=6&after=QVFIVGZA1dERtS2x4c1VDYlRCNEFNZAmtPNkYyLTk5WjZAGbmRHdUJTSVhuQ1AzVlNFNHBpcjVhUHRUSG5lQ1Rwb0Y0SEoyV0tralc4OFJma05zZAzZAzNHctOXdlckY5NVpSUldQbUI1bGhwdUpOaE51dmdUMTV5VWdiRWtmdERYTmdJQmYzVzJiNTNBNUdnd0pNZA3owMFM0STl5ajAxZAnk0TnB1bFZAEN1JRcFlHeFdIaXEwZAERhYlhLM0lLbHFzX2JISXc5dzdjaWU2X3FkUzBlTnBJTm1oMHRiNl92WncyMVR3UUZA0dWdxVDR4X1FpSTNISmluZAXNveFJmYTluX0M0R2JiTXpzVE5uWTZAZAdnlrM2RVWHVHbzI4dXA4ZAFFkdzFZARGl1TG82VVdrV25PelM2NThpUk5tR0o5Sm9Kcm9yXzBfWmd1Qm1OZAFZAnRHp3QnVoXy05TmFzeGZAMUmk1dGdNODRjQ1FnZA2EyNVN5LXEzcnpZAUmZAvRWpQWjhMWG93c1pNclhLQXBfTHUzajRUVWZAGT0NobVBQR1Q2SWlKaHB4dTl2eWRBTFVaNTk1SnlXcm9RNDJ6YWN0UzBZAVlBiRjNidUtRNEZAHdVd2dldnZAHliUXVmOVR3MElSQTBBUlphOWZAPMDR6bkoyMG12czkxNnJ5MWdpUk9OYUJRUGFKQk9wLXg2TUdDM1ktek5ad2VqVHNGa05hTlVFTFJYZA3lFMm5iYmhvX3pWX3NCM0QwcTFudHZAHSTRvbkY3OE9PNExiVnMyQnlYbgZDZD"
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message,permalink_url&access_token=EAATDyy2gFm8BTQp9d3Mn3yOBKzApkpNTAzP7bLmiriTxdy5eg6Wjv8pZB2Ur6xeenjcCVB5plmGMrrU4JiM7fWoo8x6NnLPorcK7FR83Y8gOKAZAjNG86ZANFTXFxu08g7wSSMu8ekxfjyQGbWcC3hCcLuZC9fcnTmaSMnlnpkQhRAuNZCTJN8LxjQb5xo8LxUZBjK5RGl&limit=3&after=QVFIVFhKVlVTVWRBMWxMUHEzMkpUaTBoOEliY0RjWWJtU0JfS1hxdXVKdVM4bUJwQTlHUkJTUF9jMUZA4RmxUdVdYTENUTWJnR3VCcUpOb2JkRWZAPWG92eG91ZAXpTcnN3YTM3MlhiT2lSMlBfOXBDNEY4MkVNNmtIXzlSTHJYdXhTRUZAjc1YtSXVyRGMxZAHhZAdTFjUGFsS1ZAjZA2lxbGoyNVRhbFpBQmhuaGN4XzBZAT2U0eVU2b1FwNjdsYmxBSkdtanVJUUdZAMWtZARTVVT3I4blpwN0FNTWN2ZAkMxVUJndkRBN1pwOFpLVGpRMkkwZAkhSTnZAGR3ZAIbFNJZAmI0NU9udzdyWENXRjdiYlItM0lYdTl3ZAVg5REp1LVRwOHlSRWZA0MTJGcFUtYXQ4Wjc1TTliVUVZATWJVWkFKMDhjdTA3b3ExSkh4MXBGMDlvSWR0bF9OWFdLYktDbThmamx1a3c5VW92RVNXUWtYT0VMUVg4RVJQa2dyaGtlcGRrUHhfNlRUdGJWU1lWVkR2MENHRVlQWkgwMi1vcUczOU91YjdxWVQxM2ctSXFFRk8wZAjZAxRFBOOUlUbExZAT3dtbXFBVjdUd1FRUmp4VzV3azNHMGtXV2YwVnpCby1pQ1ROYmRraXRDUHJJdnFta2R3ZA1dpa0JMLTlYS0dOQmoxYWt2VWt1bFpLNm52UmJOMHBwX2hWYWxBZAVNMWTdFVkdEbHpjUUV6T2h4TEtVaXhINmlHQWVjNUVzZAm1PZA3A4dEZALS0ttdnQtVk0zZAgZDZD"
     }
   }
 }
