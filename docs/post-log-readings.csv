@@ -173,3 +173,13 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-17,21:04,Instagram,DhD4viuFCzZ,باريس سان جيرمان 2-0 ماميلودي صنداونز نهائي إنتركونتيننتال,2h,,,2026-12-17T21:04:00+02:00,ig profile reels grid,type=video; e3 voiced short; ig-reel-url run 11
 2026-12-17,21:05,Threads,DhD46L7Frj_,باريس سان جيرمان 2-0 ماميلودي صنداونز نهائي إنتركونتيننتال,2h,,,2026-12-17T21:05:00+02:00,threads profile post page,type=video; e3 voiced short
 2026-12-17,21:04,Facebook,fb-feed-url run 7,باريس سان جيرمان 2-0 ماميلودي صنداونز نهائي إنتركونتيننتال,2h,,,2026-12-17T21:04:00+02:00,fb-feed-url.yml run 7,type=video; e3 voiced short; numeric post id not readable
+2026-12-17,21:00,YouTube,h3HPQ-T5M8I,حداشر وتلاتة — مصر في أمستردام ١٩٢٨ وكأس العالم ١٩٣٤,2h,0,140,2026-12-17T23:20:00+02:00,YouTube watch page,type=video; premiere 21:00; watch page shows لا مشاهدات at 23:20
+2026-12-17,22:59,YouTube,h3pJJ1pRngI,ليلة كأس المؤتمر: أياكس مع خيتافي وباناثينايكوس مع برايتون,2h,,,2026-12-17T23:20:00+02:00,channel feed,type=video; public 22:59:45; no SRT so no caption track; 2h mark due 00:59
+2026-12-17,21:04,Instagram,DhD4viuFCzZ,باريس سان جيرمان 2-0 ماميلودي صنداونز نهائي إنتركونتيننتال,2h,91,16,2026-12-17T23:20:00+02:00,IG post insights,type=video; views 91; viewers 70; likes 5; comments 0
+2026-12-17,21:05,Threads,DhD46L7Frj_,باريس سان جيرمان 2-0 ماميلودي صنداونز نهائي إنتركونتيننتال,2h,UNAVAILABLE,15,2026-12-17T23:20:00+02:00,Threads insights panel,type=video; panel shows no value for this post at 23:20
+2026-12-17,21:04,Facebook,fb-feed-url run 7,باريس سان جيرمان 2-0 ماميلودي صنداونز نهائي إنتركونتيننتال,2h,BLOCKED-SOURCE,16,2026-12-17T23:20:00+02:00,1-fb-get read-only,type=video; Facebook stays read-only
+2026-12-17,16:41,Threads,DhDaqCJlvrx,نتائج الجولة 17 دوري المحترفين المصري,2h,SKIPPED,,2026-12-17T23:20:00+02:00,not read at the mark,type=news-text; 2h mark was 18:41; not backfilled under the 90 minute rule
+2026-12-17,16:39,Facebook,run 50078254733,نتائج الجولة 17 دوري المحترفين المصري,2h,BLOCKED-SOURCE,,2026-12-17T23:20:00+02:00,1-fb-get read-only,type=news-text; Facebook stays read-only
+2026-12-17,23:14,Instagram,DhEHkhaq--_,محمود الخطيب بعد الجراحة,2h,,,2026-12-17T23:20:00+02:00,ig-reel-url run 12,type=video; 2h mark due 01:14
+2026-12-17,23:16,Threads,DhEH7H7Fo-f,محمود الخطيب بعد الجراحة,2h,,,2026-12-17T23:20:00+02:00,Threads composer,type=video; 2h mark due 01:16
+2026-12-17,23:13,Facebook,412961341902191_122228724758526208,محمود الخطيب بعد الجراحة,2h,,,2026-12-17T23:20:00+02:00,fb-feed-url run 8,type=video; permalink https://www.facebook.com/reel/1637045534298964/; 2h mark due 01:13
