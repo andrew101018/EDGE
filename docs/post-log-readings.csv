@@ -151,3 +151,6 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-17,13:12,Facebook,412961341902191_122228672216526208,كأس ملك إسبانيا دور الـ٣٢ نتائج الأربعاء,2h,,,2026-12-17T13:12:00+02:00,Facebook Graph published_posts,type=news-text; permalink facebook.com/122225589824526208/posts/122228672216526208
 2026-12-17,13:13,Threads,DhDC7Nylvgy,كأس ملك إسبانيا دور الـ٣٢ نتائج الأربعاء,2h,,,2026-12-17T13:13:00+02:00,threads permalink,type=news-text; single-line caption
 2026-12-17,13:12,Telegram,4714,كأس ملك إسبانيا دور الـ٣٢ نتائج الأربعاء,2h,,,2026-12-17T13:12:00+02:00,Telegram channel preview,type=news-text
+2026-12-17,13:12,Facebook,412961341902191_122228672216526208,كأس ملك إسبانيا دور الـ٣٢ نتائج الأربعاء,2h,BLOCKED-SOURCE,,2026-12-17T15:14:00+02:00,fb-insights.yml,type=news-text; reactions and comments only
+2026-12-17,13:13,Threads,DhDC7Nylvgy,كأس ملك إسبانيا دور الـ٣٢ نتائج الأربعاء,2h,2,121,2026-12-17T15:14:00+02:00,threads post insights panel,type=news-text; Views 2
+2026-12-17,13:12,Telegram,4714,كأس ملك إسبانيا دور الـ٣٢ نتائج الأربعاء,2h,1,122,2026-12-17T15:14:00+02:00,Telegram channel preview,type=news-text; views 1
