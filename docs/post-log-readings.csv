@@ -158,3 +158,7 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-17,15:02,Instagram,DhDPYgiwszN,مصر ١-٠ إيطاليا كأس القارات ٢٠٠٩ (بصوته),2h,,,2026-12-17T15:02:00+02:00,IG reel permalink,type=video; his-voice cut
 2026-12-17,15:13,Facebook,412961341902191_122228679644526208,مصر ١-٠ إيطاليا كأس القارات ٢٠٠٩ (بصوته),2h,,,2026-12-17T15:13:00+02:00,Facebook Graph published_posts,type=video; his-voice cut
 2026-12-17,15:13,Threads,DhDQn_slu3o,مصر ١-٠ إيطاليا كأس القارات ٢٠٠٩ (بصوته),2h,,,2026-12-17T15:13:00+02:00,threads permalink,type=video; his-voice cut
+2026-12-17,14:04,YouTube,Jbi7_-YkkMM,مصر ١-٠ إيطاليا كأس القارات ٢٠٠٩ (بصوته),2h,99,179,2026-12-17T17:03:00+02:00,YouTube Studio analytics (own channel),type=video; views 99 at 17:03; supersedes the queued placeholder row for the same mark
+2026-12-17,15:02,Instagram,DhDPYgiwszN,مصر ١-٠ إيطاليا كأس القارات ٢٠٠٩ (بصوته),2h,9,122,2026-12-17T17:04:00+02:00,IG profile reels grid play-count badge,type=video; 9 on the tile badge at 17:04; supersedes the queued placeholder row for the same mark
+2026-12-17,16:39,Facebook,run 50078254733,نتائج الجولة 17 دوري المحترفين المصري,2h,,,2026-12-17T16:39:00+02:00,fb-post.yml run 117,type=news-text; Graph post id printed in the run log but unreadable from the log viewer
+2026-12-17,16:41,Threads,DhDaqCJlvrx,نتائج الجولة 17 دوري المحترفين المصري,2h,,,2026-12-17T16:41:00+02:00,threads post page (own post),type=news-text; caption confirmed on the post page
