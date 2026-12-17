@@ -38,7 +38,7 @@ there; `blocked` means it needs an account or a backend we do not have; `parked`
 | 30 | Levels on top of the existing achievements | shipped | `LEVELS` in `badges.js` |
 | 31 | A page on the site for every video or short | shipped | 119 pages in `videos/` |
 | 32 | Video library sorted by topic | shipped | `library.html`, 109 entries in 8 topic groups, built by `scripts/build_videos_library.py` through `.github/workflows/video-library.yml`, see the note below |
-| 33 | A numbered "history of football" series | open | started 12 Dec: the first piece is live, `articles/premier-league-1992-founding.html`, 644 words with a facts table and four sources credited; the series needs the next pieces and a running number |
+| 33 | A numbered "history of football" series | open | the series is live and numbered: `articles-src/history-of-football-N-world-cup-YEAR.json`, eleven pieces so far, the newest two added 17 Dec (1986 and 1990), each built by `articles-build` into a page, a home card, an og image, an RSS item and a sitemap entry; what is left is the years after 1990 |
 | 34 | A fixed fantasy page for every round | shipped | `scripts/build_fpl.py` writes one static page per gameweek (`fpl/gw12.html`, `fpl/gw13.html` live); the builder is paused with the FPL feed, so no new round pages are made while it stays paused |
 | 35 | A companion article for every short | open | started 12 Dec: five companion pieces are live and each links back to its short (Egypt 1934, first AFCON 1957, Italy 11-3 Egypt 1928, the 2017 final, three AFCONs in a row); the other shorts are daily recaps, fantasy advice and news takes that age badly, so the plan is the evergreen ones first |
 | 36 | An "EDGE opinion" section kept apart from the news | shipped | the opinion section, labelled as opinion in the UI |
@@ -108,5 +108,14 @@ survived a reload, and scoring credited one match. Predictions are now keyed by 
 when there is no `eid`, in `app-sections.js` and in the predict card in `share.html`. The predict card also stops
 showing a saved match once its kickoff has passed, the same rule the predictions list now follows.
 
+## Where a workflow file may be written (17 Dec 2026)
 
+Nothing under `.github/workflows/` goes through the write path. GitHub refuses any push from the write
+workflow's bot token that creates or updates a workflow file, whatever `permissions` that workflow declares,
+so the run burns five push attempts and ends red. Measured on 17 Dec 2026: runs 93 and 95 tried to write
+`.github/workflows/yt-schedule.yml` and both died on "refusing to allow a GitHub App to create or update
+workflow `.github/workflows/yt-schedule.yml` without `workflows` permission". Workflow files go through the
+web editor, at `/edit/main/.github/workflows/<file>`.
 
+Those two runs are also why the read-back step earns its place: the write had succeeded locally and never
+reached `main`, and the run said so instead of going green.
