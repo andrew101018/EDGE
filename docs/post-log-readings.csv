@@ -141,3 +141,10 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-16,22:21,Facebook,412961341902191_122228607854526208,باريس سان جيرمان ٢-٠ صن داونز (بطاقة أصلية),12h,BLOCKED-SOURCE,,2026-12-17T11:06:00+02:00,fb-insights.yml,BLOCKED-SOURCE: reactions and comments only
 2026-12-16,23:45,Threads,DhBmVYAFhzs,كريستال بالاس ١-٠ سندرلاند,12h,2,719,2026-12-17T11:44:00+02:00,threads post insights panel (own post),Views 2; Viewers 2; profile visits dash; follows dash
 2026-12-16,23:44,Facebook,412961341902191_122228613518526208,كريستال بالاس ١-٠ سندرلاند,12h,BLOCKED-SOURCE,,2026-12-17T11:44:00+02:00,fb-insights.yml,BLOCKED-SOURCE: reactions and comments only
+2026-12-16,23:59,Threads,DhBoFjRlhDx,ليفربول ٤-٢ بورنموث,12h,UNAVAILABLE,,2026-12-17T12:02:00+02:00,threads post page,UNAVAILABLE: post page returned only 42 lines with no insights block on four loads
+2026-12-16,23:59,Facebook,412961341902191_122228614250526208,ليفربول ٤-٢ بورنموث,12h,BLOCKED-SOURCE,,2026-12-17T12:02:00+02:00,fb-insights.yml,BLOCKED-SOURCE: reactions and comments only
+2026-12-17,00:05,Threads,DhBotenEmAq,باريس سان جيرمان ٢-٠ ماميلودي صنداونز,12h,UNAVAILABLE,,2026-12-17T12:03:00+02:00,threads post page,UNAVAILABLE: post page returned only 43 lines with no insights block on three loads
+2026-12-17,00:08,YouTube,4BCE5VSITzw,باريس سان جيرمان ٢-٠ ماميلودي صنداونز,12h,94,717,2026-12-17T12:05:00+02:00,YouTube Studio analytics (own channel),type=video; views 94 at 12:05
+2026-12-17,00:06,TikTok,7720026743175712021,باريس سان جيرمان ٢-٠ ماميلودي صنداونز,12h,155,719,2026-12-17T12:06:00+02:00,TikTok Studio content list,type=video; views 155; likes 17
+2026-12-17,00:06,Instagram,DhBoqaIhEvt,باريس سان جيرمان ٢-٠ ماميلودي صنداونز,12h,UNAVAILABLE,,2026-12-17T12:05:00+02:00,IG reel page,UNAVAILABLE: insights panel did not open on two attempts; public page shows 7 likes
+2026-12-17,00:05,Facebook,412961341902191_122228614514526208,باريس سان جيرمان ٢-٠ ماميلودي صنداونز,12h,BLOCKED-SOURCE,,2026-12-17T12:05:00+02:00,fb-insights.yml,BLOCKED-SOURCE: reactions and comments only
