@@ -43,6 +43,71 @@
      a few times a day, so it only calls the update stopped after half a day. */
   function veryStale() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 43200000; }
   function cur() { if (LIVE && LIVE.matches && (!PL || new Date(LIVE.generated_at) >= new Date(PL.generated_at))) return LIVE; return PL; }
+
+  /* The featured card is drawn from the snapshot the build wrote into the page, while the strip
+     above it is drawn from the feed fetched now, so the two disagree whenever a score moves
+     between builds: on 18 Dec the card said 0-0 while the strip said 1-0. The card may claim to
+     be live only while a feed backs that, and its two score cells take the feed's numbers when
+     that feed is fresh. A team-name mismatch matches nothing, and the card is left alone. */
+  var SYNC_MAX_AGE = 12 * 60 * 1000, _syncing = false;
+  function normTeam(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
+  }
+  /* The live entry for one fixture, from whichever feed covers it, with that feed's own age. */
+  function feedMatchFor(home, away) {
+    var H = normTeam(home), A = normTeam(away), hit = null;
+    if (!H || !A) return null;
+    function scan(list, gen) {
+      (list || []).forEach(function (m) {
+        if (!m || m.live !== true || m.hs == null || m.as == null) return;
+        var h = normTeam(m.home), a = normTeam(m.away), hs = m.hs, as = m.as, t;
+        if (h === A && a === H) { t = hs; hs = as; as = t; }
+        else if (!(h === H && a === A)) return;
+        var age = gen ? (Date.now() - new Date(gen).getTime()) : null;
+        if (!hit || (age != null && (hit.age == null || age < hit.age))) hit = { hs: hs, as: as, age: age };
+      });
+    }
+    var P = (LIVE && LIVE.matches && LIVE.matches.length) ? LIVE : PL;
+    if (P) scan(P.matches, P.generated_at);
+    ((LG && LG.leagues) || []).forEach(function (L) { scan(L.matches, L.updated_at || (LG && LG.generated_at)); });
+    return hit;
+  }
+  function setTxt(el, t) { t = String(t); if (el && el.textContent !== t) el.textContent = t; }
+  function syncFeatured() {
+    if (_syncing) return;
+    var card = document.querySelector('#featuredMatch .feat-card[data-match]');
+    if (!card) return;
+    var parts = String(card.getAttribute('data-match') || '').split('|');
+    var names = (parts[2] || '').split(' \u00d7 ');
+    if (names.length !== 2) return;
+    var cta = card.querySelector('.feat-cta');
+    if (!cta || cta.textContent.indexOf('\u0645\u0628\u0627\u0634\u0631 \u0627\u0644\u0622\u0646') < 0) return; /* only the live-mode card claims live */
+    var fm = feedMatchFor(names[0], names[1]);
+    var fresh = !!(fm && fm.age != null && fm.age <= SYNC_MAX_AGE);
+    var cells = card.querySelectorAll('.feat-team bdi');
+    var lg = card.querySelector('.feat-league');
+    _syncing = true;
+    try {
+      if (fresh) {
+        if (cells.length === 2) { setTxt(cells[0], fm.hs); setTxt(cells[1], fm.as); }
+      } else if (fm) {
+        if (lg) setTxt(lg, (lg.textContent || '').replace('\ud83d\udd34', '\ud83d\udfe0'));
+        setTxt(cta, '\ud83d\udfe0 \u062c\u0627\u0631\u064a\u0629 (\u0622\u062e\u0631 \u0646\u062a\u064a\u062c\u0629 \u0645\u0633\u062c\u0644\u0629) \u2014 \u0627\u0636\u063a\u0637 \u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629');
+      } else {
+        if (lg) setTxt(lg, (lg.textContent || '').replace('\ud83d\udd34', '').trim());
+        setTxt(cta, '\u23f3 \u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u062a\u062d\u062f\u064a\u062b \u0627\u0644\u0645\u0635\u062f\u0631 \u2014 \u0627\u0636\u063a\u0637 \u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629');
+      }
+    } catch (e) {} finally { _syncing = false; }
+  }
+  var featWatched = false;
+  function watchFeatured() {
+    if (featWatched) return;
+    var host = document.getElementById('featuredMatch');
+    if (!host) return;
+    featWatched = true;
+    try { new MutationObserver(function () { try { syncFeatured(); } catch (e) {} }).observe(host, { childList: true, subtree: true }); } catch (e) {}
+    syncFeatured();
+  }
   var cairo = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
   var fT = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
   var fS = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
@@ -218,6 +283,7 @@
   }
   var render1 = render; render = function () { render1(); latest(); };
   var render0 = render; render = function () { render0(); fixStatus(); watch(); };
+  var renderF = render; render = function () { renderF(); syncFeatured(); watchFeatured(); };
   window.renderHomeMatches = render; renderHomeMatches = render;
   function pollLive() { if (document.visibilityState === 'hidden') return; fetch(LIVE_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.matches) { LIVE = d; render(); } }).catch(function () {}); }
   function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LG_URL + '?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LG = d; render(); } }).catch(function () {}); }
