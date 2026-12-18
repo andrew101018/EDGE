@@ -1,0 +1,11 @@
+EDGE rights record: Amsterdam teaser, 18 December 2026
+
+Asset: ams1928_teaser-3793165f.mp4
+Parent film: https://youtu.be/h3HPQ-T5M8I (final master, published 17 December 2026)
+Excerpt: 00:06.28 to 00:22.58. Retains original narration. Portrait crop removes the old lower captions and does not introduce any additional visual, generated frame, or engagement prompt.
+
+Only shot: Olympic Stadium, Amsterdam, 1928, historical aerial photograph. Author unknown. Visually matched the track, stands and field formation to the Commons source. File: ams1928_stadium_PD.jpg.
+Source: https://commons.wikimedia.org/wiki/File:Olympic_Stadium_Amsterdam_1928.jpg
+Commons record marks the photo and faithful reproduction public domain, under Public Domain Mark 1.0. No CC BY/SA terms or acknowledgment condition on the selected file page. Do not substitute the Crítica image, for which its Commons record separately calls for source acknowledgment.
+
+Result cross-check: https://www.olympedia.org/results/33618 and https://www.national-football-teams.com/old/matches/report/40001/Italy_Egypt.html . Olympedia tournament account confirms the Argentina semifinal before the third-place match: https://www.olympedia.org/results/33615 .
