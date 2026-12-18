@@ -1,34 +1,31 @@
 {
   "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-18T15:01:02Z",
+  "checked_at": "2026-12-18T18:02:24Z",
   "data": {
     "data": [
       {
+        "id": "412961341902191_122228839142526208",
+        "created_time": "2026-12-18T17:58:42+0000",
+        "message": "بيراميدز 1-1 الهلال السوداني\nدوري أبطال إفريقيا - الجولة الثالثة\nأحمد سامي ١٢' لبيراميدز، وأحمد مختار ٣٠' للهلال\nانتهت المباراة على استاد الدفاع الجوي، انطلاقًا من ٦:٠٠ م.\n#إيدج"
+      },
+      {
         "id": "412961341902191_122228822732526208",
         "created_time": "2026-12-18T14:59:08+0000",
-        "message": "تشكيل بيراميدز لمواجهة الهلال السوداني | دوري أبطال إفريقيا - الجولة الثالثة\nحراسة المرمى: أحمد الشناوي\nخط الدفاع: محمد الشيبي - أحمد سامي - محمود مرعي - كريم حافظ\nخط الوسط: ناصر ماهر - مصطفى فتحي - عبد الرحمن مجدي - وليد الكرتي - مهند لاشين\nخط الهجوم: مصطفى زيكو\nالبدلاء: محمود جاد - إياد العسقلاني - حامد حمدان - يوسف أوباما - محمود صابر - أحمد عبد القادر - أحمد عاطف قطة - عودة فاخوري - إيفرتون داسيلفا\nالانطلاق ٦:٠٠ م بتوقيت القاهرة\n#إيدج #دوري_أبطال_إفريقيا",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228822732526208"
+        "message": "تشكيل بيراميدز لمواجهة الهلال السوداني | دوري أبطال إفريقيا - الجولة الثالثة\nحراسة المرمى: أحمد الشناوي\nخط الدفاع: محمد الشيبي - أحمد سامي - محمود مرعي - كريم حافظ\nخط الوسط: ناصر ماهر - مصطفى فتحي - عبد الرحمن مجدي - وليد الكرتي - مهند لاشين\nخط الهجوم: مصطفى زيكو\nالبدلاء: محمود جاد - إياد العسقلاني - حامد حمدان - يوسف أوباما - محمود صابر - أحمد عبد القادر - أحمد عاطف قطة - عودة فاخوري - إيفرتون داسيلفا\nالانطلاق ٦:٠٠ م بتوقيت القاهرة\n#إيدج #دوري_أبطال_إفريقيا"
       },
       {
         "id": "412961341902191_122228820914526208",
         "created_time": "2026-12-18T14:46:30+0000",
-        "message": "دوري المحترفين المصري | الجولة ١٧\nالترسانة ١-٠ الإسماعيلي\nالمنصورة ٢-١ بروكسي\nبلدية المحلة ٢-٠ السكة الحديد\nمسار ٢-٠ النصر\n#إيدج #دوري_المحترفين",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228820914526208"
-      },
-      {
-        "id": "412961341902191_122228816300526208",
-        "created_time": "2026-12-18T14:07:03+0000",
-        "message": "آخر جولة في دوري المؤتمر الأوروبي\nأياكس ١-٢ خيتافي\nموناكو ٦-٠ لينكولن ريد إمبس\nباناثينايكوس ١-١ برايتون\nأتالانتا ٤-٠ ميالبي\nموناكو قفلت الجولة بستة، وخيتافي قلبت النتيجة على أياكس بعد ما كانت متأخرة.\n#إيدج #دوري_المؤتمر_الأوروبي",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122228816300526208"
+        "message": "دوري المحترفين المصري | الجولة ١٧\nالترسانة ١-٠ الإسماعيلي\nالمنصورة ٢-١ بروكسي\nبلدية المحلة ٢-٠ السكة الحديد\nمسار ٢-٠ النصر\n#إيدج #دوري_المحترفين"
       }
     ],
     "paging": {
       "cursors": {
-        "before": "QVFIVDhSVS1HZATNJMkpOWFp4MDVzZAFVpV3JjT3ZADZADRJeUxsQTdyM1hGUFFocVJuZAE9KMnVqTk9PSE5BNGdhTzlXU0V1N1RrSEp2blctRjdNcDA0MllZAQzR5bzc3bzkxbDdiWWFSaU4xRVJFRHB4SGdZAb1lzR2pqMlRCZAGhVOVZA2SE9XbV9VNzhacWkxU0ptbXdlT0FhMHZAsT3lPYWJLS25IYmdKSlZAOTTMzQXJBNFlWZA2tKSldMcDFLNkdTeXNyMDNuOUtON3hmRmptaEFqRFhZAQW5mZAFdzTjdQanhhVFpHOGo2WFNkbTFLUkROMnA3VWNNelRJWWpnNm85R1BERDBmSWh6S3VNQklsYW4zbVZAGRnJPZAzAybWVHVDdYODBSWFZAQT0RKNUw4N2VKaUtNejhpWjBKMEtGaF9mQVlEVkEtNWZA4d3E4eHloQ2ZAWcDJCNUN3NFRHVmdpYlNvNkdkYmdGa2htS3BwV1Q0a2ltZAmFlUjZAfeHdhZAVVlZAklXWjZAhTUo1bVo0bzd0VFJjazRTS1JqRHhzblg1SWxRTmg2MVhiMzJQdEFCLU96MFJaUkp1Wmc3SHBNNUFfazdqUFk4aGl2UlUyLUxtVmlyMHNBQml5bE9UcE1MakEzZA0lBTTNXaE1lYkdrQXQ1M3FReTNpVzFxU3ItSlBleTdGVjJpQWRpOWtZAZAmtXTkZAPYjFaeE5oRXB4RmlVZAUtnNV9tRFZACcHd4QmFjd3JtLXpwc1VhSVQtcHZAKQWhCLWY1MTJIMklXazNoNwZDZD",
-        "after": "QVFIVG10TFo0M2p2V2luWWUwRy1SUlZAVdU51UjFMRlFEYnhWQzVtZAUpnNHozNkJkRG84VjJrMlY5cF9XZAmZAuSGFpMzZAzaWdmTF8wMUxrZA0FrdzkxRWkxenRVQkIwdmtKMHhVVnZAzUDhSSl9kWEpKdjVHYS1Ud3ItWEJfWlU3WXByelRsWjdmcXEzd09aQTlrZAGVhTlRTaFp3N1hDRXlvV2RJMjFBX3djejZAESFhidE84bDkzU3FfSmo3akdPZAFVEcTU2OWdSOUlhMTF2LUJTSTQyNmNUNW1aWE9UbldYTE1IeTJqT1dXRUdWWHNhOWdDUUNHRXB3YzZA0eXBoUDBiTWpjaWY2ZAVBrN2FNSzlHQUd4YmY1MmVlbGE1MjhXZAzkwT0lpOE1DMHRfYnd3Y0xnczFPU0FLVjAyVUlKTVlmSXBQX1NOc00yTWg5azVIX01OM0ZAmb25MMlc1R3pES3hCcW51SUNhd1l4RFgzQnMzcm94QUNkandfVjFRbk50MGJ2WklPQ1BxVTVqSEl5MHRPTkt4S2RvQzM3cEJyYnlaREJvVXk3MXR3d2lDa2tuQ2tib3lQVjVmNVVlM1ZAaUlRuYVVOTGpkVm1rU0ZATdlAxR0hMN0FkazZAMODZA5dVQyeF9pbXVtcGdhQmozTXAxbEtHdUVJY3FuRHB6ckFDRVdMenJueWZAIUjJzLU1uTlpGQWJ1VHRyVjR0bk1OT09tQkJtSkFZAUzBnM0MtWmFIUlFoR0NKRDAyQUVMc1Y2MEQ5S3NuVGw1WAZDZD"
+        "before": "QVFIVGFINFJRM2dSbHJocUNhUjlMUHdaSkx2d09LVC1hbllhZAjlEcTE2WTRVYzJEeVppejFqbmowWkh4UTFHVkYwS0tMRUlwTDhNZAWNXbVo2RFlySTZAsNXRPNlhIYmdvb3NBYklIZAU1fUEd4WnA5UHNYOXd2LTk1MjVLM05Ld1VGNlpXUGc1LUp6alZAhWkVOdTZAEYjZA6YlBxcGVvQWVteUFXdURUa2dCWHQwZAGVGX3BqQWl1SndjQUtPbVdibDFBR3dubUxpOElEVUpIRUNua3V0Wld3alNjUUJnTjlJeGxLNmxvOTNDYXQ3MlBOMV84dmsyb3ZAuUXVaWmdXVTd6b3pBOERydXRtdTFkOWNvSm9OWlpaTWItZAnpvLXAwUDVUNzE5enR2SjlvM0UzVjFKcTBFZAUZAfc1NpMkZAFLWVaU2RDVHhvUGJPbl80TjQ2YTZAiRktQemk5VTVLT0h5alVqVGlaX0lacW5zNTlmeWVzTHNwbFpiUTRFeW5YWFpOaWxzTFkyRFd0SDZAiQ0oyMERTbG9LQm9Tb2EtcHlBOUg4X2VtT0VkNlkwSXZAkVEdvZAGJJNGkzYldvdmk5SlFiY3lxeTBKQ0pJcnpPVFVSSGNPeldMWEZAhYWhMX2RqZAU9ra0V2a0NGR29JeHJrQkVpSzlOaGo1ODI4cmV4T2hGUFlOSFNiY1MyQmlFbllzbW83cDRYZAjd6ZAC1Eb3ZAmejhpX2NTcm5SV3JWXzZAYR0VtRFhpako3aW9WWWREZAE9aVG82NWkyTkR2aQZDZD",
+        "after": "QVFIVFkwckNKcVZA6TDdfc0FDbWM5c3ppZAUpkWC1NWFZAqUjk0MWhJbnNlR1kwc2lmcXZAMWE9Qd0c4dVRHWE56ZAkRLTklzU1RtSWF4MDZAhS1RZAQjAwejk4Q0RwREVYajU4SmJCNWZAmUE9TOEFmRVhtVThoLTlFMlZAEbzZArR0EtR1JiRkgtV2ZAJYUg2MEQ2Vmc3WlZAOTnRVUFp2YnpqajlnaW0yNTNUMHhOSlVHT0tRdWVwdXNwdWFoZAG5ISFJ3RUpVSTVSUms5OExjSzltSUdoWGlGUjFudmcwbU43UURoSENFQ25wa0Jta2xqQ3Y2VXpLamtLYUhwOElaRDRTR3ZArWlV3ZATJkNjI1cUdLeUtCdXJhOGFrcVcyc2ZAuSjFmTTJ0NUpKV0FxOFkxQTNXVEp4dVBLalNXVHg0MWRYY3ZAWYno1M0lmcjB5WVM4T1BRQkwyZAHdfMzFEb1BmSUFwNUxUbndsRmNlZAlhXcGdiaWsxTUFudFhjSjJpM2NDOTAyYXNNWU9GS3didjU2S3JndDhRLXNOOWVCbU1aNFhsRzMwWkZAUN1VHUTVqSTlHQnMyMVU1dkV1V29BNW1xMGJRa1N5TWJORXpUVDNHZAHhWZAF9kVDhBNkZA1ZAnVwRVVEWXdZAVkc0Q1QzcTR2TEtfeHhGVUpFSGVEV2VoN0tuNFdpRnlOckk4elRMdlBIc2xWekZAwV0FPV25jWVQxcy01OUFFeWRSTmxvd2NveVA2OHZAzOXNDY1A0MkROQ0hyOGtaSHJaUnpiRWVBNQZDZD"
       },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message,permalink_url&access_token=EAATDyy2gFm8BTX6Y5V9yKkSZB6hOU4j0SKZAkaIzUJOQo4rZAmxgKvL2ujKPFbbE2bdsvPy6wEJNNZAbIQuSJL7zwZAJWKP1WxLCozrgmFXbtfzAiSNTudvmeHpMMGaIcmPeH71rLbDQuBTtDanWUuHdNqkgELBxeyJ3kGyZBuXHNmRgz4Auwcve9kNMVHu3pVmOu4&limit=3&after=QVFIVG10TFo0M2p2V2luWWUwRy1SUlZAVdU51UjFMRlFEYnhWQzVtZAUpnNHozNkJkRG84VjJrMlY5cF9XZAmZAuSGFpMzZAzaWdmTF8wMUxrZA0FrdzkxRWkxenRVQkIwdmtKMHhVVnZAzUDhSSl9kWEpKdjVHYS1Ud3ItWEJfWlU3WXByelRsWjdmcXEzd09aQTlrZAGVhTlRTaFp3N1hDRXlvV2RJMjFBX3djejZAESFhidE84bDkzU3FfSmo3akdPZAFVEcTU2OWdSOUlhMTF2LUJTSTQyNmNUNW1aWE9UbldYTE1IeTJqT1dXRUdWWHNhOWdDUUNHRXB3YzZA0eXBoUDBiTWpjaWY2ZAVBrN2FNSzlHQUd4YmY1MmVlbGE1MjhXZAzkwT0lpOE1DMHRfYnd3Y0xnczFPU0FLVjAyVUlKTVlmSXBQX1NOc00yTWg5azVIX01OM0ZAmb25MMlc1R3pES3hCcW51SUNhd1l4RFgzQnMzcm94QUNkandfVjFRbk50MGJ2WklPQ1BxVTVqSEl5MHRPTkt4S2RvQzM3cEJyYnlaREJvVXk3MXR3d2lDa2tuQ2tib3lQVjVmNVVlM1ZAaUlRuYVVOTGpkVm1rU0ZATdlAxR0hMN0FkazZAMODZA5dVQyeF9pbXVtcGdhQmozTXAxbEtHdUVJY3FuRHB6ckFDRVdMenJueWZAIUjJzLU1uTlpGQWJ1VHRyVjR0bk1OT09tQkJtSkFZAUzBnM0MtWmFIUlFoR0NKRDAyQUVMc1Y2MEQ5S3NuVGw1WAZDZD"
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTVGVubqliCwh9WnzTjBgTCiL16thg1Q3njFO1jxoKFZASWRqykAxkkUMjQ8lhEFIqoCy2WFihZAtWqrji7PGlUzcvYGVq3xQUe71PPPzmJl6ODkClXwEnLvksdp73e56jSY1ziUeHYnveMjlIOEJ1Hj85nwxhVWkIkGFVIaj2u3HNR0Dnt4NdV&limit=3&after=QVFIVFkwckNKcVZA6TDdfc0FDbWM5c3ppZAUpkWC1NWFZAqUjk0MWhJbnNlR1kwc2lmcXZAMWE9Qd0c4dVRHWE56ZAkRLTklzU1RtSWF4MDZAhS1RZAQjAwejk4Q0RwREVYajU4SmJCNWZAmUE9TOEFmRVhtVThoLTlFMlZAEbzZArR0EtR1JiRkgtV2ZAJYUg2MEQ2Vmc3WlZAOTnRVUFp2YnpqajlnaW0yNTNUMHhOSlVHT0tRdWVwdXNwdWFoZAG5ISFJ3RUpVSTVSUms5OExjSzltSUdoWGlGUjFudmcwbU43UURoSENFQ25wa0Jta2xqQ3Y2VXpLamtLYUhwOElaRDRTR3ZArWlV3ZATJkNjI1cUdLeUtCdXJhOGFrcVcyc2ZAuSjFmTTJ0NUpKV0FxOFkxQTNXVEp4dVBLalNXVHg0MWRYY3ZAWYno1M0lmcjB5WVM4T1BRQkwyZAHdfMzFEb1BmSUFwNUxUbndsRmNlZAlhXcGdiaWsxTUFudFhjSjJpM2NDOTAyYXNNWU9GS3didjU2S3JndDhRLXNOOWVCbU1aNFhsRzMwWkZAUN1VHUTVqSTlHQnMyMVU1dkV1V29BNW1xMGJRa1N5TWJORXpUVDNHZAHhWZAF9kVDhBNkZA1ZAnVwRVVEWXdZAVkc0Q1QzcTR2TEtfeHhGVUpFSGVEV2VoN0tuNFdpRnlOckk4elRMdlBIc2xWekZAwV0FPV25jWVQxcy01OUFFeWRSTmxvd2NveVA2OHZAzOXNDY1A0MkROQ0hyOGtaSHJaUnpiRWVBNQZDZD"
     }
   }
 }
