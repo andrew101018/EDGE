@@ -1,0 +1,27 @@
+{
+ "piece": "EDGE hero: Tawfik Abdullah 1920",
+ "file": "media/EDGE-hero-tawfik-v3-mid-c1277ea5.mp4",
+ "bytes": 343138,
+ "duration_s": 7.6,
+ "resolution": "1080x1920",
+ "fps": 30,
+ "loudness_lufs": -16.2,
+ "true_peak_dbfs": -1.5,
+ "source_image": {
+  "path": "media/commons_tawfik.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tawfik_Abdullah_(magazine_cover).jpg",
+  "direct": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Tawfik_Abdullah_%28magazine_cover%29.jpg",
+  "licence": "Public domain",
+  "attribution_required": false,
+  "date_of_work": "1920",
+  "original": "Topical Times magazine cover, 15 November 1920, printed caption Derby's Dusky Dribbler, Tewfik Abdallah",
+  "crop": "central photograph only; masthead and printed caption fall outside the frame",
+  "verified_at": "2026-12-18T19:09:00+02:00"
+ },
+ "copy": {
+  "title": "قبل صلاح بقرب قرن، كان مصري بيلعب في إنجلترا",
+  "caption": "قبل صلاح بقرب قرن، كان مصري بيلعب في إنجلترا.\nتوفيق عبد الله، ديربي كاونتي، ١٩٢٠.\nإيدج. #EDGE"
+ },
+ "purpose": "Measured single piece, not a series. Read at 72 hours on views and watched-full against the produced-Short baseline of 88 to 187 and Andrew's two posts at 899 and 216.",
+ "scheduled": "2026-12-19 first social slot, YouTube first then the socials in the same wave"
+}
