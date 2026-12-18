@@ -1,8 +1,15 @@
 {
- "reviewed": "2026-12-18",
+ "reviewed": "2026-12-19",
  "channel": "https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
+  {
+   "id": "FdaTsvMt9sY",
+   "title": "«الموازنة»: إزاي برشلونة خسر ميسي وهو مش عايز يمشي؟",
+   "topics": [
+    "barca"
+   ]
+  },
   {
    "id": "KD3zJqsxdAc",
    "title": "«الموازنة»: إزاي برشلونة خسر ميسي وهو مش عايز يمشي؟",
@@ -162,6 +169,13 @@
   }
  ],
  "shorts": [
+  {
+   "id": "alOlK1ZRifI",
+   "title": "البريميرليج بعد ١٥ جولة — بين الأول والخامس ٩ نقط",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "ZvEDkc9xUvc",
    "title": "من اين لنا ♥️",
