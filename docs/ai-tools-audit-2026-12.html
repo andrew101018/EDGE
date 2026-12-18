@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أدوات الذكاء الاصطناعي — تقييم صادق لـ EDGE وبالمصدر</title>
+<style>
+:root{--ink:#12161c;--mut:#5c6672;--line:#e3e7ec;--bg:#fbfcfd;--ok:#0f7b4f;--warn:#9a5b00;--no:#9b1c1c;--accent:#12233f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Segoe UI","Noto Sans Arabic",Tahoma,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 6px;color:var(--accent)}
+.sub{color:var(--mut);margin:0 0 22px;font-size:14px}
+h2{font-size:19px;margin:34px 0 10px;color:var(--accent);border-bottom:2px solid var(--line);padding-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th{background:#12233f;color:#fff;text-align:right;padding:10px 10px;font-weight:600;font-size:13.5px}
+td{padding:10px;border-top:1px solid var(--line);vertical-align:top}
+tr:nth-child(even) td{background:#f7f9fb}
+td.tool{font-weight:600;white-space:nowrap}
+td.tool a{color:var(--accent);text-decoration:none;font-size:12.5px;display:block;font-weight:400;direction:ltr;text-align:right;color:var(--mut)}
+.free{color:var(--ok);font-weight:600}
+.limit{color:var(--warn);font-weight:600}
+.paid{color:var(--no);font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:20px;background:#eef3f8;color:var(--mut);margin-right:4px}
+ul{margin:6px 0 0;padding-right:20px}
+li{margin:4px 0}
+.note{background:#fff8e6;border:1px solid #f0dfae;border-radius:10px;padding:12px 14px;font-size:14px;margin:14px 0}
+.files{font-size:14px}
+code{background:#eef1f5;padding:1px 5px;border-radius:5px;direction:ltr;display:inline-block;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>الأدوات اللي بعتّها — إيه اللي شغّال فعلاً وإيه اللي لأ</h1>
+<p class="sub">110 أداة من رسايلك. فتحت اللي يستاهل، وجرّبت خمسة منهم بالفعل. كل رقم هنا من الصفحة الرسمية النهاردة (17 ديسمبر 2026)، مش من وصف اللستة.</p>
+
+<div class="note">
+<b>الخلاصة في سطر:</b> أغلب اللستة إما بديل لـ ChatGPT/Claude/Canva اللي بنشتغل بيهم أصلاً، أو مدفوع. الباقي اللي يستاهل 12 أداة، منهم 5 بس تشتغل من غير حساب. جرّبت الخمسة دول وطلّعت منهم 3 حاجات حقيقية، وواحدة منهم (TTSMaker) طلعت صوت مصري مقبول.
+</div>
+
+<h2>اللي يستاهل يفضل</h2>
+<table>
+<tr><th style="width:22%">الأداة</th><th style="width:26%">بتعمل إيه دلوقتي (من الموقع)</th><th style="width:20%">مجاني ولا لأ</th><th style="width:32%">تتحط فين بالظبط</th></tr>
+
+<tr><td class="tool">TTSMaker <a href="https://ttsmaker.com/ar">ttsmaker.com</a><span class="tag">جُرّب</span></td>
+<td>تحويل نص لكلام بواجهة عربية، وفيه صوتين مصريين (صفية وعماد).</td>
+<td><span class="free">مجاني</span> 20,000 حرف في الأسبوع، 3,000 للتحويل الواحد، وبعض الأصوات بلا حد. بلا حساب.<br><b>معتمد:</b> بقى شغال على قناة تانية.</td>
+<td>صوت احتياطي لبالمصدر، وقراءة مؤقتة لشورتات EDGE قبل ما صوتك ييجي.</td></tr>
+
+<tr><td class="tool">2short.ai <a href="https://2short.ai">2short.ai</a></td>
+<td>ياخد فيديو يوتيوب طويل ويطلّع منه شورتس بأفضل اللحظات.</td>
+<td><span class="limit">مجاني بحدود</span> 30 دقيقة تحليل شهرياً مع علامة مائية. يحتاج حساب.</td>
+<td>تقطيع فيديوهات التاريخ الطويلة بتاعة EDGE لشورتس بدل ما نعملها بإيدينا.</td></tr>
+
+<tr><td class="tool">Leonardo.ai <a href="https://leonardo.ai">leonardo.ai</a></td>
+<td>توليد صور بالوصف النصي.</td>
+<td><span class="free">خطة مجانية</span> 0$ بكريديت يومي. يحتاج حساب.</td>
+<td>خلفيات وأصول لكروت بالمصدر وفيديوهات التاريخ (بدل ما الكروت تبقى لون واحد).</td></tr>
+
+<tr><td class="tool">Flair.ai <a href="https://flair.ai">flair.ai</a></td>
+<td>صور منتجات: تحط صورة المنتج فتطلع في مشاهد تصوير.</td>
+<td><span class="free">خطة Free</span> 0$. يحتاج حساب.</td>
+<td>صور التيشيرتات والهوديز للمتجر على خلفيات حقيقية بدل الصور المسطحة.</td></tr>
+
+<tr><td class="tool">PicWish <a href="https://picwish.com">picwish.com</a><span class="tag">جُرّب</span></td>
+<td>إزالة خلفية وتعديل صور. قصّ شعار EDGE من الخلفية السوداء ونجح في المعاينة.</td>
+<td><span class="limit">مجاني بحدود</span> القص نضيف ومتحقق (PNG شفاف 92% من الصورة). بس المعاينة عليها علامة PicWish، والتحميل النضيف ورا تسجيل دخول مجاني. الـPro 450 كريديت/شهر.</td>
+<td>شعارات PNG شفافة للمتجر والثمبنيلات، وقص صور اللاعبين من أرشيف.</td></tr>
+
+<tr><td class="tool">Aiter <a href="https://aiter.io">aiter.io</a><span class="tag">جُرّب</span></td>
+<td>تحط رابط موقع فيقرأه ويطلّع حملة: عناوين إعلانات، أوصاف، بنرات، كلمات مفتاحية.</td>
+<td><span class="free">مجاني بلا حساب</span> 5 كريديت، و10 زيادة بالتسجيل. البنرات والكلمات المفتاحية تحتاج تسجيل مجاني.</td>
+<td>إعلانات متجر EDGE. قرأ صفحة المتجر وطلّع 13 عنوان و6 أوصاف جوجل (بالإنجليزي).</td></tr>
+
+<tr><td class="tool">Khroma <a href="https://www.khroma.co">khroma.co</a><span class="tag">جُرّب</span></td>
+<td>بيولّد باليتات ألوان على حسب ذوقك، ويتعلّم من اختياراتك.</td>
+<td><span class="free">مجاني</span> بلا حساب.</td>
+<td>توحيد ألوان كروت EDGE وبالمصدر بدل ألوان عشوائية كل فيديو.</td></tr>
+
+<tr><td class="tool">Hunter.io <a href="https://hunter.io">hunter.io</a></td>
+<td>تطلع إيميلات شركات وأشخاص وتتحقق منها.</td>
+<td><span class="free">مجاني بحدود</span> 50 عميل في الشهر، بلا كارت. يحتاج حساب.</td>
+<td>إيميلات الرعاة والمعلنين والمواقع اللي ممكن ناخد منها فلوس لـ EDGE.</td></tr>
+
+<tr><td class="tool">Qalam <a href="https://qalam.ai">qalam.ai</a><span class="tag">جُرّب</span></td>
+<td>مدقق لغوي عربي + تشكيل + إعادة صياغة.</td>
+<td><span class="limit">مجاني للبدء</span> لكن المحرر ورا تسجيل دخول؛ الصفحة التعريفية بس هي اللي فتحت.</td>
+<td>تدقيق سكريبتات بالمصدر ومقالات الموقع قبل النشر.</td></tr>
+
+<tr><td class="tool">Adobe Podcast Enhance <a href="https://podcast.adobe.com/enhance">podcast.adobe.com/enhance</a></td>
+<td>يشيل الضوضاء والصدى من تسجيل صوتي ويخليه يبان كأنه مايك استوديو.</td>
+<td><span class="free">مجاني</span> يحتاج حساب Adobe.</td>
+<td>تنضيف فويسات موبايلك قبل استنساخ الصوت أو قبل ما تتحط في فيديو.</td></tr>
+
+<tr><td class="tool">Gamma <a href="https://gamma.app">gamma.app</a></td>
+<td>عروض تقديمية وصفحات بالذكاء الاصطناعي.</td>
+<td><span class="free">مجاني</span> 400 كريديت عند التسجيل، بلا كارت.</td>
+<td>ديك عرض للمعلنين والرعاة، أو تحويل سكريبت طويل لسلايدات شرح.</td></tr>
+
+<tr><td class="tool">Humata <a href="https://www.humata.ai">humata.ai</a></td>
+<td>تسأل ملفات PDF طويلة وتجاوبك منها.</td>
+<td><span class="free">مجاني بحدود</span> 60 صفحة شهرياً.</td>
+<td>قراءة تقارير طويلة لحلقة «الملف» في بالمصدر — لكن NotebookLM موجود وشغّال، فهو اختياري.</td></tr>
+</table>
+
+<h2>اللي شيلته، وليه</h2>
+<ul>
+<li><b>ميت أو اتغيّر:</b> Unscreen (اتقفل، بقى جزء من Canva)، Bith.tv (بقى Bith.ai أداة فيديو مدفوعة بعرض خصم).</li>
+<li><b>مدفوع بالكامل أو بعد تجربة قصيرة:</b> Midjourney، D-ID، Topaz Labs، Vectorizer.ai، Cutout.pro، Stockimg، Pebblely، SocialStatus، Kateb (الوكلاء بفلوس)، Runway (كريديت مجاني ضئيل جداً)، Thumbnail.ai (مفيش صفحة أسعار، ومفيش خطة مجانية معلنة)، Veed (CapCut بيعمل نفس الحاجة ببلاش).</li>
+<li><b>بدائل مكررة لـ ChatGPT/Claude اللي بنشتغل بيهم:</b> Rytr، Copy.ai، Smodin، Switchboard، HyperWrite، Bearly، Compose، Notion AI، Writesonic، HeyPi، Forefront، GptGo، Shmooz، Uktob فahim، BlogTweet، editChatGpt، AIBookGenerator، Yameen (قانوني)، Scrip، CrawlQ، Araby، DeepAI.</li>
+<li><b>بدائل مكررة للصور اللي عندنا (Gemini/Canva/Perchance):</b> DALL·E 2، Eluna، OpenArt، ZMO، Designer من مايكروسوفت، Lisan (بقى منصة شركات مش مدقق).</li>
+<li><b>فيديو مكرر لـ Flow/Kling/CapCut:</b> Fliki، Steve.ai، Oxolo، KreadoAI، Moovly، Papercup (دبلجة)، Opus.pro (إنجليزي بس)، Runway.</li>
+<li><b>صوت مكرر لـ EasyVoice/MenaVoice:</b> Lovo، Murf، Resemble، ElevenLabs (الاستنساخ بفلوس — اتجرب النهاردة)، Krisp (بتاع اجتماعات مش تعليق).</li>
+<li><b>اجتماعات وتفريغ مش محتاجينه:</b> Fireflies، Otter، Tidv، Beulr، Transkriptor، Dictation.io.</li>
+<li><b>عروض تقديمية مكررة لـ Gamma:</b> Beautiful.ai، SlidesAI، Tome.</li>
+<li><b>ملوش علاقة بالشغل:</b> Kickresume وCVLogin (سير ذاتية)، Looka وBrandmark وLogoMaster (لوجوهات — الهوية موجودة)، Namelix وNamy (أسماء)، Avaturn، RoomGPT وAITwo (ديكور)، WonderPlan (سفر)، GiftGenie، FormulaBot، Tarteel، ELSA، Symbolab، Tutoral، Durable وMixo (مواقع — عندنا GitHub Pages)، FlutterFlow وUizard وGalileo (تطبيقات)، GPTZero، WiseOne، Kodezi وTabnine وCodeGPT (كود — أنا بكتبه).</li>
+</ul>
+
+<h2>اللي اتعمل فعلاً النهاردة</h2>
+<ul class="files">
+<li><b>TTSMaker:</b> صوت «عماد» المصري قرأ جملة إيطاليا–مصر كاملة زي ما هي بالعامية، 9.38 ثانية — <code>ttsmaker_emad_egypt.mp3</code></li>
+<li><b>Aiter:</b> قرأ صفحة متجر EDGE وطلّع 13 عنوان و6 أوصاف إعلانات جوجل — <code>aiter_google_ads_EDGE_store.md</code> + لقطتين.</li>
+<li><b>PicWish:</b> قص شعار EDGE من الخلفية السوداء، والنتيجة PNG شفاف فعلاً (92% شفافية، والحروف سليمة) — <code>picwish_check.png</code></li>
+<li><b>ImgUpscaler:</b> رفع الصورة اتقبل بس مفيش معالجة من غير حساب (50 كريديت شهرياً بعد التسجيل) — فمفيش ناتج.</li>
+<li><b>Khroma:</b> الصفحة شغالة بلا حساب، بس الباليت بيتظبط بعد تدريب بالاختيار — محتاج جلسة 5 دقايق.</li>
+</ul>
+
+<h2>التلاتة اللي أنصح نثبتهم</h2>
+<ul>
+<li><b>Aiter</b> — أول أداة في اللستة تفهم المتجر من نفسه وتطلّع كوبي إعلانات جاهز. النص إنجليزي فهيتترجم، بس الشغل الحقيقي (مين الجمهور وإيه اللي يبيعه) اتعمل.</li>
+<li><b>2short.ai</b> — الفيديو الطويل عندنا كتير والشورتس هي اللي بتجيب مشتركين. 30 دقيقة شهرياً مجاناً تكفي نجرب على فيديو واحد ونقيس.</li>
+<li><b>TTSMaker</b> — مش بديل لصوتك، بس صوت مصري مجاني بلا حساب وبلا حد تقريبًا، وده ينفع لبالمصدر وللمسودات السريعة.</li>
+</ul>
+</div>
+</body>
+</html>
