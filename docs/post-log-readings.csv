@@ -201,3 +201,6 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-18,09:56,Facebook,412961341902191_122228778548526208,مصر في روسيا 2018,2h,,,2026-12-18T09:59:31+02:00,published_posts Graph readback,type=video; created at 09:56:44 Cairo; 2h due 11:56:44
 2026-12-18,11:00,YouTube,H8r4cpqHEXM,باريس سان جيرمان بطلاً لكأس إنتركونتيننتال للمرة التانية على التوالي,2h,,,2026-12-18T11:01:57+02:00,YouTube Studio and public watch,type=video; run 56 started 11:00:02 and completed 11:00:50 Cairo; first public verification 11:01:57
 2026-12-18,11:30,Threads,DhFb0pplr7Z,نتائج الجولة الأخيرة من دوري المؤتمر الأوروبي,2h,,,2026-12-18T11:30:13+02:00,Threads public post,type=news-text; scores verified against ESPN and Polsat; Facebook held for spacing; 2h due 13:30
+2026-12-18,09:56,Threads,DhFRISxloJX,مصر في روسيا 2018,2h,87,126,2026-12-18T12:02:52+02:00,Threads post insights,type=news-text; 83 viewers; 0 profile visits; 0 follows
+2026-12-18,09:57,Instagram,DhFRMnMh7UW,مصر في روسيا 2018,2h,120,125,2026-12-18T12:02:52+02:00,Instagram post insights,type=video; 103 viewers; 1 like; 0 comments
+2026-12-18,09:56,Facebook,412961341902191_122228778548526208,مصر في روسيا 2018,2h,BLOCKED-SOURCE,126,2026-12-18T12:02:52+02:00,read-only FB workflow,type=video; unavailable source; not zero
