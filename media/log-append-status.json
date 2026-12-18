@@ -1,0 +1,13 @@
+{
+ "ok": false,
+ "checked_at": "2026-12-18T15:12:05.461819+00:00",
+ "rows": 1,
+ "bad": [
+  {
+   "row": 1,
+   "fields": 12,
+   "head": "2026-12-18,00:00,Test,validator-check,lineup-append-failure-test,2h,,,2026-12-18"
+  }
+ ],
+ "dry_run": false
+}
