@@ -43,8 +43,14 @@ jobs:
         run: |
           set -e
           echo "::add-mask::$FB_PAGE_TOKEN"
-          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name=="reel.mp4") | .url' | head -1)
-          test -n "$ASSET_API"
+          ASSETS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name|endswith(".mp4")) | .url')
+          COUNT=$(printf '%s\n' "$ASSETS" | grep -c . || true)
+          if [ "$COUNT" -ne 1 ]; then
+            echo "expected exactly one mp4 asset in release $REL, found $COUNT"
+            printf '%s\n' "$ASSETS"
+            exit 1
+          fi
+          ASSET_API=$(printf '%s\n' "$ASSETS" | head -1)
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o reel.mp4 "$ASSET_API"
           stat -c 'size=%s' reel.mp4
       - name: Publish reel
