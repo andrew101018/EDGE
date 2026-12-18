@@ -28,7 +28,7 @@ jobs:
         run: |
           set -e
           echo "::add-mask::$FB_PAGE_TOKEN"
-          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|test(\"\\\\.mp4$\")) | .url")
+          ASSET_API=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq ".[] | select(.name==\"$REL\") | .assets[] | select(.name|endswith(\".mp4\")) | .url")
           test -n "$ASSET_API"
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o feed.mp4 "$ASSET_API"
           stat -c 'size=%s' feed.mp4
