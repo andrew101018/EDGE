@@ -1,9 +1,15 @@
 name: Append post-log rows
+# CONVENTION, learned the hard way on 18 Dec: the `rows` input is a SINGLE-LINE field.
+# Put every row on that one line and separate rows with the literal two characters
+# backslash-n. The workflow turns them into newlines. Real newlines pasted into the
+# field collapse everything into one line, which then fails the 11-field check.
+# This workflow now always records its outcome in media/log-append-status.json, and
+# fails the run loudly, so a rejected row can never look like "nothing to record".
 on:
   workflow_dispatch:
     inputs:
       rows:
-        description: "CSV rows to append, one per line, no header. A literal backslash-n is turned into a newline."
+        description: "CSV rows to append. ONE line, rows separated by the literal characters \\n. Every row needs exactly 11 comma-separated fields."
         required: true
       dry_run:
         description: "true to validate only, no commit"
@@ -17,28 +23,38 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Append and commit
+      - name: Validate and append
         env:
           ROWS: ${{ inputs.rows }}
           DRY: ${{ inputs.dry_run }}
         run: |
-          set -e
           python3 - <<'PY'
-          import os, sys
+          import datetime, json, os, sys
           raw = os.environ["ROWS"]
           lines = [l.strip() for l in raw.replace("\\n", "\n").split("\n") if l.strip()]
           bad = []
           for i, l in enumerate(lines, 1):
               n = len(l.split(","))
               if n != 11:
-                  bad.append((i, n, l[:80]))
+                  bad.append({"row": i, "fields": n, "head": l[:80]})
           print("rows:", len(lines))
           for i, l in enumerate(lines, 1):
               print(i, len(l.split(",")), l[:110])
-          if bad:
-              print("FIELD-COUNT ERRORS:", bad)
-              sys.exit("refusing to append malformed rows")
           dry = os.environ.get("DRY", "false").strip().lower() == "true"
+          status = {
+              "ok": not bad,
+              "checked_at": datetime.datetime.now(datetime.timezone.utc).isoformat(),
+              "rows": len(lines),
+              "bad": bad,
+              "dry_run": dry,
+          }
+          os.makedirs("media", exist_ok=True)
+          with open("media/log-append-status.json", "w", encoding="utf-8") as f:
+              json.dump(status, f, ensure_ascii=False, indent=1)
+          if bad:
+              print("FIELD-COUNT ERRORS:", bad, flush=True)
+              print("::error title=post-log append rejected::" + json.dumps(bad, ensure_ascii=False), flush=True)
+              sys.exit("refusing to append malformed rows")
           if dry:
               print("dry_run: nothing written")
           else:
@@ -47,15 +63,15 @@ jobs:
                       f.write(l + "\n")
               print("appended", len(lines))
           PY
-      - name: Commit
-        if: ${{ inputs.dry_run != 'true' }}
+      - name: Commit outcome and any rows
+        if: ${{ always() && inputs.dry_run != 'true' }}
         run: |
           set -e
           f=docs/post-log-readings.csv
           echo "lines now: $(wc -l < "$f")"
           git config user.name "EDGE bot"
           git config user.email "bot@users.noreply.github.com"
-          git add "$f"
+          git add "$f" media/log-append-status.json
           git commit -m "post log: append readings" || exit 0
           for i in 1 2 3; do
             git pull --rebase --autostash origin main >/dev/null 2>&1 || true
