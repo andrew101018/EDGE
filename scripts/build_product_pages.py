@@ -78,8 +78,12 @@ def main():
         tees = block.count('data-k="tee"') + block.count('data-k="hoodie"')
         kind = "كاب" if caps and not tees else "تيشيرت وهودي"
         title = f"{name} — {kind} | Edge Store"
-        desc = (f"{name} من EDGE: {kind} بتصميم أصلي. "
-                "شوف الألوان والمقاسات والأسعار واطلب على تليجرام.")
+        if kind == "كاب":
+            desc = (f"{name} من EDGE: {kind} بتصميم أصلي. "
+                    "شوف الألوان والأسعار، استبدال 14 يوم وشحن لكل مصر، والطلب على تيليجرام.")
+        else:
+            desc = (f"{name} من EDGE: {kind} قطن تقيل بتصميم أصلي، "
+                    "مقاسات من S لـ3XL. استبدال 14 يوم وشحن لكل مصر، والطلب على تيليجرام.")
         page = part_a
         # روابط القالب من store/all.html تصبح نسبية من store/p/
         page = page.replace('all.html', '../all.html')
