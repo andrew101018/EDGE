@@ -192,3 +192,6 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-18,07:58,Threads,DhFDnddlt6O,مباريات الجمعة ١٨ ديسمبر,2h,,,2026-12-18T08:58:00+02:00,threads composer,type=video; 2h mark due 09:58
 2026-12-18,07:58,Facebook,412961341902191_122228770412526208,مباريات الجمعة ١٨ ديسمبر,2h,,,2026-12-18T08:58:00+02:00,fb-feed-url run 9,type=video; permalink https://www.facebook.com/reel/4255315301270210/; 2h mark due 09:58
 2026-12-18,08:58,YouTube,mMqOztw_2Nc,مصر في روسيا 2018: خسرنا تلاتة واللي فضل مش نتيجة,2h,,,2026-12-18T08:58:00+02:00,yt-upload run 55,type=video; public 08:58; 0:42; 2h mark due 10:58
+2026-12-18,07:58,Instagram,DhFDgsmBxa4,مباريات الجمعة ١٨ ديسمبر,2h,13,122,2026-12-18T10:00:00+02:00,IG post insights,type=video; views 13; viewers 12; likes 0; comments 0
+2026-12-18,07:58,Threads,DhFDnddlt6O,مباريات الجمعة ١٨ ديسمبر,2h,1,122,2026-12-18T10:00:00+02:00,Threads post insights,type=video; views 1; viewers 1; likes 0
+2026-12-18,07:58,Facebook,412961341902191_122228770412526208,مباريات الجمعة ١٨ ديسمبر,2h,BLOCKED-SOURCE,122,2026-12-18T10:00:00+02:00,1-fb-get read-only,type=video; Facebook stays read-only
