@@ -459,3 +459,7 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-19,16:45,Telegram,4733,,2h,3,140,2026-12-19T19:05:00+02:00,https://t.me/s/edgefootballplatform,type=news-text; views read off the public preview
 2026-12-19,18:28,Telegram,4734,,2h,1,37,2026-12-19T19:05:00+02:00,https://t.me/s/edgefootballplatform,type=news-text; views read off the public preview
 2026-12-19,19:03,Telegram,4735,,2h,1,2,2026-12-19T19:05:00+02:00,https://t.me/s/edgefootballplatform,type=news-text; views read off the public preview
+2026-12-19,19:37,Telegram,4737,إيد تعمل وإيد تتعلم,,1,,2026-12-19T19:38:00+02:00,https://t.me/edgefootballplatform/4737,Andrew-requested photo post; image 960x1280 as sent; one-line caption with no hashtag
+2026-12-19,19:37,Facebook,412961341902191_122228971040526208,إيد تعمل وإيد تتعلم,,,,2026-12-19T19:38:00+02:00,https://www.facebook.com/412961341902191/posts/122228971040526208,fb-photo-url run 50518139362; id read from the job log
+2026-12-19,19:37,Instagram,DhI4M02pKzt,إيد تعمل وإيد تتعلم,,,,2026-12-19T19:38:00+02:00,https://www.instagram.com/p/DhI4M02pKzt/,ig-photo-url run 50518152559; posted image read back at 960x1280 with both screens in frame
+2026-12-19,19:37,Threads,DhI4X_dFvHf,إيد تعمل وإيد تتعلم,,,,2026-12-19T19:38:00+02:00,https://www.threads.com/@edge_footballl/post/DhI4X_dFvHf,photo composer; caption read back before posting
