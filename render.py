@@ -366,13 +366,13 @@ def draw(t, img):
 
     if seg=="intro" or t<t_of("t1",0.2):
         a=1.0
-        pill(crisp,"تحليل تكتيكي",PX1-118,112,fs=28,fg="#FFFFFF",bg=(0,0,0,0),alpha=a,border=ORANGE)
-        blit(crisp,(("تمريرة واحدة",F_XB,78,TEXT)),PX1,186,"rt",a)
-        blit(crisp,(("ورا الخط",F_XB,78,ORANGE)),PX1,282,"rt",a)
-        sub_row(crisp,PX1,392,a,big=True)
-    if seg=="t1" and p>0.2:
-        a=ease(clamp01((p-0.2)/0.3))
-        sub_row(crisp,PX1,392,a*0.95,big=False)
+        pill(crisp,"تحليل تكتيكي",PX1-118,104,fs=27,fg="#FFFFFF",bg=(0,0,0,0),alpha=a,border=ORANGE)
+        blit(crisp,(("إزاي فريق متقدم",F_XB,70,TEXT)),PX1,146,"rt",a)
+        blit(crisp,(("يخسر أربعة؟",F_XB,70,ORANGE)),PX1,230,"rt",a)
+        sub_row(crisp,PX1,356,a,big=True)
+    if seg=="t1" and p>0.15:
+        a=ease(clamp01((p-0.15)/0.35))
+        blit(crisp,(("تمريرة واحدة ورا الخط",F_XB,44,ORANGE)),PX1,392,"ra",a)
     # score chip
     if seg in ("t1","t2","t3","t4","t5","t6") and ma>0:
         a1,a2=s["score"].split("-")
