@@ -1,13 +1,13 @@
 {
-  "path": "docs/fb-last-get.json",
+  "path": "122228971040526208",
   "http": 400,
-  "checked_at": "2026-12-18T20:31:00Z",
+  "checked_at": "2026-12-19T18:03:36Z",
   "data": {
     "error": {
-      "message": "Unknown path components: /fb-last-get.json",
+      "message": "(#12) singular statuses API is deprecated for versions v2.4 and higher",
       "type": "OAuthException",
-      "code": 2500,
-      "fbtrace_id": "AIcdFBt8cL-jrDBCsRrKoCS"
+      "code": 12,
+      "fbtrace_id": "ASEBJaF29j5JDqAsYSrrsBU"
     }
   }
 }
