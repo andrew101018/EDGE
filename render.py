@@ -206,13 +206,13 @@ def probe(path):
         return None
 
 def build_timeline():
-    names=["t1","t2","t3","t4","t5","t6"]
+    names=["n1","n2","n3","n4","n5","n6","n7"]
     durs=[]
     for n in names:
         p=f"/downloads/audio/{n}.wav"
         d=probe(p) if os.path.exists(p) else None
         durs.append(d)
-    default={"t1":3.4,"t2":3.6,"t3":3.8,"t4":3.4,"t5":3.8,"t6":4.0}
+    default={"n1":4.3,"n2":4.6,"n3":3.0,"n4":4.1,"n5":3.1,"n6":3.3,"n7":9.1}
     segs=[("intro",3.2)]
     for n,d in zip(names,durs):
         segs.append((n,(d if d else default[n])+0.45))
@@ -255,31 +255,37 @@ def state(t):
     if name=="intro":
         s["pitch"]=0.45
         s["markers"]=0.0
-    elif name=="t1":
+    elif name=="n1":
         s["pitch"]=lerp(0.45,1.0,ease(clamp01(p*2.2)))
         s["markers"]=ease(clamp01((p-0.15)/0.55))
-    elif name=="t2":
+    elif name=="n2":
         s["pitch"]=1.0; s["markers"]=1.0
-        s["line_step"]=ease(clamp01((p-0.15)/0.55))
-    elif name=="t3":
+        s["line_step"]=ease(clamp01((p-0.12)/0.55))
+    elif name=="n3":
+        s["pitch"]=1.0; s["markers"]=1.0; s["line_step"]=1.0
+    elif name=="n4":
         s["pitch"]=1.0; s["markers"]=1.0; s["line_step"]=1.0
         s["zone"]=ease(clamp01(p*3))
         s["pass"]=ease(clamp01((p-0.15)/0.45))
         s["joel"]=ease(clamp01((p-0.22)/0.6))
-    elif name=="t4":
+    elif name=="n5":
         s["pitch"]=1.0; s["markers"]=1.0; s["line_step"]=1.0; s["zone"]=1.0; s["pass"]=1.0; s["joel"]=1.0
         s["keeper"]=ease(clamp01((p-0.05)/0.5))
         s["flash"]=ease(clamp01((p-0.55)/0.2))
         s["card"]=ease(clamp01((p-0.6)/0.3))
-    elif name=="t5":
+    elif name=="n6":
         s["pitch"]=1.0; s["markers"]=0.55; s["line_step"]=1.0; s["zone"]=0.35; s["pass"]=1.0; s["joel"]=1.0; s["keeper"]=1.0
         s["fk"]=ease(clamp01((p-0.1)/0.55))
-        s["score"]="1-1" if p>0.62 else "1-0"
-        s["score_pop"]=1.0-abs(clamp01((p-0.62)/0.25)-0.5)*2
+        s["score"]="1-1" if p>0.55 else "1-0"
+        s["score_pop"]=1.0-abs(clamp01((p-0.55)/0.25)-0.5)*2
         if p>0.85: s["score"]="1-4"
-    elif name=="t6":
-        s["pitch"]=1.0; s["markers"]=0.35; s["line_step"]=1.0; s["zone"]=0.0; s["pass"]=0.0; s["joel"]=0.0; s["keeper"]=1.0
+    elif name=="n7":
+        # phase A: the line steps up and holds, sound.  phase B: the space opens, the press is missing.
+        s["pitch"]=1.0; s["markers"]=0.75; s["keeper"]=0.0; s["pass"]=0.0; s["joel"]=0.0
+        s["line_step"]=1.0
         s["score"]="1-4"
+        s["n7b"]=ease(clamp01((p-0.46)/0.26))
+        s["zone"]=0.75*s["n7b"]
     else:
         s["pitch"]=0.25; s["markers"]=0.0
     return s
@@ -364,17 +370,17 @@ def draw(t, img):
     if seg not in ("intro","outro"):
         blit(crisp,(("محاكاة تكتيكية",F_M,23,DIM)),PX1,logo_y-44,"ra",0.85)
 
-    if seg=="intro" or t<t_of("t1",0.2):
+    if seg=="intro" or t<t_of("n1",0.2):
         a=1.0
         pill(crisp,"تحليل تكتيكي",PX1-118,104,fs=27,fg="#FFFFFF",bg=(0,0,0,0),alpha=a,border=ORANGE)
         blit(crisp,(("إزاي فريق متقدم",F_XB,70,TEXT)),PX1,146,"rt",a)
         blit(crisp,(("يخسر أربعة؟",F_XB,70,ORANGE)),PX1,230,"rt",a)
         sub_row(crisp,PX1,356,a,big=True)
-    if seg=="t1" and p>0.15:
+    if seg=="n1" and p>0.15:
         a=ease(clamp01((p-0.15)/0.35))
         blit(crisp,(("تمريرة واحدة ورا الخط",F_XB,44,ORANGE)),PX1,392,"ra",a)
     # score chip
-    if seg in ("t1","t2","t3","t4","t5","t6") and ma>0:
+    if seg in ("n1","n2","n3","n4","n5","n6","n7") and ma>0:
         a1,a2=s["score"].split("-")
         score_chip(crisp,PX0+18,PY0+18,a1,a2,1.0)
 
@@ -389,7 +395,7 @@ def draw(t, img):
         dc.ellipse([bx,ly-9,bx+18,ly+9],fill=(16,19,23,255),outline=(233,235,238,255),width=3)
 
     # labels
-    if seg=="t2" and p>0.25:
+    if seg=="n2" and p>0.25:
         a=ease(clamp01((p-0.25)/0.35))
         lx,ly=P(0.0,line_y)
         pill(crisp,"خط الدفاع",PX1-6,ly-52,fs=34,fg="#0B0B0B",bg=ORANGE,alpha=a)
@@ -398,10 +404,13 @@ def draw(t, img):
         ax,ay=P(0.955,line_y+0.06)
         arrow(dc,(ax,ay),(ax,ay-70),AMBER,w=5,alpha=int(220*a))
         pill(crisp,"من غير ضغط",P(*MURPHY)[0]+150,P(*MURPHY)[1]+92,fs=32,fg="#FFFFFF",bg=(20,23,27,235),alpha=a,border=AMBER)
-    if seg=="t3" and p>0.3:
+    if seg=="n3" and p>0.25:
+        a=ease(clamp01((p-0.25)/0.3))
+        pill(crisp,"من غير ضغط",P(*MURPHY)[0]+150,P(*MURPHY)[1]+92,fs=32,fg="#FFFFFF",bg=(20,23,27,235),alpha=a,border=AMBER)
+    if seg=="n4" and p>0.3:
         a=ease(clamp01((p-0.3)/0.35))
         pill(crisp,"المساحة ورا الخط",PX0+230,P(0,0.505)[1],fs=34,fg="#0B0B0B",bg=ORANGE,alpha=a)
-    if seg=="t4":
+    if seg=="n5":
         if p>0.5:
             a=ease(clamp01((p-0.5)/0.3))
             pill(crisp,"الحارس برّه",PX0+170,P(*KEEPER1)[1]-80,fs=32,fg="#FFFFFF",bg=(20,23,27,235),alpha=a,border=AMBER)
@@ -412,20 +421,23 @@ def draw(t, img):
             dc.rounded_rectangle([cx,cy,cx+cw,cy+ch],radius=14,fill=(232,69,60,int(255*a)))
             blit(crisp,(("طرد",F_XB,50,"#FFFFFF")),cx+cw/2,cy+ch/2-18,"mm",a)
             blit(crisp,(("الدقيقة ٣١",F_B,26,"#FFFFFF")),cx+cw/2,cy+ch-40,"mm",a)
-    if seg=="t5" and p>0.15:
+    if seg=="n6" and p>0.15:
         a=ease(clamp01((p-0.15)/0.3))
         pill(crisp,"فاول مباشر",P(0.62,0.83)[0]+40,P(0.62,0.83)[1]+70,fs=30,fg="#FFFFFF",bg=(20,23,27,235),alpha=a,border=ORANGE)
         if p>0.62:
             blit(crisp,(("بارنز",F_XB,44,TEXT)),PX1-30,PY0+120,"ra",ease(clamp01((p-0.62)/0.2)))
-    if seg=="t6":
-        a=ease(clamp01(p/0.35))
-        dc.rectangle([0,PY0+150,W,PY0+470],fill=(6,7,9,int(200*a)))
-        dc.line([PX0+40,PY0+180,PX1-40,PY0+180],fill=ORANGE_RGB+(int(160*a),),width=3)
-        blit(crisp,(("الخط العالي",F_XB,72,TEXT)),PX1-30,PY0+260,"ra",a)
-        blit(crisp,(("محتاج ضغط على الكرة",F_XB,58,ORANGE)),PX1-30,PY0+345,"ra",a)
-        if p>0.55:
-            b=ease(clamp01((p-0.55)/0.3))
-            blit(crisp,(("من غيره، تمريرة واحدة بتحسم",F_M,40,GREY)),PX1-30,PY0+420,"ra",b)
+    if seg=="n7":
+        # phase A label: the line is not the mistake
+        a1=ease(clamp01(p/0.15))*(1-ease(clamp01((p-0.34)/0.10)))
+        if a1>0.02:
+            pill(crisp,"الخط العالي مش غلط",PX1-40,P(0,0.50)[1],fs=34,fg="#0B0B0B",bg=ORANGE,alpha=a1)
+        if s["n7b"]>0.05:
+            a=s["n7b"]
+            dc.rectangle([0,PY0+150,W,PY0+470],fill=(6,7,9,int(200*a)))
+            dc.line([PX0+40,PY0+180,PX1-40,PY0+180],fill=ORANGE_RGB+(int(160*a),),width=3)
+            blit(crisp,(("الغلط إن المساحة",F_XB,62,TEXT)),PX1-30,PY0+250,"ra",a)
+            blit(crisp,(("تفضل مفتوحة",F_XB,62,TEXT)),PX1-30,PY0+325,"ra",a)
+            blit(crisp,(("من غير ضغط على الكرة",F_XB,50,ORANGE)),PX1-30,PY0+405,"ra",a)
     if seg=="outro":
         a=ease(clamp01(p*3))
         dc.rectangle([0,0,W,H],fill=(6,7,9,int(255*a)))
