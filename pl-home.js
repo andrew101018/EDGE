@@ -49,7 +49,7 @@
      between builds: on 18 Dec the card said 0-0 while the strip said 1-0. The card may claim to
      be live only while a feed backs that, and its two score cells take the feed's numbers when
      that feed is fresh. A team-name mismatch matches nothing, and the card is left alone. */
-  var SYNC_MAX_AGE = 12 * 60 * 1000, _syncing = false;
+  var _syncing = false;
   function normTeam(s) {
     return String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]+/g, ' ').trim();
   }
@@ -67,7 +67,7 @@
         if (!hit || (age != null && (hit.age == null || age < hit.age))) hit = { hs: hs, as: as, age: age };
       });
     }
-    var P = (LIVE && LIVE.matches && LIVE.matches.length) ? LIVE : PL;
+    var P = cur();   /* the page's own choice of the newer feed, so card and tiles read the same object */
     if (P) scan(P.matches, P.generated_at);
     ((LG && LG.leagues) || []).forEach(function (L) { scan(L.matches, L.updated_at || (LG && LG.generated_at)); });
     return hit;
@@ -83,7 +83,7 @@
     var cta = card.querySelector('.feat-cta');
     if (!cta || cta.textContent.indexOf('\u0645\u0628\u0627\u0634\u0631 \u0627\u0644\u0622\u0646') < 0) return; /* only the live-mode card claims live */
     var fm = feedMatchFor(names[0], names[1]);
-    var fresh = !!(fm && fm.age != null && fm.age <= SYNC_MAX_AGE);
+    var fresh = !!fm && !stale0();   /* the tiles' own rule, not a second one */
     var cells = card.querySelectorAll('.feat-team bdi');
     var lg = card.querySelector('.feat-league');
     _syncing = true;
