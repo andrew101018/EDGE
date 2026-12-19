@@ -453,7 +453,7 @@ def build_index_page():
         'border-radius:20px;padding:7px 14px;color:#f4f1ea;font-size:.82em;font-weight:bold;'
         'text-decoration:none;">%s</a>' % (u, t) for u, t in SOCIAL_LINKS)
 
-    title = "كل مقالات إيدج"
+    title = "كل مقالات الكورة"
     description = "كل مقالات Edge Football في صفحة واحدة: تحليلات ونتائج وأدلة، مرتبة من الأحدث."
     url = "%s/articles/" % SITE
     ld = {

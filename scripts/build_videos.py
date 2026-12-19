@@ -90,24 +90,24 @@ def hub_page(t, items, reviewed):
 </a>''' for v in items)
     desc = f"{TOPIC_BLURB[t]} {len(items)} فيديو في القسم."
     _ld = {"@context":"https://schema.org","@type":"CollectionPage",
-           "name":f"فيديوهات {TOPICS[t]} | EDGE","url":f"{BASE}videos/topic-{t}.html","inLanguage":"ar",
+           "name":f"فيديوهات {TOPICS[t]} | Edge Football","url":f"{BASE}videos/topic-{t}.html","inLanguage":"ar",
            "isPartOf":{"@type":"WebSite","name":"Edge Football","url":BASE},
            "mainEntity":{"@type":"ItemList","numberOfItems":len(items),
                          "itemListElement":[{"@type":"ListItem","position":i+1,"name":v['title'],
                                              "url":f"{BASE}videos/{v['id']}.html"} for i,v in enumerate(items)]}}
     ld = json.dumps(_ld, ensure_ascii=False, separators=(',',':'))
-    return HEAD + f"""<title>فيديوهات {TOPICS[t]} | EDGE</title>
+    return HEAD + f"""<title>فيديوهات {TOPICS[t]} | Edge Football</title>
 <meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{BASE}videos/topic-{t}.html">
 <script type="application/ld+json">{ld}</script>
 <meta property="og:site_name" content="Edge Football">
 <meta property="og:type" content="website">
-<meta property="og:title" content="فيديوهات {esc(TOPICS[t])} | EDGE">
+<meta property="og:title" content="فيديوهات {esc(TOPICS[t])} | Edge Football">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{BASE}videos/topic-{t}.html">
 <meta property="og:image" content="https://i.ytimg.com/vi/{items[0]['id']}/hqdefault.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="فيديوهات {esc(TOPICS[t])} | EDGE">
+<meta name="twitter:title" content="فيديوهات {esc(TOPICS[t])} | Edge Football">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="https://i.ytimg.com/vi/{items[0]['id']}/hqdefault.jpg">
 <style>{STYLE}{CHIP_CSS}{HUB_CSS}</style>
@@ -214,7 +214,7 @@ def video_page(v, reviewed, vertical=False, allv=None):
                {"@type": "ListItem", "position": 3, "name": v['title'], "item": f"{BASE}videos/{v['id']}.html"},
            ]}
     _bc_json = json.dumps(_bc, ensure_ascii=False, separators=(",", ":"))
-    return HEAD + f"""<title>{esc(v['title'])} | EDGE</title>
+    return HEAD + f"""<title>{esc(v['title'])} | Edge Football</title>
 <meta name="description" content="{esc(describe(v, vertical))}">
 <link rel="canonical" href="{BASE}videos/{v['id']}.html">
 <meta property="og:site_name" content="Edge Football">
