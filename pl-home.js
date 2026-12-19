@@ -73,6 +73,17 @@
     return hit;
   }
   function setTxt(el, t) { t = String(t); if (el && el.textContent !== t) el.textContent = t; }
+  /* The tiles say «النتيجة ممكن تتأخر» beside their score, so the card says the identical words
+     under its own, not a paraphrase and not a shorter version: one page, one sentence. */
+  function caveat(card) {
+    var sc = card.querySelector('.feat-score');
+    if (!sc || sc.querySelector('.feat-caveat')) return;
+    var d = document.createElement('div');
+    d.className = 'feat-caveat';
+    d.style.cssText = 'font-size:.62em;color:#a8a29a;margin-top:2px;white-space:nowrap';
+    d.textContent = 'النتيجة ممكن تتأخر';
+    sc.appendChild(d);
+  }
   function syncFeatured() {
     if (_syncing) return;
     var card = document.querySelector('#featuredMatch .feat-card[data-match]');
@@ -90,6 +101,7 @@
     try {
       if (fresh) {
         if (cells.length === 2) { setTxt(cells[0], fm.hs); setTxt(cells[1], fm.as); }
+        caveat(card);
       } else if (fm) {
         if (lg) setTxt(lg, (lg.textContent || '').replace('\ud83d\udd34', '\ud83d\udfe0'));
         setTxt(cta, '\ud83d\udfe0 \u062c\u0627\u0631\u064a\u0629 (\u0622\u062e\u0631 \u0646\u062a\u064a\u062c\u0629 \u0645\u0633\u062c\u0644\u0629) \u2014 \u0627\u0636\u063a\u0637 \u0644\u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u0645\u0628\u0627\u0631\u0627\u0629');
