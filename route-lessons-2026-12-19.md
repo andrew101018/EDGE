@@ -1,0 +1,9 @@
+# Route lessons, 19 Dec 2026 — uploads and shares
+
+Two failures cost the promise of a same-day publish. Both are the same shape as the older ones: a status is not the state.
+
+- **An upload dialog showing a percentage is not a published video.** The Studio dialog read "public" in its header while the file was at 5% with a ten-minute estimate; navigating away aborted it and Studio's content list held no row for the piece at all — not even a private draft. The state lives in the content list (a row with the right duration) and then on the watch page.
+- **A composer that finishes is not a post.** Instagram's composer ran twice end to end — file injected, crop, edit, caption read back at 235 characters, Share clicked, dialog closed — and the profile grid and reels tab still ended at the previous piece. Before calling it done, read the grid or find a server-side confirmation; the dialog closing proves nothing.
+- **Video does not go through the browser upload.** The cloud browser pushed ~2 KB/s to YouTube (1.1 MB at 5% with a ten-minute estimate). Use the release-asset route (`3-release-from-file.yml` then `yt-upload.yml`) for every video from now on; it runs server-side and leaves the tab free.
+- **Pinning a binary master:** the GitHub upload page works — its file input is reachable, a 1.1 MB mp4 commits through the page, and the raw URL then serves it with CORS `*`, which is what the Studio/Threads/TikTok composers need for the fetch-and-DataTransfer trick. This is how edge-tactics-ep1.mp4 was pinned on 19 Dec.
+- **Instagram caption field:** `form-input` duplicates on that contenteditable — the value write and the keystroke fallback both land, so the caption arrives twice. Typing with `mode=keystrokes` into the empty field gives exactly one copy; read it back with a JS length check before pressing Share.
