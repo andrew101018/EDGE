@@ -438,3 +438,6 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-19,16:33,YouTube,-3dSpKlA420,الإسماعيلي 1969 reach test,,,,2026-12-19T16:37:00+02:00,https://www.youtube.com/shorts/-3dSpKlA420,upload run 50498869608 succeeded; listed on the public Shorts tab
 2026-12-19,16:28,Facebook,1539053484754372,الإسماعيلي 1969 reach test,,,,2026-12-19T16:37:00+02:00,https://www.facebook.com/watch/?v=1539053484754372,feed-video run 50498849074 succeeded; video id read from the run log
 2026-12-19,16:36,Telegram,4731,الإسماعيلي 1969 reach test,,,,2026-12-19T16:37:00+02:00,https://t.me/edgefootballplatform/4731,YouTube link post; 1 view at 16:36
+2026-12-19,16:38,Telegram,4732,Brentford 1-4 Newcastle GW16 FT,,,,2026-12-19T16:40:00+02:00,https://t.me/edgefootballplatform/4732,FT confirmed by filgoal and yallakora both showing the match ended at 1-4
+2026-12-19,16:39,Facebook,412961341902191_122228956490526208,Brentford 1-4 Newcastle GW16 FT,,,,2026-12-19T16:40:00+02:00,https://www.facebook.com/412961341902191/posts/122228956490526208,text post via fb-post.yml run 50500003959; id read from the run log
+2026-12-19,16:39,Threads,DhIj_xSlvrU,Brentford 1-4 Newcastle GW16 FT,,,,2026-12-19T16:40:00+02:00,https://www.threads.com/@edge_footballl/post/DhIj_xSlvrU,text post; caption read back before posting
