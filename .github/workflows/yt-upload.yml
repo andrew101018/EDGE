@@ -207,7 +207,13 @@ jobs:
           python3 - <<'PYLC'
           import os, re, sys, time, urllib.request, urllib.error
           desc = os.environ.get("DESC", "").replace("\\n", "\n")
-          urls = [u.rstrip('.,;') for u in re.findall(r'https?://[^\s"<>)]+', desc)]
+          raw = re.findall(r'https?://[^\s"<>]+', desc)
+          urls = []
+          for u in raw:
+              u = u.rstrip('.,;')
+              while u.endswith(')') and u.count('(') < u.count(')'):
+                  u = u[:-1]
+              urls.append(u)
           seen = []
           for u in urls:
               if u not in seen:
