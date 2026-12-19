@@ -1,13 +1,13 @@
 {
-  "path": "122228971040526208",
+  "path": "412961341902191_122228971040526208",
   "http": 400,
-  "checked_at": "2026-12-19T18:03:36Z",
+  "checked_at": "2026-12-19T18:04:15Z",
   "data": {
     "error": {
-      "message": "(#12) singular statuses API is deprecated for versions v2.4 and higher",
+      "message": "(#10) This endpoint requires the 'pages_read_engagement' permission or the 'Page Public Content Access' feature. Refer to https://developers.facebook.com/docs/apps/review/login-permissions#manage-pages and https://developers.facebook.com/docs/apps/review/feature#reference-PAGES_ACCESS for details.",
       "type": "OAuthException",
-      "code": 12,
-      "fbtrace_id": "ASEBJaF29j5JDqAsYSrrsBU"
+      "code": 10,
+      "fbtrace_id": "AwECs3bG26WxRjUeHS9xECJ"
     }
   }
 }
