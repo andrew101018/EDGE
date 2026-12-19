@@ -20,6 +20,13 @@ is the whole fix:
 Read this header before changing the test. The next audit will be run by
 whoever reads this file, not by whoever wrote it.
 
+SECOND RULE, learned the same hour: never take a post_ref from a truncated
+display. Three Facebook companions were appended with the ref cut to 28
+characters, so they closed nothing and the audit kept reporting the same three
+marks. This script therefore prints refs in full and flags any Facebook ref
+whose post id is shorter than 15 digits as SUSPECT-REF, because that is what a
+copy of a truncated display looks like.
+
 WHAT IT DOES NOT DO
 -------------------
 It reads the log and prints. It never edits, never appends, never touches the
@@ -41,6 +48,7 @@ import argparse
 import csv
 import datetime
 import json
+import re
 import sys
 
 ANSWER_NOTES = ("SKIPPED", "BLOCKED-SOURCE", "UNAVAILABLE", "LATE READ")
@@ -57,6 +65,8 @@ def mark_minutes(mark):
         return 30
     if m.endswith("h") and m[:-1].isdigit():
         return int(m[:-1]) * 60
+    if m.endswith("d") and m[:-1].isdigit():
+        return int(m[:-1]) * 1440
     return None
 
 
@@ -106,7 +116,7 @@ def due_at(row):
     minutes = mark_minutes(row["mark"])
     if minutes is None:
         return None
-    stamp = row["published"] or "00:00"
+    stamp = (row["published"] or "00:00").lstrip("~").strip()
     try:
         start = datetime.datetime.strptime(
             "%s %s" % (row["date"], stamp), "%Y-%m-%d %H:%M").replace(tzinfo=CAIRO)
@@ -115,16 +125,33 @@ def due_at(row):
     return start + datetime.timedelta(minutes=minutes)
 
 
+def suspect_refs(rows):
+    """A Facebook ref whose post id is under 15 digits is a truncated copy."""
+    bad, seen = [], set()
+    for row in rows:
+        ref = row["ref"]
+        if row["platform"].lower() != "facebook" or ref in seen:
+            continue
+        m = re.match(r"^(\d+)_(\d+)$", ref)
+        if m and len(m.group(2)) < 15:
+            seen.add(ref)
+            bad.append({"ref": ref, "post_id_digits": len(m.group(2))})
+    return bad
+
+
 def audit(rows, asof):
     answered = answered_keys(rows)
-    open_marks, unparsed, malformed = [], [], []
+    open_marks, unparsed, malformed, intervals = [], [], [], []
     for row in rows:
         if row["fields"] != 11:
             malformed.append(row)
         due = due_at(row)
         if due is None:
             if row["mark"]:
-                unparsed.append(row)
+                if re.match(r"^\d+[hd]\d*$", row["mark"].strip().lower()):
+                    intervals.append(row)
+                else:
+                    unparsed.append(row)
             continue
         if (row["platform"], row["ref"]) in answered:
             continue
@@ -147,6 +174,9 @@ def audit(rows, asof):
         "open_marks": open_marks,
         "unparsed_marks": [{"platform": r["platform"], "ref": r["ref"], "mark": r["mark"]}
                            for r in unparsed],
+        "recorded_intervals": [{"platform": r["platform"], "ref": r["ref"], "mark": r["mark"]}
+                               for r in intervals],
+        "suspect_refs": suspect_refs(rows),
         "malformed_rows": [{"platform": r["platform"], "ref": r["ref"], "fields": r["fields"]}
                            for r in malformed],
     }
@@ -184,17 +214,24 @@ def main():
     print("answered pairs: %d" % result["answered_pairs"])
     print("open marks: %d" % len(result["open_marks"]))
     for m in result["open_marks"]:
-        print("  %-12s %-28s %-4s due %s  late %d min  %s"
-              % (m["platform"], m["ref"][:28], m["mark"], m["due"][:16],
+        print("  %-12s %s  %-4s due %s  late %d min  %s"
+              % (m["platform"], m["ref"], m["mark"], m["due"][:16],
                  m["late_minutes"], m["topic"][:40]))
+    if result.get("recorded_intervals"):
+        print("recorded intervals (not marks): %d" % len(result["recorded_intervals"]))
+    if result.get("suspect_refs"):
+        print("SUSPECT-REF (post id too short, likely a truncated copy): %d"
+              % len(result["suspect_refs"]))
+        for m in result["suspect_refs"]:
+            print("  %s  post id %d digits" % (m["ref"], m["post_id_digits"]))
     if result["unparsed_marks"]:
         print("unparsed marks: %d" % len(result["unparsed_marks"]))
         for m in result["unparsed_marks"]:
-            print("  %-12s %-28s %r" % (m["platform"], m["ref"][:28], m["mark"]))
+            print("  %-12s %s  %r" % (m["platform"], m["ref"], m["mark"]))
     if result["malformed_rows"]:
         print("malformed rows (field count != 11): %d" % len(result["malformed_rows"]))
         for m in result["malformed_rows"]:
-            print("  %-12s %-28s %d fields" % (m["platform"], m["ref"][:28], m["fields"]))
+            print("  %-12s %s  %d fields" % (m["platform"], m["ref"], m["fields"]))
     return 0
 
 
