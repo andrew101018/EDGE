@@ -72,9 +72,18 @@ jobs:
           git config user.name "EDGE bot"
           git config user.email "bot@users.noreply.github.com"
           git add "$f" media/log-append-status.json
-          git commit -m "post log: append readings" || exit 0
+          if git diff --cached --quiet; then
+            echo "nothing to commit"
+            exit 0
+          fi
+          git commit -m "post log: append readings"
+          pushed=0
           for i in 1 2 3; do
             git pull --rebase --autostash origin main >/dev/null 2>&1 || true
-            if git push origin HEAD:main; then echo pushed; break; fi
+            if git push origin HEAD:main; then echo pushed; pushed=1; break; fi
             sleep 3
           done
+          if [ "$pushed" != "1" ]; then
+            echo "::error title=post-log append not pushed::the rows were written locally but the push to main never landed, so nothing was recorded"
+            exit 1
+          fi
