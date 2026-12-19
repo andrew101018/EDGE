@@ -1,0 +1,35 @@
+name: yt-playlists
+# Attaches Shorts to the playlist of the film they were cut from.
+# Dispatch only: no cron, nothing runs on its own. Re-runnable: playlists are
+# matched by title and items by video id, so a second run attaches nothing and
+# only reports what is already there.
+# YOUTUBE_TOKEN is the same JSON blob yt-upload.yml uses (refresh_token,
+# client_id, client_secret). Granted scope is
+# https://www.googleapis.com/auth/youtube, which covers playlists.insert and
+# playlistItems.insert.
+on:
+  workflow_dispatch:
+    inputs:
+      pairs:
+        description: 'JSON: [{"film":"<video id>","playlist":"<title, optional>","shorts":["<id>",...]}]'
+        required: true
+      mode:
+        description: 'plan (print the record, write nothing) or apply'
+        required: false
+        default: 'plan'
+
+permissions:
+  contents: read
+
+jobs:
+  playlists:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      PAIRS: ${{ inputs.pairs }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Attach Shorts to their film's playlist
+        run: python3 scripts/yt_playlists.py
