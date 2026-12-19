@@ -1,0 +1,11 @@
+{
+ "release": "ahly-1917-captions",
+ "asset": "film_ahly_ar-c2aa9d82.srt",
+ "video_id": "7wzEJMr6HDs",
+ "language": "ar",
+ "srt_bytes": 13252,
+ "srt_cues": 113,
+ "granted_scope": "https://www.googleapis.com/auth/youtube",
+ "http": 403,
+ "body": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"Request had insufficient authentication scopes.\",\n    \"errors\": [\n      {\n        \"message\": \"Insufficient Permission\",\n        \"domain\": \"global\",\n        \"reason\": \"insufficientPermissions\"\n      }\n    ],\n    \"status\": \"PERMISSION_DENIED\",\n    \"details\": [\n      {\n        \"@type\": \"type.googleapis.com/google.rpc.ErrorInfo\",\n        \"reason\": \"ACCES"
+}
