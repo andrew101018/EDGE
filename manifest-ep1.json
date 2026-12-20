@@ -1,0 +1,27 @@
+{
+  "id": "ep1-brentford-newcastle",
+  "series": "خطوط",
+  "episode": "الحلقة الأولى",
+  "subject": "برينتفورد ضد نيوكاسل",
+  "kicker": "تحليل تكتيكي",
+  "hook": ["إزاي فريق متقدم", "يخسر أربعة؟"],
+  "thesis": "تمريرة واحدة ورا الخط",
+  "tagline": "فكرة تكتيكية في ٤٠ ثانية",
+  "intro_seconds": 3.2,
+  "outro_seconds": 3.6,
+  "facts": {
+    "match": "Brentford 1-4 Newcastle United, Premier League, 19 Dec 2026",
+    "red_card": "Caoimhín Kelleher (Brentford GK), straight red, 31'",
+    "free_kick": "Harvey Barnes scored from the resulting set-piece",
+    "sources": ["ESPN match summary (gameId 401879203)", "newcastleunited.com match report"]
+  },
+  "beats": [
+    {"state": "pitch_in",      "audio": "/downloads/audio/n1.wav", "line": "إزاي فريق متقدم يخسر أربعة؟ اللقطة دي فيها الإجابة كلها."},
+    {"state": "line_up",       "audio": "/downloads/audio/n2.wav", "line": "برينتفورد عاملين اللي أي فريق بيعمله وهو متقدم: طالعين بالخط لفوق، وعايزين يضغطوا."},
+    {"state": "unpressed",     "audio": "/downloads/audio/n3.wav", "line": "بس الكرة مع مورفي، ومفيش حد قريب منه."},
+    {"state": "space_behind",  "audio": "/downloads/audio/n4.wav", "line": "تمريرة واحدة ورا الخط، وجويلينتون بيجري في المساحة اللي سابوها."},
+    {"state": "keeper_card",   "audio": "/downloads/audio/n5.wav", "line": "الحارس خرج لحد حافة المنطقة، والحكم طرد."},
+    {"state": "free_kick",     "audio": "/downloads/audio/n6.wav", "line": "بارنز سجل من الفاول، والماتش خلص أربعة واحد."},
+    {"state": "principle",     "audio": "/downloads/audio/n7.wav", "line": "الخط العالي مش غلط. الغلط إنك تطلع بخطك وفيه مساحة وراه، ومفيش ضغط على الكرة. من غير ضغط، التمريرة الواحدة بتحسم."}
+  ]
+}
