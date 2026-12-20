@@ -4,6 +4,13 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "7wzEJMr6HDs",
+   "title": "«الأهلي وقف نجمه وخد الكأس بعده. ليه؟»",
+   "topics": [
+    "egy"
+   ]
+  },
+  {
    "id": "C91yaYXYw20",
    "title": "«القمة»: إمتى بقى ماتش الأهلي والزمالك ماتش البلد كلها؟",
    "topics": [
@@ -183,6 +190,27 @@
   }
  ],
  "shorts": [
+  {
+   "id": "k8x6ZKkHqZU",
+   "title": "كويز كورة مصرية: كام واحدة عرفت من ١٠؟",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "tzGG5wKRQ1Q",
+   "title": "إزاي فريق متقدم بهدف يخسر أربعة؟ | خطوط",
+   "topics": [
+    "misc"
+   ]
+  },
+  {
+   "id": "IF18Y1aZgVo",
+   "title": "كويز الأعلام: عرفت كام من ١٠؟",
+   "topics": [
+    "misc"
+   ]
+  },
   {
    "id": "-3dSpKlA420",
    "title": "الإسماعيلي أول نادي مصري ياخد كأس أبطال أفريقيا",
