@@ -440,11 +440,11 @@ def draw(t, img):
             blit(crisp,(("من غير ضغط على الكرة",F_XB,50,ORANGE)),PX1-30,PY0+405,"ra",a)
     if seg=="outro":
         a=ease(clamp01(p*3))
-        dc.rectangle([0,0,W,H],fill=(6,7,9,int(255*a)))
+        dc.rectangle([0,0,W,H],fill=(6,7,9,255))
         dc.rounded_rectangle([W/2-60,H/2-190,W/2-24,H/2-154],radius=5,fill=ORANGE)
         blit(crisp,(("EDGE",F_L,96,"#FFFFFF",False)),W/2+70,H/2-172,"mm",a)
         blit(crisp,(("خطوط",F_XB,96,ORANGE)),W/2,H/2-20,"mm",a)
-        blit(crisp,(("فكرة تكتيكية في ٣٠ ثانية",F_M,42,GREY)),W/2,H/2+80,"mm",a)
+        blit(crisp,(("فكرة تكتيكية في ٤٠ ثانية",F_M,42,GREY)),W/2,H/2+80,"mm",a)
         blit(crisp,(("الحلقة الأولى",F_M,34,DIM)),W/2,H/2+146,"mm",a)
         blit(crisp,(("برينتفورد ضد نيوكاسل",F_M,34,DIM)),W/2,H/2+196,"mm",a)
 
