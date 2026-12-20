@@ -19,6 +19,10 @@ Working notes for the EDGE tactics series. Facts about the format, the rules we 
 - A score line reads home team first, in Arabic order: club, its score, dash, the other score, the other club.
 - The first second must move. A hook that sits in a corner over an empty pitch is a black rectangle on a phone.
 
+## Gate before publish
+
+No episode publishes until someone who did not render it has read the exported frames at full size, not the strip and not the timeline. Look for three things: a label clipped or hanging off the card edge, two texts overlapping, and a score that can be read backwards. The renderer's own author misses these — ep1 v3 went through four rounds of self-checking and a different reader found four faults in one pass, then a fifth that was on no one's list. This is a gate, not a lesson: it runs on every episode, before the slot.
+
 ## Pipeline
 
 1. Pick the moment, collect the sources, write the manifest (facts.match, facts.sources, hook lines, beats).
