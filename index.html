@@ -94,6 +94,30 @@
   .nav-btn.nav-shop { width: 100%; min-height: 48px; font-size: 1em; }
   [data-theme="light"] .nav-dd-menu { background: #eef2f7; }
 }
+
+/* Phone first screen: scores first. Everything above the match strip is compressed, and the
+   favourite-team bar and the shop banner move below the strip, so a phone visitor lands on
+   today's matches instead of on branding and a shop button. Desktop is untouched. */
+@media (max-width:640px){
+  header{padding-top:4px!important}
+  header img[alt="Edge Football"]{height:40px!important;width:40px!important;border-radius:10px!important}
+  header h1{font-size:1.28em!important}
+  header .subtitle{font-size:.78em!important;margin:2px 0 6px!important}
+  .socials{gap:6px!important;margin:4px 0 6px!important}
+  .socials a{padding:5px 9px!important;font-size:.74em!important;border-radius:8px!important}
+  a.hd-shop{padding:8px 14px!important;font-size:.86em!important;margin:6px auto 2px!important}
+  #globalSearch{padding:8px 12px!important;font-size:.85em!important}
+  #lastUpdate{font-size:.72em!important;line-height:1.35!important}
+  #sec-home{display:flex!important;flex-direction:column}
+  #sec-home > *{order:10}
+  #sec-home > .edge-hm-title{order:1;font-size:1.05em!important;margin:2px 0 4px!important}
+  #sec-home > .edge-hm-update{order:2;font-size:.72em!important;margin:0 0 6px!important}
+  #sec-home > .edge-mtabs{order:3;margin:0 0 8px!important}
+  #sec-home > #homeMatches{order:4}
+  #sec-home > #plhomenote{order:5}
+  #sec-home > #favBar{order:6;margin-top:12px!important}
+  #sec-home > a[href="store/"]{order:7;margin-top:10px!important}
+}
 </style>
 <style>
 /* شريط المباريات: ما فيش بطاقة مقطوعة عند الحافة، والتلاشي بيوضح إن فيه مباريات أكتر */
