@@ -178,9 +178,7 @@ body{width:1080px;height:1350px;color:#fff;background:#0b1220;position:relative;
 .div{width:100%;height:4px;background:#f2b52e;opacity:.55;margin:34px 0 6px}
 .s{font-size:30px;font-weight:800;line-height:1.2;color:#fff;text-shadow:0 2px 6px #000}
 .s .m{color:#ffe6a3;font-weight:900;margin:0 8px}
-.ftr{height:104px;background:linear-gradient(#101c33,#0b1220);border-top:4px solid #f2b52e;
-     display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;
-     color:#f2b52e;padding:0 30px;text-align:center}"""
+.ftr{height:72px;background:linear-gradient(#101c33,#0b1220);border-top:4px solid #f2b52e}"""
 
 PROBE = ("<script>document.fonts.ready.then(function(){var c=document.createElement('canvas').getContext('2d');"
          "c.font='40px EDGECard';var w1=c.measureText('\\u0646\\u0627\\u0628\\u0648\\u0644\\u064a').width;"
@@ -209,11 +207,11 @@ def build_page(d, home_goals, away_goals, faces):
             '<div class="tn">%s</div>'
             '<div class="score">%s<span class="dash">-</span>%s</div>'
             '<div class="tn">%s</div></div><div class="div"></div>%s</div>'
-            '<div class="ftr">%s</div>'
+            '<div class="ftr"></div>'
             % (html.escape(d["comp"]), html.escape(d["round"]),
                html.escape(home["name"]), html.escape(d["home"]["score"]),
                html.escape(d["away"]["score"]), html.escape(away["name"]),
-               cols, html.escape("%s \u00b7 %s" % (d["comp"], d["round"]))))
+               cols))
     return ('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
             '<style>%s</style><style>%s</style></head><body>%s%s</body></html>'
             % (CSS, faces, body, PROBE))
@@ -277,22 +275,25 @@ def gate(path):
         raise SystemExit("render gate: %dx%d, expected 1080x1350" % (width, height))
     colours = set()
     gold = 0
-    total = 0
-    for y in range(196, 1250, 4):
+    band_gold = 0
+    for y in range(196, 1250, 2):
         line = rows[y]
-        for x in range(0, width, 4):
+        for x in range(0, width, 2):
             o = x * bpp
             r, g, b = line[o], line[o + 1], line[o + 2]
             colours.add((r >> 3, g >> 3, b >> 3))
-            total += 1
-            if r > 200 and 140 < g < 210 and b < 110:
+            is_gold = r > 200 and 140 < g < 210 and b < 110
+            if is_gold:
                 gold += 1
+                if 420 <= y <= 800:
+                    band_gold += 1
     if len(colours) < 80:
         raise SystemExit("render gate: only %d colour buckets, the card is blank" % len(colours))
-    share = gold / float(total)
-    if share < 0.002:
-        raise SystemExit("render gate: %.4f of the card is gold, the score is not on it" % share)
-    print("render gate: %dx%d, %d colour buckets, gold %.4f" % (width, height, len(colours), share))
+    if band_gold < 300:
+        raise SystemExit("render gate: only %d gold pixels in the score band, the score is not on it"
+                         % band_gold)
+    print("render gate: %dx%d, %d colour buckets, %d gold pixels in the score band, %d overall"
+          % (width, height, len(colours), band_gold, gold))
 
 
 def main():
