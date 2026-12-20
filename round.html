@@ -68,6 +68,20 @@
   .store-strip .ss-c span { display: block; font-size: .84em; color: #cfc9bf; margin-top: 3px; line-height: 1.65; }
   .store-strip .ss-c i { display: block; font-style: normal; font-size: .84em; color: #ffb454; margin-top: 5px; }
   .store-strip .ss-all { display: inline-block; margin-top: 10px; font-size: .82em; color: #ff8a1f; text-decoration: none; }
+
+  /* Phone: the store strip becomes one row of four products, so the round's results lead the page.
+     Desktop keeps the auto-fit grid. Product name and price stay; the one-line blurb hides on phones. */
+  @media (max-width:640px){
+    .store-strip{margin:10px 0 4px!important;padding:9px 9px 8px!important;border-radius:12px!important}
+    .store-strip .ss-h{font-size:.86em!important}
+    .store-strip .ss-s{font-size:.72em!important;line-height:1.45!important;margin:1px 0 7px!important}
+    .store-strip .ss-g{grid-template-columns:repeat(4,1fr)!important;gap:5px!important}
+    .store-strip .ss-c{padding:7px 4px!important;text-align:center!important;min-height:66px!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+    .store-strip .ss-c b{font-size:.66em!important;line-height:1.25!important}
+    .store-strip .ss-c span{display:none!important}
+    .store-strip .ss-c i{font-size:.68em!important;margin-top:3px!important}
+    .store-strip .ss-all{margin-top:7px!important;font-size:.76em!important}
+  }
 </style>
 </head>
 <body>
