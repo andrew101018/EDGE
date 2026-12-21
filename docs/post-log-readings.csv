@@ -614,3 +614,6 @@ date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,o
 2026-12-21,21:17,Threads,DhONdkqEc5T,طرابزون سبور ٠-١ كوجالي سبور,2h,,,2026-12-21T21:19:00+02:00,Threads profile,type=news-text; same piece
 2026-12-21,22:04,YouTube,Uahv_5iVN20,الرياض ٠-٤ الهلال score Short,2h,,,2026-12-21T22:06:00+02:00,public Shorts URL logged out,type=video; 22s vertical EDGE Short; public id read back from youtube.com/shorts
 2026-12-21,22:05,YouTube,NVJPWIR8ZQU,الاتحاد ٤-٤ الشباب score Short,2h,,,2026-12-21T22:06:00+02:00,public Shorts URL logged out,type=video; 22s vertical EDGE Short; public id read back from youtube.com/shorts
+2026-12-21,22:11,Facebook,412961341902191_122229233654526208,الرياض ٠-٤ الهلال — الدوري السعودي الجولة التاسعة,,,,2026-12-21T22:21:00+02:00,Graph published_posts run 50890219531,type=video native from media/short_hilal.mp4; no reading yet
+2026-12-21,22:11,Facebook,412961341902191_122229233738526208,الاتحاد ٤-٤ الشباب — الدوري السعودي الجولة التاسعة,,,,2026-12-21T22:21:00+02:00,Graph published_posts run 50890219531,type=video native from media/short_ittihad.mp4; no reading yet
+2026-12-21,22:15,Threads,DhOUDEREmtG,الاتحاد ٤-٤ الشباب — الدوري السعودي الجولة التاسعة,,,,2026-12-21T22:21:00+02:00,threads.com/@edge_footballl,type=video native; verified on the post page
