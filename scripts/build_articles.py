@@ -320,6 +320,7 @@ a{color:#ff8a1f}
 nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
 nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}
 @media (max-width:520px){.art-tbl th,.art-tbl td{padding:4px 5px!important}.art-tbl th{font-size:.78em!important}.art-tbl td:first-child{white-space:nowrap}}
+@media (max-width:640px){nav{padding:8px 12px}nav a{padding:8px 5px}.art-socials{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;gap:6px!important;padding:8px 12px 0!important;scrollbar-width:none}.art-socials::-webkit-scrollbar{display:none}.art-socials a{padding:6px 10px!important;font-size:.76em!important;white-space:nowrap}main{padding:10px 16px 48px}}
 </style>
 <script type="application/ld+json">
 %(ld)s
@@ -327,7 +328,7 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
 </head>
 <body>
 %(nav)s
-<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
+<div class="art-socials" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
 <main>
 <article>
 <!-- edge:generated from articles-src/%(slug)s.json -->
@@ -498,11 +499,12 @@ a{color:#ff8a1f}
 nav{padding:14px 16px;background:#111317;border-bottom:1px solid #2b2f36;text-align:center}
 nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6px;min-height:44px;box-sizing:border-box}
 h1{font-size:1.5em;margin:0 0 4px;}
+@media (max-width:640px){nav{padding:8px 12px}nav a{padding:8px 5px}.art-socials{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;gap:6px!important;padding:8px 12px 0!important;scrollbar-width:none}.art-socials::-webkit-scrollbar{display:none}.art-socials a{padding:6px 10px!important;font-size:.76em!important;white-space:nowrap}main{padding:10px 16px 48px}}
 </style>
 </head>
 <body>
 <nav><a href="%(site)s/">Edge Football ⚽ الصفحة الرئيسية</a> · <a href="%(site)s/store/">🛒 Edge Store</a> · <a href="%(site)s/links.html">🔗 كل قنواتنا</a></nav>
-<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
+<div class="art-socials" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:10px 16px 0;">%(socials)s</div>
 <main>
 <h1>كل مقالات إيدج</h1>
 <p style="opacity:.7;font-size:.85em;margin:0 0 12px;">%(count)s مقال، مرتبين من الأحدث.</p>
