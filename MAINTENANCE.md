@@ -106,3 +106,7 @@
 - A `push` trigger on the feed branches does not work for this: GitHub does not start workflows from a push made with `GITHUB_TOKEN`, which is what these jobs push with. `workflow_dispatch` and `repository_dispatch` via `GITHUB_TOKEN` do create runs (that is how the feed workflows already keep each other alive). An earlier `feed-to-site.yml` that watched the feed branches was merged on 15 Dec and removed the same evening, before it ever fired, for exactly this reason.
 - When adding a job whose output has to appear on the site, wire it to the thing that changes or to a `repository_dispatch`; do not rely on the cron.
 - Check freshness on the surface, not in the workflow list: read `matches_updated_at` in `site/data.json` and the rendered page (`egypt.html` prints it as "آخر تأكيد").
+
+## 2026-12-22: `site/index.html` is a stale duplicate — do not measure it
+- `site/index.html` is an old copy of the home page from an earlier layout. The live home page is the root `index.html` (`https://andrew101018.github.io/EDGE/`); `site/index.html` is not what visitors load and it is not kept in step with the root file — as of this date it still loads `supabase-js` with `defer`, has no `club-names.js`, and carries the pre-22-Dec script order.
+- Edit and measure the root `index.html` only. If a change looks like it did not take effect on the home page, check the URL first: the root file is what `https://andrew101018.github.io/EDGE/` serves.
