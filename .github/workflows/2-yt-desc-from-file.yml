@@ -1,0 +1,74 @@
+name: Set YouTube description from a repo file
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id"
+        required: true
+      path:
+        description: "repo path of the description file"
+        required: true
+        default: "film8-description.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  setdesc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set description and prove it
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+          PATHIN: ${{ inputs.path }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({
+              "client_id": blob.get("client_id"),
+              "client_secret": blob.get("client_secret"),
+              "refresh_token": blob.get("refresh_token"),
+              "grant_type": "refresh_token",
+          }).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                  "https://oauth2.googleapis.com/token", data=form,
+                  headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          vid = os.environ["VID"].strip()
+          new = open(os.environ["PATHIN"], encoding="utf-8").read()
+          H = {"Authorization": "Bearer " + acc, "Content-Type": "application/json"}
+          u = "https://www.googleapis.com/youtube/v3/videos?part=snippet&id=" + urllib.parse.quote(vid)
+          with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60) as r:
+              sn = (json.loads(r.read().decode()).get("items") or [{}])[0].get("snippet") or {}
+          before = sn.get("description") or ""
+          print("before_len=%d before_lines=%d" % (len(before), before.count("\n") + 1))
+          print("new_len=%d new_lines=%d" % (len(new), new.count("\n") + 1))
+          body = {"id": vid, "snippet": {
+              "title": sn.get("title"),
+              "description": new,
+              "categoryId": sn.get("categoryId"),
+              "tags": sn.get("tags") or [],
+          }}
+          body["snippet"] = {k: v for k, v in body["snippet"].items() if v is not None}
+          req = urllib.request.Request(
+              "https://www.googleapis.com/youtube/v3/videos?part=snippet",
+              data=json.dumps(body, ensure_ascii=False).encode(), headers=H, method="PUT")
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  print("put_http=", r.status)
+          except urllib.error.HTTPError as e:
+              print("put_http=", e.code, e.read().decode()[:400])
+          with urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=60) as r:
+              sn2 = (json.loads(r.read().decode()).get("items") or [{}])[0].get("snippet") or {}
+          d2 = sn2.get("description") or ""
+          print("after_len=%d after_lines=%d match=%s" % (len(d2), d2.count("\n") + 1, d2 == new))
+          for line in d2.split("\n"):
+              if line[:1].isdigit() and ":" in line[:6]:
+                  print("chapter: " + line)
+          PY
