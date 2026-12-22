@@ -87,6 +87,27 @@ The table is computed here rather than served whole by an API, so the page says 
 
 TheSportsDB's own table endpoint is not usable for this: the free tier returns five rows.
 
+## TheSportsDB's next-events endpoint under-reports fixtures; round has them all
+
+Measured on 22 Dec 2026 against the Egyptian league (id `4829`, round 12):
+- `eventsnextleague.php?id=4829` returned exactly one fixture for the round, Abou Qir v Wadi Degla on 22 Dec.
+- `eventsround.php?id=4829&r=12&s=2026-2027` returned all ten of the round's fixtures, including the other
+  three played on 22 Dec (Asyut Petroleum v ENPPI, Ghazl El Mahalla v Al-Mokawloon, National Bank v El Qanah)
+  and the six on 23 and 24 Dec.
+
+So a thin round in `leagues-tsdb.json` is not evidence that the round is thin. It is what the next-events
+list happens to carry. Seven Egyptian outlets (Youm7, Btolat, Al-Masry Al-Youm, El-Balad, Al-Wafd,
+Instakora, FilGoal) carried the same four fixtures for 22 Dec while the feed carried one.
+
+`scripts/leagues_tsdb.py` currently calls `eventsround` only when one of the listed fixtures is within
+180 minutes behind or 50 minutes ahead of the run (`near_now`), so outside that band the feed is built
+from the under-reporting endpoint alone. The round call needs two things the next/past lists supply:
+`intRound` and `strSeason` (`2026-2027`), which is why the cheap fix is to keep those two list calls and
+always make the round call for the nearest round, rather than to drop the lists.
+
+The free key note, learned the same day: the old `3` key is permanently disabled and answers 403 with a
+message saying so; the test key `123` works for these public endpoints.
+
 ## Branches
 
 - `live` — `pl-tsdb.json`, rewritten and force-pushed by `pl-tsdb` on every run. It holds one file.
