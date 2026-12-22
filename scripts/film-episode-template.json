@@ -1,0 +1,126 @@
+{
+ "note": "EDGE daily film, fixed skeleton. Six segments, seven beats. Fill args and caption from the episode data file; every number spoken must be in that file. Budget about 920 characters of narration, so a line is one sentence and the point is its last word.",
+ "slot": "publish 19:30 Cairo, cutoff 19:00, nothing before Asr",
+ "segments": [
+  {
+   "seg": 1,
+   "name": "الافتتاحية",
+   "card": "stat",
+   "clip": "A01",
+   "args": {
+    "number": "{one number that contradicts the expected story}",
+    "label": "{what the number counts}",
+    "context": "{the window it covers}"
+   },
+   "rule": "one number, then the question the film answers. Never a greeting, never the running order."
+  },
+  {
+   "seg": 2,
+   "name": "النتايج",
+   "card": "results",
+   "clip": "A02",
+   "args": {
+    "rows": [
+     [
+      "{competition}",
+      "{home}",
+      "{home_score}",
+      "{away_score}",
+      "{away}"
+     ]
+    ],
+    "title": "النتايج لحد آخر ماتش خالص"
+   },
+   "rule": "every match finished since the previous film. Most important first. One card, one line."
+  },
+  {
+   "seg": 3,
+   "name": "الماتش الكبير ١",
+   "card": "versus",
+   "clip": "A03",
+   "args": {
+    "teamA": "{the side the story is about}",
+    "teamB": "{the other side}",
+    "title": "{rank against rank}",
+    "rows": [
+     [
+      "نقاط",
+      "{a}",
+      "{b}"
+     ],
+     [
+      "أهداف",
+      "{a}",
+      "{b}"
+     ],
+     [
+      "أهداف في مرماهم",
+      "{a}",
+      "{b}"
+     ]
+    ]
+   },
+   "rule": "the gap, in three numbers that exist in the data file. No number that is not there."
+  },
+  {
+   "seg": 4,
+   "name": "الماتش الكبير ٢",
+   "card": "pattern",
+   "clip": "A04",
+   "args": {
+    "title": "{the idea in four words}",
+    "lines": [
+     "{what the numbers say}",
+     "{what it means}"
+    ]
+   },
+   "rule": "one idea, the mechanism. This is the beat that makes the film analysis and not a recap."
+  },
+  {
+   "seg": 5,
+   "name": "اللي بيتكرر",
+   "card": "pattern",
+   "clip": "A05",
+   "args": {
+    "title": "اللي بيتكرر النهاردة",
+    "lines": [
+     "{the pattern across the day}",
+     "{the matches that show it}"
+    ]
+   },
+   "rule": "the thread across the day's matches. If the day is thin, one line is enough."
+  },
+  {
+   "seg": 6,
+   "name": "اللي جاي",
+   "card": "fixtures",
+   "clip": "A06",
+   "args": {
+    "title": "النهاردة",
+    "rows": [
+     [
+      "{HH:MM Cairo}",
+      "{home}",
+      "{away}"
+     ]
+    ]
+   },
+   "rule": "tonight's fixtures only, and only ones still upcoming when the film goes public."
+  },
+  {
+   "seg": 7,
+   "name": "الخاتمة",
+   "card": "end",
+   "clip": null,
+   "args": {},
+   "rule": "end card, no voice. «تابع EDGE», the two channels, nothing of his."
+  }
+ ],
+ "checks": [
+  "every number in the script is in the episode data file",
+  "each line under 300 characters so the voice Space cannot truncate it",
+  "each caption is the words the voice says",
+  "no personal handle, no GitHub page, no source or date line",
+  "total narration 850-1000 characters"
+ ]
+}
