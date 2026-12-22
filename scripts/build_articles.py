@@ -202,9 +202,20 @@ P = '<p style="line-height:1.9;">'
 SCORE_RE = re.compile(r'(\d+-\d+)')
 
 
+MINUTE_RE = re.compile(r'(\d+\+\d+)')
+
+
 def score_run(text):
-    """Keep a score like 2-1 as one left-to-right run that cannot wrap mid-score."""
-    return SCORE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
+    """Keep a score like 2-1, and a minute like 90+1, as one left-to-right run.
+
+    The table cells already kept a score from wrapping mid-pair; the same treatment is
+    needed in running text for stoppage time. In an Arabic paragraph the plus sign makes
+    90+1 display as 1+90 - measured on the live page on 22 Dec 2026 by comparing the
+    x positions of the four characters - so the reader meets the wrong minute. Both
+    patterns are wrapped here, and every body field goes through this function.
+    """
+    text = SCORE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
+    return MINUTE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
 
 
 def render_blocks(blocks):
@@ -217,9 +228,9 @@ def render_blocks(blocks):
         # anything unknown here is a hard error, not an empty body.
         body = ""
         if block.get("p"):
-            body += P + esc(clean(block["p"], "paragraph")) + "</p>"
+            body += P + score_run(esc(clean(block["p"], "paragraph"))) + "</p>"
         if block.get("list"):
-            items = "".join("<li>%s</li>" % esc(clean(x, "list item")) for x in block["list"])
+            items = "".join("<li>%s</li>" % score_run(esc(clean(x, "list item"))) for x in block["list"])
             body += '<ul style="margin:0;padding-inline-start:22px;line-height:1.9;">%s</ul>' % items
         if block.get("table"):
             table = block["table"]
@@ -348,7 +359,7 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
         "title": esc(title), "brand": BRAND, "desc": esc(description), "url": url,
         "image": esc(image), "ld": json.dumps(ld, ensure_ascii=False, indent=2),
         "nav": NAV.format(s=SITE), "socials": socials, "slug": slug,
-        "date": esc(ar_date(published)), "updated": updated_line, "lead": esc(lead),
+        "date": esc(ar_date(published)), "updated": updated_line, "lead": score_run(esc(lead)),
         "blocks": render_blocks(data["blocks"]), "video": video, "sources": sources,
     }
 
@@ -364,7 +375,7 @@ def render_home_card(slug, data):
             'style="color:#ff8a1f;">اقرأ المقال كامل ↗</a></p>\n'
             '    </article>'
             % (slug, esc(clean(data["title"], "title")), slug,
-               esc(ar_date(str(data["date"]))), esc(clean(data["lead"], "lead")), slug))
+               esc(ar_date(str(data["date"]))), score_run(esc(clean(data["lead"], "lead"))), slug))
 
 
 def update_index(built):
