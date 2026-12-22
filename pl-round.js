@@ -3,6 +3,14 @@
 (function () {
   var round = document.getElementById('round');
   if (!round) return;
+  /* الاسم العربي للفريق من خريطة الأندية اللي بتتحمّل مع الصفحة (club-names.js).
+     لو النادي مش في الخريطة بيرجع الاسم زي ما هو. */
+  function arName(n) { return (typeof window.arClub === 'function') ? window.arClub(n) : n; }
+  /* أول رسم بيستنى الخريطة الأوسع تجهز، عشان الصفحة ما ترسمش الاسم اللاتيني وتبدله بعد لحظة. */
+  function waitNames(fn) {
+    if (window.__cnReady || !window.clubNamesReady) { fn(); return; }
+    window.clubNamesReady.then(function () { window.__cnReady = 1; fn(); });
+  }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var box = document.createElement('div');
   box.id = 'plround';
@@ -24,6 +32,7 @@
   function stale0() { var D = pick(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   function pick() { if (LIVE && LIVE.matches && (!BASE || new Date(LIVE.generated_at) >= new Date(BASE.generated_at))) return LIVE; return BASE; }
   function show() {
+      if (!window.__cnReady && window.clubNamesReady) { waitNames(show); return; }
       var d = pick(); if (!d) return;
       var ms = d.matches || [];
       if (!ms.length) return;
@@ -47,8 +56,8 @@
         } else {
           center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div>';
         }
-        return head + '<div class="mrow"><div class="team home"><span>' + esc(m.home) + '</span>' + hs + '</div><div class="center">' + center +
-          '</div><div class="team away"><span>' + esc(m.away) + '</span>' + as + '</div></div>';
+        return head + '<div class="mrow"><div class="team home"><span>' + esc(arName(m.home)) + '</span>' + hs + '</div><div class="center">' + center +
+          '</div><div class="team away"><span>' + esc(arName(m.away)) + '</span>' + as + '</div></div>';
       }).join('');
       var gen = new Date(d.generated_at);
       box.innerHTML = '<div class="league-block"><div class="league-name">🏆 الدوري الإنجليزي (مواعيد الجولة)</div>' + rows +
@@ -82,6 +91,7 @@
   }
   new MutationObserver(dropOldLeagues).observe(round, { childList: true });
   function showLg() {
+      if (!window.__cnReady && window.clubNamesReady) { waitNames(showLg); return; }
     if (!LGD || !LGD.leagues) return;
     var now = Date.now(), a = cd(new Date(now - 2 * 86400000)), z = cd(new Date(now + 5 * 86400000));
     var fmtD = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' });
@@ -102,7 +112,7 @@
         } else if (m.live && (now - t.getTime()) >= OVERDUE) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بانتظار النتيجة من المصدر</div>';
         else if (t.getTime() <= now) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
         else center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div>';
-        return head + '<div class="mrow"><div class="team home"><span>' + esc(m.home) + '</span>' + hs + '</div><div class="center">' + center + '</div><div class="team away"><span>' + esc(m.away) + '</span>' + as + '</div></div>';
+        return head + '<div class="mrow"><div class="team home"><span>' + esc(arName(m.home)) + '</span>' + hs + '</div><div class="center">' + center + '</div><div class="team away"><span>' + esc(arName(m.away)) + '</span>' + as + '</div></div>';
       }).join('');
       return '<div class="league-block"><div class="league-name">' + esc(LGN[L.key] || L.key) + '</div>' + rows + '</div>';
     }).join('');

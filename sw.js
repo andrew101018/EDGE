@@ -8,7 +8,7 @@ const CACHE = 'edge-football-v2';
 /* الأساسيات اللي بتتحمّل مقدمًا عشان الموقع يفتح أوفلاين */
 const CORE = [
   './', 'index.html', 'offline.html', 'style.css',
-  'app-core.js', 'app-matches.js', 'app-sections.js', 'app-extras.js',
+  'app-core.js', 'club-names.js', 'app-matches.js', 'app-sections.js', 'app-extras.js',
   'mobile.js', 'pl-home.js', 'badges.js', 'favorite.js',
   'onthisday.js', 'dailyquestion.js', 'site/data.json',
   'round.html', 'egypt.html', 'articles/index.html',
