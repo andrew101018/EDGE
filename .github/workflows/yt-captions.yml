@@ -1,0 +1,99 @@
+name: Upload captions (SRT) to a YouTube video
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release tag holding the .srt"
+        required: true
+      caption_asset:
+        description: "exact .srt filename inside the release"
+        required: true
+      video_id:
+        description: "YouTube video id"
+        required: true
+      language:
+        description: "caption language code"
+        required: false
+        default: "ar"
+      name:
+        description: "track name shown on YouTube"
+        required: false
+        default: "العربية"
+
+permissions:
+  contents: read
+
+jobs:
+  captions:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      REL: ${{ inputs.release_tag }}
+      ASSET: ${{ inputs.caption_asset }}
+      VID: ${{ inputs.video_id }}
+      LANG: ${{ inputs.language }}
+      TRACK: ${{ inputs.name }}
+    steps:
+      - name: Download SRT from the release
+        run: |
+          set -e
+          URL="https://github.com/${GITHUB_REPOSITORY}/releases/download/${REL}/${ASSET}"
+          python3 - "$URL" "$ASSET" <<'PY'
+          import sys, urllib.request
+          url, name = sys.argv[1], sys.argv[2]
+          data = urllib.request.urlopen(url, timeout=300).read()
+          open(name, "wb").write(data)
+          print("srt bytes=%d" % len(data))
+          PY
+
+      - name: Upload captions
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          rt, cid, csec = blob.get("refresh_token"), blob.get("client_id"), blob.get("client_secret")
+          form = urllib.parse.urlencode({"client_id": cid, "client_secret": csec,
+                                         "refresh_token": rt, "grant_type": "refresh_token"}).encode()
+          tok = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", form).read())
+          at = tok["access_token"]
+          vid = os.environ["VID"]; srt = os.environ["ASSET"]
+          meta = {"snippet": {"videoId": vid, "language": os.environ["LANG"],
+                              "name": os.environ["TRACK"], "isDraft": False}}
+          boundary = "----capboundary"
+          body = b""
+          body += ("--%s\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n%s\r\n" % (boundary, json.dumps(meta))).encode()
+          body += ("--%s\r\nContent-Type: application/octet-stream\r\n\r\n" % boundary).encode()
+          body += open(srt, "rb").read() + b"\r\n"
+          body += ("--%s--\r\n" % boundary).encode()
+          req = urllib.request.Request(
+              "https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart",
+              data=body, headers={"Authorization": "Bearer " + at,
+                                  "Content-Type": "multipart/related; boundary=%s" % boundary})
+          try:
+              r = json.loads(urllib.request.urlopen(req).read())
+              print("CAPTION_ID=%s" % r.get("id"))
+          except urllib.error.HTTPError as e:
+              print("HTTP %s" % e.code)
+              print(e.read().decode()[:800])
+              raise SystemExit(1)
+          PY
+
+      - name: Read back the caption list
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          at = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", form).read())["access_token"]
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/captions?part=snippet&videoId=%s" % os.environ["VID"],
+                                       headers={"Authorization": "Bearer " + at})
+          d = json.loads(urllib.request.urlopen(req).read())
+          for it in d.get("items", []):
+              s = it["snippet"]
+              print("track=%s lang=%s draft=%s" % (s.get("name"), s.get("language"), s.get("isDraft")))
+          PY
