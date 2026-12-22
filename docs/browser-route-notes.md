@@ -66,3 +66,16 @@ Facts that cost a lane an hour to rediscover.
 - - The shared saving browser's signed-in account is not a lane's to change. Signing it into a channel signs every other lane into that channel too, and a lane that takes it over must sign out when done or say in its report that it left it and why. On 22 Dec the shared profile was found signed in as livoraailve@gmail.com on «بالمصدر», and no EDGE channel was reachable from it.
 - Before touching anything in YouTube Studio, read which channel is selected and say it out loud in the report. A shared session whose selected channel can move unnoticed is how a film gets published to the wrong channel. On 22 Dec the shared saving browser was found signed in as livoraailve@gmail.com on the channel «بالمصدر», with no EDGE channel in the account switcher at all.
 - When you are told a post went out at a time, read the timestamp on the post itself before acting. On 22 Dec the report said 08:10; the post was stamped 01:03, and the difference changed what needed doing.
+
+## Which session reaches which channel (22 Dec 2026)
+
+| config | session | account / channel shown in Studio | EDGE reachable |
+|---|---|---|---|
+| config-b | saving or non-saving | «EDGE - ايدج» @andygamall (its switcher also lists «بالمصدر») | yes |
+| config-h | saving browser | livoraailve@gmail.com, «بالمصدر» @balmasdar | no: «Oops, you don't have permission to view this page» |
+| config-c | non-saving | livoraailve@gmail.com, «بالمصدر» @balmasdar | no |
+| config-r | partner route | n/a | not usable: partner route opens booking sites only, studio.youtube.com is refused by design |
+
+- EDGE Studio work is config-b. Name the channel in every report; "the saving browser" is not a channel name.
+- WARNING: a config-h non-saving session is unstable and is not a reliable route to any channel. On 22 Dec at 08:15 and 08:18 two config-h non-saving sessions showed EDGE and four Shorts were scheduled through them; at 08:48 a config-h non-saving session showed «بالمصدر» and EDGE refused it. Read the channel off the page before acting, every time.
+- Verify a published Short from the public side as well: the channel's videos tab and the video page as any viewer, reading the publication time off the post itself.
