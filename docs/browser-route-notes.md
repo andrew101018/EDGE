@@ -79,3 +79,9 @@ Facts that cost a lane an hour to rediscover.
 - EDGE Studio work is config-b. Name the channel in every report; "the saving browser" is not a channel name.
 - WARNING: a config-h non-saving session is unstable and is not a reliable route to any channel. On 22 Dec at 08:15 and 08:18 two config-h non-saving sessions showed EDGE and four Shorts were scheduled through them; at 08:48 a config-h non-saving session showed «بالمصدر» and EDGE refused it. Read the channel off the page before acting, every time.
 - Verify a published Short from the public side as well: the channel's videos tab and the video page as any viewer, reading the publication time off the post itself.
+
+## Captions: one tag each, enforced before typing (22 Dec 2026)
+
+- `scripts/caption_clean.py` collapses duplicate hashtags: the first occurrence of each tag is kept (case-insensitive), later repeats are dropped wherever they sit, and a run like #EDGE#EDGE#EDGE#EDGE comes back as #EDGE. Run every caption through it before it is typed or sent: `python3 scripts/caption_clean.py "caption"`.
+- No workflow carries a caption template. fb-post.yml, tg-post.yml, ig-reel.yml, tiktok-post.yml, tiktok.yml and fb-feed-url.yml have no caption handling and no tag string, and captions/ holds only an .srt. A publisher cannot dedupe what a lane types, so the lane has to.
+- On 22 Dec the hero TikTok went out reading «#EDGE#EDGE#EDGE#EDGE». Read every published caption back off the post itself after it goes, and report the literal text rather than a summary.
