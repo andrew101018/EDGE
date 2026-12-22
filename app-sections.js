@@ -339,8 +339,7 @@ function fantasyPoints() {
 }
 
 async function uploadScore(silent) {
-  const c = await supabaseReady();
-  if (!c) { if (!silent) alert('وصّل مفاتيح Supabase في أول app.js'); return; }
+  if (!supa) { if (!silent) alert('وصّل مفاتيح Supabase في أول app.js'); return; }
   let name = localStorage.getItem('edgeName');
   if (!name) {
     name = prompt('اكتب اسمك اللي هيظهر في لوحة الصدارة:');
@@ -350,7 +349,7 @@ async function uploadScore(silent) {
   const pred = parseInt(localStorage.getItem('edgePoints') || '0');
   const fan = fantasyPoints();
   const id = name.trim().toLowerCase().replace(/\s+/g, '-');
-  const res = await c.from('players').upsert({ id: id, name: name.trim(), pred_points: pred, fantasy_points: fan, total: pred + fan });
+  const res = await supa.from('players').upsert({ id: id, name: name.trim(), pred_points: pred, fantasy_points: fan, total: pred + fan });
   if (!silent) alert(res.error ? 'خطأ: ' + res.error.message : 'تم رفع نقاطك 🚀');
   loadBoard();
 }
@@ -358,10 +357,9 @@ async function uploadScore(silent) {
 async function loadBoard() {
   const el = document.getElementById('boardContainer');
   if (!el) return;
-  const c = await supabaseReady();
-  if (!c) { el.innerHTML = '<div class="card">🏅 اللوحة هتشتغل بعد توصيل مفاتيح Supabase</div>'; return; }
+  if (!supa) { el.innerHTML = '<div class="card">🏅 اللوحة هتشتغل بعد توصيل مفاتيح Supabase</div>'; return; }
   const inviteBtn = '<div style="margin-bottom:10px">' + edgeShareBtn('لوحة EDGE', 'هتقدر تطلعني من على لوحة EDGE؟ شوف نقاطك ورتبك هنا 🏅', location.origin + location.pathname + '#board') + ' ادعُ أصحابك وشوف مين هيكسب الجون 😄</div>';
-  const res = await c.from('players').select('*').order('total', { ascending: false }).limit(50);
+  const res = await supa.from('players').select('*').order('total', { ascending: false }).limit(50);
   if (res.error || !res.data || !res.data.length) {
     el.innerHTML = inviteBtn + '<div class="card">لسه مفيش لاعبين — كن أول من يرفع نقاطه! 🚀</div>';
     return;

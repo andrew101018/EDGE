@@ -5,31 +5,11 @@ let DATA = {};
 const SUPA_URL = 'https://ejfdqvjfzgsjtztzvhem.supabase.co/rest/v1/';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVqZmRxdmpmemdzanR6dHp2aGVtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODcyMzE3NDAsImV4cCI6MjEwMjgwNzc0MH0.YD0-kgvHlRIPbJMulwv6PKhxKz9frzeT5m4QGYRGBA4';
 let supa = null;
-let _supaWait = null;
-/* The client is built on first use, not at load: supabase-js is loaded async
-   because nothing above the fold needs it. Callers await supabaseReady(). */
-function supabaseReady() {
-  if (supa) return Promise.resolve(supa);
-  if (_supaWait) return _supaWait;
-  _supaWait = new Promise(function (resolve) {
-    var tries = 0;
-    function make() {
-      try {
-        if (window.supabase && SUPA_URL.includes('supabase.co')) {
-          supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
-        }
-      } catch (e) {}
-      return supa;
-    }
-    if (make()) return resolve(supa);
-    (function poll() {
-      if (window.__supaFailed || ++tries > 100) return resolve(null);
-      if (make()) return resolve(supa);
-      setTimeout(poll, 100);
-    })();
-  });
-  return _supaWait;
-}
+try {
+  if (window.supabase && SUPA_URL.includes('supabase.co')) {
+    supa = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+  }
+} catch (e) {}
 let MATCHES = [];
 
 /* ===== 🧭 التنقل + روابط الأقسام (hash) ===== */
