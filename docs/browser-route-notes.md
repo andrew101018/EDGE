@@ -85,3 +85,10 @@ Facts that cost a lane an hour to rediscover.
 - `scripts/caption_clean.py` collapses duplicate hashtags: the first occurrence of each tag is kept (case-insensitive), later repeats are dropped wherever they sit, and a run like #EDGE#EDGE#EDGE#EDGE comes back as #EDGE. Run every caption through it before it is typed or sent: `python3 scripts/caption_clean.py "caption"`.
 - No workflow carries a caption template. fb-post.yml, tg-post.yml, ig-reel.yml, tiktok-post.yml, tiktok.yml and fb-feed-url.yml have no caption handling and no tag string, and captions/ holds only an .srt. A publisher cannot dedupe what a lane types, so the lane has to.
 - On 22 Dec the hero TikTok went out reading «#EDGE#EDGE#EDGE#EDGE». Read every published caption back off the post itself after it goes, and report the literal text rather than a summary.
+
+## Related video on every Short (Main, 22 Dec 2026)
+
+- Point each Short at the film that covers the same football. If that day's daily match-analysis film is out, that is the answer almost every time. If it is not out yet, point at the previous day's. Only fall back to the most recent film when neither exists. Never leave it empty.
+- From 23 December the daily match-analysis film runs at 19:30, one a day, so from then on each day's result Shorts have a film about that day's football to point at and the rule stops being a fallback.
+- Set it on the Short's details page: «فيديو ذو صلة» opens «اختيار فيديو معيّن», pick from the list, then «حفظ», then reload the page and read the line back. The save toast alone is not proof.
+- On 22 Dec both live Shorts (8HegW7qN5U0 Trabzon, JDsCptszbZg Chelsea) had none set. Both were pointed at pI2MtvXayCM «مصر رجعت المونديال بعد ٢٨ سنة وخسرت التلاتة» on recency, because the channel had no Chelsea film and no Trabzon film, and «الكورة ولا المنطقة؟» is 2:56, a Short-length piece, not a film.
