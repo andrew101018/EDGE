@@ -120,6 +120,29 @@ stops before any API call.
 The free key note, learned the same day: the old `3` key is permanently disabled and answers 403 with a
 message saying so; the test key `123` works for these public endpoints.
 
+## What TheSportsDB carries per match: stats for England, nothing for Egypt, and lineups you cannot trust
+
+Measured 22 Dec 2026 on the free key (`123`), on **finished** matches - a null on an unplayed fixture proves
+nothing, which is the first trap here:
+
+| League | Match | `lookupeventstats` | `lookuplineup` |
+|---|---|---|---|
+| Egyptian Premier League | ENPPI 1-0 Tala'ea El Gaish, 16 Dec, event `2561179` | `{"eventstats":null}` | `{"lineup":null}` |
+| Premier League | Chelsea 0-2 Aston Villa, 21 Dec, event `2494153` | 5 rows | 5 entries |
+
+The five Premier League stat rows: `expected_goals` 1.47 home against 1.48 away, `Shots insidebox`,
+`Shots outsidebox`, `Blocked Shots`, `Passes accurate`. No possession, no corners, no total-shots line.
+
+So this is not a tier ceiling: the same key, the same call, returns xG and shot data for an English match and
+nothing at all for an Egyptian one. One reading says try another route; the other says give up, and it is the
+first.
+
+The lineup endpoint is worse than empty, it is wrong in a way that reads as authoritative. For that finished
+Premier League match it returned five entries, and among them **Emiliano Martinez, Aston Villa's goalkeeper,
+listed on the Chelsea side**. An incomplete lineup gets noticed; a lineup with the opposition's keeper in it
+gets screenshotted. This is why lineups are taken from the club's own announcement first
+(`docs/browser-route-notes.md`); that rule was caution, and now it has evidence behind it.
+
 ## Branches
 
 - `live` — `pl-tsdb.json`, rewritten and force-pushed by `pl-tsdb` on every run. It holds one file.
