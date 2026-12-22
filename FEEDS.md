@@ -105,6 +105,18 @@ from the under-reporting endpoint alone. The round call needs two things the nex
 `intRound` and `strSeason` (`2026-2027`), which is why the cheap fix is to keep those two list calls and
 always make the round call for the nearest round, rather than to drop the lists.
 
+Why only this one script gated the call: it was deliberate, not an accident. `leagues_tsdb.py` carried the
+reason in its own comment - the per-round detail was "only worth a call while a match is on or about to
+start", and those calls were "up to half of this pass". The saving was real; the premise was wrong, because
+the round call is not per-round detail, it is the only complete list of a round's fixtures. `pl_tsdb.py` and
+`seriea_live.py` never gated it, which is why those two feeds were complete all along.
+
+Fixed 22 Dec 2026 by dropping that gate (the two-round cap stays). Measured on the same source, key and
+window, one pass of `league('4829')`: gated code returned 1 fixture, 1 of them on 22 Dec; ungated returned
+10 fixtures, 4 on 22 Dec. Cost, as priced before the change: up to +2 calls per league per pass (+10 in
+practice, one active round each), about +80s of pacing per pass, and nothing at all on a run that the gate
+stops before any API call.
+
 The free key note, learned the same day: the old `3` key is permanently disabled and answers 403 with a
 message saying so; the test key `123` works for these public endpoints.
 
