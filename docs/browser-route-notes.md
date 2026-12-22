@@ -92,3 +92,16 @@ Facts that cost a lane an hour to rediscover.
 - From 23 December the daily match-analysis film runs at 19:30, one a day, so from then on each day's result Shorts have a film about that day's football to point at and the rule stops being a fallback.
 - Set it on the Short's details page: «فيديو ذو صلة» opens «اختيار فيديو معيّن», pick from the list, then «حفظ», then reload the page and read the line back. The save toast alone is not proof.
 - On 22 Dec both live Shorts (8HegW7qN5U0 Trabzon, JDsCptszbZg Chelsea) had none set. Both were pointed at pI2MtvXayCM «مصر رجعت المونديال بعد ٢٨ سنة وخسرت التلاتة» on recency, because the channel had no Chelsea film and no Trabzon film, and «الكورة ولا المنطقة؟» is 2:56, a Short-length piece, not a film.
+
+## Decision: no club crests on lineup cards, ever (Main, 22 Dec 2026)
+
+Club crests are trademarks. Using them editorially on a lineup card is the kind of thing that is usually tolerated and never licensed, and this channel's position is that its images are clean. The two crests in `media/crests/` (bologna, palermo) are already two more than Main would choose to defend; adding twenty Egyptian ones would turn a tolerated habit into a policy.
+
+So the card with no crests is **the standard for every match**, not a fallback for the matches where a crest happens to be missing. Use `scripts/lineup_no_crest.py`: club names, shirt numbers, the verified formation, the club's colours in the card, nothing borrowed.
+
+It is also the better card. At the size these are read on a phone a crest is a small smudge, and the formation is the information.
+
+Rules that follow from this:
+- Do not build a crest library, and do not fetch a crest at publish time, not even from a club's own site.
+- `media/crests/` is legacy. Leave it alone; do not add to it.
+- A missing crest is never a reason to delay or drop a card, and never a line in a report as though it were a gap.
