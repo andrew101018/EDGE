@@ -78,3 +78,19 @@ Distribution after YouTube, per `video-pipeline-notes.md`: Telegram gets the who
 fit the 50 MB bot limit), Instagram gets it as a Reel, Facebook gets a card with the link because the
 token still has no `publish_video`, Threads is browser only, TikTok gets a cut. Every surface is read
 back, never reported as sent.
+
+## Data sources, and the two traps in them
+
+- **ESPN** (`site.api.espn.com`) carries the European leagues with per-team match stats, and has no
+  Egyptian league at all: `egy.1` answers 400. Do not conclude from that that the day is empty.
+- **TheSportsDB** carries the Egyptian Premier League, id 4829, season 2026-2027.
+  - The old free key `3` is **permanently disabled and answers 403**. The test key `123` works.
+  - Read fixtures from `eventsround.php`, never from `next-events.php`: next-events under-reports
+    (it returned one match for a day the round call showed ten). Times in the payload are UTC;
+    Cairo is UTC+2 in winter, so 15:00Z is 17:00 and 18:00Z is 20:00.
+  - `lookuptable.php` returns only **five rows** on the free key, and `lookuplineup`, `lookuptimeline`
+    and `lookupeventstats` return null for this league. There are no possession, shots or xG numbers.
+  - The way round the five rows: count the table yourself from the round results, then check your top
+    five against the official five. `fetch.py` does exactly that and refuses to write the file if the
+    check fails, so a missing round can never shift a number into a script.
+- A 429 from TheSportsDB is a rate limit, not a failure: wait it out, never retry in a tight loop.
