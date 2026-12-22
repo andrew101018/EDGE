@@ -1,11 +1,41 @@
 {
-  "path": "412961341902191",
+  "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-22T13:44:08Z",
+  "checked_at": "2026-12-22T17:07:19Z",
   "data": {
-    "id": "412961341902191",
-    "name": "Edge Footballl",
-    "username": "andygmall",
-    "link": "https://www.facebook.com/412961341902191"
+    "data": [
+      {
+        "id": "412961341902191_122229326816526208",
+        "created_time": "2026-12-22T17:00:23+0000",
+        "message": "الترجي ٣-٠ الترجي الجرجيسي | الرابطة التونسية المحترفة، الجولة ١١\nثلاثية نظيفة بيلتحق بيها الترجي باتحاد بن قردان في صدارة الترتيب.\n#إيدج #الرابطة_التونسية"
+      },
+      {
+        "id": "412961341902191_122229312548526208",
+        "created_time": "2026-12-22T14:19:34+0000",
+        "message": "صدمة"
+      },
+      {
+        "id": "412961341902191_122229273956526208",
+        "created_time": "2026-12-22T06:04:36+0000",
+        "message": "نتائج ليلة أمس\nتشيلسي ٠-٢ أستون فيلا — الدوري الإنجليزي\nأتلتيك بلباو ٢-١ ريال بيتيس — الدوري الإسباني، الجولة ١٧\n#EDGE #كورة"
+      },
+      {
+        "id": "412961341902191_122229237146526208",
+        "created_time": "2026-12-21T21:09:21+0000",
+        "message": "أول منتخب أفريقي في كأس العالم. ألف وتسعمية وأربعة وتلاتين، نابولي، قصاد المجر. #EDGE #كورة"
+      },
+      {
+        "id": "412961341902191_122229236168526208",
+        "created_time": "2026-12-21T20:48:23+0000",
+        "message": "ريو آفي ٢-٥ بنفيكا — الدوري البرتغالي، الجولة ١٥\nبنفيكا ردّ على هدف ريو آفي المبكر بخمسة أهداف وخرج بثلاث نقاط من أرضه\n#EDGE #كورة"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVGNmd3gxVnlzMVBLTzZAOR0Y0QlN0QWRJTFhWcS1tNnFSVk1QU2R0NldYdXI0SmR1dHJjRE9PbTNZAUHlsNUc4V3ZAEMDllYnpmMDVxTlFVOXhGZAHR4WWlQQjJSclhqeXJXaF8xVEsxVnUzaFFPQlpMSE10TUNlNzFEMDQxMDNlTF9kWmNtLXN0bHppODVPRUFkV1lhSHhLdVN4ZA3V1V3FoOExCZAXZAUTlhLZAWFuMkRJeEVZATkFkSVQ1S0U1MXMtRWdiWXJUMGdJa1JaZAHhwTmJubVppX0NES2xFMk02THNvZAVd0cUlodTIydk56NDRxOWxjOWZA3RUFLLU9wNEZAwY0M0dWRybHRkZAGVIN1pTU1pLaUxRNHpVWW5RR3QzMXRWVDdwVUh6U0E0WUdvUkRKeFNrNVhyVVBUQ0NSdUpCS1h0TmdvT1ExdnBwU2JEVlgwbHlEdjAzNldyNk9KcjZAGQ0FwVVg1azBCeTIyUVNtMEhfUVpRbGVESXY5S0FPZA2FCZAlZA6alhjZA1FvUHNfMTR3TGlSdmptbVc1SGpyT19vTDl2emZABQ1kyeUM2Q2dWM0FwdG9GOUx5M0dGYjBmNmZAsbWFKQm81N0R1SnotTXN1aEYyVkcxVlYtMm5YRWtSaG1PLVp4LWZA1X3VEaDhTRGR2MnU0LWVHVmpDUFpOcWtzeVJvZAlBQUkFFdnd2YjdVWXVyenh6ZAkV3a2hjV05zMXFQZATBTZAm0zVmZArMExvOFZAJTWRfNk9vTXBfWE9mVTNEbmo0dU92WQZDZD",
+        "after": "QVFIVE93MEkxWk5tNko5aDN0Y1NNT3piTXo0RWZAuMU1YX3BxbW1qUk9XaUtEWThFQ3BmSGdaLUpjSXByNDMtTTVLcEZAvU09HajRxRHpWNWlHQUZAzOXR3ZAC10MU1rNnZADX3ZAJZA2d5M0kwUUpFTEh1cGFIN2o0ZAmhNUWg0M0JYcDBIakNIWUhBTjhTbDRfTlZAlOTRaZAjlmZAThyTThOX0o0OFFOcVpFNUhNQnNNc2s1MHVCdjRIaDQ5dE8zV1hSRExDQ3JPVWpUcFM0VlBKcG1JdGU0MHNUMkVEY2V5TlZAQNFZALQnQ0N2I5ZAE5IYV9USXJoYm1FTVF2QnJuS3plOHplZAlBtbTJnU2U4OWhVRHdMZA25sT1NaUklXbndOaW9DVTFwQ2hkV2QxTU42aTJtUFF3Wk9XR2MzbXdWVW4tMk54VXNDWE9iX1BneTMzUkxCbkRQSk9JMVJRekI2bWVXemFrMEt6VE9CdXhWTk5EZAXN6aGJrWkctX3daMmlrS01CSVVCRW0zTEtROW9zQlVOeWxYYnJHX0FDd1g3bkg1ZA2N6TjB2R2Jobk4za1dOZAGxrWmU4TkpraTVLY05vdWNrSmVTUGdqNy1OY1lMNTZAOeG83Q3lwRXlzbkNFNW5fZA2hzbWpXM2sxNUthVEhoQnJPbVFfWDF5UlphcjR5b1R2ajB4UWwwLXYxNHZAIdjhnVFBhZAXZAaRG9MZA0tOU2QzVzkwR1FObUJNNmF0cGpmNl9NdkVhYWlZAUG55VGdCUjgtZAXhIeE9BZAE5fQgZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTYZCsuVSuNoFcjHULz0A2PZAduMbJnx5VoeCvBZCGUv7lKCZCibduszozKEHPlD6nnh3KSzkep4WrwvmXmapIJfFXBrQkdBgqgnZCWo1eZCUOYTVn2kvJcF1bauAbyDlZAXXQwe9zqZANlKC9ixt63l4BWHnXdsl6tTHEeU2lBZCqgbXhEcNx1vCZC1cC5&limit=5&after=QVFIVE93MEkxWk5tNko5aDN0Y1NNT3piTXo0RWZAuMU1YX3BxbW1qUk9XaUtEWThFQ3BmSGdaLUpjSXByNDMtTTVLcEZAvU09HajRxRHpWNWlHQUZAzOXR3ZAC10MU1rNnZADX3ZAJZA2d5M0kwUUpFTEh1cGFIN2o0ZAmhNUWg0M0JYcDBIakNIWUhBTjhTbDRfTlZAlOTRaZAjlmZAThyTThOX0o0OFFOcVpFNUhNQnNNc2s1MHVCdjRIaDQ5dE8zV1hSRExDQ3JPVWpUcFM0VlBKcG1JdGU0MHNUMkVEY2V5TlZAQNFZALQnQ0N2I5ZAE5IYV9USXJoYm1FTVF2QnJuS3plOHplZAlBtbTJnU2U4OWhVRHdMZA25sT1NaUklXbndOaW9DVTFwQ2hkV2QxTU42aTJtUFF3Wk9XR2MzbXdWVW4tMk54VXNDWE9iX1BneTMzUkxCbkRQSk9JMVJRekI2bWVXemFrMEt6VE9CdXhWTk5EZAXN6aGJrWkctX3daMmlrS01CSVVCRW0zTEtROW9zQlVOeWxYYnJHX0FDd1g3bkg1ZA2N6TjB2R2Jobk4za1dOZAGxrWmU4TkpraTVLY05vdWNrSmVTUGdqNy1OY1lMNTZAOeG83Q3lwRXlzbkNFNW5fZA2hzbWpXM2sxNUthVEhoQnJPbVFfWDF5UlphcjR5b1R2ajB4UWwwLXYxNHZAIdjhnVFBhZAXZAaRG9MZA0tOU2QzVzkwR1FObUJNNmF0cGpmNl9NdkVhYWlZAUG55VGdCUjgtZAXhIeE9BZAE5fQgZDZD"
+    }
   }
 }
