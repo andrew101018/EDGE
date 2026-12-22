@@ -20,10 +20,12 @@ NOT_PLAYING = DONE | {'NS', 'PST', 'CANC', 'ABD', 'TBD', 'Not Started', '', None
 # Eight seconds between calls, not four. The 429s on this chain appear at a rate, not a total: slowing the pace
 # tests that without changing how many calls a pass makes (see FEEDS.md).
 PAUSE = 8
-# The per-round detail is only worth a call while a match is on or about to start; outside that
-# window nothing in a round changes, and those calls are up to half of this pass (see FEEDS.md).
-NEAR_BEFORE = timedelta(minutes=180)
-NEAR_AFTER = timedelta(minutes=50)
+# The round call is made for every round the past/next lists reveal, not only while a match is near.
+# It used to be gated on "a match is on or about to start", to save calls: that was wrong, because the
+# round call is not per-round detail, it is the only complete list of a round's fixtures. Measured on
+# 22 Dec 2026: next-events returned one Egyptian fixture for round 12 while round returned all ten, so a
+# gated pass published a one-match round (see FEEDS.md). pl_tsdb.py and seriea_live.py already call round
+# unconditionally; this script was the only one that did not.
 
 # A match cannot still be in progress this long after kickoff, extra time and penalties included. The source
 # sometimes leaves a status open for hours (Liga MX, 14 Dec: still "live" 14 hours after kickoff). Past this
@@ -47,14 +49,6 @@ def ts(e):
     try: return datetime.fromisoformat(e['strTimestamp']).replace(tzinfo=timezone.utc)
     except Exception: return None
 
-def near_now(evs, now):
-    for e in evs.values():
-        k = ts(e)
-        if k and now - NEAR_BEFORE <= k <= now + NEAR_AFTER:
-            return True
-    return False
-
-
 def league(lid, now, lo, hi):
     evs, rounds, ok = {}, set(), False
     for path in ('eventspastleague.php?id=' + lid, 'eventsnextleague.php?id=' + lid):
@@ -67,7 +61,7 @@ def league(lid, now, lo, hi):
         k = ts(e)
         if k and e.get('intRound') and e.get('strSeason'):
             rounds.add((int(e['intRound']), e['strSeason']))
-    if near_now(evs, now):
+    if rounds:
         for r, s in sorted(rounds)[:2]:
             rr = get('eventsround.php?id=%s&r=%s&s=%s' % (lid, r, s))
             time.sleep(PAUSE)
