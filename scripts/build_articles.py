@@ -221,7 +221,7 @@ def score_run(text):
 def render_blocks(blocks):
     out = []
     for block in blocks:
-        head = H3 + esc(clean(block["h"], "heading")) + "</h3>" if block.get("h") else ""
+        head = H3 + score_run(esc(clean(block["h"], "heading"))) + "</h3>" if block.get("h") else ""
         # Every body part a block carries is rendered. These used to be an if/elif
         # chain, so a block holding both a paragraph and a table drew the paragraph
         # and dropped the table without a word. Content is never discarded silently:
@@ -235,7 +235,7 @@ def render_blocks(blocks):
         if block.get("table"):
             table = block["table"]
             thead = "".join('<th style="text-align:right;padding:6px 8px;border-bottom:1px solid #2b2f36;">%s</th>'
-                            % esc(clean(c, "table head")) for c in table["head"])
+                            % score_run(esc(clean(c, "table head"))) for c in table["head"])
             rows = ""
             for row in table["rows"]:
                 cells = "".join('<td style="padding:6px 8px;border-bottom:1px solid #1b1e23;">%s</td>'
@@ -250,7 +250,7 @@ def render_blocks(blocks):
         if block.get("quote"):
             out.append('<blockquote style="border-inline-start:3px solid #ff8a1f;margin:0 0 12px;'
                        'padding:6px 14px;opacity:.9;line-height:1.9;">%s</blockquote>'
-                       % esc(clean(block["quote"], "quote")))
+                       % score_run(esc(clean(block["quote"], "quote"))))
     return "\n".join(out)
 
 
