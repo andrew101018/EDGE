@@ -199,7 +199,10 @@ CARD_OPEN = ('<div style="background:#111317;border:1px solid #2b2f36;border-rad
 H3 = '<h3 style="color:#ff8a1f;margin-bottom:6px;font-size:1.05em;">'
 P = '<p style="line-height:1.9;">'
 
-SCORE_RE = re.compile(r'(\d+-\d+)')
+SCORE_RE = re.compile(r'(?<![\d\u2013-])(\d{1,2}\s*-\s*\d{1,2})(?![\d\u2013-])')
+# A score is two short numbers around one hyphen. 4-4-2 and 2026-12-23 are
+# not scores: the lookarounds refuse a hyphen that is itself inside a longer
+# chain, so a formation is never split into a bdi run and a stray -2.
 
 
 MINUTE_RE = re.compile(r'(\d+\+\d+)')
