@@ -40,6 +40,7 @@ jobs:
               print("no scheduled record yet; nothing to check")
               raise SystemExit(0)
 
+          orig = json.loads(json.dumps(doc))
           entries = doc.get("scheduled", [])
           if not entries:
               print("no pending slots")
@@ -97,8 +98,20 @@ jobs:
 
           doc["scheduled"] = keep
           doc["alarms"] = [a for a in (doc.get("alarms") or []) if a.get("id") not in {x.get("id") for x in alarms}] + alarms
-          if changed or alarms:
+          def steady(d):
+              # checked_at and minutes_past_slot move on every run; they are not a
+              # reason to rewrite the file, because every rewrite is a commit.
+              c = json.loads(json.dumps(d))
+              for e in (c.get("scheduled") or []) + (c.get("alarms") or []):
+                  e.pop("checked_at", None)
+                  e.pop("minutes_past_slot", None)
+              return c
+
+          if (changed or alarms) and steady(doc) != steady(orig):
               json.dump(doc, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("record updated")
+          elif changed or alarms:
+              print("record unchanged apart from the timestamps; not rewritten, so no commit")
           if alarms:
               print("ALARMS %d: %s" % (len(alarms), " ".join(a.get("id", "?") for a in alarms)))
               raise SystemExit(1)
