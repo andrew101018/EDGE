@@ -79,6 +79,12 @@ jobs:
                   if not page:
                       break
               ids = ids[:want]
+              # paging the playlist can hand back the same video twice; one row per video
+              seen = []
+              for x in ids:
+                  if x not in seen:
+                      seen.append(x)
+              ids = seen
               rows = []
               for k in range(0, len(ids), 50):
                   d = api("videos", part="snippet,status", id=",".join(ids[k:k+50]))
