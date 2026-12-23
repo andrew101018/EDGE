@@ -472,6 +472,62 @@ def enrich(data, limit=120):
             filled += 1
     return filled
 
+def probe_state(vid, runner=None):
+    """Ask YouTube about one id and say whether it is private or gone.
+
+    The channel listing cannot tell the two apart: a private video and a deleted
+    video are both simply absent from it. Asking about the id directly can, because
+    yt-dlp reports the reason. Anything we cannot classify is 'unseen' rather than
+    'missing', since the safe error is to keep a row and look at it.
+
+    Returns one of: 'seen', 'unseen', 'missing'.
+    """
+    import subprocess
+    run = runner or (lambda cmd: subprocess.run(cmd, capture_output=True, text=True, timeout=90))
+    try:
+        out = run(['yt-dlp', '--no-warnings', '--skip-download', '--print', '%(id)s',
+                   'https://www.youtube.com/watch?v=' + vid])
+    except Exception:
+        return 'unseen'
+    text = ((getattr(out, 'stderr', '') or '') + ' ' + (getattr(out, 'stdout', '') or '')).lower()
+    if getattr(out, 'returncode', 1) == 0 and vid.lower() in text:
+        return 'seen'
+    if 'private video' in text or 'sign in' in text or 'members-only' in text:
+        return 'unseen'
+    if ('video unavailable' in text or 'has been removed' in text
+            or 'removed by the uploader' in text or 'does not exist' in text
+            or 'account associated with this video has been terminated' in text):
+        return 'missing'
+    return 'unseen'
+
+
+def apply_states(data, listing, today, prober=None):
+    """Mark every row seen, unseen or missing. Never removes a row.
+
+    A row that was in the file yesterday and cannot be seen today is the case this
+    exists for: it stays, with the doubt written on it, so a private or pulled video
+    shows up as something to look at instead of vanishing from the file.
+    """
+    changed = 0
+    for bucket in ('videos', 'shorts'):
+        for row in data.get(bucket, []):
+            vid = row.get('id')
+            if not vid:
+                continue
+            if vid in listing:
+                want = 'seen'
+            else:
+                want = (prober or probe_state)(vid)
+            if row.get('state') != want:
+                row['state'] = want
+                if want == 'seen':
+                    row.pop('state_since', None)
+                else:
+                    row['state_since'] = row.get('state_since') or today
+                changed += 1
+    return changed
+
+
 def sync():
     """Append new uploads from the channel's public videos/shorts tabs to videos.json."""
     import subprocess
@@ -505,7 +561,19 @@ def sync():
     filled = enrich(data)
     if filled:
         print(f"sync: filled upload date/duration for {filled} videos")
-    data['reviewed'] = datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
+    today = datetime.now(ZoneInfo('Africa/Cairo')).date().isoformat()
+    listing = {i for i, _ in vids} | {i for i, _ in shos}
+    marked = apply_states(data, listing, today)
+    if marked:
+        by_state = {}
+        for bucket in ('videos', 'shorts'):
+            for row in data.get(bucket, []):
+                if row.get('state') in ('unseen', 'missing'):
+                    by_state.setdefault(row['state'], []).append(row['id'])
+        print(f"sync: state changed on {marked} row(s)")
+        for state, ids in sorted(by_state.items()):
+            print(f"sync: {state}: {' '.join(ids)}")
+    data['reviewed'] = today
     json.dump(data, open(DATA, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 
 if __name__ == '__main__':
