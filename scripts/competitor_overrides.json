@@ -1,0 +1,14 @@
+{
+  "_note": "Name overrides for external football feeds. Key is the upstream competitor id as a string; value is the name EDGE uses in posts. Add an entry whenever an upstream longName disagrees with its own shortName or with our club list. Never edit a post to match a bad upstream name; fix it here.",
+  "_sources": {
+    "365scores": "competitor id from webws.365scores.com web/games or web/game"
+  },
+  "365scores": {
+    "8308": {
+      "name": "الجونة",
+      "name_en": "El Gouna",
+      "upstream_long_name": "Tala'ea El Gaish",
+      "reason": "365scores longName for competitor 8308 is wrong; it names a different club (Tala'ea El Gaish, id 8309) that was playing Zamalek on the same evening. Found 23 Dec 2026 while settling Al Masry v El Gouna."
+    }
+  }
+}
