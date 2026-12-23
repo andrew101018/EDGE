@@ -1,0 +1,128 @@
+name: YT publish check (did the scheduled film actually go public)
+
+# Nothing looked between an upload and its slot on 23 Dec 2026: a film was alive and
+# processed at 08:09 with a publishAt of 17:30, and did not exist at 17:47, with every
+# run green. This job is the look. The upload workflow records what it scheduled in
+# media/yt-scheduled.json; this reads that file, waits until the slot plus five minutes,
+# and asks the channel whether the video is public.
+#
+# A video that is not public five minutes after its slot is an alarm, not a note: the
+# run fails and the entry stays in the file with the alarm written on it.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the slots that have passed
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, time, datetime, urllib.request, urllib.parse
+
+          PATH = "media/yt-scheduled.json"
+          GRACE_MIN = 5
+
+          try:
+              doc = json.load(open(PATH, encoding="utf-8"))
+          except Exception:
+              print("no scheduled record yet; nothing to check")
+              raise SystemExit(0)
+
+          orig = json.loads(json.dumps(doc))
+          entries = doc.get("scheduled", [])
+          if not entries:
+              print("no pending slots")
+              raise SystemExit(0)
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def status(vid):
+              u = "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode({"part": "status,snippet", "id": vid})
+              with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + acc}), timeout=60) as r:
+                  items = json.loads(r.read().decode()).get("items") or []
+              if not items:
+                  return None
+              return items[0]
+
+          now = datetime.datetime.utcnow()
+          keep, alarms, changed = [], [], False
+          for e in entries:
+              vid, pub = e.get("id"), e.get("publishAt")
+              try:
+                  due = datetime.datetime.strptime(pub, "%Y-%m-%dT%H:%M:%SZ") + datetime.timedelta(minutes=GRACE_MIN)
+              except Exception:
+                  keep.append(e)
+                  continue
+              if now < due:
+                  keep.append(e)
+                  continue
+              item = status(vid)
+              priv = ((item or {}).get("status") or {}).get("privacyStatus")
+              if item and priv == "public":
+                  print("OK %s public at its slot (%s)" % (vid, pub))
+                  changed = True
+                  continue
+              e["alarm"] = "not public %d minutes after publishAt" % GRACE_MIN
+              e["checked_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+              e["found"] = bool(item)
+              e["privacyStatus"] = priv
+              # An alarm nobody acted on must not become a silent one: an entry still
+              # unresolved an hour past its slot is escalated and says so every run.
+              age_min = int((now - (due - datetime.timedelta(minutes=GRACE_MIN))).total_seconds() // 60)
+              e["minutes_past_slot"] = age_min
+              if age_min > 60:
+                  e["stuck"] = True
+                  print("STUCK %s publishAt=%s %d minutes past its slot, still not public (found=%s privacy=%s)"
+                        % (vid, pub, age_min, bool(item), priv))
+              keep.append(e)
+              alarms.append(e)
+              print("ALARM %s publishAt=%s found=%s privacy=%s" % (vid, pub, bool(item), priv))
+
+          doc["scheduled"] = keep
+          doc["alarms"] = [a for a in (doc.get("alarms") or []) if a.get("id") not in {x.get("id") for x in alarms}] + alarms
+          def steady(d):
+              # checked_at and minutes_past_slot move on every run; they are not a
+              # reason to rewrite the file, because every rewrite is a commit.
+              c = json.loads(json.dumps(d))
+              for e in (c.get("scheduled") or []) + (c.get("alarms") or []):
+                  e.pop("checked_at", None)
+                  e.pop("minutes_past_slot", None)
+              return c
+
+          if (changed or alarms) and steady(doc) != steady(orig):
+              json.dump(doc, open(PATH, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("record updated")
+          elif changed or alarms:
+              print("record unchanged apart from the timestamps; not rewritten, so no commit")
+          if alarms:
+              print("ALARMS %d: %s" % (len(alarms), " ".join(a.get("id", "?") for a in alarms)))
+              raise SystemExit(1)
+          print("all due slots are public")
+          PY
+      - name: Commit the record
+        if: always()
+        run: |
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add media/yt-scheduled.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no record change"; exit 0; fi
+          git commit -m "yt: publish check record"
+          git push origin HEAD:main || (git fetch origin main && git rebase origin/main && git push origin HEAD:main)
