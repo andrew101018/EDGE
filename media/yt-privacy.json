@@ -1,0 +1,37 @@
+{
+ "checked_at": "2026-12-23T09:29:32Z",
+ "target_privacy": "public",
+ "confirm": "yes",
+ "videos": [
+  {
+   "id": "sA2cJkkuMXg",
+   "title": "فانتازي البريميرليج | الجولة ١٧ — الميعاد والماتشات والكابتن",
+   "before": {
+    "privacyStatus": "private",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false
+   },
+   "sent": {
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false
+   },
+   "after": {
+    "privacyStatus": "private",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false
+   },
+   "drift": {},
+   "ok": false
+  }
+ ]
+}
