@@ -1,17 +1,17 @@
 {
- "checked_at": "2026-12-23T17:50:26Z",
+ "checked_at": "2026-12-23T17:54:31Z",
  "scope": "https://www.googleapis.com/auth/youtube",
  "channel_id": "UCNLMhxo5HLbXt8lMdA3RBtg",
  "channel_title": "EDGE - ايدج",
  "uploads_playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
  "video": {
-  "found_by_id": false,
-  "title": null,
-  "channel_id": null,
-  "privacyStatus": null,
+  "found_by_id": true,
+  "title": "أقوى هجوم قدام أقفل دفاع | تحليل ماتشات النهاردة",
+  "channel_id": "UCNLMhxo5HLbXt8lMdA3RBtg",
+  "privacyStatus": "public",
   "publishAt": null,
-  "uploadStatus": null
+  "uploadStatus": "processed"
  },
- "in_uploads_playlist": false,
+ "in_uploads_playlist": true,
  "uploads_checked": 50
 }
