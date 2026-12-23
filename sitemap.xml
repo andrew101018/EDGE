@@ -6,11 +6,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://andrew101018.github.io/EDGE/404.html</loc>
-    <lastmod>2026-12-12</lastmod>
-    <priority>0.6</priority>
-  </url>
-  <url>
     <loc>https://andrew101018.github.io/EDGE/about.html</loc>
     <lastmod>2026-12-19</lastmod>
     <priority>0.6</priority>
@@ -43,11 +38,6 @@
   <url>
     <loc>https://andrew101018.github.io/EDGE/links.html</loc>
     <lastmod>2026-12-16</lastmod>
-    <priority>0.6</priority>
-  </url>
-  <url>
-    <loc>https://andrew101018.github.io/EDGE/offline.html</loc>
-    <lastmod>2026-12-04</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -776,6 +766,11 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://andrew101018.github.io/EDGE/videos/V0-sHP9-wYg.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
     <loc>https://andrew101018.github.io/EDGE/videos/V2wQW88f4Rw.html</loc>
     <lastmod>2026-12-22</lastmod>
     <priority>0.5</priority>
@@ -1122,6 +1117,11 @@
   </url>
   <url>
     <loc>https://andrew101018.github.io/EDGE/videos/tXJxQsPcLA4.html</loc>
+    <lastmod>2026-12-22</lastmod>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://andrew101018.github.io/EDGE/videos/taqYCgcRw5A.html</loc>
     <lastmod>2026-12-22</lastmod>
     <priority>0.5</priority>
   </url>
