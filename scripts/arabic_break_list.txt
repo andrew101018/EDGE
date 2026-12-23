@@ -1,0 +1,11 @@
+# Arabic strings known to break card renderers. One per line.
+# Drawn as a single call each, at the size the real card uses, then inspected as an image.
+# Main, 23 Dec 2026: a renderer that survives this list is worth trusting; one that
+# survives tomorrow's fixture is not.
+عبد الله السعيد
+محمد فتح الله
+٥:٠٠ م
+١٢:٣٠ م
+٩:٠٥ م
+بلال مازن
+الزمالك × Zamalek SC
