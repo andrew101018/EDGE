@@ -37,6 +37,21 @@ def noindex(path):
     return re.search(r'name=["\']robots["\'][^>]*noindex', head) is not None
 
 
+def listed_path(entry):
+    m = re.search(r"<loc>" + re.escape(SITE) + r"/([^<]+)</loc>", entry)
+    return m.group(1) if m else None
+
+
+def keep_indexable(entries):
+    """Drop any entry whose page says noindex, wherever the page lives.
+
+    Covers root pages, generated article and video pages, and the redirect stubs the video
+    builder writes. A directory URL such as /videos/ maps to a path that is not a file, so it
+    is kept.
+    """
+    return [e for e in entries if not noindex(listed_path(e) or "")]
+
+
 def url(loc, priority, mod=None, changefreq=None):
     lines = ["  <url>", f"    <loc>{loc}</loc>"]
     if mod:
@@ -98,9 +113,12 @@ def main():
             continue
         entries.append(url(f"{SITE}/{path}", "0.6", lastmod(path)))
 
+    entries = keep_indexable(entries)
+
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + "\n".join(entries) + "\n</urlset>\n")
+
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write(sitemap)
     print(f"wrote sitemap.xml with {len(entries)} URLs")
