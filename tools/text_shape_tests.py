@@ -285,27 +285,52 @@ def check_clock_glyph_order(size, strings=("٥:٠٠ م", "١٢:٣٠ م", "٩:٠�
     return fails, notes
 
 
+def _wrap(d, text, font, max_w):
+    """Greedy word wrap, so an annotation is shown whole instead of clipped."""
+    lines, cur = [], ""
+    for word in text.split():
+        trial = (cur + " " + word).strip()
+        if not cur or d.textlength(trial, font=font) <= max_w:
+            cur = trial
+        else:
+            lines.append(cur)
+            cur = word
+    if cur:
+        lines.append(cur)
+    return lines
+
+
 def sheet(path, size=72):
-    """The list, drawn. The canvas is sized to the widest line so a long string
-    is shown whole rather than clipped -- a reference sheet that crops its own
-    evidence is worse than none."""
+    """The list, drawn. The canvas is sized to the widest line and the reasons
+    are wrapped, because a reference sheet that crops its own evidence, or its
+    own annotations, is worse than none."""
     lab = ImageFont.truetype(LAT, 24)
+    why_f = ImageFont.truetype(LAT, 18)
     widest = 0
     for e in FIXED:
         widest = max(widest, int(ts.line_width(e["text"], size, e["ar"], LAT)) + 160)
     W = max(1080, widest)
+    probe = ImageDraw.Draw(Image.new("RGB", (10, 10)))
+
+    blocks = []
+    for e in FIXED:
+        why = _wrap(probe, e["why"], why_f, W - 80) if e.get("why") else []
+        blocks.append((e, why))
+
     line_h = int(size * 1.9) + 46
-    img = Image.new("RGB", (W, 90 + line_h * len(FIXED)), BG)
+    height = 90 + sum(line_h + 22 * max(0, len(why) - 1) for _, why in blocks)
+    img = Image.new("RGB", (W, height), BG)
     d = ImageDraw.Draw(img)
     d.text((40, 30), "EDGE text shaping: fixed list", font=ImageFont.truetype(LAT, 34),
            fill=YEL)
     y = 90
-    for e in FIXED:
+    for e, why in blocks:
         d.text((40, y), e["label"], font=lab, fill=GREY)
-        if e.get("why"):
-            d.text((40, y + 26), e["why"][:110], font=ImageFont.truetype(LAT, 18), fill=GREY)
-        e["draw"](d, W, y + 26, e["text"], size, YEL if e.get("clock") else WHITE)
-        y += line_h
+        for i, ln in enumerate(why):
+            d.text((40, y + 26 + i * 22), ln, font=why_f, fill=GREY)
+        e["draw"](d, W, y + 26 + 22 * max(0, len(why) - 1), e["text"], size,
+                  YEL if e.get("clock") else WHITE)
+        y += line_h + 22 * max(0, len(why) - 1)
     img.save(path, "PNG")
     return path
 
