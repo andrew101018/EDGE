@@ -7,6 +7,10 @@ on:
         description: "video id to look for in the channel's uploads playlist"
         required: false
         default: ""
+      list_uploads:
+        description: "optional: how many recent uploads to list into media/yt-uploads.json (read-only)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -21,6 +25,7 @@ jobs:
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
           VID: ${{ inputs.video_id }}
+          LIST: ${{ inputs.list_uploads }}
         run: |
           set -e
           python3 - <<'PY'
@@ -57,10 +62,42 @@ jobs:
                   items = api("playlistItems", part="contentDetails", playlistId=uploads, maxResults="50").get("items") or []
                   out["in_uploads_playlist"] = any(((i.get("contentDetails") or {}).get("videoId") == vid) for i in items)
                   out["uploads_checked"] = len(items)
+          n = (os.environ.get("LIST") or "").strip()
+          if n and uploads:
+              want = max(1, min(500, int(n)))
+              ids, page = [], None
+              while len(ids) < want:
+                  q = {"part": "contentDetails", "playlistId": uploads, "maxResults": "50"}
+                  if page:
+                      q["pageToken"] = page
+                  d = api("playlistItems", **q)
+                  for i in d.get("items") or []:
+                      v = ((i.get("contentDetails") or {}).get("videoId"))
+                      if v:
+                          ids.append(v)
+                  page = d.get("nextPageToken")
+                  if not page:
+                      break
+              ids = ids[:want]
+              rows = []
+              for k in range(0, len(ids), 50):
+                  d = api("videos", part="snippet,status", id=",".join(ids[k:k+50]))
+                  for it in d.get("items") or []:
+                      rows.append({"id": it.get("id"),
+                                   "title": ((it.get("snippet") or {}).get("title")),
+                                   "publishedAt": ((it.get("snippet") or {}).get("publishedAt")),
+                                   "privacyStatus": ((it.get("status") or {}).get("privacyStatus")),
+                                   "publishAt": ((it.get("status") or {}).get("publishAt")),
+                                   "uploadStatus": ((it.get("status") or {}).get("uploadStatus"))})
+              json.dump({"checked_at": out["checked_at"], "channel_id": out.get("channel_id"),
+                         "count": len(rows), "uploads": rows},
+                        open("media/yt-uploads.json", "w"), ensure_ascii=False, indent=1)
+              print("LISTED %d uploads" % len(rows))
           json.dump(out, open("media/yt-channel-probe.json", "w"), ensure_ascii=False, indent=1)
           print(json.dumps(out, ensure_ascii=False))
           PY
           git config user.name "EDGE bot"; git config user.email "bot@users.noreply.github.com"
-          git add media/yt-channel-probe.json
-          git commit -m "yt channel probe: ${VID}" || exit 0
+          git add media/yt-channel-probe.json 2>/dev/null || true
+          git add media/yt-uploads.json 2>/dev/null || true
+          git commit -m "yt channel probe: ${VID}${LIST:+ list=$LIST}" || exit 0
           for i in 1 2 3; do git pull --rebase --autostash origin main >/dev/null 2>&1 || true; if git push origin HEAD:main; then echo pushed; break; fi; sleep 3; done
