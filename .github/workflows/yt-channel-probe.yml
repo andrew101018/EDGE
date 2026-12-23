@@ -1,0 +1,66 @@
+name: YT channel probe (who is this token, and is the video there)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id to look for in the channel's uploads playlist"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask the token who it is, then find the video
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, datetime
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          def api(path, **q):
+              u = "https://www.googleapis.com/youtube/v3/" + path + "?" + urllib.parse.urlencode(q)
+              with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + acc}), timeout=60) as r:
+                  return json.loads(r.read().decode())
+          ch = (api("channels", part="snippet,contentDetails", mine="true").get("items") or [{}])[0]
+          uploads = ((ch.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
+          out = {"checked_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "scope": tok.get("scope"),
+                 "channel_id": ch.get("id"),
+                 "channel_title": (ch.get("snippet") or {}).get("title"),
+                 "uploads_playlist": uploads}
+          vid = os.environ.get("VID", "").strip()
+          if vid:
+              v = (api("videos", part="status,snippet", id=vid).get("items") or [None])[0]
+              out["video"] = {"found_by_id": bool(v),
+                              "title": ((v or {}).get("snippet") or {}).get("title"),
+                              "channel_id": ((v or {}).get("snippet") or {}).get("channelId"),
+                              "privacyStatus": ((v or {}).get("status") or {}).get("privacyStatus"),
+                              "publishAt": ((v or {}).get("status") or {}).get("publishAt"),
+                              "uploadStatus": ((v or {}).get("status") or {}).get("uploadStatus")}
+              if uploads:
+                  items = api("playlistItems", part="contentDetails", playlistId=uploads, maxResults="50").get("items") or []
+                  out["in_uploads_playlist"] = any(((i.get("contentDetails") or {}).get("videoId") == vid) for i in items)
+                  out["uploads_checked"] = len(items)
+          json.dump(out, open("media/yt-channel-probe.json", "w"), ensure_ascii=False, indent=1)
+          print(json.dumps(out, ensure_ascii=False))
+          PY
+          git config user.name "EDGE bot"; git config user.email "bot@users.noreply.github.com"
+          git add media/yt-channel-probe.json
+          git commit -m "yt channel probe: ${VID}" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash origin main >/dev/null 2>&1 || true; if git push origin HEAD:main; then echo pushed; break; fi; sleep 3; done
