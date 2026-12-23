@@ -1,11 +1,46 @@
 {
-  "path": "412961341902191",
+  "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-23T10:42:39Z",
+  "checked_at": "2026-12-23T14:44:36Z",
   "data": {
-    "id": "412961341902191",
-    "name": "Edge Footballl",
-    "followers_count": 144,
-    "fan_count": 144
+    "data": [
+      {
+        "id": "412961341902191_122229470210526208",
+        "created_time": "2026-12-23T14:36:16+0000",
+        "permalink_url": "https://www.facebook.com/reel/1416092727087335/",
+        "message": "حسين حجازي نزل إنجلترا سنة ١٩١١ وهو لسه هواة، ورجع مصر وكسب كأس السلطان حسين سنة ١٩٢١.\n#EDGE"
+      },
+      {
+        "id": "412961341902191_122229470132526208",
+        "created_time": "2026-12-23T14:36:04+0000",
+        "permalink_url": "https://www.facebook.com/reel/1472027227930546/",
+        "message": "علي رياض سجل هدفين لمصر في ماتش المركز التالت في أمستردام ١٩٢٨، والدنيا نسيت اسمه.\n#EDGE"
+      },
+      {
+        "id": "412961341902191_122229437462526208",
+        "created_time": "2026-12-23T09:33:58+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229437462526208",
+        "message": "فانتازي البريميرليج | الجولة ١٧\nآخر ميعاد للتعديل: السبت ٢٦ ديسمبر، ١:٠٠ م بتوقيت القاهرة.\nالميعاد والماتشات والفورمة والعلامات والكابتن في فيديو واحد.\nyoutube.com/watch?v=sA2cJkkuMXg\n#فانتازي_البريميرليج #EDGE"
+      },
+      {
+        "id": "412961341902191_122229400376526208",
+        "created_time": "2026-12-23T07:29:45+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229400376526208",
+        "message": "النهاردة تلات ماتشات في الدوري المصري\n٥:٠٠ م المصري × الجونة\n٨:٠٠ م سموحة × بيراميدز\n٨:٠٠ م الزمالك × طلائع الجيش\nوالاتنين الكبار تمانية بالليل. واحدة فيهم هتقولنا الدفاع بيكسب ولا الهجوم.\n\n#EDGE"
+      },
+      {
+        "id": "412961341902191_122229397658526208",
+        "created_time": "2026-12-23T06:50:16+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229397658526208",
+        "message": "لاتسيو بطل السوبر الإيطالي — إنتر ١-٢ لاتسيو\nكأس السوبر الإيطالي · ٢٢ ديسمبر ٢٠٢٦ · سان سيرو\n\nإيساكسن سجل هدفين للاتسيو في الدقيقة ٢٩ و٥٦، وسبنس قلّص الفرق لإنتر في الدقيقة ٧٦. دي سادس مرة لاتسيو ياخد السوبر، وأول مرة من ٢٠١٩، مع إنه كان خسر نهائي كأس إيطاليا من إنتر نفسه صفر-٢.\n\nوجاتوزو كان على دكة لاتسيو، وتشيفو على دكة إنتر.\n\nإيساكسن بقى تالت لاعب في تاريخ لاتسيو يسجل هدفين في البطولة دي، بعد كلاوديو لوبيز سنة ٢٠٠٠ وتشيرو إيموبيلي سنة ٢٠١٧.\n\n#EDGE"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVFNjOTdKUmJNbmFZATUNkMlpuX0d6NDVRdENIZA05NNHpHOG9HVnJXVFhmX2dOd0w5OFpfd1lrdGJXM0g4MHlUbWZAOWVJpNHUyYldtaDh4djFWNnV3VUtRREo2UW04UF9oaXUtb2RwRE1OU1FFcGpkQi1kQld3VTBidGxVeGUtLUFqNlBkQ3hzTFpRTWQ1Y3lUdlF1TkNYSnhZARFVRZA3dNWUo0VWtIR21pZAlZADbVRheGxIOWRzXzF4S0hmTUJxVDE2amJ4b3B5MXZADSWo2bTRKZAzJlV0dtOTlRTzBUUlJzMHBPTC1BTVdGaWNDZAHVTM2lnQlFaRl9CTmczcFdPdjZA1RzRZARElNNjlOTXlFbjVWM2dxNHBtVFhSU05MbzlIZA2p4bThWRVF6TTdmbVAydzBSVFJ6LVhCVXg4UjhIamxLNGFPQXNZAM3VxdEduY3dxRDEzYW1FYUhPeXAtZAng4aVU1ck9Rak5XMnBPOTBtRHJIZA1V4Q1hnbjhhejQ4UmF5NUJzOVRqOXh1bFhWMXBpdlZANTk04dkt6cXl1emp0V2FqTmlDOEx1WG5ERjEyRW9OY3ItaTJuSGR6SlZAuZA1F2c184RDV1YnNXMTJoQ2xtMlBaM1V3dV9sMVZAWUXg3VDV5UmxtWXQ5WUtMR2otbE5FVDg3YXhERk11c3FPV3MyRG1EWEVUNVpZANDRwMjltRV9FTEFSTGQ2ZAFRNV29RRHNRMkxMTHg4OGstRDJCQTk2OExtVXBuNjZALdFh5dG1RaE11QlBQZAwZDZD",
+        "after": "QVFIVFJkS2VUa2kxTEZATWmpfcnF3aXhNMlVGTWpRdmlWbURZAN1B3YW5PWlhCMkVkX2xQVmV5dHA1eUhZAZAm16ZAHh3cG1EakVZAMkw1VExrSlVYTGNKNnc5bHhHSHY5ODdmWkNKd0ItRXV3eVBMaklXWDBRWUlaZA1RDLTF6SlhuZAVlvYWh4TlkyWUVNU3lPbGNLMFQwNGZAGVDU0ZAlVJd3FFeGJha1RUQU0wZAVFhTVhzcEoyRHRDaXdwYVJtN3V1Q2pkMjlvTnM1ZATdTSXp6d01fYVIwTW9JUExNelluUmxBR1pNWkthUlRCUzB3a011aGhqT1BfWi1rRGxOQlk4TTctN2hIdTZAHTXhKMFo4SllDV21QR3VhWm9aYmJIRjJiR3ZAua3g4WlNROU5nTFBBQkZAmd2tnV2NMdjNZAMEE2aTMzeEdFUFF1alpsRmp6SUZAsSlVoaHZA2VVdrMjk4dm9XU2dnMTJqWUtqYnZAhSy1CVnpHQXAyM0dmN3IyeFdXSkFfeC1BUzYtcExON05fY3hpTll3c1l3ZAFFkUThUMFl6NTZAlMHRQUjVwYVBjcEVkU21DSy1nS28za0pLVXphU3VvNnJxVTBEVjdfRHhFc1lfVEExV1V2X0VzTjA0UjMwMUtuT0JKZAE9pd0FJSUJwd3o5NlJORTJoV1ZAPUDJ6a1I5ZAUlBV3pMeE05VHNfdl9qdXIyc3F0UDBIRTRjeEh0R0dNVHFYMzl6OU9TeFJNNjBQNU0wSmw4TVBUcENkbjNiVVB3NV9ucEk2QgZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,permalink_url,message&access_token=EAATDyy2gFm8BTb6kEVyWMD7uqA6pQmSDLZACSEIHUbGLZCU4s9nE1O4ZAfEE7fjuyk7ZCKUdH0XvbhCAsCllYDPNSKFN7b3PqzDx0XRvKPZCyboS82JyjoGZAA4hzGzqTGPFhGCSUf556iAzNSzH0AeKbyKbfNA5lnvLZAoVsrV8lZAXRUA5iQKAD7FWYChajtnqD1cFMg4B&limit=5&after=QVFIVFJkS2VUa2kxTEZATWmpfcnF3aXhNMlVGTWpRdmlWbURZAN1B3YW5PWlhCMkVkX2xQVmV5dHA1eUhZAZAm16ZAHh3cG1EakVZAMkw1VExrSlVYTGNKNnc5bHhHSHY5ODdmWkNKd0ItRXV3eVBMaklXWDBRWUlaZA1RDLTF6SlhuZAVlvYWh4TlkyWUVNU3lPbGNLMFQwNGZAGVDU0ZAlVJd3FFeGJha1RUQU0wZAVFhTVhzcEoyRHRDaXdwYVJtN3V1Q2pkMjlvTnM1ZATdTSXp6d01fYVIwTW9JUExNelluUmxBR1pNWkthUlRCUzB3a011aGhqT1BfWi1rRGxOQlk4TTctN2hIdTZAHTXhKMFo4SllDV21QR3VhWm9aYmJIRjJiR3ZAua3g4WlNROU5nTFBBQkZAmd2tnV2NMdjNZAMEE2aTMzeEdFUFF1alpsRmp6SUZAsSlVoaHZA2VVdrMjk4dm9XU2dnMTJqWUtqYnZAhSy1CVnpHQXAyM0dmN3IyeFdXSkFfeC1BUzYtcExON05fY3hpTll3c1l3ZAFFkUThUMFl6NTZAlMHRQUjVwYVBjcEVkU21DSy1nS28za0pLVXphU3VvNnJxVTBEVjdfRHhFc1lfVEExV1V2X0VzTjA0UjMwMUtuT0JKZAE9pd0FJSUJwd3o5NlJORTJoV1ZAPUDJ6a1I5ZAUlBV3pMeE05VHNfdl9qdXIyc3F0UDBIRTRjeEh0R0dNVHFYMzl6OU9TeFJNNjBQNU0wSmw4TVBUcENkbjNiVVB3NV9ucEk2QgZDZD"
+    }
   }
 }
