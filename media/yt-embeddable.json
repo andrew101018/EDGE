@@ -1,8 +1,13 @@
 {
- "checked_at": "2026-12-23T08:58:21Z",
+ "checked_at": "2026-12-23T09:00:49Z",
  "confirm": "no",
  "channel_videos": 156,
- "public_embeddable_false": 27,
+ "ids_read": 155,
+ "public_embeddable_false": 29,
+ "outside_uploads": [
+  "jFofCbngk8A",
+  "kWM67bS0KyU"
+ ],
  "attempted": 0,
  "took": 0,
  "refused": 0,
@@ -234,6 +239,32 @@
   {
    "id": "invMOHRuI58",
    "title": "مدرب جالطة سراي وقع على الأرض.. والماتش خلص بمشادة",
+   "before": {
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": false,
+    "publicStatsViewable": false,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false
+   },
+   "action": "dry run"
+  },
+  {
+   "id": "jFofCbngk8A",
+   "title": "الجيم ويك 15: هالاند 95 نقطة والديدلاين السبت 3:30 عصرًا | فانتازي البريميرليج",
+   "before": {
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": false,
+    "publicStatsViewable": false,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false
+   },
+   "action": "dry run"
+  },
+  {
+   "id": "kWM67bS0KyU",
+   "title": "٣ بطولات في ٤ سنين.. وبعدين ١٦ سنة من غير كأس | من فيلم «١٦ سنة من غير كأس»",
    "before": {
     "privacyStatus": "public",
     "license": "youtube",
