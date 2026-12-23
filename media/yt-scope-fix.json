@@ -1,0 +1,26 @@
+{
+ "checked_at": "2026-12-23T09:46:11Z",
+ "confirm": "no",
+ "path": ".github/workflows/yt-upload.yml",
+ "before_sha": "3d29a1da3aa423159d2ed2a2ee87802d83786420",
+ "bytes_before": 27094,
+ "bytes_after": 27873,
+ "lines_before": 529,
+ "lines_after": 537,
+ "hunks": 2,
+ "removed": [
+  "          captions_ok = any(s.endswith(\"/youtube\") or s.endswith(\"/youtube.force-ssl\") for s in caps)"
+ ],
+ "added": [
+  "          # captions.insert AND captions.list both need youtube.force-ssl (or youtubepartner).",
+  "          # Plain /youtube passes a looser check and then 403s on both calls, so it must not count.",
+  "          captions_ok = any(s.endswith(\"/youtube.force-ssl\") or s.endswith(\"/youtubepartner\") for s in caps)",
+  "          _caps = [s.strip() for s in scopes.split() if s.strip()]",
+  "          if not any(s.endswith(\"/youtube.force-ssl\") or s.endswith(\"/youtubepartner\") for s in _caps):",
+  "              result[\"captions_scope_present\"] = False",
+  "              result[\"refused\"] = \"captions.insert and captions.list both require youtube.force-ssl or youtubepartner; token holds: \" + scopes",
+  "              print(\"CAPTIONS_SCOPE_MISSING granted_scope=%s need=youtube.force-ssl\" % scopes)",
+  "              raise SystemExit(\"refusing the captions path: scope cannot succeed at insert or at the read-back\")"
+ ],
+ "action": "dry run, nothing written"
+}
