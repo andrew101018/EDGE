@@ -121,6 +121,24 @@ def draw_names(d, y, home, away, maxw, start, colour):
         x += measure(d, txt, f) + gap
 
 
+def centred_runs(d, y, parts, size, colour):
+    """Draw a line made of runs, each in a font that has its glyphs. parts are
+    given in visual order, left to right. The middot that separates league from
+    date is one of the characters Noto Sans Arabic does not carry, so it is
+    drawn from DejaVu rather than left to render as an empty box."""
+    runs = []
+    for txt in parts:
+        f = font(BOLD if has_arabic(txt) else LAT, size)
+        runs.append((txt, f, measure(d, txt, f)))
+    total = sum(w for _, _, w in runs)
+    x = (W - total) // 2
+    asc = max(f.getmetrics()[0] for _, f, _ in runs)
+    for txt, f, w in runs:
+        kw = {"direction": "rtl"} if has_arabic(txt) else {}
+        d.text((x, y + asc), txt, font=f, fill=colour, anchor="ls", **kw)
+        x += w
+
+
 def fit_text(d, txt, path, maxw, start, floor=30):
     """Shrink until it fits, then ellipsize. Never returns something too wide."""
     size = start
@@ -150,8 +168,30 @@ def pick(data, slug, day):
                 continue
             if when.date() == day:
                 out.append((when, it, league))
-    out.sort(key=lambda x: x[0])
+    # Deterministic order: kickoff, then the club names as the feed spells them.
+    # Sorting on the feed's own names (not the Arabic ones) keeps the order
+    # stable even when a name is added to team_ar.json later, and gives the two
+    # simultaneous kickoffs a tiebreak instead of whatever the feed handed over.
+    out.sort(key=lambda x: (x[0], x[1].get("home", "").lower(), x[1].get("away", "").lower()))
     return out
+
+
+def caption(rows, day):
+    """The post text, in the same order as the card, from the same rows."""
+    if not rows:
+        return ""
+    n = min(len(rows), 5)
+    head = "%s %s %s %s" % (SINGULAR if n == 1 else PLURAL, WEEKDAYS[day.weekday()],
+                            ar_digits(day.day), MONTHS_AR[day.month])
+    leagues = {lg for _, _, lg in rows[:n]}
+    if len(leagues) == 1:
+        head += " في " + leagues.pop()
+    parts = []
+    for when, it, _ in rows[:n]:
+        home = arabic(it.get("home", "")) or it.get("home", "")
+        away = arabic(it.get("away", "")) or it.get("away", "")
+        parts.append("%s ضد %s %s" % (home, away, clock_ar(when)))
+    return head + ": " + "، و".join(parts) + ". بتوقيت القاهرة."
 
 
 def layout(n):
@@ -178,11 +218,19 @@ def draw(rows, day, out_dir, title=None, stills_only=False):
         d.text(((W - (b[2] - b[0])) // 2 - b[0], y - b[1]), txt, font=f, fill=fill, **kw)
 
     header = title or ("%s %s" % (SINGULAR if n == 1 else PLURAL, WEEKDAYS[day.weekday()]))
-    subtitle = "%s %s بتوقيت القاهرة" % (ar_digits(day.day), MONTHS_AR[day.month])
+    date_bit = "%s %s بتوقيت القاهرة" % (ar_digits(day.day), MONTHS_AR[day.month])
+    # The header is the day and stays the day. The league belongs in the
+    # subtitle when every match on the card is from one league, so the card
+    # cannot look like the whole of Thursday when it is one competition.
+    leagues = {lg for _, _, lg in rows[:n]}
+    single_league = leagues.pop() if len(leagues) == 1 else None
 
     centred(170, "EDGE", ImageFont.truetype(LAT, 64), EDGE_TOP)
     centred(262, header, font(KUFI, 104), YEL)
-    centred(424, subtitle, font(REG, 50), GREY)
+    if single_league:
+        centred_runs(d, 424, [date_bit, " · ", single_league], 50, GREY)
+    else:
+        centred(424, date_bit, font(REG, 50), GREY)
 
     y = L["start"]
     for when, it, league in rows[:n]:
@@ -223,6 +271,8 @@ def main():
     ap.add_argument("--title", default=None, help="override the header line")
     ap.add_argument("--out", default=".")
     ap.add_argument("--stills-only", action="store_true", help="skip the mp4 (fast check)")
+    ap.add_argument("--caption", action="store_true",
+                    help="print the post text, in the card's own order")
     a = ap.parse_args()
     if a.data.startswith("http"):
         import urllib.request
@@ -237,7 +287,8 @@ def main():
              "home_ar": arabic(it.get("home", "")), "away_ar": arabic(it.get("away", "")),
              "league": lg, "state": it.get("state"), "detail": it.get("detail")}
             for w, it, lg in rows]
-    json.dump({"date": day.isoformat(), "slug": a.slug, "fixtures": used},
+    json.dump({"date": day.isoformat(), "slug": a.slug, "caption": caption(rows, day),
+               "fixtures": used},
               open(os.path.join(a.out, "fixtures_used.json"), "w"), ensure_ascii=False, indent=1)
     if not rows:
         print("no fixtures for %s in %s" % (day, a.slug))
@@ -251,6 +302,8 @@ def main():
         print("WARNING: no Arabic name for: %s" % ", ".join(
             sorted({x for u in missing for x in (u["home"], u["away"])
                     if not arabic(x)})))
+    if a.caption:
+        print(caption(rows, day))
     print("wrote", png, mp4 or "(stills only)")
     return 0
 
