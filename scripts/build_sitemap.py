@@ -10,6 +10,7 @@ date. Run from the repo root:
 """
 import glob
 import os
+import re
 import subprocess
 
 SITE = "https://andrew101018.github.io/EDGE"
@@ -24,6 +25,16 @@ def lastmod(path):
         return out or None
     except subprocess.CalledProcessError:
         return None
+
+
+def noindex(path):
+    """A page that tells crawlers not to index it does not belong in the sitemap."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            head = f.read(4096)
+    except OSError:
+        return False
+    return re.search(r'name=["\']robots["\'][^>]*noindex', head) is not None
 
 
 def url(loc, priority, mod=None, changefreq=None):
@@ -42,7 +53,7 @@ def main():
 
     # Other standalone root pages (faq.html, ...) - index.html is the homepage above.
     for path in sorted(glob.glob("*.html")):
-        if path == "index.html":
+        if path == "index.html" or noindex(path):
             continue
         entries.append(url(f"{SITE}/{path}", "0.6", lastmod(path)))
 
