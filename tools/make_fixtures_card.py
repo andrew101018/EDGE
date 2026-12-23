@@ -10,28 +10,48 @@ Usage:
 Writes into --out:
   fixtures_card.png    1080x1920 still
   fixtures_card.mp4    10 s drifting cut of the same card (Instagram/Reels safe)
-  fixtures_used.json   the exact fixtures the card was drawn from
+  fixtures_used.json   the exact fixtures the card was drawn from, and the caption
 Prints a line per fixture and a warning list for any club with no Arabic name.
 
-Layout rules, and why they are here rather than in a per-day script:
-  - the header is singular for one match and plural from two up, and it takes
-    the weekday from the date, never from a constant;
-  - every club name is shrunk to fit its row, Arabic or English, so a longer
-    name tomorrow cannot run off the edge;
-  - a club with no Arabic name keeps its English name, still gets fitted, and
-    prints a WARNING. Guessing a transliteration is worse than an honest
-    warning: the warning is what tells us the name list is short.
+Rules, and why they are in here rather than in a per-day script:
+  - every line is shaped and reordered as ONE string by libraqm, then drawn
+    (text_shape.py). Nothing is drawn word by word and nothing is wrapped, so
+    a name cannot split across two lines -- the «عبد الله السعيد» defect, where
+    one player read as two. The kickoff is one string too: digits, colon and
+    «م» in a single bidi pass, because splitting them into runs is what
+    reordered the colon and printed «٥٠٠: م».
+  - a line that cannot be drawn correctly refuses the card instead of guessing:
+    a font that lacks a character (Noto Kufi Black has no colon, Noto Sans
+    Arabic has no ç/ğ/ş), or a club name too wide for its row at the floor
+    size. No wrapping, no truncation.
+  - only unplayed fixtures are drawn. A card that lists a finished match as an
+    upcoming one, with no score, is worse than no card. Rows whose state cannot
+    be read are refused with a warning rather than guessed at.
+  - the header is singular for one match and plural from two up, and takes the
+    weekday from the date, never from a constant.
+  - the league sits in the subtitle when the whole card is one league, and on
+    each row only when the card covers more than one.
+  - the order is (kickoff, home, away) on the feed's own names, so two runs of
+    the same data cannot disagree and adding an Arabic name cannot reorder a
+    card that has already gone out.
 
-Needs Pillow (PIL) and ffmpeg.
+Needs Pillow built against libraqm (checked at start-up) and ffmpeg.
+Text layer: text_shape.py. Fixed test list: text_shape_tests.py.
 """
 import argparse, datetime as dt, json, os, subprocess, sys
 from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw, ImageFont
 
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import text_shape as ts
+from text_shape import (CardTextError, draw_line, draw_one, font, has_arabic,
+                        line_width, measure, missing_chars, missing_chars_mixed,
+                        require_raqm)
+
 W, H, FPS, DUR = 1080, 1920, 30, 10.0
 CAIRO = ZoneInfo("Africa/Cairo")
-HERE = os.path.dirname(os.path.abspath(__file__))
 AR = json.load(open(os.path.join(HERE, "team_ar.json"), encoding="utf-8"))
 
 KUFI = "/usr/share/fonts/truetype/noto/NotoKufiArabic-Black.ttf"
@@ -44,7 +64,9 @@ ROW_BG, ROW_BR = (20, 30, 50), (46, 62, 92)
 YEL, WHITE, GREY, GOLD = (255, 212, 0), (255, 255, 255), (150, 165, 190), (255, 180, 60)
 EDGE_TOP, EDGE_FOOT = (190, 205, 225), (90, 105, 130)
 
+TOP, BOTTOM = 560, 1745          # the band the rows must fill
 SINGULAR, PLURAL = "مباراة", "مباريات"
+FLOOR = 30                       # smallest club size before the card refuses
 WEEKDAYS = {0: "الاثنين", 1: "الثلاثاء", 2: "الأربعاء", 3: "الخميس",
             4: "الجمعة", 5: "السبت", 6: "الأحد"}
 AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
@@ -56,107 +78,78 @@ def ar_digits(s):
     return str(s).translate(AR_DIGITS)
 
 
-def clock_ar(when):
+def clock_parts(when):
+    """Hour and minutes, Arabic-Indic, and the «م» that follows them."""
     h = when.strftime("%I").lstrip("0") or "12"
-    return "%s:%s م" % (ar_digits(h), ar_digits(when.strftime("%M")))
+    return ar_digits(h), ar_digits(when.strftime("%M"))
+
+
+def clock_str(when):
+    """The kickoff as text, for the caption: «٥:٠٠ م»."""
+    return "%s:%s م" % clock_parts(when)
 
 
 def arabic(name):
     return AR.get(name) or AR.get(name.strip()) or None
 
 
-def has_arabic(s):
-    return any("\u0600" <= ch <= "\u06ff" for ch in s)
-
-
-def font(path, size):
-    return ImageFont.truetype(path, size, layout_engine=ImageFont.Layout.RAQM)
-
-
-def measure(d, txt, f):
-    """Advance width, not ink width: textbbox under-reports and let a single
-    row run past the panel edge on the one-match layout."""
-    kw = {"direction": "rtl"} if has_arabic(txt) else {}
-    try:
-        return int(round(f.getlength(txt, **kw)))
-    except Exception:
-        b = d.textbbox((0, 0), txt, font=f, **kw)
-        return b[2] - b[0]
+def draw_clock(d, y, when, size, colour):
+    """Hour, colon, minutes and «م», with the colon centred between the digit
+    groups -- see text_shape.draw_clock for why it is placed rather than left
+    to one shaped run."""
+    hour, minute = clock_parts(when)
+    bad = missing_chars("%s:%s م" % (hour, minute), size, BOLD)
+    if bad:
+        raise CardTextError("kickoff %s:%s: no glyph for %r" % (hour, minute, "".join(bad)))
+    return ts.draw_clock(d, W, y, size, colour, hour, minute, "م", BOLD)
 
 
 def draw_names(d, y, home, away, maxw, start, colour):
-    """Home on the right, «ضد» in the middle, away on the left, each run in a
-    font that can actually draw it. A Latin club name inside an Arabic line is
-    what produced empty boxes on the Turkish card: Noto Sans Arabic has no
-    ç/ğ/ş, so the runs are drawn separately and fitted together."""
-    sep = "ضد"
-    size, floor = start, 28
-    while True:
-        fh = font(BOLD if has_arabic(home) else LAT, size)
-        fs = font(KUFI, size)
-        fa = font(BOLD if has_arabic(away) else LAT, size)
-        gap = int(size * 0.32)
-        wh, ws, wa = measure(d, home, fh), measure(d, sep, fs), measure(d, away, fa)
-        if wh + ws + wa + 2 * gap <= maxw or size <= floor:
-            break
-        size -= 2
-    while wh + ws + wa + 2 * gap > maxw and (len(home) > 3 or len(away) > 3):
-        if wh >= wa:
-            home = home[:-1]
-            wh = measure(d, home + "…", fh)
-            home = home + "…"
-        else:
-            away = away[:-1]
-            wa = measure(d, away + "…", fa)
-            away = away + "…"
-        fh = font(BOLD if has_arabic(home) else LAT, size)
-        fa = font(BOLD if has_arabic(away) else LAT, size)
-        wh, wa = measure(d, home, fh), measure(d, away, fa)
-    total = wh + ws + wa + 2 * gap
-    x = (W - total) // 2
-    asc = max(fh.getmetrics()[0], fs.getmetrics()[0], fa.getmetrics()[0])
-    for txt, f in ((away, fa), (sep, fs), (home, fh)):
-        kw = {"direction": "rtl"} if has_arabic(txt) else {}
-        d.text((x, y + asc), txt, font=f, fill=colour, anchor="ls", **kw)
-        x += measure(d, txt, f) + gap
-
-
-def centred_runs(d, y, parts, size, colour):
-    """Draw a line made of runs, each in a font that has its glyphs. parts are
-    given in visual order, left to right. The middot that separates league from
-    date is one of the characters Noto Sans Arabic does not carry, so it is
-    drawn from DejaVu rather than left to render as an empty box."""
-    runs = []
-    for txt in parts:
-        f = font(BOLD if has_arabic(txt) else LAT, size)
-        runs.append((txt, f, measure(d, txt, f)))
-    total = sum(w for _, _, w in runs)
-    x = (W - total) // 2
-    asc = max(f.getmetrics()[0] for _, f, _ in runs)
-    for txt, f, w in runs:
-        kw = {"direction": "rtl"} if has_arabic(txt) else {}
-        d.text((x, y + asc), txt, font=f, fill=colour, anchor="ls", **kw)
-        x += w
-
-
-def fit_text(d, txt, path, maxw, start, floor=30):
-    """Shrink until it fits, then ellipsize. Never returns something too wide."""
+    """Home on the right, «ضد» in the middle, away on the left, as one logical
+    line. Each script run gets a font that has its glyphs (a Latin club inside
+    an Arabic line is what produced empty boxes on the Turkish card). The line
+    shrinks to fit; if it still does not fit at the floor, the card refuses --
+    a name is never wrapped and never cut."""
+    line = "%s ضد %s" % (home, away)
     size = start
-    while size > floor:
-        f = font(path, size)
-        if measure(d, txt, f) <= maxw:
-            return f, txt
+    while size > FLOOR and line_width(line, size, BOLD, LAT) > maxw:
         size -= 2
-    f = font(path, floor)
-    out = txt
-    while out and measure(d, out + "…", f) > maxw:
-        out = out[:-1]
-    return f, (out + "…" if out else txt)
+    w = line_width(line, size, BOLD, LAT)
+    if w > maxw:
+        raise CardTextError(
+            "club line %r needs %dpx at the %dpx floor and the row gives %dpx. "
+            "Shorten the name in team_ar.json or give the row more width; "
+            "wrapping or truncating a name makes one club read as two."
+            % (line, w, size, maxw))
+    bad = missing_chars_mixed(line, size, BOLD, LAT)
+    if bad:
+        raise CardTextError("club line %r: no glyph for %r in the font that "
+                            "draws it" % (line, "".join(bad)))
+    return draw_line(d, W, y, line, size, colour, BOLD, LAT)
 
 
-def pick(data, slug, day):
-    """Fixtures for `day` in the group whose slug matches, with its league name."""
-    out = []
+def state_of(it, when, now):
+    """pre / post / unknown, from the feed's own fields and the kickoff time."""
+    st = (it.get("state") or "").strip().lower()
+    detail = (it.get("detail") or "").strip().upper()
+    if st == "post" or detail in ("FT", "AET", "PEN"):
+        return "post"
+    if st == "pre":
+        return "pre"
+    if st in ("in", "live", "1h", "2h", "ht"):
+        return "post"
+    if st:
+        return "unknown"
+    return "pre" if when > now else "unknown"
+
+
+def pick(data, slug, day, include_played=False, now=None):
+    """Fixtures for `day` in the group whose slug matches, with its league name.
+
+    Returns (rows, skipped) where skipped lists (fixture, why) for anything the
+    card refuses to draw."""
+    now = now or dt.datetime.now(CAIRO)
+    rows, skipped = [], []
     for group in data.get("matches", []):
         if slug and group.get("slug") != slug:
             continue
@@ -166,14 +159,22 @@ def pick(data, slug, day):
                 when = dt.datetime.fromisoformat(it["date"]).astimezone(CAIRO)
             except Exception:
                 continue
-            if when.date() == day:
-                out.append((when, it, league))
+            if when.date() != day:
+                continue
+            st = state_of(it, when, now)
+            if st == "post" and not include_played:
+                skipped.append((it, "already played"))
+                continue
+            if st == "unknown":
+                skipped.append((it, "state could not be read"))
+                continue
+            rows.append((when, it, league))
     # Deterministic order: kickoff, then the club names as the feed spells them.
     # Sorting on the feed's own names (not the Arabic ones) keeps the order
     # stable even when a name is added to team_ar.json later, and gives the two
     # simultaneous kickoffs a tiebreak instead of whatever the feed handed over.
-    out.sort(key=lambda x: (x[0], x[1].get("home", "").lower(), x[1].get("away", "").lower()))
-    return out
+    rows.sort(key=lambda x: (x[0], x[1].get("home", "").lower(), x[1].get("away", "").lower()))
+    return rows, skipped
 
 
 def caption(rows, day):
@@ -190,32 +191,43 @@ def caption(rows, day):
     for when, it, _ in rows[:n]:
         home = arabic(it.get("home", "")) or it.get("home", "")
         away = arabic(it.get("away", "")) or it.get("away", "")
-        parts.append("%s ضد %s %s" % (home, away, clock_ar(when)))
+        parts.append("%s ضد %s %s" % (home, away, clock_str(when)))
     return head + ": " + "، و".join(parts) + ". بتوقيت القاهرة."
 
 
-def layout(n):
-    """Row geometry by count: one match gets a tall panel, five get short rows."""
+def row_geometry(n):
+    """Rows fill the band between TOP and BOTTOM whatever their number, so a
+    three-match card does not stop at sixty percent and leave the footer alone."""
+    gap = 30 if n <= 3 else 20
+    h = int((BOTTOM - TOP - (n - 1) * gap) / n)
     if n == 1:
-        return dict(row_h=360, gap=0, start=760, lg=42, tm=88, club=76,
-                    lg_dy=44, tm_dy=110, club_dy=225)
-    if n <= 3:
-        return dict(row_h=290, gap=30, start=600, lg=36, tm=56, club=56,
-                    lg_dy=20, tm_dy=62, club_dy=152)
-    return dict(row_h=236, gap=10, start=520, lg=34, tm=50, club=50,
-                lg_dy=14, tm_dy=46, club_dy=118)
+        h = min(h, 620)
+    sizes = dict(lg=max(26, min(42, int(h * 0.10))),
+                 tm=max(38, min(76, int(h * 0.17))),
+                 club=max(38, min(72, int(h * 0.16))))
+    return h, gap, sizes
 
 
 def draw(rows, day, out_dir, title=None, stills_only=False):
+    require_raqm()
     n = min(len(rows), 5)
-    L = layout(n)
+    row_h, gap, sz = row_geometry(n)
+    block = n * row_h + (n - 1) * gap
+    y0 = TOP + max(0, (BOTTOM - TOP - block) // 2)
+
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
 
-    def centred(y, txt, f, fill):
-        kw = {"direction": "rtl"} if has_arabic(txt) else {}
-        b = d.textbbox((0, 0), txt, font=f, **kw)
-        d.text(((W - (b[2] - b[0])) // 2 - b[0], y - b[1]), txt, font=f, fill=fill, **kw)
+    def latin_centred(y, txt, size, fill):
+        f = ImageFont.truetype(LAT, size)
+        b = d.textbbox((0, 0), txt, font=f)
+        d.text(((W - (b[2] - b[0])) // 2 - b[0], y - b[1]), txt, font=f, fill=fill)
+
+    def ar_centred(y, txt, size, fill, path=BOLD):
+        bad = missing_chars_mixed(txt, size, path, LAT)
+        if bad:
+            raise CardTextError("%r: no glyph for %r" % (txt, "".join(bad)))
+        return draw_line(d, W, y, txt, size, fill, path, LAT)
 
     header = title or ("%s %s" % (SINGULAR if n == 1 else PLURAL, WEEKDAYS[day.weekday()]))
     date_bit = "%s %s بتوقيت القاهرة" % (ar_digits(day.day), MONTHS_AR[day.month])
@@ -225,26 +237,30 @@ def draw(rows, day, out_dir, title=None, stills_only=False):
     leagues = {lg for _, _, lg in rows[:n]}
     single_league = leagues.pop() if len(leagues) == 1 else None
 
-    centred(170, "EDGE", ImageFont.truetype(LAT, 64), EDGE_TOP)
-    centred(262, header, font(KUFI, 104), YEL)
+    latin_centred(170, "EDGE", 64, EDGE_TOP)
+    ar_centred(262, header, 104, YEL, KUFI)
     if single_league:
-        centred_runs(d, 424, [date_bit, " · ", single_league], 50, GREY)
+        ar_centred(424, "%s · %s" % (single_league, date_bit), 50, GREY, REG)
     else:
-        centred(424, date_bit, font(REG, 50), GREY)
+        ar_centred(424, date_bit, 50, GREY, REG)
 
-    y = L["start"]
+    y = y0
     for when, it, league in rows[:n]:
-        d.rounded_rectangle([70, y, W - 70, y + L["row_h"]], radius=30,
+        d.rounded_rectangle([70, y, W - 70, y + row_h], radius=30,
                             fill=ROW_BG, outline=ROW_BR, width=3)
-        centred(y + L["lg_dy"], league, font(BOLD, L["lg"]), GOLD)
-        centred(y + L["tm_dy"], clock_ar(when), font(BOLD, L["tm"]), YEL)
+        # the per-row league earns its place only on a mixed card
+        if not single_league:
+            ar_centred(y + int(row_h * 0.10), league, sz["lg"], GOLD)
+        draw_clock(d, y + int(row_h * (0.10 if single_league else 0.26)), when,
+                   sz["tm"], YEL)
         home = arabic(it.get("home", "")) or it.get("home", "")
         away = arabic(it.get("away", "")) or it.get("away", "")
-        draw_names(d, y + L["club_dy"], home, away, W - 200, L["club"], WHITE)
-        y += L["row_h"] + L["gap"]
+        draw_names(d, y + int(row_h * (0.52 if single_league else 0.60)),
+                   home, away, W - 200, sz["club"], WHITE)
+        y += row_h + gap
 
-    centred(H - 165, "EDGE", ImageFont.truetype(LAT, 44), EDGE_FOOT)
-    centred(H - 112, "SEE THE GAME DIFFERENTLY", ImageFont.truetype(LAT, 26), EDGE_FOOT)
+    latin_centred(H - 165, "EDGE", 44, EDGE_FOOT)
+    latin_centred(H - 112, "SEE THE GAME DIFFERENTLY", 26, EDGE_FOOT)
 
     png = os.path.join(out_dir, "fixtures_card.png")
     mp4 = os.path.join(out_dir, "fixtures_card.mp4")
@@ -273,7 +289,10 @@ def main():
     ap.add_argument("--stills-only", action="store_true", help="skip the mp4 (fast check)")
     ap.add_argument("--caption", action="store_true",
                     help="print the post text, in the card's own order")
+    ap.add_argument("--include-played", action="store_true",
+                    help="also draw finished fixtures (not for posting)")
     a = ap.parse_args()
+    require_raqm()
     if a.data.startswith("http"):
         import urllib.request
         data = json.loads(urllib.request.urlopen(a.data, timeout=30).read().decode())
@@ -281,7 +300,7 @@ def main():
         data = json.load(open(a.data, encoding="utf-8"))
     day = (dt.datetime.fromisoformat(a.date).date() if a.date
            else dt.datetime.now(CAIRO).date())
-    rows = pick(data, a.slug, day)
+    rows, skipped = pick(data, a.slug, day, a.include_played)
     os.makedirs(a.out, exist_ok=True)
     used = [{"kickoff": w.isoformat(), "home": it.get("home"), "away": it.get("away"),
              "home_ar": arabic(it.get("home", "")), "away_ar": arabic(it.get("away", "")),
@@ -290,10 +309,16 @@ def main():
     json.dump({"date": day.isoformat(), "slug": a.slug, "caption": caption(rows, day),
                "fixtures": used},
               open(os.path.join(a.out, "fixtures_used.json"), "w"), ensure_ascii=False, indent=1)
+    for it, why in skipped:
+        print("SKIPPED %s - %s (%s)" % (it.get("home"), it.get("away"), why))
     if not rows:
-        print("no fixtures for %s in %s" % (day, a.slug))
+        print("no fixtures to draw for %s in %s" % (day, a.slug))
         return 2
-    png, mp4 = draw(rows, day, a.out, a.title, a.stills_only)
+    try:
+        png, mp4 = draw(rows, day, a.out, a.title, a.stills_only)
+    except CardTextError as e:
+        print("REFUSED: %s" % e)
+        return 3
     missing = [u for u in used if not (u["home_ar"] and u["away_ar"])]
     for u in used:
         print("%s  %s (%s) - %s (%s)" % (u["kickoff"][11:16], u["home_ar"] or u["home"],
