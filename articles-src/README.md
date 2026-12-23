@@ -66,6 +66,10 @@ of body is the length the long pieces run.
   `90 نقطة`. The builder converts nothing; what you write is what the page shows.
 - Score pairs: the first team named is the team whose goals come first, the way FilGoal
   lays out a result (home team on the right, its score on the right).
+- Before writing a piece in a numbered series, search the series for the subject, not
+  the title. «حكاية الكورة (٧)» and «1966» are the same subject written two ways, and
+  a second piece on a covered subject reads as an accident unless the two point at
+  each other.
 - Odds are words, never a hyphenated pair: `بفرص 150 إلى 1`, `بهدفين دون رد`. The builder
   prints a warning when a pair sits next to odds wording.
 
