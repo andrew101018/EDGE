@@ -1,0 +1,83 @@
+name: Upload a repo file to a release with an exact asset name
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "existing release tag"
+        required: true
+      src_path:
+        description: "path of the file inside the repo"
+        required: true
+      asset_name:
+        description: "exact asset filename to create (replaces any asset of that name)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      TAG: ${{ inputs.tag }}
+      SRC: ${{ inputs.src_path }}
+      ASSET: ${{ inputs.asset_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Upload under the exact name
+        run: |
+          set -e
+          test -f "$SRC"
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error
+
+          repo, tag = os.environ["REPO"], os.environ["TAG"]
+          src, asset = os.environ["SRC"], os.environ["ASSET"]
+          tok = os.environ["GH_TOKEN"].strip()
+          H = {"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json",
+               "User-Agent": "edge-rel-asset", "X-GitHub-Api-Version": "2022-11-28"}
+
+          def api(method, path, body=None):
+              url = "https://api.github.com" + path
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method, headers=H)
+              try:
+                  with urllib.request.urlopen(req, timeout=600) as r:
+                      return json.loads(r.read().decode() or "{}")
+              except urllib.error.HTTPError as e:
+                  print("HTTP %s %s" % (e.code, e.read().decode()[:500]))
+                  raise
+
+          rel = api("GET", "/repos/%s/releases/tags/%s" % (repo, tag))
+          for a in rel.get("assets", []):
+              if a["name"] == asset:
+                  print("deleting existing asset id=%s name=%s" % (a["id"], a["name"]))
+                  api("DELETE", "/repos/%s/releases/assets/%s" % (repo, a["id"]))
+
+          data = open(src, "rb").read()
+          print("uploading %s (%d bytes) as %s" % (src, len(data), asset))
+          up = "https://uploads.github.com/repos/%s/releases/%s/assets?name=%s" % (
+              repo, rel["id"], urllib.parse.quote(asset))
+          req = urllib.request.Request(up, data=data, method="POST",
+                                       headers={"Authorization": "Bearer " + tok,
+                                                "Content-Type": "application/octet-stream",
+                                                "User-Agent": "edge-rel-asset"})
+          try:
+              with urllib.request.urlopen(req, timeout=900) as r:
+                  out = json.loads(r.read().decode())
+          except urllib.error.HTTPError as e:
+              print("UPLOAD_HTTP %s %s" % (e.code, e.read().decode()[:600]))
+              raise
+          print("uploaded id=%s name=%s size=%s" % (out.get("id"), out.get("name"), out.get("size")))
+          print("url=%s" % out.get("browser_download_url"))
+
+          check = api("GET", "/repos/%s/releases/tags/%s" % (repo, tag))
+          names = [(a["name"], a["size"]) for a in check.get("assets", [])]
+          print("release now holds: %s" % (names,))
+          assert any(n == asset and s == len(data) for n, s in names), "asset did not land with the right name and size"
+          print("VERIFIED")
+          PY
