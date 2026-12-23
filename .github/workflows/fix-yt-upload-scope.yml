@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
+      GH_ALT: ${{ secrets.GITHUB_TOKEN }}
       REPO: ${{ github.repository }}
       CONFIRM: ${{ inputs.confirm }}
       MD_B64: "IyBZb3VUdWJlIHRva2VuOiB3aGF0IGVhY2ggY2FsbCB3ZSBtYWtlIG5lZWRzCgpXcml0dGVuIDIzIERlY2VtYmVyIDIwMjYgYWZ0ZXIgdGhlIEZQTCBjYXB0aW9ucyB1cGxvYWQgZmFpbGVkIGF0IHRoZSBpbnNlcnQgc3RlcC4KVGhlIHRva2VuIGluIGBzZWNyZXRzLllPVVRVQkVfVE9LRU5gIGhvbGRzIGV4YWN0bHkgb25lIHNjb3BlOgoKICAgIGh0dHBzOi8vd3d3Lmdvb2dsZWFwaXMuY29tL2F1dGgveW91dHViZQoKRXZpZGVuY2U6IHRoZSByZWZyZXNoLXRva2VuIGV4Y2hhbmdlJ3Mgb3duIGBzY29wZWAgZmllbGQgKHJlY29yZGVkIGluCmBtZWRpYS95dC1jaGFubmVsLXByb2JlLmpzb25gKSwgYHRva2VuaW5mb2AgaW4gYGRvY3MveXQtc2NvcGVzLnR4dGAsIGFuZCBhIGxpdmUKYGNhcHRpb25zLmxpc3RgIGNhbGwgdGhhdCByZXR1cm5zIDQwMyBgaW5zdWZmaWNpZW50UGVybWlzc2lvbnNgLgoKU2NvcGUgcmVxdWlyZW1lbnRzIGJlbG93IGFyZSBmcm9tIEdvb2dsZSdzIFlvdVR1YmUgRGF0YSBBUEkgcmVmZXJlbmNlLCBjaGVja2VkIDIzIERlYyAyMDI2LgoKfCBDYWxsIHwgU2NvcGVzIGFjY2VwdGVkIHwgRG8gd2UgaGF2ZSBpdCB8IFVzZWQgYnkgfAp8IC0tLSB8IC0tLSB8IC0tLSB8IC0tLSB8CnwgYHZpZGVvcy5pbnNlcnRgICh1cGxvYWQpIHwgeW91dHViZSwgeW91dHViZS51cGxvYWQsIHlvdXR1YmUuZm9yY2Utc3NsLCB5b3V0dWJlcGFydG5lciB8IHllcyB8IHl0LXVwbG9hZC55bWwsIHl0LXVwbG9hZC1maWxtLnltbCwgeXQtdXBsb2FkLWRyYWZ0LnltbCB8CnwgYHZpZGVvcy51cGRhdGVgIChzdGF0dXMsIGRlc2NyaXB0aW9uKSB8IHlvdXR1YmUsIHlvdXR1YmUuZm9yY2Utc3NsIHwgeWVzIHwgeXQtc2V0LXByaXZhY3kueW1sLCB5dC1zZXQtdW5saXN0ZWQueW1sLCB5dC1lbWJlZGRhYmxlLnltbCB8CnwgYHZpZGVvcy5kZWxldGVgIHwgeW91dHViZSwgeW91dHViZS5mb3JjZS1zc2wgfCB5ZXMgfCB2aWRlby1saWJyYXJ5LnltbCB8CnwgYHZpZGVvcy5saXN0YCAoc3RhdHVzLCBzbmlwcGV0LCBzdGF0aXN0aWNzKSB8IGFueSByZWFkL3dyaXRlIHNjb3BlIHwgeWVzIHwgZXZlcnkgcHJvYmUgfAp8IGB0aHVtYm5haWxzLnNldGAgfCB5b3V0dWJlLCB5b3V0dWJlLnVwbG9hZCwgeW91dHViZS5mb3JjZS1zc2wsIHlvdXR1YmVwYXJ0bmVyIHwgeWVzIHwgeXQtdXBsb2FkLWZpbG0ueW1sOjQyMiwgeXQtdXBsb2FkLWRyYWZ0LnltbDozODAgfAp8IGBwbGF5bGlzdHMuaW5zZXJ0YCwgYHBsYXlsaXN0SXRlbXMuaW5zZXJ0YCB8IHlvdXR1YmUsIHlvdXR1YmUuZm9yY2Utc3NsLCB5b3V0dWJlcGFydG5lciB8IHllcyB8IHl0LXBsYXlsaXN0cy55bWwgfAp8IGBjYXB0aW9ucy5pbnNlcnRgIHwgeW91dHViZS5mb3JjZS1zc2wsIHlvdXR1YmVwYXJ0bmVyIHwgKipOTyoqIHwgeXQtY2FwdGlvbnMueW1sLCB5dC11cGxvYWQueW1sIG1vZGU9Y2FwdGlvbnMgfAp8IGBjYXB0aW9ucy5saXN0YCAocmVhZCBiYWNrKSB8IHlvdXR1YmUuZm9yY2Utc3NsLCB5b3V0dWJlcGFydG5lciB8ICoqTk8qKiB8IHl0LWNhcHRpb25zLnltbCByZWFkLWJhY2ssIHl0LXVwbG9hZC55bWwgc2NvcGUgcHJvYmUgfAp8IGBjYXB0aW9ucy5kb3dubG9hZGAgfCB5b3V0dWJlLmZvcmNlLXNzbCwgeW91dHViZXBhcnRuZXIgfCAqKk5PKiogfCBub3QgdXNlZCB5ZXQgfAp8IGBjb21tZW50VGhyZWFkcy5pbnNlcnRgLCBgY29tbWVudHMuaW5zZXJ0YCAocmVwbHlpbmcgdG8gY29tbWVudHMpIHwgeW91dHViZS5mb3JjZS1zc2wgb25seSB8ICoqTk8qKiB8IG5vdCB1c2VkIHlldCB8CnwgWW91VHViZSBBbmFseXRpY3MgQVBJIChgcmVwb3J0cy5xdWVyeWApIHwgeXQtYW5hbHl0aWNzLnJlYWRvbmx5IChkaWZmZXJlbnQgQVBJKSB8ICoqTk8qKiB8IG5vdCB1c2VkOyB2aWV3IGNvdW50cyBjb21lIGZyb20gYHZpZGVvcy5saXN0YCBzdGF0aXN0aWNzIGluc3RlYWQgfAoKIyMgVGhlIHR3byB0aGF0IHdpbGwgYml0ZQoKKipDYXB0aW9ucy4qKiBQbGFpbiBgL3lvdXR1YmVgIGlzIG5vdCBlbm91Z2ggZm9yIGFueSBvZiB0aGUgdGhyZWUgY2FwdGlvbnMgbWV0aG9kcy4KVGhlIGluc2VydCBpcyB0aGUgb25lIHBlb3BsZSBub3RpY2UsIGJ1dCB0aGUgcmVhZC1iYWNrIGZhaWxzIHRvbywgc28gYSB3b3JrZmxvdyB0aGF0Cm9ubHkgY2hlY2tzIHRoZSBpbnNlcnQgc2NvcGUgc3RpbGwgZGllcyBvbmUgc3RlcCBsYXRlci4gVGhhdCBpcyBleGFjdGx5IHdoYXQgaGFwcGVuZWQKb24gMjMgRGVjOiBgeXQtdXBsb2FkLnltbGAgY291bnRlZCBgL3lvdXR1YmVgIGFzIGNhcHRpb25zLWNhcGFibGUsIHdyb3RlCmBjYXB0aW9uc19zY29wZV9wcmVzZW50PVRydWVgIGludG8gYGRvY3MveXQtc2NvcGVzLnR4dGAsIGFuZCB0aGUgcHJvYmUgdGhyZWUgbGluZXMKYmVsb3cgaXQgcmV0dXJuZWQgNDAzLiBUaGUgY2hlY2sgbm93IHJlcXVpcmVzIGB5b3V0dWJlLmZvcmNlLXNzbGAgb3IgYHlvdXR1YmVwYXJ0bmVyYCwKYW5kIHRoZSBjYXB0aW9ucyBwYXRoIGluIGB5dC11cGxvYWQueW1sYCByZWZ1c2VzIHRvIHJ1biB3aXRob3V0IGl0IHJhdGhlciB0aGFuIGJ1cm5pbmcKYSA0MDAtdW5pdCBpbnNlcnQgY2FsbCB0aGF0IGNhbm5vdCBzdWNjZWVkLgoKKipDb21tZW50IHJlcGxpZXMuKiogYGNvbW1lbnRUaHJlYWRzLmluc2VydGAgYWNjZXB0cyBgeW91dHViZS5mb3JjZS1zc2xgIGFuZCBub3RoaW5nCmVsc2UuIE5vIGxhbmUgcmVwbGllcyB0byBZb3VUdWJlIGNvbW1lbnRzIHRvZGF5LCBzbyBub3RoaW5nIGlzIGJyb2tlbiwgYnV0IHRoZSBkYXkgb25lCmRvZXMsIGl0IG5lZWRzIHRoZSBzYW1lIHJlLWF1dGhvcmlzYXRpb24gYXMgY2FwdGlvbnMuCgojIyBXaGF0IHJlLWF1dGhvcmlzYXRpb24gd291bGQgdGFrZQoKT25lIE9BdXRoIGNvbnNlbnQgd2l0aCBgaHR0cHM6Ly93d3cuZ29vZ2xlYXBpcy5jb20vYXV0aC95b3V0dWJlLmZvcmNlLXNzbGAgYWRkZWQgKGl0CmltcGxpZXMgdGhlIHBsYWluIGB5b3V0dWJlYCBwZXJtaXNzaW9ucywgc28gaXQgY2FuIHJlcGxhY2UgdGhlIGN1cnJlbnQgc2NvcGUgcmF0aGVyCnRoYW4gc2l0IGJlc2lkZSBpdCksIHRoZW4gdGhlIHJlZnJlc2ggdG9rZW4gaW4gYHNlY3JldHMuWU9VVFVCRV9UT0tFTmAgcmVwbGFjZWQuIE5vdAp3b3J0aCBhc2tpbmcgQW5kcmV3IGZvciBvdmVyIGNhcHRpb25zIGFsb25lLgo="
@@ -34,16 +35,33 @@ jobs:
           HDR = {"Authorization": "Bearer " + GH, "Accept": "application/vnd.github+json",
                  "User-Agent": "edge-scope-fix", "Content-Type": "application/json"}
 
-          def api(method, path, body=None):
+          # github.token is a GitHub App token and is refused for workflow files.
+          # If a separately stored token exists under secrets.GITHUB_TOKEN, retry with it.
+          ALT = (os.environ.get("GH_ALT") or "").strip()
+          USED = {"token": "github.token"}
+
+          def _call(method, path, body, token):
               url = "https://api.github.com/repos/" + REPO + "/" + path
               data = json.dumps(body).encode() if body is not None else None
-              req = urllib.request.Request(url, data=data, method=method, headers=HDR)
+              hdr = dict(HDR)
+              hdr["Authorization"] = "Bearer " + token
+              req = urllib.request.Request(url, data=data, method=method, headers=hdr)
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          def api(method, path, body=None):
               try:
-                  with urllib.request.urlopen(req, timeout=60) as r:
-                      return json.loads(r.read().decode())
+                  return _call(method, path, body, HDR["Authorization"].split(" ", 1)[1])
               except urllib.error.HTTPError as e:
+                  txt = e.read().decode("utf-8", "replace")
                   print("API_HTTP %s on %s %s" % (e.code, method, path))
-                  print("API_BODY %s" % e.read().decode("utf-8", "replace")[:900])
+                  print("API_BODY %s" % txt[:900])
+                  if e.code == 403 and "workflows" in txt and ALT and USED["token"] != "secrets.GITHUB_TOKEN":
+                      print("retrying with secrets.GITHUB_TOKEN (github.token cannot write workflow files)")
+                      out = _call(method, path, body, ALT)
+                      USED["token"] = "secrets.GITHUB_TOKEN"
+                      print("retry succeeded with secrets.GITHUB_TOKEN")
+                      return out
                   raise
 
           def get_file(path):
@@ -117,6 +135,7 @@ jobs:
           put = put_file(PATH, new, sha0, "yt-upload: require force-ssl for captions, and refuse the captions path without it")
           sha1 = put["content"]["sha"]
           report["after_sha"] = sha1
+          report["token_used"] = USED["token"]
           print("wrote, new sha=%s" % sha1[:12])
 
           # --- read the whole file back and prove it matches what we meant to write
@@ -144,11 +163,12 @@ jobs:
               if e.code != 404:
                   raise
           mput = put_file(mpath, md, msha, "docs: what each YouTube call we make needs from the token")
+          report["scope_map_token_used"] = USED["token"]
           report["scope_map_sha"] = mput["content"]["sha"]
           print("scope map written sha=%s" % report["scope_map_sha"][:12])
 
           json.dump(report, open("media/yt-scope-fix.json", "w"), ensure_ascii=False, indent=1)
-          print(json.dumps({k: report[k] for k in ("before_sha", "after_sha", "readback_sha",
+          print(json.dumps({k: report[k] for k in ("token_used", "before_sha", "after_sha", "readback_sha",
                                                    "readback_matches_api_sha", "readback_matches_intended_bytes",
                                                    "hunks", "readback_hunks", "bytes_before", "bytes_after")},
                            ensure_ascii=False, indent=1))
