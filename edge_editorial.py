@@ -43,13 +43,21 @@ def rank_news(items, now):
         selected.append(item)
     return selected
 
+_SCORE_IN_BRACKETS = re.compile(r"\[\s*(\d{1,3}\s*[-–—:]\s*\d{1,3})\s*\]")
+
+def clean_scores(text):
+    """A scoreline never leaves inside square brackets. Digits only, body text only."""
+    if not text:
+        return text
+    return _SCORE_IN_BRACKETS.sub(r"\1", text)
+
 def parse_rewrite(text):
     value = (text or "").strip()
     if re.match(r"^SKIP(?:\b|$)", value, flags=re.I):
         return {"status": "rejected", "text": ""}
     if not value or len(value) > 1600:
         return {"status": "failed", "text": ""}
-    return {"status": "ready", "text": value}
+    return {"status": "ready", "text": clean_scores(value)}
 
 def safe_source_url(url):
     parsed = urlparse(str(url))
