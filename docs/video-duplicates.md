@@ -36,3 +36,19 @@ redirect pages carry their own generated title.
 
 The map lives in `videos/videos.json` under `redirects`, so every rebuild regenerates the redirect
 pages; `scripts/build_videos.py` writes them and keeps them when it prunes.
+
+## Videos that no longer exist
+
+Three pages pointed at videos that are gone from the channel (oEmbed 404 on 23 December 2026). Their
+pages were removed and the ids deleted from `videos.json`; they are deliberately **not** in the redirect
+map, because a redirect from a specific video to a generic page is a soft 404 and search treats it as a
+broken promise. A page for a video that does not exist should not exist.
+
+| Removed id | Title |
+| --- | --- |
+| TkDit6S078s | فانتازي الجولة ١٦ — القفل إمتى ومين الكابتن |
+| 7KgsIIClBPI | مصر رجعت المونديال بعد ٢٨ سنة وخسرت التلاتة |
+| M7KKer7PU | «الباب»: ست سنين ريال مدريد بيخرج من دور الستاشر |
+
+They cannot come back from a stale list: `videos-sync` enumerates the live channel through yt-dlp, and a
+video that no longer exists is not in that enumeration, so it is never re-added.
