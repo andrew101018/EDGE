@@ -1,15 +1,8 @@
 {
- "reviewed": "2026-12-23",
+ "reviewed": "2026-12-22",
  "channel": "https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
-  {
-   "id": "taqYCgcRw5A",
-   "title": "أفضل لحظات 2026 | الجزء الأول: المونديال اللي قلب الدنيا",
-   "topics": [
-    "nt"
-   ]
-  },
   {
    "id": "QL1McPfxhZg",
    "title": "الكورة ولا المنطقة؟ | تحليل ماتشات النهاردة",
@@ -54,13 +47,6 @@
   },
   {
    "id": "FdaTsvMt9sY",
-   "title": "«الموازنة»: إزاي برشلونة خسر ميسي وهو مش عايز يمشي؟",
-   "topics": [
-    "barca"
-   ]
-  },
-  {
-   "id": "KD3zJqsxdAc",
    "title": "«الموازنة»: إزاي برشلونة خسر ميسي وهو مش عايز يمشي؟",
    "topics": [
     "barca"
@@ -113,13 +99,6 @@
    "title": "أسرع 5 أهداف في تاريخ دوري الأبطال ⚡",
    "topics": [
     "ucl"
-   ]
-  },
-  {
-   "id": "-tEejhVCLCs",
-   "title": "«القمة»: إمتى بقى ماتش الأهلي والزمالك ماتش البلد كلها؟",
-   "topics": [
-    "egy"
    ]
   },
   {
@@ -218,13 +197,6 @@
   }
  ],
  "shorts": [
-  {
-   "id": "V0-sHP9-wYg",
-   "title": "كويز الأرقام: عرفت كام من ٨؟",
-   "topics": [
-    "misc"
-   ]
-  },
   {
    "id": "zAAFH6kpyQ4",
    "title": "الهلال أربعة وصفر على الرياض | الجولة التاسعة",
@@ -1085,5 +1057,8 @@
    ]
   }
  ],
- "redirects": {}
+ "redirects": {
+  "-tEejhVCLCs": "C91yaYXYw20",
+  "KD3zJqsxdAc": "FdaTsvMt9sY"
+ }
 }
