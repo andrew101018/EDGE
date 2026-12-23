@@ -1,12 +1,24 @@
 #!/usr/bin/env python3
 """Fixed test list for the Arabic/Latin text layer. Keep this list in the repo.
 
-Every card line is one shaped string. These are the cases that broke on an
-account or would have: a name split across two lines, a clock whose colon
-reordered, a font with no colon, a Latin club name inside an Arabic line.
+Every entry carries the drawing function it MUST go through, not just the
+string, because the call is part of the case:
+
+  - a clock is never a plain line call. «٥:٠٠ م» through draw_line comes out
+    reordered, which is the whole reason draw_clock exists. If you add a clock
+    here, give it draw_clock_line;
+  - an Arabic line goes through draw_line with an Arabic face;
+  - a line mixing scripts goes through draw_line as well, which splits it
+    between words so each run gets a font that has its glyphs.
+
+These are the cases that broke on an account or would have: a name split across
+two lines, a font with no colon, a Latin club name inside an Arabic line, and
+two number formats that a native reader reads right to left and so misreads even
+when the card is drawn correctly.
 
 Run:  python3 text_shape_tests.py [--out DIR]
-Writes text_shape_sheet.png (the list, drawn) and exits non-zero on a failure.
+Writes text_shape_sheet.png into --out (default: the current directory) and
+exits non-zero on a failure.
 """
 import argparse, os, sys
 
@@ -20,18 +32,51 @@ BOLD = "/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf"
 REG = "/usr/share/fonts/truetype/noto/NotoSansArabic-SemiBold.ttf"
 LAT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
-# (label, string, kind). kind decides how the line is drawn.
+
+def clock_parts(s):
+    """«٥:٠٠ م» -> ("٥", "٠٠")."""
+    return s.split()[0].split(":")
+
+
+def draw_arabic(d, W, y, s, size, fill, centre=True):
+    return ts.draw_line(d, W, y, s, size, fill, BOLD, LAT, centre=centre, x_left=40)
+
+
+def draw_soft_arabic(d, W, y, s, size, fill, centre=True):
+    return ts.draw_line(d, W, y, s, size, fill, REG, LAT, centre=centre, x_left=40)
+
+
+def draw_clock_line(d, W, y, s, size, fill, centre=True):
+    """A clock goes through draw_clock, never through draw_line: the digits, the
+    colon and the «م» are placed, not left to one shaped run."""
+    hour, minute = clock_parts(s)
+    return ts.draw_clock(d, W, y, size, fill, hour, minute, "م", BOLD,
+                         side=None if centre else 40)
+
+
+# label, string, the call it must go through, the Arabic face that draws it.
+# punct= marks a string whose punctuation has to prove it drew; why= says what
+# the case is for, in the words of whoever it broke on.
 FIXED = [
-    ("player name",        "عبد الله السعيد",                       "arabic"),
-    ("player name",        "محمد فتح الله",                          "arabic"),
-    ("clock",              "٥:٠٠ م",                                  "clock"),
-    ("clock",              "١٢:٣٠ م",                                 "clock"),
-    ("clock",              "٩:٠٥ م",                                  "clock"),
-    ("lam-alef club",      "الاتحاد السكندري",                       "arabic"),
-    ("lam-alef club",      "الأهلي",                                  "arabic"),
-    ("latin club in Arabic line", "الأهلي ضد Pyramids FC",           "mixed"),
-    ("subtitle",           "الدوري المصري · ٢٤ ديسمبر بتوقيت القاهرة", "mixed"),
-    ("header",             "مباريات الخميس",                          "arabic"),
+    dict(label="player name", text="عبد الله السعيد", draw=draw_arabic, ar=BOLD),
+    dict(label="player name", text="محمد فتح الله", draw=draw_arabic, ar=BOLD),
+    dict(label="clock", text="٥:٠٠ م", draw=draw_clock_line, ar=BOLD, clock=True),
+    dict(label="clock", text="١٢:٣٠ م", draw=draw_clock_line, ar=BOLD, clock=True),
+    dict(label="clock", text="٩:٠٥ م", draw=draw_clock_line, ar=BOLD, clock=True),
+    dict(label="lam-alef club", text="الاتحاد السكندري", draw=draw_arabic, ar=BOLD),
+    dict(label="lam-alef club", text="الأهلي", draw=draw_arabic, ar=BOLD),
+    dict(label="latin club in Arabic line", text="الأهلي ضد Pyramids FC",
+         draw=draw_soft_arabic, ar=REG),
+    dict(label="subtitle", text="الدوري المصري · ٢٤ ديسمبر بتوقيت القاهرة",
+         draw=draw_soft_arabic, ar=REG),
+    dict(label="header", text="مباريات الخميس", draw=draw_arabic, ar=BOLD),
+    dict(label="minute mark", text="٦٤'", draw=draw_arabic, ar=BOLD, punct="'",
+         why="a two-digit Arabic-Indic number with an apostrophe: read as 46 by "
+             "three people on a card that was drawn correctly"),
+    dict(label="score in words", text="تلاتة-اتنين", draw=draw_arabic, ar=BOLD,
+         punct="-",
+         why="a score written in words around a hyphen: read right to left at "
+             "phone size, which is why it is a case and not a comment"),
 ]
 
 BG = (11, 18, 32)
@@ -50,24 +95,10 @@ def ink(img):
     return diff.getbbox()
 
 
-def render_line(s, size, kind, W=1080, centre=True):
+def render_line(entry, size, centre=True, W=1080):
     img = Image.new("RGB", (W, int(size * 3)), BG)
     d = ImageDraw.Draw(img)
-    if kind == "clock":
-        hour, minute = clock_parts(s)
-        if centre:
-            ts.draw_clock(d, W, int(size * 0.6), size, YEL, hour, minute, "م", BOLD)
-        else:
-            ts.draw_clock(d, W, int(size * 0.6), size, YEL, hour, minute, "م", BOLD,
-                          side=40)
-    elif kind == "digits":
-        ts.draw_one(d, W, int(size * 0.6), s, size, YEL, BOLD, centre=centre)
-    elif kind == "mixed":
-        ts.draw_line(d, W, int(size * 0.6), s, size, WHITE, REG, LAT,
-                     centre=centre, x_left=40)
-    else:
-        ts.draw_line(d, W, int(size * 0.6), s, size, WHITE, BOLD, LAT,
-                     centre=centre, x_left=40)
+    entry["draw"](d, W, int(size * 0.6), entry["text"], size, WHITE, centre=centre)
     return img
 
 
@@ -78,30 +109,42 @@ def check(size=72):
         return fails, notes
     notes.append("raqm %s, Pillow %s" % (ts.require_raqm(), Image.__version__))
 
-    for label, s, kind in FIXED:
-        bad = ts.missing_chars(s, size, BOLD if kind != "mixed" else REG) if kind != "mixed" \
-            else ts.missing_chars_mixed(s, size, REG, LAT)
-        if kind == "mixed":
-            bad = ts.missing_chars_mixed(s, size, REG, LAT)
+    for e in FIXED:
+        label, txt = e["label"], e["text"]
+        bad = (ts.missing_chars(txt, size, e["ar"]) if e.get("clock")
+               else ts.missing_chars_mixed(txt, size, e["ar"], LAT))
         if bad:
             fails.append("%s %r: no glyph for %r in the font that draws it"
-                         % (label, s, "".join(bad)))
+                         % (label, txt, "".join(bad)))
 
-        img = render_line(s, size, kind)
+        img = render_line(e, size)
         box = ink(img)
         if box is None:
-            fails.append("%s %r: drew nothing" % (label, s))
+            fails.append("%s %r: drew nothing" % (label, txt))
             continue
         h = box[3] - box[1]
         # One line of text is at most ~1.6x the size tall. Anything taller has
         # been split, which is the «عبد الله السعيد» defect.
         if h > size * 1.6:
             fails.append("%s %r: ink is %dpx tall at %dpx type, so it wrapped"
-                         % (label, s, h, size))
+                         % (label, txt, h, size))
+
+        # A character no Arabic face here carries (an apostrophe, a middot) has
+        # to prove it drew rather than leaving a box or vanishing.
+        punct = e.get("punct")
+        if punct:
+            bare = dict(e, text=txt.replace(punct, ""))
+            w_with, w_without = box[2] - box[0], ink(render_line(bare, size))
+            if w_without is None or w_with <= w_without[2] - w_without[0]:
+                fails.append("%s %r: %r added no width, so it did not draw"
+                             % (label, txt, punct))
+            else:
+                notes.append("%s %r: %r adds %dpx" % (label, txt, punct,
+                            w_with - (w_without[2] - w_without[0])))
 
     # The colon must be drawn, not dropped by a font that has none.
-    with_colon = ink(render_line("٥:٠٠", size, "digits"))
-    without = ink(render_line("٥٠٠", size, "digits"))
+    with_colon = ink(render_line(dict(text="٥:٠٠", draw=draw_arabic, ar=BOLD), size))
+    without = ink(render_line(dict(text="٥٠٠", draw=draw_arabic, ar=BOLD), size))
     if with_colon[2] - with_colon[0] <= without[2] - without[0]:
         fails.append("clock: «٥:٠٠» is no wider than «٥٠٠», so the colon was dropped")
     else:
@@ -243,24 +286,25 @@ def check_clock_glyph_order(size, strings=("٥:٠٠ م", "١٢:٣٠ م", "٩:٠�
 
 
 def sheet(path, size=72):
-    rows = []
+    """The list, drawn. The canvas is sized to the widest line so a long string
+    is shown whole rather than clipped -- a reference sheet that crops its own
+    evidence is worse than none."""
     lab = ImageFont.truetype(LAT, 24)
-    for label, s, kind in FIXED:
-        rows.append((label, s, kind))
-    line_h = int(size * 1.9) + 34
-    img = Image.new("RGB", (1080, 90 + line_h * len(rows)), BG)
+    widest = 0
+    for e in FIXED:
+        widest = max(widest, int(ts.line_width(e["text"], size, e["ar"], LAT)) + 160)
+    W = max(1080, widest)
+    line_h = int(size * 1.9) + 46
+    img = Image.new("RGB", (W, 90 + line_h * len(FIXED)), BG)
     d = ImageDraw.Draw(img)
-    d.text((40, 30), "EDGE text shaping: fixed list", font=ImageFont.truetype(LAT, 34), fill=YEL)
+    d.text((40, 30), "EDGE text shaping: fixed list", font=ImageFont.truetype(LAT, 34),
+           fill=YEL)
     y = 90
-    for label, s, kind in rows:
-        d.text((40, y), label, font=lab, fill=GREY)
-        if kind == "clock":
-            hour, minute = clock_parts(s)
-            ts.draw_clock(d, 1080, y + 26, size, YEL, hour, minute, "م", BOLD)
-        elif kind == "mixed":
-            ts.draw_line(d, 1080, y + 26, s, size, WHITE, REG, LAT)
-        else:
-            ts.draw_line(d, 1080, y + 26, s, size, WHITE, BOLD, LAT)
+    for e in FIXED:
+        d.text((40, y), e["label"], font=lab, fill=GREY)
+        if e.get("why"):
+            d.text((40, y + 26), e["why"][:110], font=ImageFont.truetype(LAT, 18), fill=GREY)
+        e["draw"](d, W, y + 26, e["text"], size, YEL if e.get("clock") else WHITE)
         y += line_h
     img.save(path, "PNG")
     return path
