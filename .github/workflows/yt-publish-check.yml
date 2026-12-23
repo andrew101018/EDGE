@@ -83,6 +83,14 @@ jobs:
               e["checked_at"] = now.strftime("%Y-%m-%dT%H:%M:%SZ")
               e["found"] = bool(item)
               e["privacyStatus"] = priv
+              # An alarm nobody acted on must not become a silent one: an entry still
+              # unresolved an hour past its slot is escalated and says so every run.
+              age_min = int((now - (due - datetime.timedelta(minutes=GRACE_MIN))).total_seconds() // 60)
+              e["minutes_past_slot"] = age_min
+              if age_min > 60:
+                  e["stuck"] = True
+                  print("STUCK %s publishAt=%s %d minutes past its slot, still not public (found=%s privacy=%s)"
+                        % (vid, pub, age_min, bool(item), priv))
               keep.append(e)
               alarms.append(e)
               print("ALARM %s publishAt=%s found=%s privacy=%s" % (vid, pub, bool(item), priv))
