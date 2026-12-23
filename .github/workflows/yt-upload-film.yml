@@ -435,7 +435,44 @@ jobs:
               with urllib.request.urlopen(req, timeout=60) as r:
                   out = json.loads(r.read().decode())
               print("published=%s" % out.get("status", {}).get("privacyStatus"))
+          # A run that reports success without looking is how a film goes missing with
+          # nobody noticing until its slot. On 23 Dec 2026 a scheduled film was alive and
+          # processed at 08:09, had a publishAt of 17:30, and did not exist at 17:47, while
+          # this workflow had exited successfully. So: read the video back, assert what we
+          # think we scheduled, and fail loudly when it does not match.
+          if not ready:
+              print("NOT_READY video_id=%s uploadStatus=%s processing=%s" % (vid, st.get("uploadStatus"), pd.get("processingStatus")))
+              raise SystemExit(1)
+          st2, pd2 = status(vid)
           if pub:
-              print("SCHEDULED video_id=%s publishAt=%s" % (vid, pub))
+              got_priv, got_pub = st2.get("privacyStatus"), st2.get("publishAt")
+              print("SCHEDULED video_id=%s publishAt=%s readback_privacy=%s readback_publishAt=%s" % (vid, pub, got_priv, got_pub))
+              if got_priv != "private" or not got_pub or got_pub.replace(".000Z", "Z") != pub.replace(".000Z", "Z"):
+                  print("SCHEDULE_MISMATCH video_id=%s wanted_privacy=private wanted_publishAt=%s got_privacy=%s got_publishAt=%s" % (vid, pub, got_priv, got_pub))
+                  raise SystemExit(1)
+              # Record what we scheduled so a checker can confirm it later. Nothing looks
+              # between the upload and the slot otherwise, which is how a film went missing
+              # on 23 Dec 2026 with every run green.
+              rec_path = "media/yt-scheduled.json"
+              try:
+                  rec = json.load(open(rec_path, encoding="utf-8"))
+              except Exception:
+                  rec = {"scheduled": []}
+              rec["scheduled"] = [r for r in rec.get("scheduled", []) if r.get("id") != vid]
+              rec["scheduled"].append({"id": vid, "publishAt": pub, "title": os.environ.get("TITLE", ""),
+                                       "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
+              json.dump(rec, open(rec_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+              print("RECORDED %s %s" % (vid, pub))
+          else:
+              print("READBACK video_id=%s privacy=%s uploadStatus=%s" % (vid, st2.get("privacyStatus"), st2.get("uploadStatus")))
           print("DONE video_id=%s ready=%s" % (vid, ready))
           PY
+      - name: Commit the scheduled record
+        if: always()
+        run: |
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add media/yt-scheduled.json 2>/dev/null || true
+          if git diff --cached --quiet; then echo "no scheduled record change"; exit 0; fi
+          git commit -m "yt: record the scheduled publish time for the upload"
+          git push origin HEAD:main || (git fetch origin main && git rebase origin/main && git push origin HEAD:main)
