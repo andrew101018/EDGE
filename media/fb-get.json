@@ -1,11 +1,34 @@
 {
-  "path": "412961341902191",
+  "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-24T15:05:21Z",
+  "checked_at": "2026-12-24T15:07:27Z",
   "data": {
-    "id": "412961341902191",
-    "name": "Edge Footballl",
-    "username": "andygmall",
-    "link": "https://www.facebook.com/412961341902191"
+    "data": [
+      {
+        "id": "412961341902191_122229583310526208",
+        "message": "دوري المحترفين المصري | الجولة ١٨\nالإنتاج الحربي ١-٠ مسار\nالإسماعيلي ١-١ تيم إف سي\nحرس الحدود ٠-١ مالية كفر الزيات\nلافيينا ٠-٠ بلدية المحلة\nطنطا ١-٢ كهرباء الإسماعيلية\n#إيدج",
+        "created_time": "2026-12-24T15:02:22+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229583310526208"
+      },
+      {
+        "id": "412961341902191_122229578540526208",
+        "message": "مباريات الخميس ٢٤ ديسمبر في الدوري المصري: الاتحاد السكندري ضد زد ٥:٠٠ م، وسيراميكا كليوباترا ضد الأهلي ٨:٠٠ م، وبتروجت ضد مودرن سبورت ٨:٠٠ م. بتوقيت القاهرة. \n #إيدج #الدوري_المصري",
+        "created_time": "2026-12-24T14:03:17+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229578540526208"
+      },
+      {
+        "id": "412961341902191_122229500180526208",
+        "message": "الدوري المصري — الجولة ١٢\nالزمالك ١-٠ طلائع الجيش\nعدي الدباغ من ركلة جزاء في الدقيقة ٣٧، والزمالك يكمل المباراة بعشرة لاعبين\n#إيدج #الدوري_المصري",
+        "created_time": "2026-12-23T20:10:59+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229500180526208"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVFFXcGdUcW5QOWtFeVVFY0ZAVU3pod1h5ek5XS1VNTzIyMDN3WE8wZAXVUZAWdjbkZAsdFVhQVRLU1JFaWdWZAklBM2pCNk5vYUU5LS1hNVkzVlF6eVpsTHVRcGtPYldKVkJQaGphS05NeF90YjF6b051RXMxalJEU1EzVEZAVYkFaMkRzcFFrUWh2TFdrbGM3YjdtVVAyZA1NfSnJrUzkyRG5WdWtYNEhTc3FtbWRDM29CMzQzd1NSYUtSZAUVsX2IydkZAlRVEzay1zRmROa2pNNWNaNVFISmlDbC1Va3Rzd1MzSm9DUzBwdENieEtMYk9RX2FWQUg3OFd1R2hWTkU3czVIR01KbnFCcXhyZA1F3OTBfME5zZAm01RnIyUXRiTDJ6WmgxdjhfNlN5anE1VkJ0OUxZANDM3WlY3S2I1QVA3ZAEJSZAUNOaGVlXzlzcl9QZAjUxa21KNDV1UUw1RWFCMjU3SzVRNGYtZAjl1SHhwRUtaTFNid0RBeTNPTG5xVEc1b1pyb2c4OGhpX3N5WVlMeXk2dS1WYmw0V0hDQjZAjQldTN0JNeWFZAOGY2akY0bTFIN0ZAtTGJwaXprblZAva3d2dHJvUDl5SHJveGUwTnZAfWUpXSDhyR3U0TnROeEg1bDNJTnZAGSWRjdnVJTGZAnLXBmX1FMQ2E0NkdQaDdBcnprQXJoU1hHMmQ0MmxIRG40YUtJZAzlpMG9qcU5wQ1J3cXdsVHRmcVB4aWJRTV9vSTdfR2dRcC1ZAZAHRqTjBXUk5vWGY1dld5cnpNbwZDZD",
+        "after": "QVFIVE8zbXNkNzN6cnZAEbjYxcXZAIWVV2LVdUc3lDOXppLWMxX2JJbmM3U0pTWG5RYVBTSmp1cEVxa3dmY25GSzNoTEFTNGtoVjFyYVU1ZAl9ZARUpWMkRxYkZAMT0ExcS1GWGxwY1BzS203ejFzS3VfUS1fa0VkaXN2bUFLcWxUWXI4SHZAya1FCU2RZAYlZAab0tGNFBfbUZA1Mm1IWHo1ZAnFCX1pYNG1hOWIxdGJwcWFvOVJmU1RWZATZAoUnBrWFNwX0lXRXpYaTdUSU5scUhCMjE2VzlIWG1FRHNXXzVnZA0p5WHNxX0RsOHVLdUJmekpkazFrb0NKbDdiNm1FeWFYbDhvTXo4c0F5NDhfd0RmVktkVG5aWVdMU0ZAxUTlmc191SXVRMEpBM3VteURWTVQyT2tuZA2ZAGa3AwUlJLcTR5TTh4M2gxRG5mTXRmNFlkRmswQmpaU2Y0LWVfT2N5ZAEVkanBYUUgxMzlNaU1OWk9EZAmp1Qks3ZADNMakE1VjZA1aEF1aHZA0T3drWG5ISmVRN1VOR0ZA4TnRSSVBEYXczanZAkQzJWLWY5NnVuaHNFRWxueW8yR0RxZAFp3T3FwVzlrYUZA1NDh6Y0M3ZA1Byb0l0dTFYOHpiUE9WRnhSTVVtd2ZAmVEhFUk5RZAE1FWXQ2VFFpejQyTEl3c2JrZA1M4NXJZAbDE5aExYcDBwVEJSNm5yV0pfY0ZAGUWtFb0hFUnJ2d1UzLUxWMG1WVXNmcUpKZA3JncWRmQXBYS0pUNllnSEZAhaXpBWGpVVXZAld20wUwZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time,permalink_url&access_token=EAATDyy2gFm8BTfMhyTd3ZBvGrbrv3FG7GhWcFv6iNFvCFb7qZBqLKnDxr5MKfotPUV7ZCIbceDCaeWiskJWZBTaiM1JR2ZBVX29e3ZBv9IhKvBxitFsJvSm1eIRadXzeoImpsANEKMbUrK1wKdvr8MI8LnuB21FD5zCAcxZCQ1klQMvvVTFcrNzyYfkyAnwbLGhZBi2P&limit=3&after=QVFIVE8zbXNkNzN6cnZAEbjYxcXZAIWVV2LVdUc3lDOXppLWMxX2JJbmM3U0pTWG5RYVBTSmp1cEVxa3dmY25GSzNoTEFTNGtoVjFyYVU1ZAl9ZARUpWMkRxYkZAMT0ExcS1GWGxwY1BzS203ejFzS3VfUS1fa0VkaXN2bUFLcWxUWXI4SHZAya1FCU2RZAYlZAab0tGNFBfbUZA1Mm1IWHo1ZAnFCX1pYNG1hOWIxdGJwcWFvOVJmU1RWZATZAoUnBrWFNwX0lXRXpYaTdUSU5scUhCMjE2VzlIWG1FRHNXXzVnZA0p5WHNxX0RsOHVLdUJmekpkazFrb0NKbDdiNm1FeWFYbDhvTXo4c0F5NDhfd0RmVktkVG5aWVdMU0ZAxUTlmc191SXVRMEpBM3VteURWTVQyT2tuZA2ZAGa3AwUlJLcTR5TTh4M2gxRG5mTXRmNFlkRmswQmpaU2Y0LWVfT2N5ZAEVkanBYUUgxMzlNaU1OWk9EZAmp1Qks3ZADNMakE1VjZA1aEF1aHZA0T3drWG5ISmVRN1VOR0ZA4TnRSSVBEYXczanZAkQzJWLWY5NnVuaHNFRWxueW8yR0RxZAFp3T3FwVzlrYUZA1NDh6Y0M3ZA1Byb0l0dTFYOHpiUE9WRnhSTVVtd2ZAmVEhFUk5RZAE1FWXQ2VFFpejQyTEl3c2JrZA1M4NXJZAbDE5aExYcDBwVEJSNm5yV0pfY0ZAGUWtFb0hFUnJ2d1UzLUxWMG1WVXNmcUpKZA3JncWRmQXBYS0pUNllnSEZAhaXpBWGpVVXZAld20wUwZDZD"
+    }
   }
 }
