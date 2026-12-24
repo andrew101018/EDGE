@@ -1,34 +1,11 @@
 {
-  "path": "412961341902191/published_posts",
+  "path": "412961341902191",
   "http": 200,
-  "checked_at": "2026-12-24T14:09:23Z",
+  "checked_at": "2026-12-24T15:05:21Z",
   "data": {
-    "data": [
-      {
-        "id": "412961341902191_122229578540526208",
-        "created_time": "2026-12-24T14:03:17+0000",
-        "message": "مباريات الخميس ٢٤ ديسمبر في الدوري المصري: الاتحاد السكندري ضد زد ٥:٠٠ م، وسيراميكا كليوباترا ضد الأهلي ٨:٠٠ م، وبتروجت ضد مودرن سبورت ٨:٠٠ م. بتوقيت القاهرة. \n #إيدج #الدوري_المصري",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229578540526208"
-      },
-      {
-        "id": "412961341902191_122229500180526208",
-        "created_time": "2026-12-23T20:10:59+0000",
-        "message": "الدوري المصري — الجولة ١٢\nالزمالك ١-٠ طلائع الجيش\nعدي الدباغ من ركلة جزاء في الدقيقة ٣٧، والزمالك يكمل المباراة بعشرة لاعبين\n#إيدج #الدوري_المصري",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229500180526208"
-      },
-      {
-        "id": "412961341902191_122229499634526208",
-        "created_time": "2026-12-23T20:06:51+0000",
-        "message": "الدوري المصري — الجولة ١٢\nسموحة ٠-٠ بيراميدز\nسموحة يوقف سلسلة انتصارات بيراميدز بتعادل سلبي على استاد برج العرب\n#إيدج #الدوري_المصري",
-        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122229499634526208"
-      }
-    ],
-    "paging": {
-      "cursors": {
-        "before": "QVFIVHl0VEhyS2ZArWXQ2TEdsUVFzdU85QklZAVGFrLXFKOE9hTExGZAnRlUGdiRlpzdUpYblFkSEZAUX25QUmFCZAGU1SE1PZAHd4WHY2TkN2am5tcnRrQ3A1TEFUSTU0LUt3dmlsd1M2bjB1aG90MXJyWUdFU25UcVdyQjJqa0RKa0hWZAlhLVk9ZAN1FRbHJ0OHNRc2s1NFJmY1BfSDFSYWg0RV82bkVyNG5sMXczSkUtNFdOcF9vZAktfTTVydUJIMnZAXTGdDbGY0amJHVHdDT2hDbWZAnNkV2UzhSa2laODJxR1QzZA3dBNVBPTHIwNUJKMDczQ3ZAjN2JScGg2TTVGeVo0S2lCOTBVVXlMLWxUMVM2ZATZATdXZArZAXpRLUphRmpDMDQ2b19UV0V0ZAFFlNWJ6YV9kNmlrY0dkNHRPV2FyYzZApRGxBSmZAjR1lsNHljS1ltak9Tc0xHZAzFZAYlZADQ0I2NnB6V3FaVVhaemM4ektrUFcyaUIzNm1hWnlCUExhNDFUSHVuaTluRjItOGx0aXBkbERLTlEzbFozczUxV09EZAUNGV3JVUDA5TjNVMnpRSDdtYk5XdkpaUXgxU0RtM2F6MzY2dDE4TmVxQ0xmSkdIUGRmVkpEWlVQZAUdFUHJfVW5wMDFJekF5WnNiUjFJdDZA4MXVCNDB2NVVkUlFPemhLUUdmNTY3bElUZAkxwbmJ3ZA1B5Rml3Y05JNFdBTTJzX0VxcS1XYkRsdlJFZAmhscVdHMlBsTVBYeVJTMjNoZAXpWRy1qd05oekU1SQZDZD",
-        "after": "QVFIVFpSNHc2aU4zRi16SkxjREQwbjRpbWtiUndpWGszUzhpTGIzdkRfR1NSRi12SkhWTVYwajlrdHM2dTJfZAGpYZAk5kdFVSZATZA6a0MtaUowajdUYXB6aDhyVWdyUjUyTWpDZAUJRSkVEVFNvamRfMWItYTJNNC1xUDhKMTNLSjVFUnJ6ZAkRvQzY1OUswRmxaUVd5UFNvYUs0NDNzOWhQeWw4SV96c1kzU1gzVVRTdnA3TEpLSUh6WUd0YjBjUGd2LTBUWVhHUjJZAMU4yU1ZAuTGJlUElCSUJSVnAxZAkwwQzFlQlRuVEk4WG5IUjFnMTZAkci1VVHhrM0FnQUNfLVBRMDllcEtFamU4SzhJSlgtU2hmUzg4RXNMTHdLY0JsSkZALWGhYUUtNVWhZASjh6MUh2NzNMdjdDR1JLOXRQYktITzdfbnlreENYT2pLeXNpNzN3ZAnhWaWVWd3A0ZA0JGSmZAGS0xnV3ZAMSGNyaHdobGhuMXplN0tKYnA1QnRNWE1ESU55ZAGZAlX2tYWnQ3R1U2NTFuT3BoUXhQY3ozWHg1M0NOTzQyMkdkUnZABRmZApS0NZAWk0yaEx1OUdQbHBndWhmUlVpZAFdDMGhjeWxvZA3JlNFdDOVRTbmx5NS1mWGZA6OXhGTGVqTXF4SUVCZA213X05KQTJ4bV9BZAUhrZAHVtTDU0bUxjZADhucjVSTFB0STByWDNLdWNYandjNHhINTNjZAXdZAZAnhmc2h6YmRRTXUzMW5DWk0tdFY5cC1FY0tmekFkQU9rM21fdlplOAZDZD"
-      },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message,permalink_url&access_token=EAATDyy2gFm8BTbnBSwwciSOizD6Q17gdjVwJZBmOdDj4FT7goTryDpMU4T6vYVYPuLF5ZCIP5KZC0AutgOBd3d5kX39IXohO3fmb6tIJuiupjAdVzFzhgQBmhFavbWgZBpCQAbuwiZAUdLiqwZB4zEQocMsGA4c3popMl5mRQIpY8zejDvQFqOCSFbZCBZCWitHtfZBth&limit=3&after=QVFIVFpSNHc2aU4zRi16SkxjREQwbjRpbWtiUndpWGszUzhpTGIzdkRfR1NSRi12SkhWTVYwajlrdHM2dTJfZAGpYZAk5kdFVSZATZA6a0MtaUowajdUYXB6aDhyVWdyUjUyTWpDZAUJRSkVEVFNvamRfMWItYTJNNC1xUDhKMTNLSjVFUnJ6ZAkRvQzY1OUswRmxaUVd5UFNvYUs0NDNzOWhQeWw4SV96c1kzU1gzVVRTdnA3TEpLSUh6WUd0YjBjUGd2LTBUWVhHUjJZAMU4yU1ZAuTGJlUElCSUJSVnAxZAkwwQzFlQlRuVEk4WG5IUjFnMTZAkci1VVHhrM0FnQUNfLVBRMDllcEtFamU4SzhJSlgtU2hmUzg4RXNMTHdLY0JsSkZALWGhYUUtNVWhZASjh6MUh2NzNMdjdDR1JLOXRQYktITzdfbnlreENYT2pLeXNpNzN3ZAnhWaWVWd3A0ZA0JGSmZAGS0xnV3ZAMSGNyaHdobGhuMXplN0tKYnA1QnRNWE1ESU55ZAGZAlX2tYWnQ3R1U2NTFuT3BoUXhQY3ozWHg1M0NOTzQyMkdkUnZABRmZApS0NZAWk0yaEx1OUdQbHBndWhmUlVpZAFdDMGhjeWxvZA3JlNFdDOVRTbmx5NS1mWGZA6OXhGTGVqTXF4SUVCZA213X05KQTJ4bV9BZAUhrZAHVtTDU0bUxjZADhucjVSTFB0STByWDNLdWNYandjNHhINTNjZAXdZAZAnhmc2h6YmRRTXUzMW5DWk0tdFY5cC1FY0tmekFkQU9rM21fdlplOAZDZD"
-    }
+    "id": "412961341902191",
+    "name": "Edge Footballl",
+    "username": "andygmall",
+    "link": "https://www.facebook.com/412961341902191"
   }
 }
