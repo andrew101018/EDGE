@@ -62,8 +62,12 @@ of body is the length the long pieces run.
   as text.
 - At least 2 sources, every one a real `http(s)` URL. No source, no page.
 - No prices, no store wording, no internal workflow details, no staff names.
-- Digits: one style on the whole site, Latin digits, including pairs like `1-0` and
-  `90 نقطة`. The builder converts nothing; what you write is what the page shows.
+- Digits, the house rule, settled 2026-12-24: **Latin figures in the body**, including
+  pairs like `1-0` and `90 نقطة`; **numbers in the title spelled in words** («حداشر
+  وتلاتة», «تلات مصادر»), because the title is the hook and a spelled number reads as
+  speech; **Arabic-Indic only when quoting a card or a graphic** the channel published
+  that way. One piece mixing the three is the accident this rule exists to stop. The
+  builder converts nothing; what you write is what the page shows.
 - Score pairs: the first team named is the team whose goals come first, the way FilGoal
   lays out a result (home team on the right, its score on the right).
 - Before writing a piece in a numbered series, search the series for the subject, not
