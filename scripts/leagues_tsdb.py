@@ -62,8 +62,15 @@ def league(lid, now, lo, hi):
         if k and e.get('intRound') and e.get('strSeason'):
             rounds.add((int(e['intRound']), e['strSeason']))
     if rounds:
-        for r, s in sorted(rounds)[:2]:
-            rr = get('eventsround.php?id=%s&r=%s&s=%s' % (lid, r, s))
+        # Fetch the current round and the next one, not the two lowest round numbers.
+        # On 24 Dec 2026 the Egyptian feed stopped at round 12: eventsnextleague.php for 4829
+        # returned a single stale round-6 fixture from 11 October, so the next round was never
+        # in `rounds`, and sorted(rounds)[:2] spent both round calls on old rounds. Round 13
+        # (27-29 December, Pyramids v Zamalek among them) was on the source all along at
+        # eventsround.php. The highest round seen is the current one; its successor is the next.
+        top_r, top_s = max(rounds)
+        for r in (top_r, top_r + 1):
+            rr = get('eventsround.php?id=%s&r=%s&s=%s' % (lid, r, top_s))
             time.sleep(PAUSE)
             if rr is None: continue
             for e in rr: evs[e['idEvent']] = e
