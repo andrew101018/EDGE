@@ -20,7 +20,14 @@ permissions:
   contents: write
 
 concurrency:
-  group: pages-writers
+  # Its own group, not pages-writers. On 24 Dec 2026 matches-refresh fired 50+ times in
+  # 30 minutes inside a live match window, all in pages-writers, and every articles-build
+  # run queued behind it was cancelled before it started: the Hegazi piece sat on main
+  # with no page for it. Only one pending run is kept per group, so a workflow that fires
+  # every twenty seconds starves the one that publishes articles. The commit step below
+  # already resets to origin/main and retries the push three times, so a collision with
+  # another writer heals itself.
+  group: pages-writers-articles
   cancel-in-progress: false
 
 jobs:
