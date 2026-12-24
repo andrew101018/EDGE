@@ -11,23 +11,46 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+      FB_USER_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
       PID: ${{ inputs.post_id }}
+      PAGE_ID: "412961341902191"
     steps:
       - name: DELETE
         run: |
           python3 - <<'PY'
-          import os, sys, urllib.request, urllib.parse, urllib.error
-          tok = os.environ["FB_PAGE_TOKEN"]
+          import os, sys, json, urllib.request, urllib.parse, urllib.error
+          utok = os.environ["FB_USER_TOKEN"]
           pid = os.environ["PID"].strip()
-          url = "https://graph.facebook.com/v21.0/%s?access_token=%s" % (pid, urllib.parse.quote(tok))
-          req = urllib.request.Request(url, method="DELETE")
-          try:
-              r = urllib.request.urlopen(req, timeout=60)
-              print("HTTP", r.status, r.read().decode()[:400])
-          except urllib.error.HTTPError as e:
-              body = e.read().decode()
-              print("HTTP", e.code)
-              print("BODY", body[:1200])
+          page = os.environ["PAGE_ID"]
+          g = "https://graph.facebook.com/v21.0/"
+          def call(url, method="GET"):
+              req = urllib.request.Request(url, method=method)
+              try:
+                  r = urllib.request.urlopen(req, timeout=60)
+                  return r.status, r.read().decode()
+              except urllib.error.HTTPError as e:
+                  return e.code, e.read().decode()
+          code, body = call(g + "me/accounts?" + urllib.parse.urlencode({"fields": "id,name,access_token", "access_token": utok, "limit": "100"}))
+          print("ACCOUNTS_HTTP", code)
+          if code != 200:
+              print("ACCOUNTS_BODY", body[:1200])
               sys.exit(1)
+          try:
+              pages = json.loads(body).get("data", [])
+          except Exception:
+              print("ACCOUNTS_PARSE_FAIL", body[:400])
+              sys.exit(1)
+          print("PAGES", [(p.get("id"), p.get("name")) for p in pages])
+          ptok = None
+          for p in pages:
+              if str(p.get("id")) == str(page):
+                  ptok = p.get("access_token")
+          if not ptok:
+              print("NO_PAGE_TOKEN for page", page, "- stopping, needs a decision")
+              sys.exit(2)
+          print("::add-mask::" + ptok)
+          code, body = call(g + pid + "?" + urllib.parse.urlencode({"access_token": ptok}), method="DELETE")
+          print("HTTP", code)
+          print("BODY", body[:1200])
+          sys.exit(0 if code == 200 else 1)
           PY
