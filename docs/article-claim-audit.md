@@ -4,7 +4,7 @@ Built 2026-12-23 night. Every piece whose first paragraph carries a score, a win
 
 Order: record claims first (a wrong «first» or «biggest» is what a reader catches), then attendances, then scorelines.
 
-Status column: `todo`, `confirmed` or `unconfirmed`. Nothing here is confirmed by this list; it is the queue. Fifty-four rows by 2026-12-24: forty-six confirmed against the pages named in their status, three unconfirmed with what was checked, two still todo, one scheduled for a re-check on 2027-06-24.
+Status column: `todo`, `confirmed` or `unconfirmed`. Nothing here is confirmed by this list; it is the queue. Fifty-four rows by 2026-12-24: forty-six confirmed against the pages named in their status, three unconfirmed with what was checked, four still todo, one scheduled for a re-check on 2027-06-24.
 
 
 | # | piece | claim in the first paragraph | kind | what settles it | status |
