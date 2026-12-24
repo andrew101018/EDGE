@@ -17,6 +17,7 @@ Run from the repo root: python3 scripts/build_matches_block.py
 Writes only site/data.json; everything else in it is left untouched.
 """
 import json
+import os
 import subprocess
 import sys
 import urllib.request
@@ -73,6 +74,47 @@ def feed_matches():
     except Exception as e:
         print("leagues feed unavailable: %s" % e)
     return out
+
+
+OVERRIDES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "site", "fixture-overrides.json")
+
+
+def apply_overrides(feeds):
+    """Hand-checked corrections, applied to the feed rows before the site is built.
+
+    A source that is wrong about one fixture is not a reason to stop using the feed, and
+    editing site/data.json by hand is not an option because this script rewrites it every
+    few minutes. So the correction lives in site/fixture-overrides.json with its reason and
+    its sources, is applied here, and is printed in the run log every time it fires.
+    """
+    try:
+        with open(OVERRIDES, encoding="utf-8") as f:
+            doc = json.load(f)
+    except FileNotFoundError:
+        return
+    except Exception as e:
+        print("fixture overrides unreadable: %s" % e)
+        return
+    entries = doc.get("overrides") or []
+    if not entries:
+        return
+    pools = [feeds["pl"]] + [v for v in feeds["leagues"].values()]
+    for ov in entries:
+        want_h = (ov.get("home") or "").strip().lower()
+        want_a = (ov.get("away") or "").strip().lower()
+        new_kick = ov.get("kickoff")
+        hit = 0
+        for pool in pools:
+            for m in pool:
+                if (m.get("home") or "").strip().lower() == want_h and (m.get("away") or "").strip().lower() == want_a:
+                    if m.get("kickoff") != new_kick:
+                        print("override: %s v %s %s -> %s (%s)" % (m.get("home"), m.get("away"), m.get("kickoff"), new_kick, ov.get("reason", "")[:120]))
+                        m["kickoff"] = new_kick
+                        m["overridden"] = ov.get("reason", "")
+                    hit += 1
+        if not hit:
+            print("override not applied, no such fixture in the feeds: %s v %s" % (ov.get("home"), ov.get("away")))
 
 
 def to_item(m, slug):
@@ -134,6 +176,7 @@ def main():
         except Exception:
             pass
     feeds = feed_matches()
+    apply_overrides(feeds)
     groups, results = build_groups(feeds)
     live = sum(len(g["items"]) for g in groups)
     missing = [g["league"] for g in groups if g.get("unavailable")]
