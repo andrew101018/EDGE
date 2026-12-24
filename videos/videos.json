@@ -1,5 +1,5 @@
 {
- "reviewed": "2026-12-24",
+ "reviewed": "2026-12-25",
  "channel": "https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
@@ -178,7 +178,8 @@
    "topics": [
     "epl"
    ],
-   "state": "seen"
+   "state": "missing",
+   "state_since": "2026-12-25"
   },
   {
    "id": "W5JhPUo_P1Q",
@@ -196,7 +197,8 @@
    "topics": [
     "ucl"
    ],
-   "state": "seen"
+   "state": "missing",
+   "state_since": "2026-12-25"
   },
   {
    "id": "KUfZ8VQdUAA",
@@ -207,7 +209,8 @@
     "egy"
    ],
    "article": "ahly-0-pyramids-2.html",
-   "state": "seen"
+   "state": "missing",
+   "state_since": "2026-12-25"
   },
   {
    "id": "qMYzUkP2R1I",
