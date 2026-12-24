@@ -17,7 +17,7 @@ jobs:
       - name: DELETE
         run: |
           python3 - <<'PY'
-          import os, urllib.request, urllib.parse, urllib.error
+          import os, sys, urllib.request, urllib.parse, urllib.error
           tok = os.environ["FB_PAGE_TOKEN"]
           pid = os.environ["PID"].strip()
           url = "https://graph.facebook.com/v21.0/%s?access_token=%s" % (pid, urllib.parse.quote(tok))
@@ -26,5 +26,8 @@ jobs:
               r = urllib.request.urlopen(req, timeout=60)
               print("HTTP", r.status, r.read().decode()[:400])
           except urllib.error.HTTPError as e:
-              print("HTTP", e.code, e.read().decode()[:600])
+              body = e.read().decode()
+              print("HTTP", e.code)
+              print("BODY", body[:1200])
+              sys.exit(1)
           PY
