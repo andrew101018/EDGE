@@ -177,16 +177,41 @@ def pick(data, slug, day, include_played=False, now=None):
     return rows, skipped
 
 
-def caption(rows, day):
-    """The post text, in the same order as the card, from the same rows."""
+PART = {1: "الجزء الأول", 2: "الجزء الثاني"}
+
+
+def pages(rows):
+    """A card carries at most five fixtures. A day with more is split into two
+    cards, each labelled with its part and posted together, because
+    «مباريات السبت» printed over five of seven is a claim about the slate that
+    is not true, and a card that has to explain what it left out is worse than
+    two cards. Past ten, refuse and say so: a third card is a decision, not a
+    default."""
+    if len(rows) <= 5:
+        return [rows]
+    if len(rows) > 10:
+        raise CardTextError(
+            "%d fixtures on this day: two cards carry ten. Split the day by hand "
+            "or ask before inventing a third card." % len(rows))
+    return [rows[:5], rows[5:]]
+
+
+def caption(rows, day, part=None, parts=1):
+    """The post text, in the same order as the card, from the same rows.
+
+    Two cards are one post, so a split day gets one caption listing every
+    fixture on both cards rather than two captions the publisher would have to
+    choose between."""
     if not rows:
         return ""
-    n = min(len(rows), 5)
+    n = len(rows) if parts > 1 else min(len(rows), 5)
     head = "%s %s %s %s" % (SINGULAR if n == 1 else PLURAL, WEEKDAYS[day.weekday()],
                             ar_digits(day.day), MONTHS_AR[day.month])
     leagues = {lg for _, _, lg in rows[:n]}
     if len(leagues) == 1:
         head += " في " + leagues.pop()
+    if parts > 1 and part:
+        head += " (%s)" % PART[part]
     parts = []
     for when, it, _ in rows[:n]:
         home = arabic(it.get("home", "")) or it.get("home", "")
@@ -208,10 +233,15 @@ def row_geometry(n):
     return h, gap, sizes
 
 
-def draw(rows, day, out_dir, title=None, stills_only=False):
+def draw(rows, day, out_dir, title=None, stills_only=False, part=None, parts=1):
     require_raqm()
     n = min(len(rows), 5)
-    row_h, gap, sz = row_geometry(n)
+    # A row is the same size on every card of a day: the geometry comes from
+    # the largest page, not from this page's row count. Otherwise a two-fixture
+    # second card draws enormous boxes beside a five-fixture first card and the
+    # pair reads as two designs rather than two parts of one post.
+    ref = 5 if parts > 1 else n
+    row_h, gap, sz = row_geometry(ref)
     block = n * row_h + (n - 1) * gap
     y0 = TOP + max(0, (BOTTOM - TOP - block) // 2)
 
@@ -239,10 +269,15 @@ def draw(rows, day, out_dir, title=None, stills_only=False):
 
     latin_centred(170, "EDGE", 64, EDGE_TOP)
     ar_centred(262, header, 104, YEL, KUFI)
-    if single_league:
-        ar_centred(424, "%s · %s" % (single_league, date_bit), 50, GREY, REG)
-    else:
-        ar_centred(424, date_bit, 50, GREY, REG)
+    sub = "%s · %s" % (single_league, date_bit) if single_league else date_bit
+    if parts > 1:
+        sub = "%s · %s" % (sub, PART[part])
+    # The subtitle shrinks to fit rather than running off the card: adding the
+    # part label pushed it past the margins at the old fixed 50 px.
+    sub_size = 50
+    while sub_size > 34 and line_width(sub, sub_size, REG, LAT) > W - 140:
+        sub_size -= 2
+    ar_centred(424, sub, sub_size, GREY, REG)
 
     y = y0
     for when, it, league in rows[:n]:
@@ -262,8 +297,9 @@ def draw(rows, day, out_dir, title=None, stills_only=False):
     latin_centred(H - 165, "EDGE", 44, EDGE_FOOT)
     latin_centred(H - 112, "SEE THE GAME DIFFERENTLY", 26, EDGE_FOOT)
 
-    png = os.path.join(out_dir, "fixtures_card.png")
-    mp4 = os.path.join(out_dir, "fixtures_card.mp4")
+    stem = "fixtures_card" if not part or part == 1 else "fixtures_card_%d" % part
+    png = os.path.join(out_dir, stem + ".png")
+    mp4 = os.path.join(out_dir, stem + ".mp4")
     img.save(png, "PNG")
     if stills_only:
         return png, None
@@ -306,7 +342,13 @@ def main():
              "home_ar": arabic(it.get("home", "")), "away_ar": arabic(it.get("away", "")),
              "league": lg, "state": it.get("state"), "detail": it.get("detail")}
             for w, it, lg in rows]
-    json.dump({"date": day.isoformat(), "slug": a.slug, "caption": caption(rows, day),
+    try:
+        pg = pages(rows)
+    except CardTextError as e:
+        print("REFUSED: %s" % e)
+        return 3
+    json.dump({"date": day.isoformat(), "slug": a.slug, "cards": len(pg),
+               "caption": caption(rows, day, None, len(pg)),
                "fixtures": used},
               open(os.path.join(a.out, "fixtures_used.json"), "w"), ensure_ascii=False, indent=1)
     for it, why in skipped:
@@ -314,8 +356,11 @@ def main():
     if not rows:
         print("no fixtures to draw for %s in %s" % (day, a.slug))
         return 2
+    written = []
     try:
-        png, mp4 = draw(rows, day, a.out, a.title, a.stills_only)
+        for i, page in enumerate(pg):
+            written.append(draw(page, day, a.out, a.title, a.stills_only,
+                                part=i + 1, parts=len(pg)))
     except CardTextError as e:
         print("REFUSED: %s" % e)
         return 3
@@ -328,8 +373,9 @@ def main():
             sorted({x for u in missing for x in (u["home"], u["away"])
                     if not arabic(x)})))
     if a.caption:
-        print(caption(rows, day))
-    print("wrote", png, mp4 or "(stills only)")
+        print(caption(rows, day, None, len(pg)))
+    for png, mp4 in written:
+        print("wrote", png, mp4 or "(stills only)")
     return 0
 
 
