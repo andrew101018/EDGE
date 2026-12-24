@@ -1,0 +1,167 @@
+name: YT view counts into the post log (API, no browser)
+# Reads view counts from the YouTube Data API for every YouTube post the log already
+# tracks and has no reading for, then appends one row per reading. Retention is NOT
+# here: average view duration and the still-watching percentage exist only in Studio.
+on:
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: "Optional. Comma-separated video ids. Empty means: every YouTube row in docs/post-log-readings.csv that has no reading yet."
+        required: false
+        default: ""
+      dry_run:
+        description: "true to print the rows without committing"
+        required: false
+        default: "false"
+permissions:
+  contents: write
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read view counts and append log rows
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          IDS: ${{ inputs.video_ids }}
+          DRY: ${{ inputs.dry_run }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, re, csv, json, datetime, urllib.request, urllib.parse
+
+          LOG = "docs/post-log-readings.csv"
+          CAIRO = datetime.timezone(datetime.timedelta(hours=2))   # Egypt has no DST; +02:00 all year from 2023
+          ID_RE = re.compile(r"^[A-Za-z0-9_-]{11}$")
+
+          now_utc = datetime.datetime.now(datetime.timezone.utc)
+          now_cairo = now_utc.astimezone(CAIRO)
+          observed = now_cairo.replace(microsecond=0).isoformat()
+
+          rows = list(csv.DictReader(open(LOG, encoding="utf-8")))
+          given = [v.strip() for v in os.environ.get("IDS", "").split(",") if v.strip()]
+          if given:
+              targets = sorted({v for v in given if ID_RE.match(v)})
+              print("ids from the input:", len(targets))
+          else:
+              # a post counts as answered when some row carries a real reading. SKIPPED does not
+              # count, because SKIPPED means no route could read it and now there is one.
+              answered = {(r["platform"], r["post_ref"]) for r in rows
+                          if (r.get("reading") or "").strip().upper() not in ("", "SKIPPED")}
+              wanted = {}
+              for r in rows:
+                  if r["platform"] != "YouTube":
+                      continue
+                  ref = (r["post_ref"] or "").strip()
+                  if not ID_RE.match(ref):
+                      continue
+                  if ("YouTube", ref) in answered:
+                      continue
+                  wanted.setdefault(ref, r)
+              targets = sorted(wanted)
+              print("unread YouTube ids in the log:", len(targets))
+
+          if not targets:
+              print("nothing to read; exiting")
+              open("media/yt-stats.json", "w").write(json.dumps({"checked_at": observed, "count": 0, "videos": []}, indent=1))
+              raise SystemExit(0)
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          found, missing = {}, []
+          for i in range(0, len(targets), 50):
+              chunk = targets[i:i + 50]
+              u = ("https://www.googleapis.com/youtube/v3/videos?part=statistics&id="
+                   + urllib.parse.quote(",".join(chunk)))
+              with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + acc}), timeout=60) as r:
+                  d = json.loads(r.read().decode())
+              for it in d.get("items") or []:
+                  vc = (it.get("statistics") or {}).get("viewCount")
+                  if vc is not None:
+                      found[it["id"]] = int(vc)
+              for v in chunk:
+                  if v not in found:
+                      missing.append(v)
+
+          print("view counts returned:", len(found), "| not returned by this token:", missing)
+
+          def due_at(date_s, time_s, mark_s):
+              if not mark_s.endswith("h"):
+                  return None
+              try:
+                  base = datetime.datetime.strptime(date_s + " " + time_s, "%Y-%m-%d %H:%M").replace(tzinfo=CAIRO)
+                  return base + datetime.timedelta(hours=float(mark_s[:-1]))
+              except Exception:
+                  return None
+
+          def clean(s):
+              return (s or "").replace(",", ";")
+
+          new_rows, written = [], []
+          for ref in sorted(found):
+              for r in rows:
+                  if r["platform"] != "YouTube" or (r["post_ref"] or "").strip() != ref:
+                      continue
+                  if (r.get("reading") or "").strip().upper() not in ("", "SKIPPED"):
+                      continue
+                  mark = (r.get("mark") or "").strip() or "-"
+                  due = due_at(r["date"], r["published_cairo"], mark)
+                  try:
+                      pub = datetime.datetime.strptime(r["date"] + " " + r["published_cairo"], "%Y-%m-%d %H:%M").replace(tzinfo=CAIRO)
+                      age = int((now_cairo - pub).total_seconds() // 60)
+                  except Exception:
+                      age = ""
+                  kind = "type=video"
+                  for tok in (r.get("notes") or "").split(";"):
+                      if tok.strip().startswith("type="):
+                          kind = tok.strip()
+                          break
+                  note = (kind + "; API READ: " + mark + " mark"
+                          + (" due " + due.replace(microsecond=0).isoformat() if due else " (no mark on the row)")
+                          + "; viewCount " + str(found[ref]) + " returned by videos.list statistics at " + observed
+                          + "; this reading came from the YouTube Data API, not from Studio, so there is no retention figure with it")
+                  row = [r["date"], r["published_cairo"], "YouTube", ref, clean(r["match_or_topic"]), mark,
+                         str(found[ref]), str(age), observed, "youtube data api videos.list statistics", clean(note)]
+                  new_rows.append(row)
+                  written.append({"id": ref, "mark": mark, "viewCount": found[ref], "age_minutes": age})
+                  break
+
+          dry = os.environ.get("DRY", "false").strip().lower() == "true"
+          for row in new_rows:
+              assert len(row) == 11, row
+              line = ",".join(row)
+              print(len(line.split(",")), line[:130])
+              if not dry:
+                  with open(LOG, "a", encoding="utf-8") as f:
+                      f.write(line + "\n")
+          json.dump({"checked_at": observed, "count": len(found), "missing": missing,
+                     "written": written, "dry_run": dry},
+                    open("media/yt-stats.json", "w"), ensure_ascii=False, indent=1)
+          print("rows appended:", 0 if dry else len(new_rows))
+          PY
+      - name: Commit
+        if: ${{ inputs.dry_run != 'true' }}
+        run: |
+          set -e
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/post-log-readings.csv media/yt-stats.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "post log: YouTube view counts from the API"
+          pushed=0
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; pushed=1; break; fi
+            sleep 3
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "::error title=yt-stats not pushed::the rows were written locally but the push to main never landed, so nothing was recorded"
+            exit 1
+          fi
