@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: pages-writers
@@ -55,3 +56,39 @@ jobs:
             if git push; then ok=done; break; fi
           done
           if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
+
+      - name: Dispatch the next refresh when a match is near
+        # The */5 schedule is not a schedule in practice. On 24 Dec 2026 this workflow ran at
+        # 01:35, 01:38, 01:48 and then not again until 07:17, so a feed fix sat fifteen minutes
+        # with nothing picking it up and the site showed a stale round. GitHub throttles frequent
+        # schedules, and a workflow that re-dispatches itself is the shape this repo already uses
+        # for the three live chains (FEEDS.md).
+        #
+        # It dispatches only when something is actually near, a match in progress or a kickoff
+        # within two hours (scripts/match_near.py). Outside that window the cron is enough.
+        # The failure streak guard is the chains' rule: on failure, dispatch only while the last
+        # three completed runs have not all failed.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          near=$(python3 scripts/match_near.py || echo no)
+          echo "match near: $near"
+          if [ "$near" != "yes" ]; then
+            echo "nothing within two hours; the cron picks the next run up"
+            exit 0
+          fi
+          fails=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/matches-refresh.yml/runs?per_page=5" \
+            --jq '[.workflow_runs[] | select(.status == "completed" and .conclusion != "success")] | length' 2>/dev/null || echo 0)
+          case "$fails" in ''|*[!0-9]*) fails=0 ;; esac
+          if [ "$fails" -ge 3 ]; then
+            echo "three failed runs in the last five; not dispatching. Fix the run first."
+            exit 1
+          fi
+          for i in 1 2 3; do
+            if gh workflow run matches-refresh.yml --repo "$GITHUB_REPOSITORY" --ref main; then
+              echo "dispatched the next refresh"; exit 0
+            fi
+            echo "dispatch attempt $i failed"; sleep $((i * 5))
+          done
+          exit 1
