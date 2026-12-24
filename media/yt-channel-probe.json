@@ -1,17 +1,17 @@
 {
- "checked_at": "2026-12-23T19:57:13Z",
+ "checked_at": "2026-12-24T19:16:14Z",
  "scope": "https://www.googleapis.com/auth/youtube",
  "channel_id": "UCNLMhxo5HLbXt8lMdA3RBtg",
  "channel_title": "EDGE - ايدج",
  "uploads_playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
  "video": {
-  "found_by_id": false,
-  "title": null,
-  "channel_id": null,
-  "privacyStatus": null,
+  "found_by_id": true,
+  "title": "أفضل لحظات 2026 | الجزء الثاني: من غير المونديال",
+  "channel_id": "UCNLMhxo5HLbXt8lMdA3RBtg",
+  "privacyStatus": "public",
   "publishAt": null,
-  "uploadStatus": null
+  "uploadStatus": "processed"
  },
- "in_uploads_playlist": false,
+ "in_uploads_playlist": true,
  "uploads_checked": 50
 }
