@@ -1,0 +1,17 @@
+{
+ "_note": "Hand-checked corrections to a feed fixture, applied by scripts/build_matches_block.py. Every entry names what it changes, why, and the reports that settle it. An override is a visible exception, not a silent edit: delete the entry once the source itself is right.",
+ "overrides": [
+  {
+   "home": "Pyramids",
+   "away": "Zamalek",
+   "feed_kickoff": "2026-12-28T18:00:00Z",
+   "kickoff": "2026-12-27T18:00:00Z",
+   "reason": "The Egyptian Pro League pulled the derby forward 24 hours, to Sunday 27 December 2026 at 20:00 Cairo in the Air Defense Stadium, from Monday 28 December, when the Egyptian Cup round-of-16 dates were set. TheSportsDB still carries the old date.",
+   "sources": [
+    "https://www.youm7.com/story/2026/12/24/%D9%85%D9%88%D8%B9%D8%AF-%D9%85%D8%A8%D8%A7%D8%B1%D8%A7%D8%A9-%D8%A7%D9%84%D8%B2%D9%85%D8%A7%D9%84%D9%83-%D9%88%D8%A8%D9%8A%D8%B1%D8%A7%D9%85%D9%8A%D8%AF%D8%B2-%D9%81%D9%89-%D8%A7%D9%84%D8%AC%D9%88%D9%84%D8%A9-13-%D8%A8%D8%A7%D9%84%D8%AF%D9%88%D8%B1%D9%89-%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%89-%D9%88%D8%A7%D9%84%D9%82%D9%86%D8%A7%D8%A9/7663448",
+    "https://www.masrawy.com/sports/sports_news/details/2026/12/14/3093993/"
+   ],
+   "checked_on": "2026-12-24"
+  }
+ ]
+}
