@@ -4,6 +4,12 @@ name: YT set altered/synthetic content disclosure
 # Needed because yt-upload-film.yml uploads with only privacyStatus and
 # selfDeclaredMadeForKids, so the disclosure is never set at upload time.
 on:
+# Sets status.containsSyntheticMedia on an existing video and reads it back.
+# Needed because yt-upload-film.yml uploads with only privacyStatus and
+# selfDeclaredMadeForKids, so the disclosure is never set at upload time.
+# The API step always writes media/yt-synthetic.json, even on error, and the
+# failure is raised by a later step so the record still gets committed.
+on:
   workflow_dispatch:
     inputs:
       video_ids:
@@ -28,57 +34,64 @@ jobs:
           IDS: ${{ inputs.video_ids }}
           VALUE: ${{ inputs.value }}
         run: |
-          set -e
           python3 - <<'PY'
           import os, json, urllib.request, urllib.error, urllib.parse, datetime
 
-          raw = os.environ["YOUTUBE_TOKEN"].strip()
-          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
-          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
-                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
-          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
-                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
-              acc = json.loads(r.read().decode())["access_token"]
-
-          def call(method, path, params=None, body=None):
-              url = "https://www.googleapis.com/youtube/v3/" + path + ("?" + urllib.parse.urlencode(params) if params else "")
-              data = json.dumps(body).encode() if body is not None else None
-              req = urllib.request.Request(url, data=data, method=method,
-                                           headers={"Authorization": "Bearer " + acc, "Content-Type": "application/json"})
-              try:
-                  with urllib.request.urlopen(req, timeout=60) as r:
-                      return json.loads(r.read().decode())
-              except urllib.error.HTTPError as e:
-                  print("HTTP %s on %s %s: %s" % (e.code, method, path, e.read().decode()[:800]))
-                  raise
-
           want = (os.environ.get("VALUE") or "true").strip().lower() == "true"
           report = {"checked_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "want": want, "videos": []}
-          for vid in [x.strip() for x in (os.environ["IDS"] or "").split(",") if x.strip()]:
-              item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [None])[0]
-              if not item:
-                  report["videos"].append({"id": vid, "error": "not found by this token"})
-                  continue
-              before = item["status"].get("containsSyntheticMedia")
+          try:
+              raw = os.environ["YOUTUBE_TOKEN"].strip()
+              blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+              form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                             "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+              with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                        headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+                  acc = json.loads(r.read().decode())["access_token"]
+
+              def call(method, path, params=None, body=None):
+                  url = "https://www.googleapis.com/youtube/v3/" + path + ("?" + urllib.parse.urlencode(params) if params else "")
+                  data = json.dumps(body).encode() if body is not None else None
+                  req = urllib.request.Request(url, data=data, method=method,
+                                               headers={"Authorization": "Bearer " + acc, "Content-Type": "application/json"})
+                  try:
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          return json.loads(r.read().decode())
+                  except urllib.error.HTTPError as e:
+                      print("HTTP %s on %s %s: %s" % (e.code, method, path, e.read().decode()[:800]))
+                      raise
+
               WRITABLE = ["privacyStatus", "license", "embeddable", "publicStatsViewable",
                           "selfDeclaredMadeForKids", "madeForKids", "publishAt",
                           "containsSyntheticMedia"]
-              st = {k: item["status"][k] for k in WRITABLE if k in item["status"]}
-              st["containsSyntheticMedia"] = want
-              print("sent_status=%s" % json.dumps(st, ensure_ascii=False))
-              call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
-              after_item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [{}])[0]
-              after_st = after_item.get("status") or {}
-              report["videos"].append({"id": vid, "title": (item.get("snippet") or {}).get("title"),
-                                       "before": before, "want": want,
-                                       "after": after_st.get("containsSyntheticMedia"),
-                                       "privacyStatus": after_st.get("privacyStatus"),
-                                       "ok": after_st.get("containsSyntheticMedia") == want})
+              for vid in [x.strip() for x in (os.environ["IDS"] or "").split(",") if x.strip()]:
+                  entry = {"id": vid}
+                  try:
+                      item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [None])[0]
+                      if not item:
+                          entry["error"] = "not found by this token"
+                      else:
+                          entry["title"] = (item.get("snippet") or {}).get("title")
+                          entry["before"] = item["status"].get("containsSyntheticMedia")
+                          st = {k: item["status"][k] for k in WRITABLE if k in item["status"]}
+                          st["containsSyntheticMedia"] = want
+                          entry["sent_status"] = st
+                          call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
+                          after_item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [{}])[0]
+                          after_st = after_item.get("status") or {}
+                          entry["after"] = after_st.get("containsSyntheticMedia")
+                          entry["privacyStatus"] = after_st.get("privacyStatus")
+                          entry["ok"] = after_st.get("containsSyntheticMedia") == want
+                  except Exception as e:
+                      entry["error"] = repr(e)
+                      entry["ok"] = False
+                  report["videos"].append(entry)
+          except Exception as e:
+              report["error"] = repr(e)
+          report["ok"] = bool(report["videos"]) and all(v.get("ok") for v in report["videos"])
           print(json.dumps(report, ensure_ascii=False, indent=1))
           os.makedirs("media", exist_ok=True)
           open("media/yt-synthetic.json", "w").write(json.dumps(report, ensure_ascii=False, indent=1))
-          if not all(v.get("ok") for v in report["videos"]):
-              raise SystemExit("readback did not confirm the disclosure")
+          PY
       - name: Commit the record
         run: |
           set -e
@@ -87,3 +100,12 @@ jobs:
           git add media/yt-synthetic.json
           git commit -m "yt synthetic disclosure: $(date -u +%Y-%m-%dT%H:%M:%SZ)" || echo "nothing to commit"
           git push
+      - name: Fail unless the readback confirmed the disclosure
+        run: |
+          python3 -c "
+          import json,sys
+          r=json.load(open('media/yt-synthetic.json'))
+          print('ok=%s' % r.get('ok'))
+          for v in r.get('videos',[]): print(v)
+          sys.exit(0 if r.get('ok') else 1)
+          "
