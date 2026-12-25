@@ -1,0 +1,161 @@
+name: Update video status (publishAt and privacy)
+# Rewritten 25 Dec 2026. The old version sent part=status with only privacyStatus and
+# publishAt, and a status PUT replaces the status object: every video it scheduled came
+# back with embeddable and publicStatsViewable silently reset to false. This version
+# reads the current status first, keeps every writable field it finds, applies only the
+# two fields it is asked to change, sends the whole object, and fails when the echo does
+# not match what it asked for. Same name and same inputs, so every caller still works.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id"
+        required: true
+      publish_at:
+        description: "publishAt RFC3339, e.g. 2026-12-15T19:00:00+02:00 (blank = leave it alone)"
+        required: false
+        default: ""
+      privacy:
+        description: "privacyStatus (blank = leave it alone)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  upd:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Merge the change into the current status, PUT it whole, echo it
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+          PUB: ${{ inputs.publish_at }}
+          PRIV: ${{ inputs.privacy }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, urllib.parse
+
+          WRITABLE = ["privacyStatus", "license", "embeddable", "publicStatsViewable",
+                      "selfDeclaredMadeForKids", "madeForKids", "publishAt",
+                      "containsSyntheticMedia"]
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          print("scope=%s" % tok.get("scope"))
+
+          def call(method, path, params=None, body=None):
+              url = "https://www.googleapis.com/youtube/v3/" + path
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method,
+                                           headers={"Authorization": "Bearer " + acc,
+                                                    "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          vid = os.environ["VID"].strip()
+          if not vid:
+              raise SystemExit("NO_VIDEO_ID")
+          item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [None])[0]
+          if not item:
+              raise SystemExit("VIDEO_NOT_FOUND %s" % vid)
+          cur = item.get("status") or {}
+          st = {k: cur[k] for k in WRITABLE if k in cur}
+          print("title=%r" % ((item.get("snippet") or {}).get("title") or ""))
+          print("before=%s" % json.dumps(st, ensure_ascii=False, sort_keys=True))
+
+          want = {}
+          pub = (os.environ.get("PUB") or "").strip()
+          priv = (os.environ.get("PRIV") or "").strip()
+          if pub:
+              want["publishAt"] = pub
+          if priv:
+              if priv not in ("public", "unlisted", "private"):
+                  raise SystemExit("BAD_PRIVACY %r (public, unlisted or private)" % priv)
+              want["privacyStatus"] = priv
+          if not want:
+              raise SystemExit("NOTHING_TO_CHANGE give publish_at and/or privacy")
+          st.update(want)
+          print("sending=%s" % json.dumps(st, ensure_ascii=False, sort_keys=True))
+          res = call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
+          echo = (res or {}).get("status") or {}
+          print("echo=%s" % json.dumps({k: echo.get(k) for k in want}, ensure_ascii=False, sort_keys=True))
+          wrong = {k: echo.get(k) for k, v in want.items() if echo.get(k) != v}
+          if wrong:
+              print("::error title=STATUS_NOT_TAKEN::%s wanted %s got %s"
+                    % (vid, json.dumps(want, ensure_ascii=False), json.dumps(wrong, ensure_ascii=False)))
+              raise SystemExit("STATUS_NOT_TAKEN")
+          kept = {k: echo.get(k) for k in ("embeddable", "publicStatsViewable") }
+          print("kept=%s" % json.dumps(kept, ensure_ascii=False, sort_keys=True))
+          print("STATUS_OK")
+          PY
+
+      # A slot that moves and leaves media/yt-scheduled.json behind is how the file came to
+      # say 18:00Z for a video that said 20:00Z, and the publishing lane read the file and
+      # had to ask a person which to believe. The rule is only real if the job that moves
+      # the slot writes the file in the same run, so it does.
+      - name: Rewrite media/yt-scheduled.json from this video
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, sys, urllib.parse, urllib.request
+          sys.path.insert(0, "scripts")
+          from scheduled_file import load, upsert, render, now_z
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          vid = os.environ["VID"].strip()
+          url = "https://www.googleapis.com/youtube/v3/videos?" + urllib.parse.urlencode(
+              {"part": "status,snippet", "id": vid})
+          req = urllib.request.Request(url, headers={"Authorization": "Bearer " + acc})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              item = (json.loads(r.read().decode()).get("items") or [None])[0]
+          if not item:
+              raise SystemExit("VIDEO_NOT_FOUND %s" % vid)
+          st = item.get("status") or {}
+          sn = item.get("snippet") or {}
+          now = now_z()
+          path = "media/yt-scheduled.json"
+          entries = upsert(load(path), vid, st.get("publishAt"), st.get("privacyStatus"),
+                           sn.get("title") or "")
+          with open(path, "w", encoding="utf-8") as f:
+              json.dump(render(entries, now, now), f, ensure_ascii=False, indent=1)
+              f.write("\n")
+          print("wrote %s: %d scheduled; this video publishAt=%r privacy=%s"
+                % (path, len(entries), st.get("publishAt"), st.get("privacyStatus")))
+          PY
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add media/yt-scheduled.json
+          if git diff --cached --quiet; then
+            echo "media/yt-scheduled.json already agreed with the video"
+            exit 0
+          fi
+          git commit -m "yt-scheduled: refresh after a slot change on $VID"
+          git pull --rebase --autostash
+          git push
