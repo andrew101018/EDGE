@@ -1,21 +1,22 @@
 {
- "checked_at": "2026-12-25T09:03:26Z",
+ "checked_at": "2026-12-25T11:24:26Z",
  "want": true,
  "videos": [
   {
-   "id": "zLg1AH803fQ",
-   "title": "ألمانيا 2014 — ٧-١ (نسخة المراجعة)",
+   "id": "ajrjXzQhhvc",
+   "title": "«صفر صفر في أوليمبي»",
    "sent_status": {
-    "privacyStatus": "unlisted",
+    "privacyStatus": "private",
     "license": "youtube",
     "embeddable": true,
     "publicStatsViewable": true,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false,
+    "publishAt": "2026-12-25T18:00:00Z",
     "containsSyntheticMedia": true
    },
    "echo": true,
-   "echo_privacy": "unlisted",
+   "echo_privacy": "private",
    "ok": true
   }
  ],
