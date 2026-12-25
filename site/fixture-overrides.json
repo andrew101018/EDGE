@@ -12,6 +12,90 @@
     "https://www.masrawy.com/sports/sports_news/details/2026/12/14/3093993/"
    ],
    "checked_on": "2026-12-24"
+  },
+  {
+   "home": "El Gouna",
+   "away": "Ghazl El Mahalla",
+   "feed_kickoff": "2026-12-27T15:00:00Z",
+   "kickoff": "2026-12-28T15:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
+  },
+  {
+   "home": "ENPPI",
+   "away": "National Bank of Egypt",
+   "feed_kickoff": "2026-12-27T18:00:00Z",
+   "kickoff": "2026-12-27T15:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
+  },
+  {
+   "home": "Modern Sport",
+   "away": "Al Masry",
+   "feed_kickoff": "2026-12-27T18:00:00Z",
+   "kickoff": "2026-12-29T18:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
+  },
+  {
+   "home": "ZED",
+   "away": "Smouha",
+   "feed_kickoff": "2026-12-28T15:00:00Z",
+   "kickoff": "2026-12-29T18:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
+  },
+  {
+   "home": "El Qanah",
+   "away": "Petrojet",
+   "feed_kickoff": "2026-12-29T15:00:00Z",
+   "kickoff": "2026-12-28T18:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
+  },
+  {
+   "home": "Al Ahly",
+   "away": "Al Ittihad Alexandria",
+   "feed_kickoff": "2026-12-29T18:00:00Z",
+   "kickoff": "2026-12-28T18:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
+  },
+  {
+   "home": "Tala'ea El Gaish",
+   "away": "Ceramica Cleopatra",
+   "feed_kickoff": "2026-12-29T18:00:00Z",
+   "kickoff": "2026-12-29T15:00:00Z",
+   "reason": "Round 13 dates and kick-off times, corrected against the Egyptian Premier League's own list as read by the growth lane and cross-checked with cairo24 and btolat on 25 December. TheSportsDB carries the wrong day or the wrong kick-off for seven of the ten fixtures in this round.",
+   "sources": [
+    "https://www.cairo24.com/2553636",
+    "https://www.btolat.com/league/fixtures/1193/premier-league"
+   ],
+   "checked_on": "2026-12-25"
   }
  ]
 }
