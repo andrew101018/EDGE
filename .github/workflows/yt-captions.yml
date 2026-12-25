@@ -36,6 +36,7 @@ jobs:
       LANG: ${{ inputs.language }}
       TRACK: ${{ inputs.name }}
     steps:
+      - uses: actions/checkout@v4
       - name: Download SRT from the release
         run: |
           set -e
@@ -51,7 +52,10 @@ jobs:
       - name: Upload captions
         run: |
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.parse, urllib.error
+          import os, json, sys, urllib.request, urllib.parse, urllib.error
+          sys.path.insert(0, "scripts")
+          from yt_verify import check_digits
+          check_digits(os.environ["TRACK"], "the caption track name")
           raw = os.environ["YOUTUBE_TOKEN"].strip()
           blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
           rt, cid, csec = blob.get("refresh_token"), blob.get("client_id"), blob.get("client_secret")
@@ -81,19 +85,34 @@ jobs:
               raise SystemExit(1)
           PY
 
-      - name: Read back the caption list
+      - name: Read back the caption list, polling until the new track shows
         run: |
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.parse
+          import os, json, sys, urllib.request, urllib.parse
+          sys.path.insert(0, "scripts")
+          from yt_verify import verify
           raw = os.environ["YOUTUBE_TOKEN"].strip()
           blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
           form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
                                          "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
           at = json.loads(urllib.request.urlopen("https://oauth2.googleapis.com/token", form).read())["access_token"]
-          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/captions?part=snippet&videoId=%s" % os.environ["VID"],
-                                       headers={"Authorization": "Bearer " + at})
-          d = json.loads(urllib.request.urlopen(req).read())
-          for it in d.get("items", []):
-              s = it["snippet"]
-              print("track=%s lang=%s draft=%s" % (s.get("name"), s.get("language"), s.get("isDraft")))
+          want = (os.environ["TRACK"], os.environ["LANG"], False)
+
+          def tracks():
+              req = urllib.request.Request("https://www.googleapis.com/youtube/v3/captions?part=snippet&videoId=%s" % os.environ["VID"],
+                                           headers={"Authorization": "Bearer " + at})
+              d = json.loads(urllib.request.urlopen(req).read())
+              out = [(it["snippet"].get("name"), it["snippet"].get("language"), it["snippet"].get("isDraft"))
+                     for it in d.get("items", [])]
+              print("tracks=%s" % (out,))
+              return out
+
+          # The upload's own id is the first signal; the polled list is the confirmation.
+          state = verify(lambda: want in tracks(), True, echo=True,
+                         label="caption track %s/%s" % (os.environ["LANG"], os.environ["TRACK"]))
+          if state == "no_match":
+              raise SystemExit("CAPTION_NOT_CONFIRMED the caption list never showed the new track")
+          if state == "echo_only":
+              print("::warning title=CAPTION_ECHO_ONLY::the upload returned an id and the reads never showed the track")
+          print("CAPTION_OK state=%s" % state)
           PY
