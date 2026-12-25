@@ -256,6 +256,24 @@ function matchDateBadge(m) {
   return dayLabel ? `<div class="m-day">${dayLabel}</div>` : '';
 }
 
+/* تاريخ المباراة بكلام واضح، لكل ماتش مجدول: النهاردة أو بكرة، وإلا اسم اليوم والتاريخ.
+   البطولة الواحدة بقت بتعرض الجولة الجاية كلها مهما بعدت، فماتش بعد تلات أسابيع لازم يبان
+   بتاريخه ومش ممكن يتقري كإنه قريب. */
+function scheduledWhen(m) {
+  const t = Date.parse(m.date || '');
+  const dateAr = m.dateAr || '';
+  if (Number.isNaN(t)) return dateAr;
+  const d = new Date(t);
+  const today = new Date();
+  const a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  const b = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  const diff = Math.round((a - b) / 86400000);
+  if (diff === 0) return 'النهاردة ' + dateAr;
+  if (diff === 1) return 'بكرة ' + dateAr;
+  const dayName = /[\u0600-\u06FF]/.test(String(m.day || '')) ? m.day : (DAYS_AR[m.day] || '');
+  return ((dayName ? dayName + ' ' : '') + dateAr).trim();
+}
+
 function matchRow(m) {
   const timeStr = fmtCairoTime(m);
   const staleKnown = m._stale && m.hs != null && m.as != null;
@@ -269,7 +287,7 @@ function matchRow(m) {
       ? `<span class="live-score" style="font-size:.8em;color:#a8a29a;">⏳</span>`
       : `<span class="live-score" style="color:#a8a29a;font-size:1.05em;">${timeStr}</span>`);
   const ck = staleKnown ? lastKnownCheck(m) : '';
-  const meta = staleKnown ? `⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}` : `${statusNote(m)}${m.dateAr ? ' — ' + m.dateAr : ''}`;
+  const meta = staleKnown ? `⏳ في انتظار تحديث المصدر · آخر نتيجة معروفة${ck ? ' حتى ' + fmtStamp(ck) : ''}` : `${statusNote(m)}${matchState(m) === 'pre' ? (scheduledWhen(m) ? ' — ' + scheduledWhen(m) : '') : (m.dateAr ? ' — ' + m.dateAr : '')}`;
   const shareTxt = (m.detail === 'FT' && m.hs != null) ? `النتيجة: ${arClub(m.home)} ${m.hs} - ${m.as} ${arClub(m.away)}` : `${arClub(m.home)} × ${arClub(m.away)} — ${statusNote(m)}`;
   return `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${arClub(m.home)} ${hSc}</span>${center}<span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${aSc} ${arClub(m.away)} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${meta} ${edgeShareBtn(shareTxt, shareTxt, 'https://andrew101018.github.io/EDGE/')}</div></div>`;
 }
