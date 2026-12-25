@@ -16,18 +16,17 @@ def dur(b):
 
 def run(b):
     n=b['n']; d=dur(b); has=bool(b['imgs'])
-    args=['ffmpeg','-y','-loop','1','-t',str(d),'-i',C+'base_%02d.png'%n,
-          '-loop','1','-t',str(d),'-i',C+'head_%02d.png'%n,
-          '-loop','1','-t',str(d),'-i',C+'plate_%02d.png'%n]
+    args=['ffmpeg','-y','-loop','1','-t',str(d),'-i',C+'bg_%02d.png'%n,
+          '-loop','1','-t',str(d),'-i',C+'head_%02d.png'%n]
     if has: args+=['-loop','1','-t',str(d),'-i',C+'print_%02d.png'%n]
-    f='[0:v]setsar=1[bg];[1:v]format=rgba[hd];[bg][hd]overlay=0:\'-3+3*t/%s\'[v1];'%d
+    f=("[0:v]setsar=1[bg];[1:v]format=rgba,fade=t=in:st=0:d=0.8:alpha=1[hd];"
+       "[bg][hd]overlay=0:'-24*(1-pow(1-min(t/0.8,1),5))'[v1];")
     if has:
-        f+=("[3:v]crop=%d:%d:'4+t*(%d/%s)':0[pr];[v1][pr]overlay=%d:%d[v2];"%(PW,PH,TRAVEL,d,PX,PY))
-        f+="[v2][2:v]overlay=0:0[v3];"
+        f+=("[2:v]crop=%d:%d:'4+t*(%d/%s)':0[pr];[v1][pr]overlay=%d:%d[v3];"%(PW,PH,TRAVEL,d,PX,PY))
     else:
-        f+="[v1][2:v]overlay=0:0[v3];"
-    f+="[v3]noise=alls=5:allf=t+u,fade=t=in:st=0:d=0.30:color=0x0B1522,format=yuv420p[v]"
-    args+=['-filter_complex',f,'-map','[v]','-r','25','-c:v','libx264','-preset','veryfast',
+        f+="[v1]null[v3];"
+    f+="[v3]noise=alls=5:allf=t+u,fade=t=in:st=0:d=0.30:color=0x0B0D10,format=yuv420p[v]"
+    args+=['-filter_complex',f,'-map','[v]','-r','24','-c:v','libx264','-preset','veryfast',
            '-crf','18','-pix_fmt','yuv420p','-movflags','+faststart',O+'beat_%02d.mp4'%n]
     r=subprocess.run(args,capture_output=True,text=True)
     if r.returncode!=0:
