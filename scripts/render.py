@@ -32,7 +32,45 @@ def F(path, size):
         _cache[k] = ImageFont.truetype(path, size)
     return _cache[k]
 
+_TOFU = {}
+
+def _tofu_mask(path, size=40):
+    key = (path, size)
+    if key not in _TOFU:
+        f = F(path, size)
+        _TOFU[key] = bytes(f.getmask("\ue000"))
+    return _TOFU[key]
+
+def missing_glyphs(text, path=None):
+    """Characters this font cannot draw, detected by matching its .notdef bitmap.
+
+    Kufi keeps meeting punctuation it does not have (em dash, slash, middot) and draws a
+    tofu box instead. That box is a sentence the viewer never finishes, so it is an error
+    here rather than a surprise in the master.
+    """
+    path = path or F_B
+    ref = _tofu_mask(path)
+    f = F(path, 40)
+    bad = []
+    for ch in dict.fromkeys(str(text)):
+        if ch.isspace():
+            continue
+        try:
+            if bytes(f.getmask(ch)) == ref:
+                bad.append(ch)
+        except Exception:
+            bad.append(ch)
+    return bad
+
+def assert_glyphs(text, where="", path=None):
+    bad = missing_glyphs(text, path)
+    if bad:
+        import unicodedata
+        named = ", ".join("%r (%s)" % (c, unicodedata.name(c, "unnamed")) for c in bad)
+        raise SystemExit("font cannot draw %s%s: %s" % (named, (" in " + where) if where else "", str(text)[:80]))
+
 def ar(d, xy, text, font, fill, anchor="mm"):
+    assert_glyphs(text, "an Arabic text run", getattr(font, "path", None))
     d.text(xy, text, font=font, fill=fill, anchor=anchor,
            direction="rtl", language="ar")
 
@@ -41,7 +79,7 @@ def num(d, xy, text, font, fill, anchor="mm"):
 
 def numstr(d, xy, text, size, fill, anchor="mm"):
     """A number that carries a dash or a colon needs a face that has those glyphs."""
-    if any(ch in str(text) for ch in "-:"):
+    if any(ch in str(text) for ch in "-:/.,"):
         d.text(xy, str(text), font=F(F_LAT, size), fill=fill, anchor=anchor, direction="ltr")
     else:
         d.text(xy, str(text), font=F(F_B, size), fill=fill, anchor=anchor, direction="ltr")
@@ -75,17 +113,48 @@ def base(caption=None):
     return im
 
 def cap(im, text):
+    """One line if it fits, otherwise wrap to two or three and grow the bar upward.
+
+    The caption carries the words the voice says, so it is never shortened to fit.
+    """
     d = ImageDraw.Draw(im)
-    y0, y1 = H - 62, H - 6
-    d.rounded_rectangle([120, y0, W - 120, y1], radius=10, fill=PANEL)
-    d.rectangle([120, y0, 130, y1], fill=ORANGE)
+    avail = W - 340
     size = 34
     while size > 22:
-        f = F(F_CAP, size)
-        if d.textlength(text, font=f, direction="rtl") <= W - 340:
+        if d.textlength(text, font=F(F_CAP, size), direction="rtl") <= avail:
             break
         size -= 2
-    ar(d, (W // 2, (y0 + y1) // 2 + 1), text, F(F_CAP, size), WHITE)
+    f = F(F_CAP, size)
+    lines = [text]
+    if d.textlength(text, font=f, direction="rtl") > avail:
+        for size in (30, 28, 26, 24, 22):
+            f = F(F_CAP, size)
+            cur, lines = "", []
+            for w in text.split():
+                t = (cur + " " + w).strip()
+                if not cur or d.textlength(t, font=f, direction="rtl") <= avail:
+                    cur = t
+                else:
+                    lines.append(cur)
+                    cur = w
+            if cur:
+                lines.append(cur)
+            if len(lines) <= 3:
+                break
+    n = len(lines)
+    lh = int(size * 1.34)
+    h = max(56, lh * n + 20)
+    y1 = H - 6
+    y0 = y1 - h
+    d.rounded_rectangle([120, y0, W - 120, y1], radius=10, fill=PANEL)
+    d.rectangle([120, y0, 130, y1], fill=ORANGE)
+    cy = (y0 + y1) // 2
+    if n == 1:
+        ar(d, (W // 2, cy + 1), lines[0], f, WHITE)
+    else:
+        top = cy - (n - 1) * lh // 2
+        for i, ln in enumerate(lines):
+            ar(d, (W // 2, top + i * lh), ln, f, WHITE)
 
 def _title(im, text, y=196, size=54, color=ORANGE):
     d = ImageDraw.Draw(im)
@@ -194,5 +263,117 @@ def end(line="تابع EDGE", channels=("t.me/edgefootballplatform", "instagram.
         y += 74
     return im
 
+
+# ---------------------------------------------------------------- diagrams
+# Four reusable tactical drawings. A film selects one and labels it; nobody redraws
+# the tactic at the deadline. Coordinates are normalised: (0,0) is the top-left corner
+# of the pitch, (1,1) the bottom-right. The attacking side always attacks left to right.
+
+PITCH = (420, 250, 1500, 860)   # x0, y0, x1, y1 inside the 1920x1080 frame
+
+def _px(x, y):
+    x0, y0, x1, y1 = PITCH
+    return (x0 + (x1 - x0) * x, y0 + (y1 - y0) * y)
+
+def _pitch(im, d):
+    x0, y0, x1, y1 = PITCH
+    d.rounded_rectangle([x0 - 6, y0 - 6, x1 + 6, y1 + 6], radius=8, outline=LINE, width=3)
+    d.rectangle([x0, y0, x1, y1], outline=LINE, width=3)
+    d.line([(x0 + x1) // 2, y0, (x0 + x1) // 2, y1], fill=LINE, width=3)
+    r = int((y1 - y0) * 0.13)
+    cy = (y0 + y1) // 2
+    d.ellipse([(x0 + x1) // 2 - r, cy - r, (x0 + x1) // 2 + r, cy + r], outline=LINE, width=3)
+    bh = int((y1 - y0) * 0.59)   # true proportions: box is 59% of the pitch's width
+    bw = int((x1 - x0) * 0.16)   # and 16% of its length
+    d.rectangle([x0, cy - bh // 2, x0 + bw, cy + bh // 2], outline=LINE, width=3)
+    d.rectangle([x1 - bw, cy - bh // 2, x1, cy + bh // 2], outline=LINE, width=3)
+
+def _zone(im, box, alpha=48):
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    p0 = _px(box[0], box[1]); p1 = _px(box[2], box[3])
+    ld.rounded_rectangle([p0[0], p0[1], p1[0], p1[1]], radius=14,
+                         fill=(255, 138, 31, alpha), outline=(255, 138, 31, 110), width=2)
+    im.paste(lay, (0, 0), lay)
+
+def _arrow(d, a, b, color=ORANGE, width=5, head=18):
+    import math
+    p, q = _px(*a), _px(*b)
+    d.line([p, q], fill=color, width=width)
+    ang = math.atan2(q[1] - p[1], q[0] - p[0])
+    for s in (+1, -1):
+        d.polygon([q,
+                   (q[0] - head * math.cos(ang - s * 0.42), q[1] - head * math.sin(ang - s * 0.42)),
+                   (q[0] - head * math.cos(ang - s * 0.42) * 0.55, q[1] - head * math.sin(ang - s * 0.42) * 0.55)],
+                  fill=color)
+
+def _dot(d, xy, team, label=None):
+    p = _px(*xy)
+    r = 17
+    if team == "atk":
+        d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=ORANGE)
+        ring = BG
+    else:
+        d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=(70, 78, 88))
+        ring = BG
+    d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], outline=ring, width=3)
+    if label:
+        d.text((p[0], p[1]), str(label), font=F(F_LAT, 20), fill=BG if team == "atk" else WHITE,
+               anchor="mm", direction="ltr")
+
+PRESETS = {
+ "pressing_trap": {
+   "title": "مصيدة الضغط",
+   "zone": (0.58, 0.10, 0.95, 0.72),
+   "dots": [("atk", 0.62, 0.30), ("atk", 0.60, 0.62), ("atk", 0.74, 0.46), ("def", 0.84, 0.46)],
+   "arrows": [((0.62, 0.30), (0.80, 0.44)), ((0.60, 0.62), (0.80, 0.50)), ((0.74, 0.46), (0.82, 0.46))],
+   "note": "الضغط بيقفل التمريرة، والكرة بتروح للخط",
+ },
+ "low_block": {
+   "title": "الكتلة المنخفضة",
+   "zone": (0.34, 0.14, 0.70, 0.86),
+   "dots": [("def", 0.74, 0.22), ("def", 0.74, 0.40), ("def", 0.74, 0.60), ("def", 0.74, 0.78),
+            ("def", 0.86, 0.18), ("def", 0.86, 0.38), ("def", 0.86, 0.62), ("def", 0.86, 0.82),
+            ("atk", 0.46, 0.50)],
+   "arrows": [((0.46, 0.50), (0.30, 0.34))],
+   "note": "المساحة قدامهم مفتوحة، والتمريرة للخلف هي الحل الوحيد",
+ },
+ "transition": {
+   "title": "التحول",
+   "zone": (0.38, 0.28, 0.92, 0.72),
+   "dots": [("atk", 0.44, 0.50), ("atk", 0.58, 0.26), ("atk", 0.58, 0.74), ("def", 0.66, 0.40), ("def", 0.78, 0.58)],
+   "arrows": [((0.44, 0.50), (0.90, 0.34)), ((0.44, 0.50), (0.90, 0.68)), ((0.58, 0.26), (0.86, 0.22))],
+   "note": "الكرة اتقطعت، وتلات لاعبين طالعين في نفس اللحظة",
+ },
+ "set_piece": {
+   "title": "الكرة الثابتة",
+   "zone": (0.845, 0.215, 0.985, 0.785),
+   "dots": [("atk", 0.995, 0.02), ("atk", 0.900, 0.300), ("atk", 0.888, 0.430),
+            ("atk", 0.900, 0.560), ("atk", 0.888, 0.690), ("atk", 0.952, 0.480),
+            ("def", 0.928, 0.360), ("def", 0.932, 0.500), ("def", 0.928, 0.630),
+            ("def", 0.972, 0.400), ("def", 0.968, 0.580)],
+   "arrows": [((0.993, 0.028), (0.898, 0.505))],
+   "note": "خمسة في المنطقة، والكورة بتيجي من الكورنر اللي جانبها",
+ },
+}
+
+def diagram(kind, title=None, note=None, caption=None):
+    """One of the four reusable tactical drawings, titled and labelled."""
+    if kind not in PRESETS:
+        raise SystemExit("unknown diagram %r; have %s" % (kind, sorted(PRESETS)))
+    p = PRESETS[kind]
+    im = base(caption)
+    d = ImageDraw.Draw(im)
+    _title(im, title or p["title"], 150, 50)
+    _pitch(im, d)
+    _zone(im, p["zone"])
+    for a, b in p["arrows"]:
+        _arrow(d, a, b)
+    for team, x, y in p["dots"]:
+        _dot(d, (x, y), team)
+    if note or p.get("note"):
+        ar(d, (W // 2, 940), note or p["note"], F(F_M, 34), WHITE)
+    return im
+
 CARDS = {"stat": stat, "results": results, "versus": versus, "pattern": pattern,
-         "fixtures": fixtures, "end": end}
+         "fixtures": fixtures, "end": end, "diagram": diagram}

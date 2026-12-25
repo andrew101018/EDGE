@@ -13,7 +13,7 @@ fixtures (one match where the round call returned ten). Times in the payload are
 in winter. lookuptable.php returns only the top five rows on the free key, so an Egyptian deep look can
 carry rank, points, goals for, goals against and form, and nothing about possession or shots.
 """
-import json, sys, time, urllib.request, urllib.error
+import json, os, sys, time, urllib.request, urllib.error
 
 UA = {"User-Agent": "EDGE daily film (free APIs, paced)"}
 TSDB = "https://www.thesportsdb.com/api/v1/json/123"
@@ -21,6 +21,10 @@ EGY_LEAGUE = "4829"
 EURO = ["eng.1", "esp.1", "ita.1", "ger.1", "fra.1", "por.1", "ksa.1", "tur.1",
         "uefa.champions", "uefa.europa", "ned.1", "bel.1", "sco.1"]
 
+
+CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "tsdb_cache.json")
+_cache = None
+ROUND_TTL = 300      # the current round is refreshed every five minutes; finished rounds never change
 
 WAITS = (10, 20, 30)     # TheSportsDB answers 429 when it is busy: wait it out, never retry in a tight loop
 
@@ -43,12 +47,20 @@ def get(url, tries=4, pace=1.5):
     raise last
 
 
-def espn(date):
+def _ymd(date):
+    """ESPN answers 400 to a dashed date, and a swallowed 400 is how the European half of every
+    data file came back empty for three nights without anyone noticing."""
+    return date.replace("-", "")
+
+
+def espn(date, failed=None):
     out = []
     for lg in EURO:
         try:
-            d = get("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/scoreboard?dates=%s" % (lg, date))
-        except Exception:
+            d = get("https://site.api.espn.com/apis/site/v2/sports/soccer/%s/scoreboard?dates=%s" % (lg, _ymd(date)))
+        except Exception as e:
+            if failed is not None:
+                failed.append("%s:%s" % (lg, type(e).__name__))
             continue
         for e in d.get("events", []):
             c = e["competitions"][0]
@@ -74,10 +86,59 @@ def espn_stats(event_id, league):
     return stats
 
 
-def egypt(season="2026-2027"):
-    d = get("%s/eventsround.php?id=%s&r=12&s=%s" % (TSDB, EGY_LEAGUE, season))
+def _cache_load():
+    global _cache
+    if _cache is None:
+        try:
+            _cache = json.load(open(CACHE))
+        except FileNotFoundError:
+            _cache = {}
+        except Exception as e:                 # a corrupt cache must not look like a cold one
+            print("WARNING: tsdb_cache.json unreadable (%s), refetching every round" % type(e).__name__)
+            _cache = {}
+    return _cache
+
+
+def round_events(r, season="2026-2027", current=None):
+    """One call per round, cached: a finished round is fetched once and never again.
+
+    A round that has no results yet is not finished, so it is cached only for ROUND_TTL - otherwise
+    an empty future round would stay empty for ever.
+    """
+    c = _cache_load()
+    key = "%s:%s:%s" % (EGY_LEAGUE, season, r)
+    hit = c.get(key)
+    has_results = bool(hit and any(e.get("intHomeScore") not in (None, "") for e in hit.get("events") or []))
+    fresh_enough = hit and ((has_results and (current is None or r < current))
+                            or time.time() - hit.get("at", 0) < ROUND_TTL)
+    if fresh_enough:
+        return hit["events"]
+    d = get("%s/eventsround.php?id=%s&r=%d&s=%s" % (TSDB, EGY_LEAGUE, r, season))
+    ev = d.get("events") or []
+    c[key] = {"at": time.time(), "events": ev}
+    os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    json.dump(c, open(CACHE, "w"))
+    return ev
+
+
+def last_completed_round(season="2026-2027", hi=16):
+    """The highest round that has results. Never hardcode the round again: the table guard reads it."""
+    last = 0
+    for r in range(1, hi + 1):
+        if any(e.get("intHomeScore") not in (None, "") for e in round_events(r, season)):
+            last = r
+        elif last:
+            break
+    if not last:
+        raise SystemExit("no completed Egyptian round found - nothing to build a film on")
+    return last
+
+
+def egypt(season="2026-2027", rnd=None):
+    rnd = rnd or last_completed_round(season)
+    d = {"events": round_events(rnd, season)}
     out = []
-    for e in d.get("events") or []:
+    for e in d["events"]:
         out.append({"league": "egy.1", "id": e["idEvent"], "kickoff_utc": e.get("strTimestamp"),
                     "status": "post" if e.get("intHomeScore") not in (None, "") else "pre",
                     "home": e.get("strHomeTeam"), "away": e.get("strAwayTeam"),
@@ -95,17 +156,17 @@ def egypt_table(season="2026-2027"):
 
 
 
-def egypt_table_full(rounds=12, season="2026-2027"):
+def egypt_table_full(rounds=None, season="2026-2027"):
     """The whole Egyptian table, computed from the round results, then checked against the official one.
 
     lookuptable.php gives five rows on the free key. The rounds give every result, so the other teams can
     be counted honestly - but only if the count reproduces the five rows that are official. A mismatch is a
     hard error: it means a round is missing results and no number from this table may be spoken that night.
     """
+    rounds = rounds or last_completed_round(season)
     played = []
     for r in range(1, rounds + 1):
-        d = get("%s/eventsround.php?id=%s&r=%d&s=%s" % (TSDB, EGY_LEAGUE, r, season))
-        for e in d.get("events") or []:
+        for e in round_events(r, season):
             if e.get("intHomeScore") not in (None, ""):
                 played.append(e)
     t = {}
@@ -136,8 +197,11 @@ def egypt_table_full(rounds=12, season="2026-2027"):
 def main():
     date = sys.argv[1] if len(sys.argv) > 1 else ""
     out = sys.argv[2] if len(sys.argv) > 2 else "episode-data.json"
-    matches = espn(date) + egypt()
+    failed = []
+    matches = espn(date, failed) + egypt()
     matches.sort(key=lambda m: m.get("kickoff_utc") or "")
+    for m in matches:                       # a script reads today's results, not a three-day-old round
+        m["on_date"] = (m.get("kickoff_utc") or "")[:10] == date
     for m in matches:
         if m["status"] == "post" and m["league"] != "egy.1" and m.get("home_score") is not None:
             try:
@@ -145,7 +209,13 @@ def main():
             except Exception as e:
                 m["stats_error"] = str(e)[:120]
     full = egypt_table_full()
-    doc = {"date": date, "matches": matches, "egypt_table": egypt_table(),
+    last = last_completed_round()
+    nxt = [{"league": "egy.1", "kickoff_utc": e.get("strTimestamp"), "status": "pre",
+            "home": e.get("strHomeTeam"), "away": e.get("strAwayTeam"),
+            "home_score": None, "away_score": None, "venue": e.get("strVenue"), "stats": {}}
+           for e in round_events(last + 1) if e.get("intHomeScore") in (None, "")]
+    doc = {"date": date, "matches": matches, "egypt_round": last, "egypt_next_round": last + 1,
+           "egypt_fixtures": nxt, "espn_failed": failed, "egypt_table": egypt_table(),
            "egypt_table_full": full["table"], "egypt_check": {k: full[k] for k in ("played_matches", "official_rows", "mismatch")},
            "note": "Every number a film says comes from this file. No number outside it is spoken."}
     import os
@@ -153,6 +223,10 @@ def main():
     json.dump(doc, open(out, "w"), ensure_ascii=False, indent=1)
     print("%d matches, %d with stats -> %s" % (len(matches),
           sum(1 for m in matches if m["stats"]), out))
+    if failed:
+        print("WARNING: %d European leagues failed, this film is Egyptian-only: %s" % (len(failed), ", ".join(failed)))
+    print("egypt: round %d done, round %d fixtures (%d), table from %d results"
+          % (last, last + 1, len(nxt), full["played_matches"]))
     print("egypt table: %d teams from %d results, official rows %d, mismatch %s"
           % (len(full["table"]), full["played_matches"], full["official_rows"], full["mismatch"] or "none"))
     if full["mismatch"]:
