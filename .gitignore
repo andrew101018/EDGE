@@ -5,3 +5,4 @@ __pycache__/
 edge_football.db
 scripts/assets/
 
+*.pyc
