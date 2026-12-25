@@ -309,7 +309,7 @@
       var today = dayFmt.format(new Date());
       var must = [], seen = {};
       all.forEach(function (x) { if (dayKey(x.m) === today && !seen[x.l]) { seen[x.l] = 1; must.push(x); } });
-      var picked = must.slice(0, CAP);
+      var picked = must.slice();
       all.forEach(function (x) { if (picked.length < CAP && picked.indexOf(x) < 0) picked.push(x); });
       picked.sort(function (a, b) { return a.m.kickoff < b.m.kickoff ? 1 : -1; });
       all = picked;
