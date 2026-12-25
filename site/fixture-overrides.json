@@ -1,5 +1,5 @@
 {
- "_note": "Hand-checked corrections to a feed fixture, applied by scripts/build_matches_block.py. Every entry names what it changes, why, and the reports that settle it. An override is a visible exception, not a silent edit: delete the entry once the source itself is right.",
+ "_note": "Verified corrections to a published fixture list. Since 25 Dec 2026 the Egyptian league's days and kick-offs come from the league's own match list (egypl-api.azurewebsites.net, read by scripts/leagues_tsdb.py), so this file is no longer a workaround for TheSportsDB's provisional slots: it is where a correction to the league's own published list goes, with the source that settles it and the date it was checked. Every entry names what it changes and why. An override is a visible exception, not a silent edit: delete the entry once the list itself is right. The eight entries below were written on 24-25 December, while TheSportsDB was still the source; the league feed now supplies those same values, so they fire as no-ops and are kept only until the feed has carried league dates for a full pass.",
  "overrides": [
   {
    "home": "Pyramids",
