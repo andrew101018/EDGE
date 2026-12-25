@@ -242,6 +242,68 @@ def carry_forward(new, old, now):
     return new, carried
 
 
+CAIRO = timezone(timedelta(hours=2))
+
+
+def _cairo_day(value):
+    k = _k(value)
+    return k.astimezone(CAIRO).date() if k else None
+
+
+def carry_played(new, old, now):
+    """Keep a fixture the source has stopped listing for a day that is already over.
+
+    carry_forward above covers the last six hours, which is about a match being on. This covers the
+    other half: a published day must never lose a fixture because an upstream list got thinner
+    between passes. On 25 Dec the Egyptian past-league list returned a single event, and two
+    fixtures played on 24 December fell out of the feed: the page went from three matches that day
+    to one. A source that can be read but has got thinner silently deletes matches that did happen,
+    which is the same failure as a cached date, only inverted.
+
+    A fixture is matched on home and away, not on kickoff, so a corrected kick-off is not mistaken
+    for a lost fixture. Anything the previous feed published whose match has started is kept and
+    logged; nothing is dropped quietly.
+    """
+    if not old:
+        return new, []
+    have = {(m.get('home'), m.get('away')) for m in new}
+    kept = []
+    for m in old:
+        k = _k(m.get('kickoff'))
+        if not k or k >= now:
+            continue
+        if (m.get('home'), m.get('away')) in have:
+            continue
+        kept.append(m)
+        new.append(m)
+    if kept:
+        new.sort(key=lambda m: (m.get('kickoff') or '', m.get('home') or ''))
+    return new, kept
+
+
+def day_counts(matches):
+    """{Cairo date: number of fixtures} for a feed's match list."""
+    out = {}
+    for m in matches or []:
+        d = _cairo_day(m.get('kickoff'))
+        if d:
+            out[d] = out.get(d, 0) + 1
+    return out
+
+
+def report_day_shrink(new, old, kept, label):
+    """Say it in the log when a published day would have come out smaller than it was."""
+    before, after = day_counts(old), day_counts(new)
+    for d in sorted(before):
+        if after.get(d, 0) < before[d]:
+            print('%s: %s would have gone from %d fixture(s) to %d; kept %d it dropped' % (
+                label, d.isoformat(), before[d], after.get(d, 0),
+                len([m for m in kept if _cairo_day(m.get('kickoff')) == d])), flush=True)
+    if kept:
+        print('%s: kept %d played fixture(s) the source no longer lists: %s' % (
+            label, len(kept), ', '.join('%s v %s (%s)' % (m.get('home'), m.get('away'), (m.get('kickoff') or '')[:10]) for m in kept)), flush=True)
+
+
 def _k(value):
     try:
         return datetime.fromisoformat(str(value).replace('Z', '+00:00'))
@@ -275,7 +337,11 @@ def main():
         egy_status = None
         if key == 'egypt':
             m, egy_status = apply_egy_dates(m, prev.get(key) or {}, now, lo, hi)
-        m, carried = carry_forward(m, (prev.get(key) or {}).get('matches') or [], now)
+        old_m = (prev.get(key) or {}).get('matches') or []
+        m, carried = carry_forward(m, old_m, now)
+        m, played = carry_played(m, old_m, now)
+        if played:
+            report_day_shrink(m, old_m, played, 'leagues/' + key)
         if carried:
             print('carried forward %d fixture(s) for %s: %s' % (
                 len(carried), key, ', '.join('%s v %s' % (c.get('home'), c.get('away')) for c in carried)), flush=True)
