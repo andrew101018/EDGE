@@ -70,6 +70,7 @@ def _egy_name(raw):
 def egy_league_kickoffs(now, lo, hi):
     """{(home, away): 'YYYY-MM-DDTHH:MM:SSZ'} from the league's own list, plus whether the read was clean."""
     got, days, fails, unknown = {}, 0, 0, set()
+    last_error = [None]
     d = (lo - timedelta(days=1)).date()
     end = (hi + timedelta(days=1)).date()
     while d <= end:
@@ -80,6 +81,7 @@ def egy_league_kickoffs(now, lo, hi):
             days += 1
         except Exception as ex:
             fails += 1
+            last_error[0] = '%s on %s' % (str(ex)[:70], d.isoformat())
             print('egy league feed: %s unreadable (%s)' % (d.isoformat(), str(ex)[:70]), flush=True)
         for m in rows:
             h, a = _egy_name(m.get('homeTeamName')), _egy_name(m.get('awayTeamName'))
@@ -93,18 +95,25 @@ def egy_league_kickoffs(now, lo, hi):
         time.sleep(0.3)
     for u in sorted(unknown):
         print('egy league feed: unmapped team name, fixture skipped: %r v %r' % u, flush=True)
-    return got, (fails == 0 and days > 0 and bool(got))
+    return got, (fails == 0 and days > 0 and bool(got)), last_error[0]
 
 
-def apply_egy_dates(matches, prev_matches, now, lo, hi):
+def apply_egy_dates(matches, prev_entry, now, lo, hi):
     """Put the league's day and kick-off on every Egyptian fixture; never fall back to provisional slots.
 
     If the league feed cannot be read on this pass, the dates already published for the same
     fixtures are kept, and a fixture with no published date is marked date_unverified instead of
     being given TheSportsDB's provisional slot. That fallback is what put the wrong days on the
     page for round 13.
+
+    Returns (matches, status). The status is published with the feed so that a read that has been
+    failing for a long time stops being a line in a log: one bad pass is weather, a day of them
+    means the source of record is not reachable from where the site is built, and a page serving
+    cached dates forever is stale even when the log says why.
     """
-    got, ok = egy_league_kickoffs(now, lo, hi)
+    prev_matches = (prev_entry or {}).get('matches') or []
+    prev_status = (prev_entry or {}).get('egy_league_status') or {}
+    got, ok, err = egy_league_kickoffs(now, lo, hi)
     prev = {(p.get('home'), p.get('away')): p.get('kickoff') for p in (prev_matches or [])}
     used = missed = kept = unverified = 0
     for m in matches:
@@ -127,9 +136,22 @@ def apply_egy_dates(matches, prev_matches, now, lo, hi):
               '%d left unverified. Not using TheSportsDB provisional slots.' % (kept, unverified), flush=True)
     elif missed:
         print('egy league feed: %d fixture(s) not in the league list, date left as it was' % missed, flush=True)
+    stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
+    if ok:
+        status = {'last_ok_at': stamp, 'unreadable_since': None, 'last_error': None}
+    else:
+        status = {'last_ok_at': prev_status.get('last_ok_at'),
+                  'unreadable_since': prev_status.get('unreadable_since') or stamp,
+                  'last_error': err}
+        since = _k(status['unreadable_since'])
+        age = (now - since).total_seconds() / 3600.0 if since else 0.0
+        print('egy league feed has been unreadable for %.1f h since %s' % (age, status['unreadable_since']), flush=True)
+        if age >= 24:
+            print('EGYPTIAN LEAGUE FEED UNREADABLE FOR OVER A DAY: the source of record is not reachable '
+                  'from this runner. Cached dates are still being served. Tell the parent agent.', flush=True)
     print('egy league dates: %d from the league, %d cached, %d unverified' % (used, kept, unverified), flush=True)
     matches.sort(key=lambda x: (x.get('kickoff') or '', x.get('home') or ''))
-    return matches
+    return matches, status
 
 
 def get(path):
@@ -250,13 +272,17 @@ def main():
         any_ok = any_ok or ok
         if not ok and key in prev:   # keep the last good data for a league whose requests failed
             leagues.append(prev[key]); continue
+        egy_status = None
         if key == 'egypt':
-            m = apply_egy_dates(m, (prev.get(key) or {}).get('matches') or [], now, lo, hi)
+            m, egy_status = apply_egy_dates(m, prev.get(key) or {}, now, lo, hi)
         m, carried = carry_forward(m, (prev.get(key) or {}).get('matches') or [], now)
         if carried:
             print('carried forward %d fixture(s) for %s: %s' % (
                 len(carried), key, ', '.join('%s v %s' % (c.get('home'), c.get('away')) for c in carried)), flush=True)
-        leagues.append({'key': key, 'matches': m, 'updated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ')})
+        entry = {'key': key, 'matches': m, 'updated_at': now.strftime('%Y-%m-%dT%H:%M:%SZ')}
+        if egy_status is not None:
+            entry['egy_league_status'] = egy_status
+        leagues.append(entry)
     if not any_ok:
         print('all requests failed; not publishing'); return
     print('calls: %d peak10: %d' % (tsdb_http.calls(reset=True), tsdb_http.peak(reset=True)), flush=True)

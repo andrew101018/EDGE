@@ -69,6 +69,8 @@ def feed_matches():
         lg = fetch_branch("live-leagues", "leagues-tsdb.json")
         for L in lg.get("leagues") or []:
             out["leagues"][L.get("key")] = L.get("matches") or []
+            if L.get("key") == "egypt":
+                out["egy_status"] = L.get("egy_league_status") or {}
         print("leagues feed: %s, generated %s" % (
             ", ".join("%s=%d" % (k, len(v)) for k, v in out["leagues"].items()), lg.get("generated_at")))
         # The Egyptian league's days and kick-offs come from the league's own list, read by
@@ -85,6 +87,22 @@ def feed_matches():
             if bad:
                 print("EGYPTIAN LEAGUE DATES UNVERIFIED in the feed (%d): %s" % (
                     len(bad), ", ".join("%s v %s" % (m.get("home"), m.get("away")) for m in bad)))
+            # A read that keeps failing leaves the page on cached dates and every pass green. Say how
+            # long it has been failing here too, and shout once it has been a day: at that point the
+            # source of record is not reachable from where the site is built, which is a decision, not
+            # a log line.
+            st = out.get("egy_status") or {}
+            if st.get("unreadable_since"):
+                try:
+                    since = datetime.fromisoformat(str(st["unreadable_since"]).replace("Z", "+00:00"))
+                    age = (datetime.now(timezone.utc) - since).total_seconds() / 3600.0
+                except Exception:
+                    age = 0.0
+                print("egypt league feed unreadable since %s (%.1f h), serving cached dates%s" % (
+                    st.get("unreadable_since"), age, (": " + str(st.get("last_error"))) if st.get("last_error") else ""))
+                if age >= 24:
+                    print("EGYPTIAN LEAGUE FEED UNREADABLE FOR OVER A DAY: the Egyptian dates on this page "
+                          "are cached. The source of record is not reachable from where the site is built.")
     except Exception as e:
         print("leagues feed unavailable: %s" % e)
     return out
