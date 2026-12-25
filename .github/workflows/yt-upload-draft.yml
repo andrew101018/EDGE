@@ -62,6 +62,7 @@ jobs:
       PUB_AT: ${{ inputs.publish_at }}
       THUMB: ${{ inputs.thumbnail_url }}
     steps:
+      - uses: actions/checkout@v4
       - name: Download asset
         if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' }}
         run: |
@@ -243,6 +244,9 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, json, time, urllib.request, urllib.parse, urllib.error
+          import sys
+          sys.path.insert(0, "scripts")
+          from yt_status import merge, check_echo, describe
 
           raw = os.environ["YOUTUBE_TOKEN"].strip()
           blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
@@ -386,13 +390,27 @@ jobs:
                   print("thumbnail_failed: %s" % e)
 
           if ready and priv == "public" and not pub:
-              body = json.dumps({"id": vid, "status": {"privacyStatus": "public"}}).encode()
+              # A status PUT replaces the whole object: sending {"privacyStatus": "public"} alone is
+              # what cleared embeddable, publicStatsViewable, publishAt and the synthetic disclosure on
+              # every video these workflows published. Read the status, merge the one field, send all of
+              # it, and check the echo. A dropped field fails the build by name.
+              cur = json.loads(urllib.request.urlopen(urllib.request.Request(
+                  "https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid,
+                  headers={"Authorization": "Bearer " + access}), timeout=60).read().decode())
+              cur_st = ((cur.get("items") or [{}])[0]).get("status") or {}
+              send = merge(cur_st, {"privacyStatus": "public"})
+              print("status_before=%s" % describe(cur_st))
+              print("status_sending=%s" % describe(send))
+              body = json.dumps({"id": vid, "status": send}).encode()
               req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status",
                                            data=body, method="PUT",
                                            headers={"Authorization": "Bearer " + access, "Content-Type": "application/json"})
               with urllib.request.urlopen(req, timeout=60) as r:
                   out = json.loads(r.read().decode())
-              print("published=%s" % out.get("status", {}).get("privacyStatus"))
+              echo = (out or {}).get("status") or {}
+              print("status_echo=%s" % describe(echo))
+              check_echo(send, echo)
+              print("published=%s" % echo.get("privacyStatus"))
           if pub:
               print("SCHEDULED video_id=%s publishAt=%s" % (vid, pub))
           print("DONE video_id=%s ready=%s" % (vid, ready))
