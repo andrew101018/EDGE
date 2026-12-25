@@ -38,8 +38,7 @@ def base(caption=None):
         if a > 0:
             d.rectangle([0, i, VW, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
     d.rectangle([0, 0, VW, 8], fill=ORANGE)
-    ml = R.mark_layer(im, "9x16", (MARGIN, 56))
-    im.paste(ml, (MARGIN, 56), ml)
+    R.paste_mark(im, "9x16")
     if caption:
         cap(im, caption)
     return im
@@ -303,8 +302,7 @@ def photo(path, caption=None, kicker=None):
     im.paste(src.crop((left, top, left + VW, top + VH)), (0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     d.rectangle([0, 0, VW, 8], fill=ORANGE)
-    ml = R.mark_layer(im, "9x16", (MARGIN, 56))
-    im.paste(ml, (MARGIN, 56), ml)
+    R.paste_mark(im, "9x16")
     if kicker:
         ar(d, (VW - MARGIN, 250), R.assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
     if caption:

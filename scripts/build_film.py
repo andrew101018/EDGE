@@ -179,6 +179,9 @@ def _main():
             raise SystemExit("الفيلم مفيهوش ولا بيت، والهوك مالوش مكان")
         ep["beats"][0]["caption"] = hook
         print("hook: %s" % hook)
+    assets.motion("16x9")
+    if "--no-vertical" not in sys.argv:
+        assets.motion("9x16")
     preflight(sys.argv[1])
     master = sys.argv[2]
     info = build(ep, master)

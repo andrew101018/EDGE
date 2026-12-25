@@ -101,7 +101,7 @@ def fit(text, path, size, maxw, rtl=True):
 
 _MARK = {}
 
-def mark_layer(im, canvas="16x9", pos=(18, 14)):
+def mark_layer(im, canvas="16x9"):
     """العلامة، بأرقام assets/motion/moves.json، وبلاطة بس لو فيه حاجة وراها.
 
     عرض العلامة بيتقرا من مرساة الكانفاس. البلاطة والظل بيتحسبوا من اللي ورا المكان:
@@ -114,6 +114,7 @@ def mark_layer(im, canvas="16x9", pos=(18, 14)):
         raise assets.AssetMissing("moves: مفيش بلاطة في جدول الحركات")
     import math
     mw = int(anchor["mark_w"]); mh = int(mw * 0.33)
+    pos = (int(anchor["x"]), int(anchor["y"]))
     px, py = int(mw * pl["pad_x"]), int(mh * pl["pad_y"])
     cw, ch = mw + 2 * px, mh + 2 * py
     x, y = pos
@@ -149,6 +150,13 @@ def mark_layer(im, canvas="16x9", pos=(18, 14)):
     _MARK[key] = layer
     return layer
 
+def paste_mark(im, canvas):
+    """مكان العلامة من المرساة، مرة واحدة، ومفيش ثابت في الكود."""
+    a = assets.motion(canvas)
+    ml = mark_layer(im, canvas)
+    im.paste(ml, (int(a["x"]), int(a["y"])), ml)
+
+
 def base(caption=None):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
@@ -157,8 +165,7 @@ def base(caption=None):
         if a > 0:
             d.rectangle([0, i, W, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
     d.rectangle([0, 0, W, 7], fill=ORANGE)
-    ml = mark_layer(im, "16x9", (18, 14))
-    im.paste(ml, (18, 14), ml)
+    paste_mark(im, "16x9")
     if caption:
         cap(im, caption)
     return im
@@ -462,8 +469,7 @@ def photo(path, caption=None, kicker=None):
     im.paste(src.crop((left, top, left + W, top + H)), (0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     d.rectangle([0, 0, W, 7], fill=ORANGE)
-    ml = mark_layer(im, "16x9", (18, 14))
-    im.paste(ml, (18, 14), ml)
+    paste_mark(im, "16x9")
     if kicker:
         ar(d, (W - 70, 96), assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
     if caption:

@@ -74,7 +74,14 @@ def load_moves():
     return d
 
 def motion(canvas):
-    """مرساة الحركة للكانفاس المطلوب. الكانفاس إجباري."""
+    """مرساة الحركة للكانفاس المطلوب. الكانفاس إجباري، والمرساة الغايبة خطأ مش افتراضي."""
     if canvas not in CANVASES:
         raise AssetMissing("moves: كانفاس غير معروف %r، لازم واحد من %s" % (canvas, CANVASES))
-    return load_moves()["anchors"][canvas]
+    anchors = load_moves().get("anchors") or {}
+    if canvas not in anchors:
+        raise AssetMissing("moves: مفيش مرساة للكانفاس %s في جدول الحركات" % canvas)
+    a = anchors[canvas]
+    for k in ("x", "y", "mark_w"):
+        if k not in a:
+            raise AssetMissing("moves: مرساة %s ناقصة %s" % (canvas, k))
+    return a
