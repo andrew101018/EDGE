@@ -30,10 +30,10 @@ def digest(path):
         return hashlib.sha256(f.read()).hexdigest()[:8]
 
 
-def repin(text):
+def repin(text, page):
     def repl(m):
         rel = m.group(1)
-        target = os.path.join(ROOT, rel)
+        target = os.path.join(ROOT, os.path.dirname(page), rel)
         if not os.path.exists(target):
             return m.group(0)
         return "%s?v=%s" % (rel, digest(target))
@@ -49,7 +49,7 @@ def main():
             continue
         with open(path, encoding="utf-8") as f:
             before = f.read()
-        after = repin(before)
+        after = repin(before, page)
         if after == before:
             continue
         stale.append(page)
