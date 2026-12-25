@@ -64,7 +64,12 @@ jobs:
                   print("GET error", e.code); return {}
           pages = get("me/accounts", {"fields": "id,access_token", "access_token": tok}).get("data", [])
           assert pages, "no page"
-          pid = pages[0]["id"]; ptok = pages[0]["access_token"]
+          PAGE_ID = "412961341902191"
+          page = next((p for p in pages if p.get("id") == PAGE_ID), None)
+          if page is None:
+              print("::error title=WRONG_PAGE::me/accounts does not list %s; seen %s" % (PAGE_ID, ",".join(p.get("id","") for p in pages)))
+              raise SystemExit(1)
+          pid = page["id"]; ptok = page["access_token"]
           print("::add-mask::" + ptok)
           data = open("photo.bin", "rb").read()
           b = uuid.uuid4().hex

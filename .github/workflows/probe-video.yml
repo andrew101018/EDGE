@@ -50,7 +50,12 @@ jobs:
           data = pages.get("data", [])
           if not data:
               print("NO_PAGE", str(pages)[:200]); raise SystemExit(1)
-          pid, ptok = data[0]["id"], data[0]["access_token"]
+          PAGE_ID = "412961341902191"
+          page = next((p for p in pages if p.get("id") == PAGE_ID), None)
+          if page is None:
+              print("::error title=WRONG_PAGE::me/accounts does not list %s; seen %s" % (PAGE_ID, ",".join(p.get("id","") for p in pages)))
+              raise SystemExit(1)
+          pid, ptok = page["id"], page["access_token"]
           print("::add-mask::" + ptok)
           print("=== DEBUG TOKEN: user token scopes", flush=True)
           d1 = call(G + "/debug_token?" + urllib.parse.urlencode({"input_token": tok, "access_token": tok}))

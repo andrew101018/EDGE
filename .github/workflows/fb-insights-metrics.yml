@@ -29,6 +29,11 @@ jobs:
                   except Exception:
                       return e.code, {}
 
+          def warn(where, code, d):
+              err = (d or {}).get("error") or {}
+              msg = err.get("message") or json.dumps(d)[:200]
+              print("::warning::" + str(where) + " -> HTTP " + str(code) + ": " + str(msg))
+
           def ins(node, key):
               for item in ((node.get("insights") or {}).get("data") or []):
                   if item.get("name") == key:
@@ -46,10 +51,18 @@ jobs:
               print("PAGE", pid, p.get("name"))
               c, d6 = get(pid + "/video_reels", {"fields": "id,created_time,length,likes.summary(true).limit(0),comments.summary(true).limit(0),insights.metric(total_video_views,total_video_impressions)", "limit": "25"}, ptok)
               print("reels", c, json.dumps(d6.get("error", ""))[:300])
+              if c != 200:
+                  warn("reels list", c, d6)
               for x in d6.get("data", []):
                   print("REEL", x.get("created_time"), x.get("id"), "views", ins(x, "total_video_views"), "imp", ins(x, "total_video_impressions"), "likes", (x.get("likes") or {}).get("summary", {}).get("total_count"), "comments", (x.get("comments") or {}).get("summary", {}).get("total_count"))
               c, d4 = get(pid + "/published_posts", {"fields": "id,created_time,reactions.summary(true).limit(0),comments.summary(true).limit(0),insights.metric(post_impressions,post_impressions_unique,post_engaged_users)", "limit": "25"}, ptok)
               print("posts", c, json.dumps(d4.get("error", ""))[:300])
+              if c != 200:
+                  warn("posts list via published_posts", c, d4)
+                  c, d4 = get(pid + "/feed", {"fields": "id,created_time,reactions.summary(true).limit(0),comments.summary(true).limit(0),insights.metric(post_impressions,post_impressions_unique,post_engaged_users)", "limit": "25"}, ptok)
+                  print("posts_feed", c, json.dumps(d4.get("error", ""))[:300])
+                  if c != 200:
+                      warn("posts list via feed", c, d4)
               for x in d4.get("data", []):
                   print("POST", x.get("created_time"), x.get("id"), "imp", ins(x, "post_impressions"), "imp_uniq", ins(x, "post_impressions_unique"), "engaged", ins(x, "post_engaged_users"), "react", (x.get("reactions") or {}).get("summary", {}).get("total_count"), "com", (x.get("comments") or {}).get("summary", {}).get("total_count"))
           PY

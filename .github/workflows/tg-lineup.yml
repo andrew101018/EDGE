@@ -46,6 +46,11 @@ jobs:
           MID=$(python3 -c "import json;r=json.load(open('/tmp/r.json'));print((r.get('result') or {}).get('message_id') or '')")
           echo "message_id=${MID}"
           python3 -c "import json;r=json.load(open('/tmp/r.json'));print('ok=',r.get('ok'),'err=',r.get('description'))"
+          OK=$(python3 -c "import json;r=json.load(open('/tmp/r.json'));print('true' if r.get('ok') else 'false')")
+          if [ "$OK" != "true" ] || [ -z "$MID" ]; then
+            python3 -c "import json;r=json.load(open('/tmp/r.json'));print('::error title=TG_LINEUP_FAILED::http=%s code=%s %s' % ('"$code"', r.get('error_code'), r.get('description')))"
+            exit 1
+          fi
           if [ "$DO_PIN" = "true" ] && [ -n "$MID" ]; then
             pcode=$(curl -s -o /tmp/p.json -w "%{http_code}" -X POST "${API}/pinChatMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
@@ -53,4 +58,5 @@ jobs:
               -d "disable_notification=true")
             echo "pin_http=${pcode}"
             python3 -c "import json;r=json.load(open('/tmp/p.json'));print('pin_ok=',r.get('ok'),'pin_err=',r.get('description'))"
+            python3 -c "import json,sys;r=json.load(open('/tmp/p.json'));print('::warning title=TG_PIN_FAILED::%s' % r.get('description')) if not r.get('ok') else None"
           fi

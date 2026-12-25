@@ -49,7 +49,12 @@ jobs:
           pages = d.get("data", []) if code == 200 else []
           if not pages:
               print("::error title=DIAG::no pages %s %s" % (code, str(d)[:200])); sys.exit(5)
-          page = pages[0]; ptok = page["access_token"]
+          PAGE_ID = "412961341902191"
+          page = next((p for p in pages if p.get("id") == PAGE_ID), None)
+          if page is None:
+              print("::error title=WRONG_PAGE::me/accounts does not list %s; seen %s" % (PAGE_ID, ",".join(p.get("id","") for p in pages)))
+              sys.exit(5)
+          ptok = page["access_token"]
           print("::add-mask::" + ptok)
           code, d = get(page["id"] + "/published_posts", {"fields": "id,created_time,message", "limit": "25"}, ptok)
           posts = d.get("data", []) if code == 200 else []
