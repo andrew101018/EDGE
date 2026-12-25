@@ -24,13 +24,13 @@ function renderMatches() {
     const byState = { pre: [], post: [] };
     items.forEach(m => { const s = matchState(m); if (byState[s]) byState[s].push(m); });
     return `<div class="league-box"><div class="league-title">🏆 ${g.league}</div>` +
-      (g.slug === 'egy.1' ? `<div style="padding:6px 10px;font-size:.72em;color:#ffb454;background:#0b0d10;">المصدر: كورة (محدّث تلقائيًا). القائمة قد لا تشمل كل مباريات الجولة، والنتائج النهائية مأخوذة من مصدر واحد.</div>` : '') +
+      (g.slug === 'egy.1' ? `<div style="padding:6px 10px;font-size:.72em;color:#ffb454;background:#0b0d10;">مواعيد الدوري المصري من <a href="https://www.egyptianproleague.com/league/matches">رابطة الأندية المصرية المحترفة</a>. النتائج من TheSportsDB وقائمة الرابطة، وممكن تتأخر عن الماتش.</div>` : '') +
       (byState.post.length ? `<div style="padding:6px 10px;font-size:.75em;opacity:.6;background:#0b0d10;">🏁 مباريات انتهت</div>` + byState.post.map(matchRow).join('') : '') +
       (byState.pre.length ? `<div style="padding:6px 10px;font-size:.75em;opacity:.6;background:#0b0d10;">🕐 مباريات مجدولة</div>` + byState.pre.map(matchRow).join('') : '') +
       `</div>`;
   }).join('');
   // نتائج موثقة فقط: القائمة النصية القديمة DATA.results لا تُعرض لأنها غير قابلة للتحقق؛
-  // النتائج المعروضة أعلاه مأخوذة من بيانات المباريات المنظمة (ESPN ±24 ساعة) لكل دوري.
+  // النتائج المعروضة هنا من خلاصة المباريات المنشورة لكل دوري.
   el.innerHTML = html || '<div class="card">لا توجد مباريات حالياً</div>';
 }
 

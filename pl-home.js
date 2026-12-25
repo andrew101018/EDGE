@@ -12,32 +12,22 @@
        result, not the match, and the card must stop calling it live. */
     OVERDUE = 160 * 60 * 1000,
     PL_NAME = 'الدوري الإنجليزي';
-  /* The oldest of the per-league update times: the file timestamp moves whenever any one league is
-     rewritten, so it cannot stand in for all of them. */
-  function lgOldest() {
-    var t = 0;
-    ((LG && LG.leagues) || []).forEach(function (L) {
-      var u = L.updated_at || (LG && LG.generated_at);
-      var v = u ? new Date(u).getTime() : 0;
-      if (v && (!t || v < t)) t = v;
-    });
-    if (t) return t;
-    return (LG && LG.generated_at) ? new Date(LG.generated_at).getTime() : Date.now();
+  function leagueStamp(key) {
+    var leagues = (LG && LG.leagues) || [];
+    var item = leagues.find(function (l) { return l.key === key; });
+    var state = item && item.egy_league_status;
+    return state ? { at: state.last_ok_at, delayed: !!state.unreadable_since } : null;
   }
-  /* The news fragment used to be read back out of lu.innerHTML and re-injected, so every render
-     added another layer of &amp;amp; until the strip filled with escaped markup. Read the visible text
-     instead, cut it at the next field, and refuse anything that still looks like markup. */
-  function newsLine(lu) {
-    var t = (lu.textContent || '').replace(/\u00a0/g, ' ');
-    var i = t.indexOf('آخر تحديث الأخبار:');
-    if (i < 0) return '';
-    var rest = t.slice(i);
-    var cut = rest.search(/\s·\s|الدوري الإنجليزي|باقي الدوريات|مش لحظي|المواعيد بتوقيت/);
-    if (cut > 0) rest = rest.slice(0, cut);
-    rest = rest.replace(/\s+/g, ' ').trim();
-    if (rest.length > 120 || /&[a-z]+;|</.test(rest)) return '';
-    return rest;
+  function otherStamp() {
+    var times = ((LG && LG.leagues) || []).filter(function (l) { return l.key !== 'egypt'; })
+      .map(function (l) { return Date.parse(l.updated_at); }).filter(Number.isFinite);
+    return times.length ? Math.min.apply(null, times) : null;
   }
+  function stampLine(label, at, delayed) {
+    if (!at || !Number.isFinite(new Date(at).getTime())) return '<div>' + label + ': مفيش وقت تحديث مؤكد.</div>';
+    return '<div>' + label + ': <bdi>' + esc(fS.format(new Date(at))) + '</bdi>' + (delayed ? ' (التحديث متأخر)' : '') + '.</div>';
+  }
+  var egyCredit = 'مواعيد الدوري المصري من رابطة الأندية المصرية المحترفة. النتائج من TheSportsDB وقائمة الرابطة.';
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   /* The note under the list describes the day, not a live badge: the feed refreshes
      a few times a day, so it only calls the update stopped after half a day. */
@@ -210,14 +200,11 @@
       note = 'مفيش مباريات في اليوم ده · أقرب مباريات: ' + fD.format(pick.t) + (later[0] ? '' : ' (آخر يوم فيه مباريات)');
     }
     dayNote(note);
-    var D = cur();
-    var lgOk = !!(LG && LG.leagues);
     var nb = document.getElementById('plhomenote');
     if (!nb) { nb = document.createElement('div'); nb.id = 'plhomenote'; el.parentNode.insertBefore(nb, el.nextSibling); }
     nb.innerHTML = '<div class="edge-mstatus" style="padding:8px 6px;color:#a8a29a;text-align:center;white-space:normal;width:auto">' +
-      (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (veryStale() ? 'ملحوظة: التحديث واقف من فترة طويلة، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: الصفحة بتتحدّث كل دقيقة تقريباً، لكن النتيجة نفسها بتيجي من المصدر وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
-      (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، أقدم تحديث فيهم: ' + esc(fS.format(new Date(lgOldest()))) + '. ' + ((Date.now() - lgOldest()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>' +
-      '<div style="text-align:center;margin:10px 0 2px"><a href="./table.html" style="color:#f59e0b;font-size:.9rem;text-decoration:none">جدول الترتيب: الإنجليزي والإيطالي ←</a></div>';
+      egyCredit + ' باقي الدوريات من TheSportsDB. النتائج مش لحظية وممكن تتأخر.</div>' +
+      '<div style="text-align:center;margin:10px 0 2px"><a href="./table.html" style="color:#f59e0b;font-size:.9rem;text-decoration:none">جدول ترتيب الدوري الإنجليزي والإيطالي ←</a></div>';
     /* الدوري المصري الأول على الواجهة. لو اليوم المعروض فيه ماتشات مصرية بتتقدم، ولو مفيش
        بيظهر كارت بالجولة الجاية وتاريخها الكامل. الصفحة دي بيفتحها الجمهور المصري عشان دوريه،
        وكانت أول شاشة بيعتها كلها مباريات إنجليزي. */
@@ -228,7 +215,7 @@
     var head = '';
     if (!egyItems.length) {
       var nxt = all.filter(function (x) { return isEgy(x) && x.t.getTime() > Date.now(); }).sort(byTime)[0];
-      if (nxt) head = '<div class="edge-mcard" role="button" tabindex="0" aria-label="' + esc('الجولة الجاية: ' + arC(nxt.m.home) + ' ضد ' + arC(nxt.m.away)) + '" onclick="goMulti([\'matches\',\'tv\'], null)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goMulti([\'matches\',\'tv\'],null);}">' +
+      if (nxt) head = '<div class="edge-mcard" role="button" tabindex="0" aria-label="' + esc('أول ماتش في الجولة الجاية: ' + arC(nxt.m.home) + ' ضد ' + arC(nxt.m.away)) + '" onclick="goMulti([\'matches\',\'tv\'], null)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goMulti([\'matches\',\'tv\'],null);}">' +
         '<div class="edge-mleague">🇪🇬 ' + esc(egyName) + ' — الجولة الجاية</div>' +
         '<div class="edge-mrow"><span class="edge-mt">' + esc(arC(nxt.m.home)) + '</span></div>' +
         '<div class="edge-mrow"><span class="edge-mt">' + esc(arC(nxt.m.away)) + '</span></div>' +
@@ -241,55 +228,21 @@
     flashChanges(el);
   }
 
-  /* Honest status lines: the old "last check Nov 26 / matches update late" text describes the frozen ESPN/Kooora snapshot,
-     not the Premier League feed. Replace it with the real state of each. */
-  function hhmm(d) { try { return fS.format(new Date(d)); } catch (e) { return ''; } }
   function fixStatus() {
-    var D = cur(); if (!D || !D.generated_at) return;
-    var age = Date.now() - new Date(D.generated_at).getTime();
-    /* The feed refreshes a few times a day, so 40 minutes of quiet is normal, not a
-       stoppage. Say "stopped" only when it really has been half a day. */
-    var fresh = age < 3 * 60 * 60 * 1000;
-    var stale = age >= 12 * 60 * 60 * 1000;
-    var small = window.innerWidth <= 640;
-    var lgOld = !!(LG && LG.leagues) && (Date.now() - lgOldest()) > 43200000;
-    /* Phones get the same facts on fewer lines: every timestamp stays, the "not live" warning stays. */
-    var pl = small
-      ? 'إنجلترا ' + esc(hhmm(D.generated_at)) + (stale ? ' (التحديث واقف)' : '')
-      : 'الدوري الإنجليزي: ' + (stale ? 'التحديث واقف، آخر تحديث ' : (fresh ? 'بيتحدث كل دقيقة تقريباً · ' : 'آخر تحديث ')) + esc(hhmm(D.generated_at));
-    var other = (LG && LG.leagues)
-      ? (small ? 'باقي الدوريات ' + esc(hhmm(new Date(lgOldest()).toISOString())) + (lgOld ? ' (التحديث واقف)' : '')
-               : ('باقي الدوريات: ' + (lgOld ? 'التحديث واقف، آخر تحديث ' : 'بتتحدث كام مرة في اليوم (مش لحظي) · ') + esc(hhmm(new Date(lgOldest()).toISOString()))))
-      : 'باقي الدوريات: مش متاحة دلوقتي';
     var u = document.querySelector('.edge-hm-update');
-    var line = small ? ('آخر تحديث · ' + pl + ' · ' + other + ' — مش لحظي') : ('المواعيد بتوقيت القاهرة · ' + pl + ' · ' + other);
-    if (u && (u.dataset.plsrc !== line || u.innerHTML !== u.dataset.plout)) { u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML; }
-    var lu = document.getElementById('lastUpdate');
-    if (lu) {
-      var news = newsLine(lu); if (news && news.indexOf('بعد التأكد') < 0) news += ' (الأخبار بتتضاف بعد التأكد من المصدر)';
-      var html = small
-        ? ((news ? news + ' · ' : '') + pl + ' · ' + other + '<br>مش لحظي: النتايج بتتحدث كل شوية وممكن تتأخر.')
-        : ((news ? news + '<br>' : '') + pl + '<br>' + other);
-      /* The page ships the stamp already written for each width, so write into the
-         variant that is on screen instead of replacing the whole element. */
-      var host = lu.querySelector(small ? '.lu-n' : '.lu-w');
-      if (host) {
-        if (host.dataset.plsrc !== html || host.innerHTML !== host.dataset.plout) { host.dataset.plsrc = html; host.innerHTML = html; host.dataset.plout = host.innerHTML; }
-        lu.dataset.plsrc = html; lu.dataset.plout = lu.innerHTML;
-      } else if (lu.dataset.plsrc !== html || lu.innerHTML !== lu.dataset.plout) { lu.dataset.plsrc = html; lu.innerHTML = html; lu.dataset.plout = lu.innerHTML; }
-      /* A page left open across the old bug keeps a pile of escaped markup; once the clean html is
-         written, drop any host still carrying it. */
-      var hosts = lu.querySelectorAll('.lu-n, .lu-w');
-      for (var hi = 0; hi < hosts.length; hi++) {
-        if ((hosts[hi].textContent || '').length > 400) hosts[hi].textContent = small ? (pl + ' · ' + other) : (pl + ' · ' + other);
-      }
+    if (!u) return;
+    var D = cur(), egy = leagueStamp('egypt'), other = otherStamp();
+    var line = '<div>المواعيد بتوقيت القاهرة.</div>' +
+      stampLine('آخر مراجعة لمواعيد الدوري المصري', egy && egy.at, egy && egy.delayed) +
+      stampLine('آخر تحديث للدوري الإنجليزي', D && D.generated_at, veryStale()) +
+      stampLine('أقدم تحديث بين باقي الدوريات', other, other && Date.now() - other > 43200000);
+    if (u.innerHTML !== u.dataset.plout || u.dataset.plsrc !== line) {
+      u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML;
     }
   }
   var watched = false;
   function watch() {
     if (watched) return; watched = true;
-    var lu = document.getElementById('lastUpdate');
-    if (lu) new MutationObserver(function () { if (lu.dataset.plout && lu.innerHTML !== lu.dataset.plout) fixStatus(); }).observe(lu, { childList: true, characterData: true, subtree: true });
     var u = document.querySelector('.edge-hm-update');
     if (u) new MutationObserver(function () { if (u.dataset.plout && u.innerHTML !== u.dataset.plout) fixStatus(); }).observe(u, { childList: true, characterData: true, subtree: true });
   }
@@ -323,7 +276,7 @@
         return '<div class="edge-mlrow"><span>' + esc(arC(x.m.home)) + ' <bdi dir="ltr" style="font-weight:800">' + x.m.hs + ' - ' + x.m.as + '</bdi> ' + esc(arC(x.m.away)) + '</span>' +
           '<span style="color:#a8a29a;white-space:nowrap">' + (ds ? '\u00a0\u2022 ' + esc(ds) + ' \u2022 ' : '') + esc(x.l) + '</span></div>';
       }).join('') +
-      '<div style="color:#a8a29a;font-size:.78em;margin-top:6px">من TheSportsDB. مش لحظية، والتحديث بيتأخر أحياناً.</div></div>';
+      '<div style="color:#a8a29a;font-size:.78em;margin-top:6px">النتائج من TheSportsDB، وبعض نتائج الدوري المصري من رابطة الأندية المصرية المحترفة. العرض مش لحظي.</div></div>';
   }
   var render1 = render; render = function () { render1(); latest(); };
   var render0 = render; render = function () { render0(); fixStatus(); watch(); };
