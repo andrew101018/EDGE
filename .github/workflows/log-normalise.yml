@@ -1,0 +1,76 @@
+name: Normalise the post log (audit by default, collapse exact duplicates only on request)
+# The log is the user's activity record, so this audits by default and writes nothing: rows,
+# distinct rows, exact duplicates, malformed lines, plus a proof of the collapse run on a copy
+# in the same run. Only apply=true touches docs/post-log-readings.csv, and only when that copy
+# check passes. A collapsed row is never lost silently: every one is listed in the report with
+# the line it first appeared on and how many times it appeared.
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "file to audit"
+        required: false
+        default: "docs/post-log-readings.csv"
+      apply:
+        description: "true to collapse exact duplicates in the real file; anything else audits only"
+        required: false
+        default: "false"
+permissions:
+  contents: write
+jobs:
+  normalise:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit, and prove the collapse on a copy
+        env:
+          PATH_IN: ${{ inputs.path }}
+          APPLY: ${{ inputs.apply }}
+        run: |
+          set -e
+          mkdir -p media
+          echo "file: $PATH_IN"
+          echo "lines before (including header): $(wc -l < "$PATH_IN")"
+          python3 scripts/log_normalise.py "$PATH_IN" --copy-check --report media/post-log-normalise.json
+          if [ "$APPLY" = "true" ]; then
+            python3 scripts/log_normalise.py "$PATH_IN" --copy-check --apply /tmp/collapsed.csv --report /tmp/apply.json
+            python3 - <<'PY'
+          import json, sys
+          rep = json.load(open("/tmp/apply.json"))
+          checks = rep.get("copy_check") or {}
+          if not checks.get("all_ok"):
+              print("::error title=COPY_CHECK_FAILED::the collapse did not verify on the copy, so the real file was not touched")
+              print(json.dumps(checks, indent=1))
+              sys.exit(1)
+          print("copy check passed: %d rows -> %d distinct, %d duplicates accounted for"
+                % (rep["rows"], rep["distinct"], rep["duplicate_lines"]))
+          PY
+            before=$(($(wc -l < "$PATH_IN") - 1))
+            after=$(($(wc -l < /tmp/collapsed.csv) - 1))
+            cp /tmp/collapsed.csv "$PATH_IN"
+            echo "applied: rows $before -> $after"
+          else
+            echo "audit only: $PATH_IN is unchanged"
+          fi
+      - name: Commit only when applied
+        if: ${{ always() && inputs.apply == 'true' }}
+        run: |
+          set -e
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/post-log-readings.csv media/post-log-normalise.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "post log: collapse exact duplicate rows, every one counted in media/post-log-normalise.json"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; exit 0; fi
+            sleep 3
+          done
+          echo "::error title=not pushed::the collapse is committed locally but never reached main"
+          exit 1
+      - name: Keep the report even when nothing was applied
+        if: ${{ always() && inputs.apply != 'true' }}
+        run: |
+          set -e
+          echo "report:"; head -40 media/post-log-normalise.json
