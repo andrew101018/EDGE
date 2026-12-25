@@ -5,7 +5,12 @@ Recovered from the shipped film QL1McPfxhZg (21 Dec 2026) so every episode looks
 the one that went out. Seven card types, one caption bar, one bug.
 """
 import os
-from PIL import Image, ImageDraw, ImageFont
+import sys
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
+
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_ROOT, "assets", "tools"))
+import assets  # noqa: E402
 
 W, H = 1920, 1080
 BG      = (5, 6, 8)
@@ -94,6 +99,56 @@ def fit(text, path, size, maxw, rtl=True):
         size -= 2
     return F(path, size)
 
+_MARK = {}
+
+def mark_layer(im, canvas="16x9", pos=(18, 14)):
+    """العلامة، بأرقام assets/motion/moves.json، وبلاطة بس لو فيه حاجة وراها.
+
+    عرض العلامة بيتقرا من مرساة الكانفاس. البلاطة والظل بيتحسبوا من اللي ورا المكان:
+    على سواد مفيش بلاطة (المستطيل اللي كان بيتشاف)، وعلى صورة فيه بلاطة مفلطحة.
+    """
+    m = assets.load_moves()
+    anchor = assets.motion(canvas)
+    pl = m.get("plate")
+    if not pl:
+        raise assets.AssetMissing("moves: مفيش بلاطة في جدول الحركات")
+    import math
+    mw = int(anchor["mark_w"]); mh = int(mw * 0.33)
+    px, py = int(mw * pl["pad_x"]), int(mh * pl["pad_y"])
+    cw, ch = mw + 2 * px, mh + 2 * py
+    x, y = pos
+    behind = im.convert("L").crop((x, y, min(x + cw, im.width), min(y + ch, im.height)))
+    lum = sum(behind.getdata()) / max(1, behind.width * behind.height)
+    need_plate = lum > 42
+    key = (canvas, need_plate, round(lum))
+    if key in _MARK:
+        return _MARK[key]
+    layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    if need_plate:
+        mask = Image.new("L", (cw, ch), 0)
+        mp = mask.load()
+        for yy in range(ch):
+            dy = (yy - ch / 2) / (ch / 2)
+            for xx in range(cw):
+                dx = (xx - cw / 2) / (cw / 2)
+                r = math.sqrt(dx * dx + dy * dy)
+                mp[xx, yy] = int((max(0.0, min(1.0, 1.0 - r)) ** pl["falloff"]) * pl["max_alpha"])
+        mask = mask.filter(ImageFilter.GaussianBlur(pl["blur"]))
+        plate = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); plate.putalpha(mask)
+        layer.alpha_composite(plate)
+    fsize = max(18, int(34 * mw / 240))
+    f = F(F_LAT, fsize)
+    if need_plate:
+        shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        ImageDraw.Draw(shadow).text((px + 2, py + mh // 2), "EDGE", font=f, fill=(0, 0, 0, 255), anchor="lm")
+        layer.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(7)))
+    d = ImageDraw.Draw(layer)
+    d.text((px + 2, py + mh // 2), "EDGE", font=f, fill=WHITE, anchor="lm")
+    rr = max(6, int(mw * 0.045))
+    d.ellipse([px + mw - 3 * rr, py + mh // 2 - rr, px + mw - rr, py + mh // 2 + rr], fill=ORANGE)
+    _MARK[key] = layer
+    return layer
+
 def base(caption=None):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
@@ -102,12 +157,8 @@ def base(caption=None):
         if a > 0:
             d.rectangle([0, i, W, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
     d.rectangle([0, 0, W, 7], fill=ORANGE)
-    bug = Image.new("RGBA", (230, 76), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bug)
-    bd.rounded_rectangle([0, 0, 229, 75], radius=16, fill=(18, 19, 23, 235))
-    bd.text((22, 36), "EDGE", font=F(F_LAT, 34), fill=WHITE, anchor="lm")
-    bd.ellipse([152, 28, 176, 52], fill=ORANGE)
-    im.paste(bug, (48, 34), bug)
+    ml = mark_layer(im, "16x9", (18, 14))
+    im.paste(ml, (18, 14), ml)
     if caption:
         cap(im, caption)
     return im
@@ -399,5 +450,25 @@ def diagram(kind, title=None, note=None, caption=None):
         ar(d, (W // 2, 940), note or p["note"], F(F_M, 34), WHITE)
     return im
 
-CARDS = {"stat": stat, "results": results, "versus": versus, "pattern": pattern,
+def photo(path, caption=None, kicker=None):
+    """صورة حقيقية من مكتبة الصور، بكابشن واحد، والعلامة على بلاطتها."""
+    im = base(caption)
+    src = Image.open(path).convert("RGB")
+    sw, sh = src.size
+    scale = max(W / sw, H / sh)
+    src = src.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
+    left = (src.size[0] - W) // 2
+    top = (src.size[1] - H) // 2
+    im.paste(src.crop((left, top, left + W, top + H)), (0, 0))
+    d = ImageDraw.Draw(im, "RGBA")
+    d.rectangle([0, 0, W, 7], fill=ORANGE)
+    ml = mark_layer(im, "16x9", (18, 14))
+    im.paste(ml, (18, 14), ml)
+    if kicker:
+        ar(d, (W - 70, 96), assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
+    if caption:
+        cap(im, caption)
+    return im
+
+CARDS = {"stat": stat, "photo": photo, "results": results, "versus": versus, "pattern": pattern,
          "fixtures": fixtures, "end": end, "diagram": diagram}

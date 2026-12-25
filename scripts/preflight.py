@@ -63,6 +63,10 @@ def check_scores(ep):
 
 def check_episode(path):
     ep = json.load(open(path, encoding="utf-8"))
+    import build_film as B  # نفس قرارات البناء: الهوك والصورة والحارس
+    hook = B.resolve_hook(ep)
+    if hook and ep.get("beats"):
+        ep["beats"][0]["caption"] = hook
     bad = []
     work = tempfile.mkdtemp(prefix="edgepreflight-")
     for i, b in enumerate(ep.get("beats") or [], 1):
@@ -74,11 +78,16 @@ def check_episode(path):
         if b.get("caption"):
             args["caption"] = b["caption"]      # the caption lives on the beat, not in args; without this
         try:                                     # the caption is never drawn and the check is vacuous
+            B.guard_digits(b, i)
+            if b.get("photo"):
+                args["path"] = B.resolve_photo(b)
             fn(**args).save(os.path.join(work, "%02d.png" % i))
         except SystemExit as e:
             bad.append((i, b.get("card"), ["see message"], str(e)))
         except TypeError as e:
             bad.append((i, b.get("card"), ["bad args"], str(e)))
+        except Exception as e:
+            bad.append((i, b.get("card"), [type(e).__name__], str(e)))
     bad.extend(check_scores(ep))
     return len(ep.get("beats") or []), bad
 

@@ -8,8 +8,11 @@ episode.json:
  "beats": [{"card": "stat", "args": {...}, "caption": "ما يقوله الصوت",
             "audio": "/path/A01.wav", "min_dur": 4.0}, ...]}
 """
-import json, os, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_ROOT, "assets", "tools"))
+import assets
 import render as R
 import vertical as V
 
@@ -33,9 +36,61 @@ def dur_of(path):
     return float(p.stdout.decode().strip())
 
 
-def still(beat, path, mod=R):
+def resolve_hook(ep):
+    """هوك الافتتاحية من بنك الهوكات. لو الهوك أو الخانة مش موجودة، البناء بيقف."""
+    h = ep.get("hook")
+    if not h:
+        return None
+    by_id = {x["id"]: x for x in assets.load_hooks()["hooks"]}
+    hid = h.get("id")
+    if hid not in by_id:
+        raise SystemExit("hook %r مش موجود في البنك" % hid)
+    line = by_id[hid]["line"]
+    for slot, value in (h.get("slots") or {}).items():
+        if slot not in line:
+            raise SystemExit("الخانة %r مش في الهوك %r" % (slot, hid))
+        if isinstance(value, list):
+            for v in value:
+                line = line.replace(slot, str(v), 1)
+        else:
+            line = line.replace(slot, str(value))
+    left = re.findall(r"\[[^\]]+\]", line)
+    if left:
+        raise SystemExit("الهوك %r فيه خانات فاضية: %s" % (hid, ", ".join(left)))
+    return assets.western(line)
+
+
+def resolve_photo(beat):
+    """صورة من مكتبة الصور بالاسم، مش بمسار في وورك سبيس حد."""
+    name = beat["photo"]
+    for row in assets.load_stills()["images"]:
+        if row["release_asset"] == name:
+            return assets.resolve_still(row)
+    raise SystemExit("الصورة %r مش في الفهرس" % name)
+
+
+def guard_digits(beat, i=None):
+    """أرقام عربية-هندية في أي نص بيترسم = البناء بيقف. الحارس هنا مش في lane تانية."""
+    texts = [beat.get("caption")]
+    for k, v in (beat.get("args") or {}).items():
+        if isinstance(v, str):
+            texts.append(v)
+        elif isinstance(v, (list, tuple)):
+            texts.extend(x for x in v if isinstance(x, str))
+        elif isinstance(v, dict):
+            texts.extend(x for x in v.values() if isinstance(x, str))
+    for t in texts:
+        if t and assets.has_eastern(t):
+            raise SystemExit("بيت %s: أرقام عربية-هندية في نص بيترسم: %s" % (i or "?", str(t)[:80]))
+    return True
+
+
+def still(beat, path, mod=R, i=None):
+    guard_digits(beat, i)
     args = dict(beat.get("args") or {})
     args["caption"] = beat.get("caption")
+    if beat.get("photo"):
+        args["path"] = resolve_photo(beat)
     mod.CARDS[beat["card"]](**args).save(path)
 
 
@@ -43,7 +98,7 @@ def part(beat, i, workdir, mod=R):
     tag = "v" if mod is not R else "s"
     img = os.path.join(workdir, "%s%02d.png" % (tag, i))
     out = os.path.join(workdir, "%sp%02d.mp4" % (tag, i))
-    still(beat, img, mod)
+    still(beat, img, mod, i)
     audio = beat.get("audio")
     if audio and os.path.exists(audio):
         d = dur_of(audio) + PAD
@@ -110,7 +165,20 @@ def vertical_path(master):
 
 
 def main():
+    try:
+        _main()
+    except assets.AssetMissing as e:
+        raise SystemExit("الأصل ناقص: %s" % e)
+
+
+def _main():
     ep = json.load(open(sys.argv[1], encoding="utf-8"))
+    hook = resolve_hook(ep)
+    if hook:
+        if not ep.get("beats"):
+            raise SystemExit("الفيلم مفيهوش ولا بيت، والهوك مالوش مكان")
+        ep["beats"][0]["caption"] = hook
+        print("hook: %s" % hook)
     preflight(sys.argv[1])
     master = sys.argv[2]
     info = build(ep, master)

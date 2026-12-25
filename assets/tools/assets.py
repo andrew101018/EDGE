@@ -43,9 +43,19 @@ def load_stills():
             raise AssetMissing("stills: صورة بدون ترخيص أو ملف أو أصل في الريلز: %s" % e.get("file", "?"))
     return d
 
+EASTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+def western(s):
+    """كل رقم على أي سطح EDGE غربي. التحويل هنا مش في اللي فاكره."""
+    return str(s).translate(EASTERN)
+
+def has_eastern(s):
+    return any(ch in "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" for ch in str(s))
+
 def resolve_still(row, stills_dir=None):
     """مسار الصورة بعد التنزيل. لو مش موجودة، البناء بيقف هنا مش بيكمّل بكارت."""
-    stills_dir = stills_dir or os.environ.get("EDGE_STILLS_DIR")
+    stills_dir = stills_dir or os.environ.get("EDGE_STILLS_DIR") or os.path.join(
+        ROOT, "assets", "stills", "files", row["subject"])
     if not stills_dir:
         raise AssetMissing("stills: EDGE_STILLS_DIR مش متحدد، فمفيش مكان للصور")
     p = os.path.join(stills_dir, row["release_asset"])

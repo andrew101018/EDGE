@@ -38,12 +38,8 @@ def base(caption=None):
         if a > 0:
             d.rectangle([0, i, VW, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
     d.rectangle([0, 0, VW, 8], fill=ORANGE)
-    bug = Image.new("RGBA", (230, 76), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bug)
-    bd.rounded_rectangle([0, 0, 229, 75], radius=16, fill=(18, 19, 23, 235))
-    bd.text((22, 36), "EDGE", font=F(F_LAT, 34), fill=WHITE, anchor="lm")
-    bd.ellipse([152, 28, 176, 52], fill=ORANGE)
-    im.paste(bug, (MARGIN, 56), bug)
+    ml = R.mark_layer(im, "9x16", (MARGIN, 56))
+    im.paste(ml, (MARGIN, 56), ml)
     if caption:
         cap(im, caption)
     return im
@@ -295,5 +291,25 @@ def diagram(kind, title=None, note=None, caption=None):
     return im
 
 
-CARDS = {"stat": stat, "results": results, "versus": versus, "pattern": pattern,
+def photo(path, caption=None, kicker=None):
+    """نفس الصورة في الكانفاس الراسي: تغطية كاملة، والكابشن على الشريط."""
+    im = base(caption)
+    src = Image.open(path).convert("RGB")
+    sw, sh = src.size
+    scale = max(VW / sw, VH / sh)
+    src = src.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
+    left = (src.size[0] - VW) // 2
+    top = (src.size[1] - VH) // 2
+    im.paste(src.crop((left, top, left + VW, top + VH)), (0, 0))
+    d = ImageDraw.Draw(im, "RGBA")
+    d.rectangle([0, 0, VW, 8], fill=ORANGE)
+    ml = R.mark_layer(im, "9x16", (MARGIN, 56))
+    im.paste(ml, (MARGIN, 56), ml)
+    if kicker:
+        ar(d, (VW - MARGIN, 250), R.assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
+    if caption:
+        cap(im, caption)
+    return im
+
+CARDS = {"stat": stat, "photo": photo, "results": results, "versus": versus, "pattern": pattern,
          "fixtures": fixtures, "end": end, "diagram": diagram}

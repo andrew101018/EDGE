@@ -7,7 +7,7 @@
  "images": [
   {
    "subject": "egypt-1928",
-   "subject_ar": "مصر ١٩٢٨",
+   "subject_ar": "مصر 1928",
    "query": "Egypt national football team 1928",
    "file": "File:1928 Egyptian Olympic football team.jpg",
    "licence": "Public domain",
@@ -20,11 +20,12 @@
    "used_in": null,
    "bytes": 42081,
    "release": "stills-v1",
-   "release_asset": "egypt-1928-01.jpg"
+   "release_asset": "egypt-1928-01.jpg",
+   "file_path": "egypt-1928/egypt-1928-01.jpg"
   },
   {
    "subject": "egypt-1928",
-   "subject_ar": "مصر ١٩٢٨",
+   "subject_ar": "مصر 1928",
    "query": "Egypt national football team 1928",
    "file": "File:Egypt-Turkey 1928 Summer Olympics.jpg",
    "licence": "Public domain",
@@ -37,11 +38,12 @@
    "used_in": null,
    "bytes": 326619,
    "release": "stills-v1",
-   "release_asset": "egypt-1928-02.jpg"
+   "release_asset": "egypt-1928-02.jpg",
+   "file_path": "egypt-1928/egypt-1928-02.jpg"
   },
   {
    "subject": "egypt-1928",
-   "subject_ar": "مصر ١٩٢٨",
+   "subject_ar": "مصر 1928",
    "query": "Egypt national football team 1928",
    "file": "File:Egypt-Turkey 1928 Summer Olympics (cropped).jpg",
    "licence": "Public domain",
@@ -54,11 +56,12 @@
    "used_in": null,
    "bytes": 73735,
    "release": "stills-v1",
-   "release_asset": "egypt-1928-03.jpg"
+   "release_asset": "egypt-1928-03.jpg",
+   "file_path": "egypt-1928/egypt-1928-03.jpg"
   },
   {
    "subject": "egypt-1928",
-   "subject_ar": "مصر ١٩٢٨",
+   "subject_ar": "مصر 1928",
    "query": "Egypt national football team 1928",
    "file": "File:Egyptian National Soccer Team Olympics Amsterdam 1928 Soccer.jpg",
    "licence": "CC BY-SA 4.0",
@@ -71,11 +74,12 @@
    "used_in": null,
    "bytes": 136554,
    "release": "stills-v1",
-   "release_asset": "egypt-1928-04.jpg"
+   "release_asset": "egypt-1928-04.jpg",
+   "file_path": "egypt-1928/egypt-1928-04.jpg"
   },
   {
    "subject": "egypt-1928",
-   "subject_ar": "مصر ١٩٢٨",
+   "subject_ar": "مصر 1928",
    "query": "Egypt national football team 1928",
    "file": "File:Sport, Olympische Spelen Amsterdam, 1928 Het voetbalelftal van Egypte, SFA008001979.jpg",
    "licence": "Public domain",
@@ -88,11 +92,12 @@
    "used_in": null,
    "bytes": 429319,
    "release": "stills-v1",
-   "release_asset": "egypt-1928-05.jpg"
+   "release_asset": "egypt-1928-05.jpg",
+   "file_path": "egypt-1928/egypt-1928-05.jpg"
   },
   {
    "subject": "egypt-1928",
-   "subject_ar": "مصر ١٩٢٨",
+   "subject_ar": "مصر 1928",
    "query": "Egypt national football team 1928",
    "file": "File:Valère de Besveconny 1928.jpg",
    "licence": "Public domain",
@@ -105,11 +110,12 @@
    "used_in": null,
    "bytes": 16263,
    "release": "stills-v1",
-   "release_asset": "egypt-1928-06.jpg"
+   "release_asset": "egypt-1928-06.jpg",
+   "file_path": "egypt-1928/egypt-1928-06.jpg"
   },
   {
    "subject": "ismailia-1969",
-   "subject_ar": "الإسماعيلي ١٩٦٩",
+   "subject_ar": "الإسماعيلي 1969",
    "query": "Ismaily SC",
    "file": "File:Giallo e Blue yellow ISM.png",
    "licence": "CC BY-SA 4.0",
@@ -122,11 +128,12 @@
    "used_in": null,
    "bytes": 54752,
    "release": "stills-v1",
-   "release_asset": "ismailia-1969-07.jpg"
+   "release_asset": "ismailia-1969-07.jpg",
+   "file_path": "ismailia-1969/ismailia-1969-07.jpg"
   },
   {
    "subject": "ismailia-1969",
-   "subject_ar": "الإسماعيلي ١٩٦٩",
+   "subject_ar": "الإسماعيلي 1969",
    "query": "Ismaily SC",
    "file": "File:Ismaily 1969.jpg",
    "licence": "CC BY-SA 4.0",
@@ -139,11 +146,12 @@
    "used_in": null,
    "bytes": 60862,
    "release": "stills-v1",
-   "release_asset": "ismailia-1969-08.jpg"
+   "release_asset": "ismailia-1969-08.jpg",
+   "file_path": "ismailia-1969/ismailia-1969-08.jpg"
   },
   {
    "subject": "ismailia-1969",
-   "subject_ar": "الإسماعيلي ١٩٦٩",
+   "subject_ar": "الإسماعيلي 1969",
    "query": "Ismaily SC",
    "file": "File:Ismaily SC-Yellow.jpg",
    "licence": "CC BY-SA 4.0",
@@ -156,11 +164,12 @@
    "used_in": null,
    "bytes": 166200,
    "release": "stills-v1",
-   "release_asset": "ismailia-1969-09.jpg"
+   "release_asset": "ismailia-1969-09.jpg",
+   "file_path": "ismailia-1969/ismailia-1969-09.jpg"
   },
   {
    "subject": "ismailia-1969",
-   "subject_ar": "الإسماعيلي ١٩٦٩",
+   "subject_ar": "الإسماعيلي 1969",
    "query": "Ismaily SC",
    "file": "File:Ismaily champion of africa.jpg",
    "licence": "CC BY-SA 4.0",
@@ -173,11 +182,12 @@
    "used_in": null,
    "bytes": 80896,
    "release": "stills-v1",
-   "release_asset": "ismailia-1969-10.jpg"
+   "release_asset": "ismailia-1969-10.jpg",
+   "file_path": "ismailia-1969/ismailia-1969-10.jpg"
   },
   {
    "subject": "ismailia-1969",
-   "subject_ar": "الإسماعيلي ١٩٦٩",
+   "subject_ar": "الإسماعيلي 1969",
    "query": "Ismaily SC",
    "file": "File:Ismaily players with cup.jpg",
    "licence": "CC BY-SA 4.0",
@@ -190,11 +200,12 @@
    "used_in": null,
    "bytes": 38317,
    "release": "stills-v1",
-   "release_asset": "ismailia-1969-11.jpg"
+   "release_asset": "ismailia-1969-11.jpg",
+   "file_path": "ismailia-1969/ismailia-1969-11.jpg"
   },
   {
    "subject": "ismailia-1969",
-   "subject_ar": "الإسماعيلي ١٩٦٩",
+   "subject_ar": "الإسماعيلي 1969",
    "query": "Ismaily SC",
    "file": "File:Ultras Yellow Dragons.jpg",
    "licence": "CC BY-SA 4.0",
@@ -207,11 +218,12 @@
    "used_in": null,
    "bytes": 32043,
    "release": "stills-v1",
-   "release_asset": "ismailia-1969-12.jpg"
+   "release_asset": "ismailia-1969-12.jpg",
+   "file_path": "ismailia-1969/ismailia-1969-12.jpg"
   },
   {
    "subject": "portugal-2004",
-   "subject_ar": "البرتغال ٢٠٠٤",
+   "subject_ar": "البرتغال 2004",
    "query": "Euro 2004 Portugal team",
    "file": "File:Charisteas' Siegtreffer im Finale der Euro 2004.jpg",
    "licence": "CC BY-SA 3.0",
@@ -224,11 +236,12 @@
    "used_in": null,
    "bytes": 65296,
    "release": "stills-v1",
-   "release_asset": "portugal-2004-13.jpg"
+   "release_asset": "portugal-2004-13.jpg",
+   "file_path": "portugal-2004/portugal-2004-13.jpg"
   },
   {
    "subject": "portugal-2004",
-   "subject_ar": "البرتغال ٢٠٠٤",
+   "subject_ar": "البرتغال 2004",
    "query": "Euro 2004 Portugal team",
    "file": "File:Euro 2004.png",
    "licence": "CC BY-SA 3.0",
@@ -241,11 +254,12 @@
    "used_in": null,
    "bytes": 48873,
    "release": "stills-v1",
-   "release_asset": "portugal-2004-14.jpg"
+   "release_asset": "portugal-2004-14.jpg",
+   "file_path": "portugal-2004/portugal-2004-14.jpg"
   },
   {
    "subject": "portugal-2004",
-   "subject_ar": "البرتغال ٢٠٠٤",
+   "subject_ar": "البرتغال 2004",
    "query": "Euro 2004 Portugal team",
    "file": "File:Henrik Larsson Euro 2004.jpg",
    "licence": "CC BY-SA 3.0",
@@ -258,11 +272,12 @@
    "used_in": null,
    "bytes": 272387,
    "release": "stills-v1",
-   "release_asset": "portugal-2004-15.jpg"
+   "release_asset": "portugal-2004-15.jpg",
+   "file_path": "portugal-2004/portugal-2004-15.jpg"
   },
   {
    "subject": "portugal-2004",
-   "subject_ar": "البرتغال ٢٠٠٤",
+   "subject_ar": "البرتغال 2004",
    "query": "Euro 2004 Portugal team",
    "file": "File:Portugiesische Fans bei der Euro 2004.jpg",
    "licence": "CC BY-SA 3.0",
@@ -275,7 +290,8 @@
    "used_in": null,
    "bytes": 122000,
    "release": "stills-v1",
-   "release_asset": "portugal-2004-16.jpg"
+   "release_asset": "portugal-2004-16.jpg",
+   "file_path": "portugal-2004/portugal-2004-16.jpg"
   },
   {
    "subject": "general",
@@ -292,7 +308,8 @@
    "used_in": null,
    "bytes": 150037,
    "release": "stills-v1",
-   "release_asset": "general-17.jpg"
+   "release_asset": "general-17.jpg",
+   "file_path": "general/general-17.jpg"
   },
   {
    "subject": "general",
@@ -309,7 +326,8 @@
    "used_in": null,
    "bytes": 153999,
    "release": "stills-v1",
-   "release_asset": "general-18.jpg"
+   "release_asset": "general-18.jpg",
+   "file_path": "general/general-18.jpg"
   },
   {
    "subject": "general",
@@ -326,7 +344,8 @@
    "used_in": null,
    "bytes": 331958,
    "release": "stills-v1",
-   "release_asset": "general-19.jpg"
+   "release_asset": "general-19.jpg",
+   "file_path": "general/general-19.jpg"
   },
   {
    "subject": "general",
@@ -343,7 +362,8 @@
    "used_in": null,
    "bytes": 464702,
    "release": "stills-v1",
-   "release_asset": "general-20.jpg"
+   "release_asset": "general-20.jpg",
+   "file_path": "general/general-20.jpg"
   },
   {
    "subject": "general",
@@ -360,7 +380,8 @@
    "used_in": null,
    "bytes": 370625,
    "release": "stills-v1",
-   "release_asset": "general-21.jpg"
+   "release_asset": "general-21.jpg",
+   "file_path": "general/general-21.jpg"
   },
   {
    "subject": "general",
@@ -377,12 +398,13 @@
    "used_in": null,
    "bytes": 256567,
    "release": "stills-v1",
-   "release_asset": "general-22.jpg"
+   "release_asset": "general-22.jpg",
+   "file_path": "general/general-22.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "كأس العالم للأندية ٢٠٢١ · الأهلي والمونتيري",
+   "show": "كأس العالم للأندية 2021 · الأهلي والمونتيري",
    "group": "الأهلي في كأس العالم للأندية",
    "file": "File:AL AHLY SC VS C.F. Monterrey in 2021 FIFA Club World Cup13.jpg",
    "licence": "CC BY 4.0",
@@ -392,12 +414,13 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "الأهلي في كأس العالم للأندية",
    "release": "stills-v1",
-   "release_asset": "shipped-01.jpg"
+   "release_asset": "shipped-01.jpg",
+   "file_path": "shipped/shipped-01.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "كأس العالم للأندية ٢٠٢١ · الميدالية البرونزية",
+   "show": "كأس العالم للأندية 2021 · الميدالية البرونزية",
    "group": "الأهلي في كأس العالم للأندية",
    "file": "File:Al-Ahly crowned the third place and the bronze medal in the 2021 FIFA Club World Cup.jpg",
    "licence": "CC BY 4.0",
@@ -407,13 +430,14 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "الأهلي في كأس العالم للأندية",
    "release": "stills-v1",
-   "release_asset": "shipped-02.jpg"
+   "release_asset": "shipped-02.jpg",
+   "file_path": "shipped/shipped-02.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "مونديال ٢٠٢٢ · ميسي يضرب ركلة جزاء",
-   "group": "مونديال ٢٠٢٢",
+   "show": "مونديال 2022 · ميسي يضرب ركلة جزاء",
+   "group": "مونديال 2022",
    "file": "File:Argentina 3-3 Francia - Copa Mundial 2022 - Messi patea un penal.jpg",
    "licence": "CC BY 3.0",
    "licence_url": "https://creativecommons.org/licenses/by/3.0",
@@ -422,13 +446,14 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "مونديال ٢٠٢٢",
    "release": "stills-v1",
-   "release_asset": "shipped-06.jpg"
+   "release_asset": "shipped-03.jpg",
+   "file_path": "shipped/shipped-03.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "مونديال ٢٠٢٢ · مونتيل يضرب ركلة الترجيح",
-   "group": "مونديال ٢٠٢٢",
+   "show": "مونديال 2022 · مونتيل يضرب ركلة الترجيح",
+   "group": "مونديال 2022",
    "file": "File:Argentina 3-3 Francia - Copa Mundial 2022 - Montiel patea el penal de la victoria.jpg",
    "licence": "CC BY 3.0",
    "licence_url": "https://creativecommons.org/licenses/by/3.0",
@@ -437,13 +462,14 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "مونديال ٢٠٢٢",
    "release": "stills-v1",
-   "release_asset": "shipped-07.jpg"
+   "release_asset": "shipped-04.jpg",
+   "file_path": "shipped/shipped-04.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "مونديال ٢٠٢٢ · احتفال الفوز",
-   "group": "مونديال ٢٠٢٢",
+   "show": "مونديال 2022 · احتفال الفوز",
+   "group": "مونديال 2022",
    "file": "File:Argentina 3-3 Francia - Copa Mundial 2022 - Celebración de victoria.jpg",
    "licence": "CC BY 3.0",
    "licence_url": "https://creativecommons.org/licenses/by/3.0",
@@ -452,13 +478,14 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "مونديال ٢٠٢٢",
    "release": "stills-v1",
-   "release_asset": "shipped-08.jpg"
+   "release_asset": "shipped-05.jpg",
+   "file_path": "shipped/shipped-05.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "يورو ٢٠١٦ · رونالدو",
-   "group": "يورو ٢٠١٦",
+   "show": "يورو 2016 · رونالدو",
+   "group": "يورو 2016",
    "file": "File:Cristiano Ronaldo Euro 2016.jpg",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
@@ -467,13 +494,14 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "يورو ٢٠١٦",
    "release": "stills-v1",
-   "release_asset": "shipped-09.jpg"
+   "release_asset": "shipped-06.jpg",
+   "file_path": "shipped/shipped-06.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "يورو ٢٠١٦ · كرواتيا والبرتغال",
-   "group": "يورو ٢٠١٦",
+   "show": "يورو 2016 · كرواتيا والبرتغال",
+   "group": "يورو 2016",
    "file": "File:Croatie - Portugal 2016.jpg",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
@@ -482,13 +510,14 @@
    "cleared_by": "used-in-shipped-film",
    "used_in": "يورو ٢٠١٦",
    "release": "stills-v1",
-   "release_asset": "shipped-10.jpg"
+   "release_asset": "shipped-07.jpg",
+   "file_path": "shipped/shipped-07.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "نهائي أوروبا ١٩٥٦ · ريال مدريد",
-   "group": "ريال مدريد ١٩٥٦",
+   "show": "نهائي أوروبا 1956 · ريال مدريد",
+   "group": "ريال مدريد 1956",
    "file": "File:Real madrid equipo european cup 1956.jpg",
    "licence": "Public domain",
    "licence_url": "",
@@ -496,13 +525,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AReal_madrid_equipo_european_cup_1956.jpg",
    "cleared_by": "used-in-shipped-film",
    "release": "stills-v1",
-   "release_asset": "shipped-08.jpg"
+   "release_asset": "shipped-08.jpg",
+   "file_path": "shipped/shipped-08.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "نهائي أوروبا ١٩٥٦ · حديقة الأمراء",
-   "group": "ريال مدريد ١٩٥٦",
+   "show": "نهائي أوروبا 1956 · حديقة الأمراء",
+   "group": "ريال مدريد 1956",
    "file": "File:ParcdesPrincesCoupedesClubsChampions1956.png",
    "licence": "CC BY-SA 4.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
@@ -510,12 +540,13 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AParcdesPrincesCoupedesClubsChampions1956.png",
    "cleared_by": "used-in-shipped-film",
    "release": "stills-v1",
-   "release_asset": "shipped-09.jpg"
+   "release_asset": "shipped-09.jpg",
+   "file_path": "shipped/shipped-09.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "سان سيرو ١٩٦٠",
+   "show": "سان سيرو 1960",
    "group": "ملاعب",
    "file": "File:MI-Milano-1960-Stadio-San-Siro.jpg",
    "licence": "Public domain",
@@ -524,12 +555,13 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AMI-Milano-1960-Stadio-San-Siro.jpg",
    "cleared_by": "used-in-shipped-film",
    "release": "stills-v1",
-   "release_asset": "shipped-10.jpg"
+   "release_asset": "shipped-10.jpg",
+   "file_path": "shipped/shipped-10.jpg"
   },
   {
    "subject": "shipped",
    "subject_ar": "أفلام اتنشرت",
-   "show": "محمد أبو تريكة ٢٠١١",
+   "show": "محمد أبو تريكة 2011",
    "group": "أبو تريكة",
    "file": "File:Aboutrika2011.jpg",
    "licence": "CC BY 2.0",
@@ -538,7 +570,8 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AAboutrika2011.jpg",
    "cleared_by": "used-in-shipped-film",
    "release": "stills-v1",
-   "release_asset": "shipped-11.jpg"
+   "release_asset": "shipped-11.jpg",
+   "file_path": "shipped/shipped-11.jpg"
   },
   {
    "subject": "shipped",
@@ -552,7 +585,8 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AMohamed_Aboutrika.png",
    "cleared_by": "used-in-shipped-film",
    "release": "stills-v1",
-   "release_asset": "shipped-12.jpg"
+   "release_asset": "shipped-12.jpg",
+   "file_path": "shipped/shipped-12.jpg"
   },
   {
    "subject": "shipped",
@@ -566,13 +600,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3APanorma_Cairo_Stadium.jpg",
    "cleared_by": "used-in-shipped-film",
    "release": "stills-v1",
-   "release_asset": "shipped-13.jpg"
+   "release_asset": "shipped-13.jpg",
+   "file_path": "shipped/shipped-13.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "Estádio Nacional (Portugal) (165015108).jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:Estádio Nacional (Portugal) (165015108).jpg",
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
@@ -580,13 +615,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_%28Portugal%29_%28165015108%29.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-03.jpg"
+   "release_asset": "lisbon-1967-03.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-03.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "Estádio Nacional do Jamor (86001309).jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:Estádio Nacional do Jamor (86001309).jpg",
    "licence": "CC BY-SA 2.0",
    "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
@@ -594,13 +630,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_%2886001309%29.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-04.jpg"
+   "release_asset": "lisbon-1967-04.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-04.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "Estádio Nacional do Jamor - Entradas.jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:Estádio Nacional do Jamor - Entradas.jpg",
    "licence": "Public domain",
    "licence_url": "",
@@ -608,13 +645,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Entradas.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-05.jpg"
+   "release_asset": "lisbon-1967-05.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-05.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "Estádio Nacional do Jamor - Torre de iluminação.jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:Estádio Nacional do Jamor - Torre de iluminação.jpg",
    "licence": "Public domain",
    "licence_url": "",
@@ -622,13 +660,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Torre_de_ilumina%C3%A7%C3%A3o.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-06.jpg"
+   "release_asset": "lisbon-1967-06.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-06.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "Estádio Nacional do Jamor - Vista geral.jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:Estádio Nacional do Jamor - Vista geral.jpg",
    "licence": "Public domain",
    "licence_url": "",
@@ -636,13 +675,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Vista_geral.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-07.jpg"
+   "release_asset": "lisbon-1967-07.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-07.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "Estádio Nacional do Jamor - Vista geral 2.jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:Estádio Nacional do Jamor - Vista geral 2.jpg",
    "licence": "Public domain",
    "licence_url": "",
@@ -650,13 +690,14 @@
    "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Vista_geral_2.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-08.jpg"
+   "release_asset": "lisbon-1967-08.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-08.jpg"
   },
   {
    "subject": "lisbon-1967",
-   "subject_ar": "لشبونة ١٩٦٧",
+   "subject_ar": "لشبونة 1967",
    "show": "1966–67 Inter Milan - Giacinto Facchetti.jpg",
-   "group": "لشبونة ١٩٦٧",
+   "group": "لشبونة 1967",
    "file": "File:1966–67 Inter Milan - Giacinto Facchetti.jpg",
    "licence": "Public domain",
    "licence_url": "",
@@ -664,7 +705,8 @@
    "page": "https://commons.wikimedia.org/wiki/File%3A1966%E2%80%9367_Inter_Milan_-_Giacinto_Facchetti.jpg",
    "cleared_by": "licence-checked",
    "release": "stills-v1",
-   "release_asset": "lisbon-1967-09.jpg"
+   "release_asset": "lisbon-1967-09.jpg",
+   "file_path": "lisbon-1967/lisbon-1967-09.jpg"
   }
  ],
  "gaps": [
