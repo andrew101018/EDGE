@@ -23,15 +23,14 @@
       .map(function (l) { return Date.parse(l.updated_at); }).filter(Number.isFinite);
     return times.length ? Math.min.apply(null, times) : null;
   }
-  function stampLine(label, at, delayed) {
+  function stampLine(label, at, delayed, separator) {
     if (!at || !Number.isFinite(new Date(at).getTime())) return '<div>' + label + ': مفيش وقت تحديث مؤكد.</div>';
-    return '<div>' + label + ': <bdi>' + esc(fS.format(new Date(at))) + '</bdi>' + (delayed ? ' (التحديث متأخر)' : '') + '.</div>';
+    return '<div>' + label + (separator || ': ') + '<bdi>' + esc(fS.format(new Date(at))) + '</bdi>' + (delayed ? ' (التحديث متأخر)' : '') + '.</div>';
   }
   var egyCredit = 'مواعيد الدوري المصري من رابطة الأندية المصرية المحترفة. النتائج من TheSportsDB وقائمة الرابطة.';
   function stale0() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 2400000; }
   /* The note under the list describes the day, not a live badge: the feed refreshes
      a few times a day, so it only calls the update stopped after half a day. */
-  function veryStale() { var D = cur(); return !D || !D.generated_at || (Date.now() - new Date(D.generated_at).getTime()) > 43200000; }
   function cur() { if (LIVE && LIVE.matches && (!PL || new Date(LIVE.generated_at) >= new Date(PL.generated_at))) return LIVE; return PL; }
 
   /* The featured card is drawn from the snapshot the build wrote into the page, while the strip
@@ -228,13 +227,37 @@
     flashChanges(el);
   }
 
+  // Independent fixture check against the league calendar and BBC, 25 Dec. Show it only while
+  // this exact list still matches; a move or a new round invalidates the old check.
+  var plAudit = { round: 17, at: '2026-12-25T08:08:53Z', rows: ["2494160@2026-12-27T16:30:00Z","2494161@2026-12-26T20:00:00Z","2494162@2026-12-26T15:00:00Z","2494163@2026-12-26T15:00:00Z","2494164@2026-12-26T15:00:00Z","2494165@2026-12-27T19:00:00Z","2494166@2026-12-26T15:00:00Z","2494167@2026-12-26T17:30:00Z","2494168@2026-12-26T12:30:00Z","2494169@2026-12-27T14:00:00Z"] };
+  function plFreshness(D, now) {
+    var ms = ((D && D.matches) || []).filter(function (m) { return !m.finished; });
+    var upcoming = ms.filter(function (m) { return Date.parse(m.kickoff) > now; }).sort(function (a,b) { return Date.parse(a.kickoff) - Date.parse(b.kickoff); });
+    var next = upcoming[0], line = '';
+    if (next && next.gw === plAudit.round) {
+      var rows = D.matches.filter(function (m) { return m.gw === plAudit.round; }).map(function (m) { return String(m.id) + '@' + m.kickoff; }).sort();
+      if (rows.join('|') === plAudit.rows.join('|')) line += stampLine('راجعنا مواعيد الدوري الإنجليزي يوم', plAudit.at, false, ' ');
+    }
+    var lead = 50 * 60000, tail = 3 * 3600000;
+    var open = ms.map(function (m) { return Date.parse(m.kickoff); }).filter(function (t) { return now >= t - lead && now < t + tail; }).sort(function(a,b) { return a-b; });
+    var generated = Date.parse(D && D.generated_at);
+    if (open.length) {
+      // The public feed gives a publication time, not the runner's outcome. Never call it a
+      // failed request based only on the absence of a new snapshot.
+      if (!(generated >= open[0] - lead) && now >= open[0] - lead + 10 * 60000) line += '<div>بدأت فترة التحديث للدوري الإنجليزي، ولسه ما وصلناش تحديث جديد للنتائج.</div>';
+    } else if (next) {
+      line += stampLine('فترة تحديث الدوري الإنجليزي الجاية بتبدأ يوم', Date.parse(next.kickoff) - lead, false, ' ');
+    }
+    if (!line && Number.isFinite(generated)) return stampLine('آخر تحديث لبيانات الدوري الإنجليزي', generated, false);
+    return line;
+  }
   function fixStatus() {
     var u = document.querySelector('.edge-hm-update');
     if (!u) return;
     var D = cur(), egy = leagueStamp('egypt'), other = otherStamp();
     var line = '<div>المواعيد بتوقيت القاهرة.</div>' +
-      stampLine('آخر مراجعة لمواعيد الدوري المصري', egy && egy.at, egy && egy.delayed) +
-      stampLine('آخر تحديث للدوري الإنجليزي', D && D.generated_at, veryStale()) +
+      (egy && egy.at ? stampLine('راجعنا مواعيد الدوري المصري يوم', egy.at, egy.delayed, ' ') : '<div>مفيش وقت مؤكد لآخر مراجعة لمواعيد الدوري المصري.</div>') +
+      plFreshness(D, Date.now()) +
       stampLine('أقدم تحديث بين باقي الدوريات', other, other && Date.now() - other > 43200000);
     if (u.innerHTML !== u.dataset.plout || u.dataset.plsrc !== line) {
       u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML;
