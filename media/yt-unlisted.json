@@ -1,32 +1,41 @@
 {
- "checked_at": "2026-12-23T08:44:14Z",
- "confirm": "no",
+ "checked_at": "2026-12-25T07:56:18Z",
+ "confirm": "yes",
  "videos": [
   {
-   "id": "ZnEyBKL0Kls",
-   "title": "اتنين واحد — مصر رجعت المونديال بعد ٢٨ سنة",
+   "id": "Aw2IgzmwOaU",
+   "title": "ألمانيا 2014 — ٧-١ (نسخة المراجعة)",
    "before": {
-    "privacyStatus": "unlisted",
+    "privacyStatus": "private",
     "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
+    "embeddable": true,
+    "publicStatsViewable": true,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run, nothing changed"
-  },
-  {
-   "id": "DHsDi6Vyp5o",
-   "title": "أربعة وسبعين واحد ماتوا، والدوري وقف سنتين",
-   "before": {
+   "sent": {
     "privacyStatus": "unlisted",
     "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
+    "embeddable": true,
+    "publicStatsViewable": true,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run, nothing changed"
+   "after": {
+    "privacyStatus": "unlisted",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false
+   },
+   "drift": {
+    "privacyStatus": {
+     "before": "private",
+     "after": "unlisted"
+    }
+   },
+   "ok": true
   }
  ]
 }
