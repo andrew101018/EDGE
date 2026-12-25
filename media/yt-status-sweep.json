@@ -1,10 +1,9 @@
 {
- "checked_at": "2026-12-25T18:05:57Z",
+ "checked_at": "2026-12-25T19:07:22Z",
  "days": 90,
- "cutoff": "2026-09-26T18:05:55Z",
+ "cutoff": "2026-09-26T19:07:21Z",
  "paged": 153,
  "forced": [
-  "ajrjXzQhhvc",
   "Xwh7G8je9dw"
  ],
  "read": 153,
@@ -1167,17 +1166,6 @@
    "forced": false
   },
   {
-   "id": "Hhj7KloNtmE",
-   "publishedAt": "2026-12-21T09:40:51Z",
-   "privacyStatus": "public",
-   "embeddable": true,
-   "publicStatsViewable": true,
-   "publishAt": null,
-   "title": "ريال مدريد ست سنين بيخرج من الدور. إيه اللي ناقص؟ | «الباب»",
-   "needs_repair": false,
-   "forced": false
-  },
-  {
    "id": "n_k8ji09hiE",
    "publishedAt": "2026-12-21T09:49:32Z",
    "privacyStatus": "private",
@@ -1351,18 +1339,7 @@
    "publishAt": "2026-12-25T20:00:00Z",
    "title": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟",
    "needs_repair": false,
-   "forced": true
-  },
-  {
-   "id": "Xwh7G8je9dw",
-   "publishedAt": "2026-12-25T15:33:08Z",
-   "privacyStatus": "private",
-   "embeddable": true,
-   "publicStatsViewable": true,
-   "publishAt": "2026-12-25T19:00:00Z",
-   "title": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟",
-   "needs_repair": false,
-   "forced": true
+   "forced": false
   },
   {
    "id": "fUiQ9XyDz-8",
@@ -1372,6 +1349,28 @@
    "publicStatsViewable": true,
    "publishAt": null,
    "title": "سبع نقاط على القمة، والفرق في الدفاع | تحليل ماتشات النهاردة",
+   "needs_repair": false,
+   "forced": false
+  },
+  {
+   "id": "Xwh7G8je9dw",
+   "publishedAt": "2026-12-25T19:00:04Z",
+   "privacyStatus": "public",
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "publishAt": null,
+   "title": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟",
+   "needs_repair": false,
+   "forced": true
+  },
+  {
+   "id": "Hhj7KloNtmE",
+   "publishedAt": "2026-12-25T19:00:09Z",
+   "privacyStatus": "public",
+   "embeddable": true,
+   "publicStatsViewable": true,
+   "publishAt": null,
+   "title": "ريال مدريد ست سنين بيخرج من الدور. إيه اللي ناقص؟ | «الباب»",
    "needs_repair": false,
    "forced": false
   }
