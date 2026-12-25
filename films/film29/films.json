@@ -1,0 +1,153 @@
+{
+ "films": {
+  "film29": {
+   "title": "صفر صفر في أوليمبي",
+   "mode": "harvest-exception",
+   "photos": [
+    {
+     "file": "01.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Fabrice.NGON",
+     "page": "https://commons.wikimedia.org/wiki/File:1-2_finale_Cameroun_vs_Egypte-14.jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/01.jpg"
+    },
+    {
+     "file": "16.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Franco237",
+     "page": "https://commons.wikimedia.org/wiki/File:Egypte_vs_Soudan_(1).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/16.jpg"
+    },
+    {
+     "file": "17.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Franco237",
+     "page": "https://commons.wikimedia.org/wiki/File:Egypte_vs_Soudan_(6).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/17.jpg"
+    },
+    {
+     "file": "18.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Franco237",
+     "page": "https://commons.wikimedia.org/wiki/File:Egypte_vs_Soudan_(7).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/18.jpg"
+    },
+    {
+     "file": "22.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%89gypte_-soudan_(10).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/22.jpg"
+    },
+    {
+     "file": "26.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%89gypte_-soudan_(4).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/26.jpg"
+    },
+    {
+     "file": "27.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%89gypte_-soudan_(5).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/27.jpg"
+    },
+    {
+     "file": "30.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:%C3%89gypte_-soudan_(8).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/30.jpg"
+    },
+    {
+     "file": "11.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9l%C3%A9bration_Egypt_(2).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/11.jpg"
+    },
+    {
+     "file": "12.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9l%C3%A9bration_Egypt_(3).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/12.jpg"
+    },
+    {
+     "file": "02.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Fabrice.NGON",
+     "page": "https://commons.wikimedia.org/wiki/File:1-2_finale_Cameroun_vs_Egypte-15.jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/02.jpg"
+    },
+    {
+     "file": "03.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Fabrice.NGON",
+     "page": "https://commons.wikimedia.org/wiki/File:1-2_finale_Cameroun_vs_Egypte-16.jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/03.jpg"
+    },
+    {
+     "file": "04.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Fabrice.NGON",
+     "page": "https://commons.wikimedia.org/wiki/File:1-2_finale_Cameroun_vs_Egypte-22.jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/04.jpg"
+    },
+    {
+     "file": "08.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9l%C3%A9bration_Egypt_(11).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/08.jpg"
+    },
+    {
+     "file": "09.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9l%C3%A9bration_Egypt_(16).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/09.jpg"
+    },
+    {
+     "file": "10.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "Jeanpierrekepseu",
+     "page": "https://commons.wikimedia.org/wiki/File:C%C3%A9l%C3%A9bration_Egypt_(17).jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/10.jpg"
+    },
+    {
+     "file": "06.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "M. L'incroyable",
+     "page": "https://commons.wikimedia.org/wiki/File:Attaque_finale_Egypte_S%C3%A9n%C3%A9gal_CAN_2021.jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/06.jpg"
+    },
+    {
+     "file": "20.jpg",
+     "licence": "CC BY-SA 4.0",
+     "author": "M. L'incroyable",
+     "page": "https://commons.wikimedia.org/wiki/File:Finale_S%C3%A9n%C3%A9gal_Egypte_CAN_2021.jpg",
+     "local": "/downloads/harvest/egy_afcon2021/img/20.jpg"
+    }
+   ],
+   "exception": {
+    "reason": "photographs come from the film own Commons harvest; the index did not exist when the film was built",
+    "approver": "main",
+    "date": "2026-12-25",
+    "expires": "film 29 only",
+    "rights": "CC BY-SA 4.0, per-image credit in the description, no agency, no near-fit substitutes"
+   }
+  },
+  "film30": {
+   "title": "كاس العالم ١٩٩٠",
+   "mode": "illustration-led",
+   "gap": "world-cup-1990",
+   "decision": {
+    "by": "main",
+    "date": "2026-12-25",
+    "note": "illustration-led from the script stage, no on-screen label; a genuine 1990 set that passes the rights rule is used where it fits if it appears"
+   }
+  }
+ }
+}

@@ -2,6 +2,8 @@
 # Film 29: voice in, cut out. One command once /downloads/film29/vo/ has B01..B22.mp3.
 set -e
 cd /downloads/film29/build
+echo "== -1/4 rights gate: library + this film's paperwork"
+python3 /downloads/edge_rules/check_film.py
 echo "== 0/4 geometry gate on all cards"
 python3 gate_cards.py
 echo "== 1/4 measure voice"
