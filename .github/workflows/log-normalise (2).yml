@@ -1,0 +1,50 @@
+name: Audit the post log (read-only, by rule)
+# The user's standing instruction for docs/post-log-readings.csv is that rows are never
+# deleted, only added or updated in status. So this workflow cannot write the log: there is
+# no apply input, and the script refuses --apply outright. It reports rows, distinct rows,
+# exact duplicates with their line numbers, blank lines and malformed rows, and it proves a
+# collapse on a copy so the count is trustworthy - without touching the file.
+#
+# A duplicate row here is a finding, not noise: it means something wrote the same reading
+# twice. Fix that where it writes.
+on:
+  workflow_dispatch:
+    inputs:
+      path:
+        description: "file to audit"
+        required: false
+        default: "docs/post-log-readings.csv"
+permissions:
+  contents: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit, and prove the collapse on a copy
+        env:
+          PATH_IN: ${{ inputs.path }}
+        run: |
+          set -e
+          mkdir -p media
+          echo "file: $PATH_IN"
+          echo "lines before (including header): $(wc -l < "$PATH_IN")"
+          python3 scripts/log_normalise.py "$PATH_IN" --copy-check --report media/post-log-normalise.json
+          echo "--- the log itself is unchanged: $(git status --porcelain docs/post-log-readings.csv | wc -l) staged change(s) on it"
+      - name: Commit the report only
+        if: ${{ always() }}
+        run: |
+          set -e
+          git config user.name "EDGE bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add media/post-log-normalise.json
+          if git diff --cached --quiet; then echo "report unchanged"; exit 0; fi
+          git commit -m "post log: audit report (rows, duplicates by line, blanks, malformed)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; exit 0; fi
+            sleep 3
+          done
+          echo "::error title=report not pushed::the audit ran but its report never reached main"
+          exit 1
