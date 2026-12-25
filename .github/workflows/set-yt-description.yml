@@ -58,13 +58,23 @@ jobs:
                                          "tags": sn.get("tags") or [], "categoryId": sn.get("categoryId") or "17",
                                          "defaultLanguage": sn.get("defaultLanguage") or "ar"}}
           call("PUT", "videos", {"part": "snippet"}, body)
-          after = ((call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0])
-          d = (after.get("snippet") or {}).get("description") or ""
-          got = hashlib.sha256(d.rstrip("\n").encode()).hexdigest()
-          print("after chars=%d sha256=%s want=%s %s" % (len(d), got, want, "MATCH" if got == want else "MISMATCH"))
+          # YouTube keeps serving the pre-write snippet for a few seconds after a
+          # successful update, so one immediate GET reported MISMATCH on a write that
+          # had landed (film 29, 25 Dec). Read again over ~18s before calling it a miss.
+          import time
+          d = ""
+          got = ""
+          for attempt in range(1, 7):
+              time.sleep(3)
+              after = ((call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0])
+              d = (after.get("snippet") or {}).get("description") or ""
+              got = hashlib.sha256(d.rstrip("\n").encode()).hexdigest()
+              print("read %d: chars=%d sha256=%s want=%s %s" % (attempt, len(d), got, want, "MATCH" if got == want else "no match yet"))
+              if got == want:
+                  break
           print("head=%r" % d[:50])
           print("tail=%r" % d[-50:])
           if got != want:
-              raise SystemExit("DESCRIPTION_MISMATCH the text on the video does not hash to the file")
+              raise SystemExit("DESCRIPTION_MISMATCH the text on the video does not hash to the file after six reads over ~18s")
           print("DESCRIPTION_OK")
           PY
