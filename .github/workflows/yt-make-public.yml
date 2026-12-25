@@ -1,0 +1,97 @@
+name: YT make a video public without dropping its other status fields
+# The three upload workflows published with {"status": {"privacyStatus": "public"}}, and a
+# status PUT replaces the object: every video they published lost embeddable,
+# publicStatsViewable, publishAt and the synthetic disclosure. They now call the same merge
+# this workflow uses (scripts/yt_status.py). This one exists so the merge can be exercised on
+# a video that already exists - proving it on a real video without uploading anything.
+on:
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: "comma separated video ids"
+        required: true
+      confirm:
+        description: 'type yes to write; anything else reads and prints only'
+        required: true
+        default: "no"
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read, merge, send the whole status, check the echo
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          IDS: ${{ inputs.video_ids }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, sys, urllib.parse, urllib.request
+          sys.path.insert(0, "scripts")
+          from yt_status import merge, check_echo, describe, WRITABLE
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def call(method, path, params=None, body=None):
+              url = "https://www.googleapis.com/youtube/v3/" + path + ("?" + urllib.parse.urlencode(params) if params else "")
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method,
+                                           headers={"Authorization": "Bearer " + acc,
+                                                    "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          confirm = (os.environ.get("CONFIRM") or "").strip().lower()
+          ids = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
+          if not ids:
+              raise SystemExit("NO_VIDEO_IDS given")
+          bad = 0
+          for vid in ids:
+              item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [None])[0]
+              if not item:
+                  print("%s NOT_FOUND" % vid)
+                  bad += 1
+                  continue
+              cur = item.get("status") or {}
+              print("%s title=%r" % (vid, (item.get("snippet") or {}).get("title")))
+              print("  before=%s" % json.dumps({k: cur.get(k) for k in WRITABLE if k in cur}, ensure_ascii=False, sort_keys=True))
+              send = merge(cur, {"privacyStatus": "public"})
+              print("  sending=%s" % json.dumps(send, ensure_ascii=False, sort_keys=True))
+              if confirm != "yes":
+                  print("  dry run, nothing written")
+                  continue
+              res = call("PUT", "videos", {"part": "status"}, {"id": vid, "status": send})
+              echo = (res or {}).get("status") or {}
+              print("  echo=%s" % json.dumps({k: echo.get(k) for k in send}, ensure_ascii=False, sort_keys=True))
+              try:
+                  check_echo(send, echo)
+              except SystemExit as e:
+                  print("  ::error title=STATUS_DROPPED::%s %s" % (vid, e))
+                  bad += 1
+                  continue
+              after = ((call("GET", "videos", {"part": "status", "id": vid}).get("items") or [{}])[0]).get("status") or {}
+              print("  after=%s" % json.dumps({k: after.get(k) for k in WRITABLE if k in after}, ensure_ascii=False, sort_keys=True))
+              kept = [k for k in ("embeddable", "publicStatsViewable", "publishAt") if k in send]
+              lost = [k for k in kept if after.get(k) != send[k]]
+              if lost:
+                  print("  ::error title=STATUS_NOT_READ_BACK::%s %s did not read back as sent" % (vid, ",".join(lost)))
+                  bad += 1
+              else:
+                  print("  ok, kept %s" % ",".join(kept) or "nothing")
+          if bad:
+              raise SystemExit("MAKE_PUBLIC_FAILED %d of %d" % (bad, len(ids)))
+          print("MAKE_PUBLIC_OK")
+          PY
