@@ -1,0 +1,579 @@
+diff --git a/scripts/build_film.py b/scripts/build_film.py
+index dba2e8e..2a35985 100644
+--- a/scripts/build_film.py
++++ b/scripts/build_film.py
+@@ -11,6 +11,7 @@ episode.json:
+ import json, os, subprocess, sys, tempfile
+ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+ import render as R
++import vertical as V
+ 
+ FPS = 25
+ CRF = 20
+@@ -32,16 +33,17 @@ def dur_of(path):
+     return float(p.stdout.decode().strip())
+ 
+ 
+-def still(beat, path):
++def still(beat, path, mod=R):
+     args = dict(beat.get("args") or {})
+     args["caption"] = beat.get("caption")
+-    R.CARDS[beat["card"]](**args).save(path)
++    mod.CARDS[beat["card"]](**args).save(path)
+ 
+ 
+-def part(beat, i, workdir):
+-    img = os.path.join(workdir, "s%02d.png" % i)
+-    out = os.path.join(workdir, "p%02d.mp4" % i)
+-    still(beat, img)
++def part(beat, i, workdir, mod=R):
++    tag = "v" if mod is not R else "s"
++    img = os.path.join(workdir, "%s%02d.png" % (tag, i))
++    out = os.path.join(workdir, "%sp%02d.mp4" % (tag, i))
++    still(beat, img, mod)
+     audio = beat.get("audio")
+     if audio and os.path.exists(audio):
+         d = dur_of(audio) + PAD
+@@ -76,15 +78,12 @@ def preflight(ep_path):
+     print("preflight: %d beats drawn clean" % n)
+ 
+ 
+-def main():
+-    ep = json.load(open(sys.argv[1], encoding="utf-8"))
+-    preflight(sys.argv[1])
+-    master = sys.argv[2]
++def build(ep, master, mod=R):
+     os.makedirs(os.path.dirname(os.path.abspath(master)), exist_ok=True)
+     work = tempfile.mkdtemp(prefix="edgefilm-")
+     parts, total, marks = [], 0.0, []
+     for i, b in enumerate(ep["beats"], 1):
+-        p, d = part(b, i, work)
++        p, d = part(b, i, work, mod)
+         parts.append(p)
+         marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2)})
+         total += d
+@@ -98,7 +97,29 @@ def main():
+     info = {"master": master, "seconds": round(dur_of(master), 2), "size": os.path.getsize(master),
+             "beats": marks, "slug": ep.get("slug")}
+     json.dump(info, open(os.path.splitext(master)[0] + ".json", "w"), ensure_ascii=False, indent=1)
++    return info
++
++
++def vertical_path(master):
++    """master_YYYYMMDD.mp4 -> vertical_YYYYMMDD.mp4, beside it. Never "reel": that name let a copy of
++    the master stand in for a vertical cut on 25 December."""
++    d, name = os.path.split(master)
++    if name.startswith("master_"):
++        return os.path.join(d, "vertical_" + name[len("master_"):])
++    return os.path.join(d, "vertical_" + name)
++
++
++def main():
++    ep = json.load(open(sys.argv[1], encoding="utf-8"))
++    preflight(sys.argv[1])
++    master = sys.argv[2]
++    info = build(ep, master)
+     print(json.dumps({k: info[k] for k in ("seconds", "size", "master")}, ensure_ascii=False))
++    if "--no-vertical" not in sys.argv:
++        vpath = vertical_path(master)
++        vinfo = build(ep, vpath, V)
++        print(json.dumps({"vertical": vpath, "seconds": vinfo["seconds"], "size": vinfo["size"]},
++                         ensure_ascii=False))
+ 
+ 
+ if __name__ == "__main__":
+diff --git a/scripts/preflight.py b/scripts/preflight.py
+index ab4a680..506ed30 100644
+--- a/scripts/preflight.py
++++ b/scripts/preflight.py
+@@ -36,6 +36,31 @@ def check_batch(path):
+     return lines, bad
+ 
+ 
++def check_scores(ep):
++    """Every result row must be home, home score, away score, away - and the home score goes right.
++
++    The score was drawn as one "%s - %s" run, which puts the away score beside the home team in a
++    right-to-left frame and reads as the opposite result. This refuses a row whose scores are not
++    digits and a renderer whose sides have been swapped.
++    """
++    bad = []
++    for i, b in enumerate(ep.get("beats") or [], 1):
++        if b.get("card") != "results":
++            continue
++        for row in (b.get("args") or {}).get("rows") or []:
++            if len(row) != 5:
++                bad.append((i, "results", ["row has %d fields, want 5" % len(row)], str(row)[:120]))
++                continue
++            comp, home, sh, sa, away = row
++            if not (str(sh).strip().isdigit() and str(sa).strip().isdigit()):
++                bad.append((i, "results", ["score is not a digit pair"], "%s %r-%r %s" % (home, sh, sa, away)))
++                continue
++            right, left = R.score_sides(sh, sa)
++            if right != str(sh) or left != str(sa):
++                bad.append((i, "results", ["home score is not on the right"], str(row)[:120]))
++    return bad
++
++
+ def check_episode(path):
+     ep = json.load(open(path, encoding="utf-8"))
+     bad = []
+@@ -45,17 +70,26 @@ def check_episode(path):
+         if fn is None:
+             bad.append((i, b.get("card"), ["no such card"], ""))
+             continue
+-        try:
+-            fn(**dict(b.get("args") or {})).save(os.path.join(work, "%02d.png" % i))
++        args = dict(b.get("args") or {})
++        if b.get("caption"):
++            args["caption"] = b["caption"]      # the caption lives on the beat, not in args; without this
++        try:                                     # the caption is never drawn and the check is vacuous
++            fn(**args).save(os.path.join(work, "%02d.png" % i))
+         except SystemExit as e:
+             bad.append((i, b.get("card"), ["see message"], str(e)))
+         except TypeError as e:
+             bad.append((i, b.get("card"), ["bad args"], str(e)))
++    bad.extend(check_scores(ep))
+     return len(ep.get("beats") or []), bad
+ 
+ 
+ def main():
+     args = sys.argv[1:]
++    data = None
++    if "--data" in args:
++        k = args.index("--data")
++        data = args[k + 1]
++        del args[k:k + 2]
+     if not args:
+         raise SystemExit(__doc__)
+     if args[0] == "--batch":
+@@ -65,11 +99,75 @@ def main():
+         n, bad = check_episode(args[0])
+         what = "beats drawn"
+     for item in bad:
+-        print("FAIL %s: cannot draw %s  %s" % (item[0], ", ".join(map(repr, item[1])), item[2][:160]))
++        print("FAIL beat %s (%s): %s  %s"
++              % (item[0], item[1], "; ".join(map(str, item[2])), str(item[3])[:160]))
++    if data:
++        ep_path = args[1] if (args and args[0] == "--batch") else (args[0] if args else None)
++        ep = None
++        if ep_path and args[0] != "--batch":
++            try:
++                ep = json.load(open(ep_path, encoding="utf-8"))
++            except Exception:
++                ep = None
++        if ep is not None:
++            for i, tok in check_numbers(ep, data):
++                print("NUMBER beat %s: %s is not in %s" % (i, tok, data))
+     print("%d %s checked, %d failed" % (n, what, len(bad)))
+     if bad:
+         raise SystemExit(1)
+ 
+ 
++
++
++# --- numbers: every number the film says must exist in that day's data ------------------------
++
++WORDS = {
++    "صفر": 0, "واحد": 1, "اتنين": 2, "اثنين": 2, "تلاتة": 3, "تلات": 3, "أربع": 4, "اربعة": 4,
++    "خمسة": 5, "خمس": 5, "ستة": 6, "ست": 6, "سبع": 7, "سبعة": 7, "تمانين": 8, "تمانية": 8,
++    "تسعة": 9, "تسع": 9, "عشرة": 10, "عشر": 10, "حداشر": 11, "اتناشر": 12, "تلتاشر": 13,
++    "عشرين": 20, "تلاتين": 30, "أربعين": 40, "خمسين": 50, "ستين": 60, "سبعين": 70,
++    "تمانين": 80, "تسعين": 90, "مية": 100,
++}
++
++
++def _numbers_in(obj, out):
++    """Every integer that appears anywhere in the data file, as a string."""
++    if isinstance(obj, dict):
++        for v in obj.values():
++            _numbers_in(v, out)
++    elif isinstance(obj, (list, tuple)):
++        for v in obj:
++            _numbers_in(v, out)
++    elif isinstance(obj, bool):
++        pass
++    elif isinstance(obj, int):
++        out.add(str(obj))
++    elif isinstance(obj, str):
++        for tok in "".join(c if c.isdigit() else " " for c in obj).split():
++            out.add(str(int(tok)))
++            out.add(tok.lstrip("0") or "0")
++
++
++def check_numbers(ep, data_path):
++    """Numbers the film says that are not literally in the day's data file.
++
++    A warning, not a block: a derived number (the seven-point gap between 34 and 27) is honest and is
++    not in the file as text. What this catches is the other kind - an invented or mistyped figure -
++    and it should be read at 09:00, while the script can still be rewritten.
++    """
++    have = set()
++    _numbers_in(json.load(open(data_path, encoding="utf-8")), have)
++    missing = []
++    for i, b in enumerate(ep.get("beats") or [], 1):
++        said = []
++        cap = str(b.get("caption") or "")
++        said += [t for t in "".join(c if c.isdigit() else " " for c in cap).split()]
++        for w in cap.replace("،", " ").replace(".", " ").split():
++            if w in WORDS:
++                said.append(str(WORDS[w]))
++        for tok in said:
++            if str(int(tok)) not in have:
++                missing.append((i, tok))
++    return missing
+ if __name__ == "__main__":
+     main()
+diff --git a/scripts/render.py b/scripts/render.py
+index 21d2eec..b2e9b16 100644
+--- a/scripts/render.py
++++ b/scripts/render.py
+@@ -170,6 +170,32 @@ def stat(number, label, context, caption=None):
+         ar(d, (W // 2, 640), context, F(F_M, 42), WHITE)
+     return im
+ 
++def score_sides(sh, sa):
++    """Which score belongs to which side.
++
++    In an Arabic frame the team on the right is the home side. One "%s - %s" run drawn left to right
++    puts the away score beside the home team; a centred pair bound by adjacency is still read the
++    other way round by a viewer trained on a Latin scoreline. So each score is drawn immediately
++    beside its own team name: no shared run, no dash to misread.
++    """
++    return str(sh), str(sa)
++
++
++def score_row(d, y, home, sh, away, sa, home_x, away_x, name_font, size=44, color=None,
++              pad=24, away_lm=False):
++    right, left = score_sides(sh, sa)
++    col = color or ORANGE
++    ar(d, (home_x, y), home, name_font, WHITE, anchor="rm")
++    wh = d.textlength(str(home), font=name_font, direction="rtl")
++    d.text((home_x - wh - pad, y), right, font=F(F_LAT, size), fill=col, anchor="rm", direction="ltr")
++    ar(d, (away_x, y), away, name_font, WHITE, anchor=("lm" if away_lm else "rm"))
++    wa = d.textlength(str(away), font=name_font, direction="rtl")
++    if away_lm:
++        d.text((away_x + wa + pad, y), left, font=F(F_LAT, size), fill=col, anchor="lm", direction="ltr")
++    else:
++        d.text((away_x + pad, y), left, font=F(F_LAT, size), fill=col, anchor="lm", direction="ltr")
++
++
+ def results(rows, title="النتايج", subtitle=None, caption=None):
+     """rows: [(competition, home, home_score, away_score, away)] read right to left."""
+     im = base(caption)
+@@ -182,9 +208,7 @@ def results(rows, title="النتايج", subtitle=None, caption=None):
+     for comp, home, sh, sa, away in rows:
+         d.line([180, y - 46, W - 180, y - 46], fill=LINE, width=2)
+         ar(d, (W - 150, y), comp, F(F_R, 28), DIM, anchor="rm")
+-        ar(d, (W - 430, y), home, fit(home, F_SB, 44, 240), WHITE, anchor="rm")
+-        numstr(d, (W - 800, y), "%s - %s" % (sh, sa), 44, ORANGE)
+-        ar(d, (W - 920, y), away, fit(away, F_SB, 44, 430), WHITE, anchor="rm")
++        score_row(d, y, home, sh, away, sa, W - 430, W - 920, fit(home, F_SB, 44, 240), 44)
+         y += step
+     d.line([180, y - 46, W - 180, y - 46], fill=LINE, width=2)
+     return im
+diff --git a/scripts/vertical.py b/scripts/vertical.py
+new file mode 100644
+index 0000000..4cf9453
+--- /dev/null
++++ b/scripts/vertical.py
+@@ -0,0 +1,299 @@
++#!/usr/bin/env python3
++"""EDGE daily film, vertical cut, 1080x1920.
++
++Not a crop. The wide cards are 1920x1080 with the tables across the full width and the caption band
++along the bottom edge; the middle 1080 columns of that frame cut both ends of every result row and
++leave the type at phone size. So every card is re-drawn for portrait:
++
++    brand strip   y    0 -  150
++    title         y  190 -  330
++    body          y  360 - 1440
++    caption band  y 1500 - 1810   (bottom-anchored, grown upward)
++    safe margins  y  150 and 110  (Reels cover the bottom, Stories the top)
++
++The tactical pitch is rotated, not squashed: length runs up the screen, so the attacking direction
++is upward, and the same zones, dots and arrows are transposed into the portrait frame.
++"""
++import math
++
++from PIL import Image, ImageDraw
++
++import render as R
++
++VW, VH = 1080, 1920
++BG, PANEL, ORANGE, WHITE, GREY, DIM, LINE = R.BG, R.PANEL, R.ORANGE, R.WHITE, R.GREY, R.DIM, R.LINE
++F, ar, num, numstr, fit = R.F, R.ar, R.num, R.numstr, R.fit
++F_XB, F_B, F_SB, F_M, F_R, F_LAT, F_CAP = R.F_XB, R.F_B, R.F_SB, R.F_M, R.F_R, R.F_LAT, R.F_CAP
++
++MARGIN = 64
++CAP_TOP, CAP_BOTTOM = 1500, 1812
++BODY_TOP, BODY_BOTTOM = 360, 1440
++
++
++def base(caption=None):
++    im = Image.new("RGB", (VW, VH), BG)
++    d = ImageDraw.Draw(im)
++    for i in range(0, VH, 6):
++        a = 1 - abs(i - VH * 0.42) / (VH * 0.95)
++        if a > 0:
++            d.rectangle([0, i, VW, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
++    d.rectangle([0, 0, VW, 8], fill=ORANGE)
++    bug = Image.new("RGBA", (230, 76), (0, 0, 0, 0))
++    bd = ImageDraw.Draw(bug)
++    bd.rounded_rectangle([0, 0, 229, 75], radius=16, fill=(18, 19, 23, 235))
++    bd.text((22, 36), "EDGE", font=F(F_LAT, 34), fill=WHITE, anchor="lm")
++    bd.ellipse([152, 28, 176, 52], fill=ORANGE)
++    im.paste(bug, (MARGIN, 56), bug)
++    if caption:
++        cap(im, caption)
++    return im
++
++
++def wrap(d, text, font, width, maxlines=4):
++    """Greedy wrap to `width`, right-to-left, keeping the words whole."""
++    words, cur, lines = str(text).split(), "", []
++    for w in words:
++        t = (cur + " " + w).strip()
++        if not cur or d.textlength(t, font=font, direction="rtl") <= width:
++            cur = t
++        else:
++            lines.append(cur)
++            cur = w
++    if cur:
++        lines.append(cur)
++    if len(lines) > maxlines:
++        lines = lines[:maxlines]
++    return lines
++
++
++def cap(im, text):
++    """The spoken line, at the size a phone reads. Grown upward from the bottom, never shortened."""
++    d = ImageDraw.Draw(im)
++    avail = VW - 2 * MARGIN - 44
++    size = 46
++    f = F(F_CAP, size)
++    lines = [str(text)]
++    if d.textlength(text, font=f, direction="rtl") > avail:
++        for size in (46, 44, 42, 40, 38, 36):
++            f = F(F_CAP, size)
++            lines = wrap(d, text, f, avail, 4)
++            if len(lines) <= 4:
++                break
++    n = len(lines)
++    lh = int(size * 1.36)
++    h = max(110, lh * n + 40)
++    y1 = CAP_BOTTOM
++    y0 = max(CAP_TOP, y1 - h)
++    d.rounded_rectangle([MARGIN, y0, VW - MARGIN, y1], radius=12, fill=PANEL)
++    d.rectangle([MARGIN, y0, MARGIN + 12, y1], fill=ORANGE)
++    cy = (y0 + y1) // 2
++    if n == 1:
++        ar(d, (VW // 2, cy + 1), lines[0], f, WHITE)
++    else:
++        top = cy - (n - 1) * lh // 2
++        for i, ln in enumerate(lines):
++            ar(d, (VW // 2, top + i * lh), ln, f, WHITE)
++
++
++def _title(im, text, y=250, size=64, color=ORANGE):
++    d = ImageDraw.Draw(im)
++    ar(d, (VW // 2, y), text, F(F_B, size), color)
++
++
++def rule(im, y, half=90):
++    d = ImageDraw.Draw(im)
++    d.rectangle([VW // 2 - half, y, VW // 2 + half, y + 7], fill=ORANGE)
++
++
++def stat(number, label, context, caption=None):
++    im = base(caption)
++    _title(im, label, 250, 60)
++    d = ImageDraw.Draw(im)
++    num(d, (VW // 2, 830), str(number), F(F_XB, 360), WHITE)
++    rule(im, 1010, 110)
++    if context:
++        f = F(F_M, 52)
++        for i, ln in enumerate(wrap(d, context, f, VW - 2 * MARGIN - 40, 3)):
++            ar(d, (VW // 2, 1120 + i * 72), ln, f, WHITE)
++    return im
++
++
++def results(rows, title="النتايج", subtitle=None, caption=None):
++    """One match per block, not one row per match: the width is 1080, not 1920."""
++    im = base(caption)
++    t = ImageDraw.Draw(im)
++    ar(t, (VW - MARGIN, 250), title, F(F_B, 56), ORANGE, anchor="rm")
++    if subtitle:
++        ar(t, (MARGIN, 250), subtitle, F(F_M, 34), GREY, anchor="lm")
++    d = ImageDraw.Draw(im)
++    n = max(len(rows), 1)
++    top = 430
++    span = BODY_BOTTOM - top - 40
++    step = min(310, span // n)
++    for i, (comp, home, sh, sa, away) in enumerate(rows):
++        y = top + i * step
++        d.line([MARGIN, y, VW - MARGIN, y], fill=LINE, width=2)
++        if comp:
++            ar(d, (VW - MARGIN, y + 26), comp, F(F_R, 30), DIM, anchor="rm")
++        yy = y + 88
++        R.score_row(d, yy, home, sh, away, sa, VW - MARGIN, MARGIN, fit(home, F_SB, 46, 420), 50, away_lm=True)
++    d.line([MARGIN, top + n * step, VW - MARGIN, top + n * step], fill=LINE, width=2)
++    return im
++
++
++def versus(teamA, teamB, rows, title, caption=None, note=None):
++    """Teams stacked, then the numbers: label above, the two values below it."""
++    im = base(caption)
++    _title(im, title, 230, 58)
++    d = ImageDraw.Draw(im)
++    ar(d, (VW - MARGIN, 380), teamA, fit(teamA, F_XB, 66, 470), ORANGE, anchor="rm")
++    ar(d, (MARGIN, 380), teamB, fit(teamB, F_XB, 66, 470), GREY, anchor="lm")
++    d.line([MARGIN, 440, VW - MARGIN, 440], fill=LINE, width=2)
++    n = max(len(rows), 1)
++    step = min(220, (BODY_BOTTOM - 520 - (90 if note else 0)) // n)
++    for i, (label, va, vb) in enumerate(rows):
++        y = 520 + i * step
++        ar(d, (VW // 2, y), label, F(F_M, 34), GREY)
++        num(d, (VW - MARGIN - 20, y + 62), str(va), F(F_B, 62), WHITE, anchor="rm")
++        num(d, (MARGIN + 20, y + 62), str(vb), F(F_B, 62), WHITE, anchor="lm")
++    if note:
++        ar(d, (VW // 2, BODY_BOTTOM - 40), note, F(F_M, 38), ORANGE)
++    return im
++
++
++def pattern(title=None, lines=(), caption=None):
++    im = base(caption)
++    _title(im, title or "", 240, 58)
++    d = ImageDraw.Draw(im)
++    f = F(F_SB, 54)
++    y = 400
++    for ln in lines:
++        for part in wrap(d, ln, f, VW - 2 * MARGIN - 30, 3):
++            ar(d, (VW // 2, y), part, f, WHITE)
++            y += 96
++        y += 26
++        if y > BODY_BOTTOM - 40:
++            break
++    return im
++
++
++def fixtures(title=None, rows=(), caption=None):
++    im = base(caption)
++    _title(im, title or "", 240, 58)
++    d = ImageDraw.Draw(im)
++    n = max(len(rows), 1)
++    step = min(260, (BODY_BOTTOM - 400) // n)
++    for i, row in enumerate(rows):
++        r = list(row) + ["", "", ""] if isinstance(row, (list, tuple)) else [row, "", ""]
++        tm, home, away = r[:3]
++        y = 400 + i * step
++        d.line([MARGIN, y - 40, VW - MARGIN, y - 40], fill=LINE, width=2)
++        if tm:
++            numstr(d, (MARGIN, y + 20), str(tm), 40, ORANGE, anchor="lm")
++        pair = "%s ضد %s" % (home, away)      # Kufi has no multiplication sign; the guard says so
++        ar(d, (VW - MARGIN, y + 20), pair, fit(pair, F_SB, 44, VW - 2 * MARGIN - 130),
++           WHITE, anchor="rm")
++    return im
++
++
++def end(line="تابع EDGE", channels=("t.me/edgefootballplatform", "instagram.com/edge_footballl"),
++        caption=None):
++    im = base(caption)
++    d = ImageDraw.Draw(im)
++    d.text((VW // 2, 700), "EDGE", font=F(F_LAT, 210), fill=WHITE, anchor="mm", direction="ltr")
++    rule(im, 830, 120)
++    # the line is mixed script: Kufi has no Latin letters, so each run is drawn in the face that has it
++    ar_txt = "".join(ch for ch in line if ch.isalpha() and ord(ch) > 0x0590) or "تابع"
++    lat_txt = "".join(ch for ch in line if ch.isascii() and ch.isalpha()) or "EDGE"
++    fa, fl = F(F_XB, 76), F(F_LAT, 76)
++    wa = d.textlength(ar_txt, font=fa, direction="rtl")
++    wl = d.textlength(lat_txt, font=fl, direction="ltr")
++    gap = 26
++    total = wa + wl + gap
++    left = VW / 2 - total / 2
++    d.text((left + total - wa / 2, 940), ar_txt, font=fa, fill=WHITE, anchor="mm", direction="rtl")
++    d.text((left + wl / 2, 940), lat_txt, font=fl, fill=WHITE, anchor="mm", direction="ltr")
++    for i, c in enumerate(channels):
++        d.text((VW // 2, 1090 + i * 74), c, font=F(F_LAT, 42), fill=GREY, anchor="mm", direction="ltr")
++    return im
++
++
++# --- the pitch, rotated: length runs up the screen, attack upward -------------------------------
++
++_PL, _PW = 1040, 676                     # 105 x 68 at this scale, length up the screen
++PITCH_V = (VW // 2 - _PW // 2, 400, VW // 2 + _PW // 2, 400 + _PL)
++
++
++def _pxv(x, y):
++    """Wide (x along the length, y across the width) -> portrait (y across, x up the screen)."""
++    x0, y0, x1, y1 = PITCH_V
++    return (x0 + (x1 - x0) * y, y1 - (y1 - y0) * x)
++
++
++def _pitch_v(d):
++    x0, y0, x1, y1 = PITCH_V
++    d.rounded_rectangle([x0 - 6, y0 - 6, x1 + 6, y1 + 6], radius=8, outline=LINE, width=3)
++    d.rectangle([x0, y0, x1, y1], outline=LINE, width=3)
++    d.line([x0, (y0 + y1) // 2, x1, (y0 + y1) // 2], fill=LINE, width=3)
++    r = int((x1 - x0) * 0.13)
++    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
++    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=LINE, width=3)
++    bw = int((x1 - x0) * 0.59)      # the box is 59% of the pitch's width
++    bh = int((y1 - y0) * 0.16)      # and 16% of its length
++    d.rectangle([cx - bw // 2, y0, cx + bw // 2, y0 + bh], outline=LINE, width=3)
++    d.rectangle([cx - bw // 2, y1 - bh, cx + bw // 2, y1], outline=LINE, width=3)
++
++
++def _zone_v(im, box, alpha=48):
++    lay = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
++    ld = ImageDraw.Draw(lay)
++    a, b = _pxv(box[0], box[1]), _pxv(box[2], box[3])
++    x0, x1 = sorted((a[0], b[0]))
++    y0, y1 = sorted((a[1], b[1]))
++    ld.rounded_rectangle([x0, y0, x1, y1], radius=14,
++                         fill=(255, 138, 31, alpha), outline=(255, 138, 31, 110), width=2)
++    im.paste(lay, (0, 0), lay)
++
++
++def _arrow_v(d, a, b, color=ORANGE, width=5, head=20):
++    p, q = _pxv(*a), _pxv(*b)
++    d.line([p, q], fill=color, width=width)
++    ang = math.atan2(q[1] - p[1], q[0] - p[0])
++    for s in (+1, -1):
++        d.polygon([q,
++                   (q[0] - head * math.cos(ang - s * 0.42), q[1] - head * math.sin(ang - s * 0.42)),
++                   (q[0] - head * math.cos(ang - s * 0.42) * 0.55,
++                    q[1] - head * math.sin(ang - s * 0.42) * 0.55)],
++                  fill=color)
++
++
++def _dot_v(d, xy, team):
++    p = _pxv(*xy)
++    r = 19
++    fill = ORANGE if team == "atk" else (70, 78, 88)
++    d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=fill)
++    d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], outline=BG, width=3)
++
++
++def diagram(kind, title=None, note=None, caption=None):
++    if kind not in R.PRESETS:
++        raise SystemExit("unknown diagram %r; have %s" % (kind, sorted(R.PRESETS)))
++    p = R.PRESETS[kind]
++    im = base(caption)
++    _title(im, title or p["title"], 300, 56)
++    d = ImageDraw.Draw(im)
++    _pitch_v(d)
++    _zone_v(im, p["zone"])
++    for a, b in p["arrows"]:
++        _arrow_v(d, a, b)
++    for team, x, y in p["dots"]:
++        _dot_v(d, (x, y), team)
++    if (note or p.get("note")) and not caption:
++        f = F(F_M, 38)
++        for i, ln in enumerate(wrap(d, note or p["note"], f, VW - 2 * MARGIN - 30, 2)):
++            ar(d, (VW // 2, PITCH_V[3] + 60 + i * 52), ln, f, WHITE)
++    return im
++
++
++CARDS = {"stat": stat, "results": results, "versus": versus, "pattern": pattern,
++         "fixtures": fixtures, "end": end, "diagram": diagram}
