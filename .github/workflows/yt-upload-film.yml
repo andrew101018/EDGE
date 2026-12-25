@@ -53,6 +53,14 @@ on:
         required: false
         default: ""
 
+      reduced_release:
+        description: "optional: tag or name of the draft release holding the film's reduced cross-post copy (reel.mp4 or *_720p.mp4). Empty means the run refuses to report the film published."
+        required: false
+        default: ""
+      prune_delete:
+        description: "true to let the draft-release pruner delete; anything else only reports and deletes nothing"
+        required: false
+        default: "false"
 permissions:
   contents: write
 
@@ -76,7 +84,10 @@ jobs:
       PRIV: ${{ inputs.privacy }}
       PUB_AT: ${{ inputs.publish_at }}
       THUMB: ${{ inputs.thumbnail_url }}
+      REDUCED: ${{ inputs.reduced_release }}
+      PRUNE_DELETE: ${{ inputs.prune_delete }}
     steps:
+      - uses: actions/checkout@v4
       - name: Download asset
         if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' || inputs.mode == 'join' }}
         run: |
@@ -467,6 +478,58 @@ jobs:
               print("READBACK video_id=%s privacy=%s uploadStatus=%s" % (vid, st2.get("privacyStatus"), st2.get("uploadStatus")))
           print("DONE video_id=%s ready=%s" % (vid, ready))
           PY
+      - name: Refuse an incomplete film (no reduced cross-post copy)
+        if: ${{ inputs.mode == 'upload' }}
+        env:
+          REL: ${{ inputs.release_tag }}
+          REDUCED: ${{ inputs.reduced_release }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYP'
+          import json, os, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]; tok = os.environ["GH_TOKEN"]
+          rel = (os.environ.get("REL") or "").strip()
+          red = (os.environ.get("REDUCED") or "").strip()
+
+          def gh(path):
+              req = urllib.request.Request("https://api.github.com" + path)
+              req.add_header("Authorization", "Bearer " + tok)
+              req.add_header("Accept", "application/vnd.github+json")
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          def names(tag):
+              d = gh("/repos/%s/releases/tags/%s" % (repo, tag))
+              return [a.get("name", "") for a in d.get("assets", [])]
+
+          def reduced(ns):
+              return [n for n in ns if n.lower() == "reel.mp4" or n.lower().endswith("_720p.mp4")]
+
+          hit = reduced(names(rel)) if rel else []
+          if not hit and red:
+              try:
+                  hit = reduced(names(red))
+              except Exception as e:
+                  print("REDUCED_RELEASE_UNREADABLE %s %s" % (red, e))
+          if not hit:
+              print("INCOMPLETE_FILM no reduced cross-post copy beside the master")
+              print("looked for reel.mp4 or *_720p.mp4 on release %s%s" % (rel, (" and on " + red) if red else " only"))
+              print("build it with make_deliverables.py <master>.mp4 720, put it in the film's draft release as reel.mp4, and pass that release as reduced_release")
+              raise SystemExit(1)
+          print("REDUCED_COPY ok=%s" % ",".join(hit))
+          PYP
+      - name: Prune draft releases (report by default)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PRUNE_DELETE: ${{ inputs.prune_delete }}
+        run: |
+          if [ "$(echo "${PRUNE_DELETE:-false}" | tr 'A-Z' 'a-z')" = "true" ]; then
+            python3 scripts/prune-drafts.py --delete
+          else
+            python3 scripts/prune-drafts.py
+          fi
       - name: Commit the scheduled record
         if: always()
         run: |
