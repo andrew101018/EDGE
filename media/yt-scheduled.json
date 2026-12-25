@@ -4,13 +4,6 @@
  "source": "videos.list part=status,snippet; publishAt is what the video reports, publishAtCairo is that value +02:00",
  "scheduled": [
   {
-   "id": "Xwh7G8je9dw",
-   "publishAt": "2026-12-25T19:00:00Z",
-   "publishAtCairo": "2026-12-25T21:00:00+02:00",
-   "privacyStatus": "private",
-   "title": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟"
-  },
-  {
    "id": "ajrjXzQhhvc",
    "publishAt": "2026-12-25T20:00:00Z",
    "publishAtCairo": "2026-12-25T22:00:00+02:00",
@@ -38,5 +31,6 @@
    "privacyStatus": "private",
    "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟"
   }
- ]
+ ],
+ "alarms": []
 }
