@@ -68,8 +68,12 @@ def _egy_name(raw):
 
 
 def egy_league_kickoffs(now, lo, hi):
-    """{(home, away): 'YYYY-MM-DDTHH:MM:SSZ'} from the league's own list, plus whether the read was clean."""
-    got, days, fails, unknown = {}, 0, 0, set()
+    """The league's own list: {(home, away): kickoff}, the played ones with scores, and whether the read was clean.
+
+    The second dict is what the page is reconciled against: any fixture the league says is finished,
+    with both scores, is a match that happened, whatever a third-party list says about it.
+    """
+    got, played, days, fails, unknown = {}, {}, 0, 0, set()
     last_error = [None]
     d = (lo - timedelta(days=1)).date()
     end = (hi + timedelta(days=1)).date()
@@ -91,11 +95,15 @@ def egy_league_kickoffs(now, lo, hi):
             stamp = str(m.get('date') or '')
             if len(stamp) == 19:
                 got[(h, a)] = stamp + 'Z'
+                hs, as_ = m.get('homeScore'), m.get('awayScore')
+                if hs is not None and as_ is not None:
+                    played[(h, a)] = {'kickoff': stamp + 'Z', 'hs': hs, 'as': as_,
+                                      'round': m.get('week'), 'stadium': m.get('stadiumName')}
         d += timedelta(days=1)
         time.sleep(0.3)
     for u in sorted(unknown):
         print('egy league feed: unmapped team name, fixture skipped: %r v %r' % u, flush=True)
-    return got, (fails == 0 and days > 0 and bool(got)), last_error[0]
+    return got, played, (fails == 0 and days > 0 and bool(got)), last_error[0]
 
 
 def apply_egy_dates(matches, prev_entry, now, lo, hi):
@@ -113,7 +121,7 @@ def apply_egy_dates(matches, prev_entry, now, lo, hi):
     """
     prev_matches = (prev_entry or {}).get('matches') or []
     prev_status = (prev_entry or {}).get('egy_league_status') or {}
-    got, ok, err = egy_league_kickoffs(now, lo, hi)
+    got, league_played, ok, err = egy_league_kickoffs(now, lo, hi)
     prev = {(p.get('home'), p.get('away')): p.get('kickoff') for p in (prev_matches or [])}
     used = missed = kept = unverified = 0
     for m in matches:
@@ -136,6 +144,55 @@ def apply_egy_dates(matches, prev_entry, now, lo, hi):
               '%d left unverified. Not using TheSportsDB provisional slots.' % (kept, unverified), flush=True)
     elif missed:
         print('egy league feed: %d fixture(s) not in the league list, date left as it was' % missed, flush=True)
+    # --- reconcile the published set against the league's played set, every pass ---
+    # carry_played below only compares a pass with the pass before it, so it is blind to the day it
+    # was introduced: the page had already lost nine played Egyptian matches between 22 and 24
+    # December before anyone looked. This compares the page against the source of record itself, so
+    # drift is corrected in the pass that notices it, in either direction, without a person.
+    if ok:
+        have = {(m.get('home'), m.get('away')): m for m in matches}
+        for key in sorted(have):
+            lp = league_played.get(key)
+            if not lp:
+                continue
+            m = have[key]
+            if m.get('hs') is not None and (m.get('hs'), m.get('as')) != (lp['hs'], lp['as']):
+                print('EGYPT SCORE DISAGREES %s v %s: page %s-%s, league %s-%s. Left as published, not overwritten.'
+                      % (key[0], key[1], m.get('hs'), m.get('as'), lp['hs'], lp['as']), flush=True)
+        restored = []
+        for key, lp in sorted(league_played.items()):
+            if key in have:
+                continue
+            k = _k(lp['kickoff'])
+            if not k or not (lo <= k <= now):
+                continue
+            matches.append({'kickoff': lp['kickoff'], 'round': lp.get('round'), 'home': key[0], 'away': key[1],
+                            'hs': lp['hs'], 'as': lp['as'], 'finished': True, 'live': False,
+                            'restored_from': 'egy-league'})
+            restored.append(key)
+        if restored:
+            matches.sort(key=lambda x: (x.get('kickoff') or '', x.get('home') or ''))
+            print('EGYPT RESTORED %d played fixture(s) the page was missing, from the league: %s' % (
+                len(restored), ', '.join('%s v %s' % r for r in restored)), flush=True)
+        page_days, league_days = {}, {}
+        for m in matches:
+            d = _cairo_day(m.get('kickoff'))
+            if d and m.get('hs') is not None and m.get('as') is not None:
+                page_days[d] = page_days.get(d, 0) + 1
+        for lp in league_played.values():
+            d = _cairo_day(lp['kickoff'])
+            if d:
+                league_days[d] = league_days.get(d, 0) + 1
+        today = now.astimezone(CAIRO).date()
+        for d in sorted(set(page_days) | set(league_days)):
+            if d > today:
+                continue
+            p_, l_ = page_days.get(d, 0), league_days.get(d, 0)
+            print('egy played %s: league %d, page %d' % (d.isoformat(), l_, p_), flush=True)
+            if p_ != l_:
+                print('EGYPT PLAYED-COUNT MISMATCH %s: the league lists %d finished match(es), the page shows %d. '
+                      'The league is the source of record.' % (d.isoformat(), l_, p_), flush=True)
+
     stamp = now.strftime('%Y-%m-%dT%H:%M:%SZ')
     if ok:
         status = {'last_ok_at': stamp, 'unreadable_since': None, 'last_error': None}
