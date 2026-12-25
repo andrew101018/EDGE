@@ -170,6 +170,32 @@ def stat(number, label, context, caption=None):
         ar(d, (W // 2, 640), context, F(F_M, 42), WHITE)
     return im
 
+def score_sides(sh, sa):
+    """Which score belongs to which side.
+
+    In an Arabic frame the team on the right is the home side. One "%s - %s" run drawn left to right
+    puts the away score beside the home team; a centred pair bound by adjacency is still read the
+    other way round by a viewer trained on a Latin scoreline. So each score is drawn immediately
+    beside its own team name: no shared run, no dash to misread.
+    """
+    return str(sh), str(sa)
+
+
+def score_row(d, y, home, sh, away, sa, home_x, away_x, name_font, size=44, color=None,
+              pad=24, away_lm=False):
+    right, left = score_sides(sh, sa)
+    col = color or ORANGE
+    ar(d, (home_x, y), home, name_font, WHITE, anchor="rm")
+    wh = d.textlength(str(home), font=name_font, direction="rtl")
+    d.text((home_x - wh - pad, y), right, font=F(F_LAT, size), fill=col, anchor="rm", direction="ltr")
+    ar(d, (away_x, y), away, name_font, WHITE, anchor=("lm" if away_lm else "rm"))
+    wa = d.textlength(str(away), font=name_font, direction="rtl")
+    if away_lm:
+        d.text((away_x + wa + pad, y), left, font=F(F_LAT, size), fill=col, anchor="lm", direction="ltr")
+    else:
+        d.text((away_x + pad, y), left, font=F(F_LAT, size), fill=col, anchor="lm", direction="ltr")
+
+
 def results(rows, title="النتايج", subtitle=None, caption=None):
     """rows: [(competition, home, home_score, away_score, away)] read right to left."""
     im = base(caption)
@@ -182,9 +208,7 @@ def results(rows, title="النتايج", subtitle=None, caption=None):
     for comp, home, sh, sa, away in rows:
         d.line([180, y - 46, W - 180, y - 46], fill=LINE, width=2)
         ar(d, (W - 150, y), comp, F(F_R, 28), DIM, anchor="rm")
-        ar(d, (W - 430, y), home, fit(home, F_SB, 44, 240), WHITE, anchor="rm")
-        numstr(d, (W - 800, y), "%s - %s" % (sh, sa), 44, ORANGE)
-        ar(d, (W - 920, y), away, fit(away, F_SB, 44, 430), WHITE, anchor="rm")
+        score_row(d, y, home, sh, away, sa, W - 430, W - 920, fit(home, F_SB, 44, 240), 44)
         y += step
     d.line([180, y - 46, W - 180, y - 46], fill=LINE, width=2)
     return im

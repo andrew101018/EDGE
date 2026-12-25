@@ -11,6 +11,7 @@ episode.json:
 import json, os, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render as R
+import vertical as V
 
 FPS = 25
 CRF = 20
@@ -32,16 +33,17 @@ def dur_of(path):
     return float(p.stdout.decode().strip())
 
 
-def still(beat, path):
+def still(beat, path, mod=R):
     args = dict(beat.get("args") or {})
     args["caption"] = beat.get("caption")
-    R.CARDS[beat["card"]](**args).save(path)
+    mod.CARDS[beat["card"]](**args).save(path)
 
 
-def part(beat, i, workdir):
-    img = os.path.join(workdir, "s%02d.png" % i)
-    out = os.path.join(workdir, "p%02d.mp4" % i)
-    still(beat, img)
+def part(beat, i, workdir, mod=R):
+    tag = "v" if mod is not R else "s"
+    img = os.path.join(workdir, "%s%02d.png" % (tag, i))
+    out = os.path.join(workdir, "%sp%02d.mp4" % (tag, i))
+    still(beat, img, mod)
     audio = beat.get("audio")
     if audio and os.path.exists(audio):
         d = dur_of(audio) + PAD
@@ -76,15 +78,12 @@ def preflight(ep_path):
     print("preflight: %d beats drawn clean" % n)
 
 
-def main():
-    ep = json.load(open(sys.argv[1], encoding="utf-8"))
-    preflight(sys.argv[1])
-    master = sys.argv[2]
+def build(ep, master, mod=R):
     os.makedirs(os.path.dirname(os.path.abspath(master)), exist_ok=True)
     work = tempfile.mkdtemp(prefix="edgefilm-")
     parts, total, marks = [], 0.0, []
     for i, b in enumerate(ep["beats"], 1):
-        p, d = part(b, i, work)
+        p, d = part(b, i, work, mod)
         parts.append(p)
         marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2)})
         total += d
@@ -98,7 +97,29 @@ def main():
     info = {"master": master, "seconds": round(dur_of(master), 2), "size": os.path.getsize(master),
             "beats": marks, "slug": ep.get("slug")}
     json.dump(info, open(os.path.splitext(master)[0] + ".json", "w"), ensure_ascii=False, indent=1)
+    return info
+
+
+def vertical_path(master):
+    """master_YYYYMMDD.mp4 -> vertical_YYYYMMDD.mp4, beside it. Never "reel": that name let a copy of
+    the master stand in for a vertical cut on 25 December."""
+    d, name = os.path.split(master)
+    if name.startswith("master_"):
+        return os.path.join(d, "vertical_" + name[len("master_"):])
+    return os.path.join(d, "vertical_" + name)
+
+
+def main():
+    ep = json.load(open(sys.argv[1], encoding="utf-8"))
+    preflight(sys.argv[1])
+    master = sys.argv[2]
+    info = build(ep, master)
     print(json.dumps({k: info[k] for k in ("seconds", "size", "master")}, ensure_ascii=False))
+    if "--no-vertical" not in sys.argv:
+        vpath = vertical_path(master)
+        vinfo = build(ep, vpath, V)
+        print(json.dumps({"vertical": vpath, "seconds": vinfo["seconds"], "size": vinfo["size"]},
+                         ensure_ascii=False))
 
 
 if __name__ == "__main__":
