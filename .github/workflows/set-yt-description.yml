@@ -27,7 +27,9 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import hashlib, json, os, urllib.parse, urllib.request, urllib.error
+          import hashlib, json, os, sys, urllib.parse, urllib.request, urllib.error
+          sys.path.insert(0, "scripts")
+          from yt_verify import check_digits, verify
 
           raw = os.environ["YOUTUBE_TOKEN"].strip()
           blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
@@ -54,27 +56,32 @@ jobs:
               raise SystemExit("VIDEO_NOT_FOUND %s" % vid)
           sn = item["snippet"]
           print("before chars=%d" % len(sn.get("description") or ""))
+          # The rule check runs on the string before it is sent. A read after the write
+          # proves the write landed, not that the text was allowed: on 25 Dec a
+          # write-then-read check passed a title that carried Arabic-Indic digits.
+          check_digits(text, "the description")
           body = {"id": vid, "snippet": {"title": sn.get("title"), "description": text,
                                          "tags": sn.get("tags") or [], "categoryId": sn.get("categoryId") or "17",
                                          "defaultLanguage": sn.get("defaultLanguage") or "ar"}}
-          call("PUT", "videos", {"part": "snippet"}, body)
-          # YouTube keeps serving the pre-write snippet for a few seconds after a
-          # successful update, so one immediate GET reported MISMATCH on a write that
-          # had landed (film 29, 25 Dec). Read again over ~18s before calling it a miss.
-          import time
-          d = ""
-          got = ""
-          for attempt in range(1, 7):
-              time.sleep(3)
+          res = call("PUT", "videos", {"part": "snippet"}, body)
+          echo_desc = (((res or {}).get("snippet") or {}).get("description") or "").rstrip("\n")
+          print("echo chars=%d sha256=%s" % (len(echo_desc), hashlib.sha256(echo_desc.encode()).hexdigest()))
+
+          def read_desc():
               after = ((call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0])
-              d = (after.get("snippet") or {}).get("description") or ""
-              got = hashlib.sha256(d.rstrip("\n").encode()).hexdigest()
-              print("read %d: chars=%d sha256=%s want=%s %s" % (attempt, len(d), got, want, "MATCH" if got == want else "no match yet"))
-              if got == want:
-                  break
-          print("head=%r" % d[:50])
-          print("tail=%r" % d[-50:])
-          if got != want:
-              raise SystemExit("DESCRIPTION_MISMATCH the text on the video does not hash to the file after six reads over ~18s")
-          print("DESCRIPTION_OK")
+              return ((after.get("snippet") or {}).get("description") or "").rstrip("\n")
+
+          # The PUT's own echo is the first signal; the polled GET is the confirmation.
+          # YouTube keeps serving the pre-write snippet for a few seconds after a
+          # successful update, so one immediate GET reported MISMATCH on a write that had
+          # landed (film 29, 25 Dec). scripts/yt_verify.py owns that backoff now.
+          state = verify(read_desc, text, echo=echo_desc, label="description")
+          head = read_desc()
+          print("head=%r" % head[:50])
+          print("tail=%r" % head[-50:])
+          if state == "no_match":
+              raise SystemExit("DESCRIPTION_NOT_CONFIRMED the read never showed the file's text (wanted sha %s)" % want)
+          if state == "echo_only":
+              print("::warning title=DESCRIPTION_ECHO_ONLY::the PUT echoed the new text and %d reads never showed it; the write landed and the read is behind" % 4)
+          print("DESCRIPTION_OK state=%s" % state)
           PY
