@@ -1,0 +1,56 @@
+name: Draft release audit (read-only sizes, and whether the work published)
+name: Draft release audit (read-only report, needs contents write to see drafts)
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit the kept drafts with the pruner's own rule
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYA'
+          import importlib.util
+          spec = importlib.util.spec_from_file_location("prune", "scripts/prune-drafts.py")
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          releases = m.all_releases()
+          published = [r for r in releases if not r["draft"]]
+          drafts = [r for r in releases if r["draft"]]
+          pub_names = [r["name"] or r["tag_name"] for r in published]
+          pub_assets, pub_bytes = set(), set()
+          for r in published:
+              for a in r["assets"]:
+                  pub_assets.add((a["name"], a["size"]))
+              pub_bytes.add(sum(a["size"] for a in r["assets"]))
+          keep = []
+          for r in drafts:
+              name = r["name"] or r["tag_name"] or ""
+              if not r["assets"]:
+                  continue
+              if any(name and (name == p or p.startswith(name) or name.startswith(p)) for p in pub_names):
+                  continue
+              keep.append(r)
+          total = sum(a["size"] for r in keep for a in r["assets"])
+          by_asset = [r for r in keep if any((a["name"], a["size"]) in pub_assets for a in r["assets"])]
+          by_bytes = [r for r in keep if sum(a["size"] for a in r["assets"]) in pub_bytes]
+          bands = {"lt1MB": 0, "1to50MB": 0, "50to500MB": 0, "gt500MB": 0}
+          for r in keep:
+              t = sum(a["size"] for a in r["assets"])
+              k = "lt1MB" if t < 1000000 else "1to50MB" if t < 50000000 else "50to500MB" if t < 500000000 else "gt500MB"
+              bands[k] += 1
+          print("published releases: %d, draft releases: %d" % (len(published), len(drafts)))
+          print("kept drafts (the rule keeps these): %d" % len(keep))
+          print("total bytes across kept drafts: %d (%.2f GB)" % (total, total / 1e9))
+          print("size bands:", bands)
+          print("kept drafts holding an asset that also exists on a published release: %d" % len(by_asset))
+          print("kept drafts whose total asset bytes equal a published release total: %d" % len(by_bytes))
+          for r in by_asset[:60]:
+              print("   PUBLISHED-OVERLAP name=%r assets=%s" % (r["name"], [(a["name"], a["size"]) for a in r["assets"]][:4]))
+          PYA
