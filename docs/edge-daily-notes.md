@@ -233,3 +233,41 @@ it (verified on 25 December: sha256 d214b6ee..., 80.72 s).
 
 Both checks pass on tonight's film and on its batch. The negative control fails correctly: a caption
 carrying an em dash reports `FAIL A07: cannot draw '—'` and exits 1.
+
+## A status update replaces the whole status object (25 December 2026)
+
+`videos.update` with `part=status` does not patch the status object, it replaces it. On 25 December
+the scheduling tool (`yt-update.yml`) sent only `privacyStatus` and `publishAt`, and every video it
+scheduled came back with `embeddable` and `publicStatsViewable` reset to false. The film going out
+that night lost both within a minute of being moved from 20:00 to 22:00, and nobody would have known
+except that the readback was taken from the video instead of from the run.
+
+The first affected date is **8 December 2026** (q2HkcviHKA8). In the ninety-day window, 31 videos
+carried both flags false, dated 8 to 23 December, 29 of them public: for three weeks the site could
+not embed most of what he published. All 31 were repaired on 25 December and the re-read of 122
+videos in the window shows every one of them true and true. If the pattern ever starts again, the
+date is the first thing worth looking at.
+
+The rule from here: a status write reads the current status, keeps every writable field it finds,
+applies only the fields it is asked to change, sends the whole object, and fails when the echo
+disagrees with what it asked for. `yt-status-whole.yml` does exactly this, and `yt-update.yml` was
+rewritten in place to do the same, so there is only one way to write status.
+
+One field needs saying separately: `containsSyntheticMedia` is **not returned by `videos.list`**, so
+a status write that omits it is what clears it, and the echo of a write is the only proof it took.
+Every status write from now on carries it, and "unknown before, true and echoed now" is the honest
+way to describe a video nobody has checked.
+
+## One number per key, not one per row (25 December 2026)
+
+The post log carries several rows for the same post, one per mark, and duplicates of those rows.
+`1-yt-stats.yml` used to append a reading for the first row of a post that had none, which means a
+second number for a post that already had one. It now collapses to one key per platform + post_ref +
+mark and skips any key that any row already answers, with a number or with `SKIPPED`.
+
+The measurement that justifies it: dispatched across six refs on 25 December, the collapsed run
+appended 1 row and skipped 17. Five of those six refs already carried a number on another row (99,
+41, 10, 12, 88), so an uncollapsed run would have written six rows, five of them a second number for
+a post that already had one. Only 4BCE5VSITzw's 2h key was genuinely blank, and it now reads 104.
+A blank row that duplicates an answered key stays blank: filling it would mean writing the same
+number twice.
