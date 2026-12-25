@@ -1,26 +1,25 @@
 {
-  "path": "412961341902191/published_posts",
+  "path": "1536304851718226",
   "http": 200,
-  "checked_at": "2026-12-24T20:18:52Z",
+  "checked_at": "2026-12-25T20:24:58Z",
   "data": {
-    "data": [
-      {
-        "id": "412961341902191_122229605090526208",
-        "created_time": "2026-12-24T20:16:50+0000",
-        "message": "سيراميكا كليوباترا ٢-٢ الأهلي\nالسويس بتروجت ٠-١ مودرن سبورت\nالدوري المصري - الجولة ١٢\n#إيدج"
+    "id": "1536304851718226",
+    "description": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟\nليلتين في ياوندي، مية وعشرين دقيقة، ولا هدف من اللعب، والاتنين اتحسموا من نقطة الجزاء.\nالفيلم بيرجع للسؤال اللي بيتكرر بعد كل ماتش زي ده: لما الماتش كله يتحدد من ضربة واحدة، إيه اللي بيفرق بين اللي بيكسب واللي بيخسر؟\n#إيدج",
+    "created_time": "2026-12-25T20:23:24+0000",
+    "permalink_url": "/reel/1536304851718226/",
+    "status": {
+      "video_status": "ready",
+      "uploading_phase": {
+        "status": "complete"
       },
-      {
-        "id": "412961341902191_122229595262526208",
-        "created_time": "2026-12-24T17:51:07+0000",
-        "message": "الاتحاد السكندري ٢-٠ زد\nالدوري المصري - الجولة ١٢\n#إيدج"
+      "processing_phase": {
+        "status": "complete"
+      },
+      "publishing_phase": {
+        "status": "complete",
+        "publish_status": "published",
+        "publish_time": "2026-12-25T20:23:24+0000"
       }
-    ],
-    "paging": {
-      "cursors": {
-        "before": "QVFIVHZAyTkZASdjlDbDZAmWjZAFSVZAoRm1aTGNXakp3blBqZAklWSTQ4bVNIQTJPbVV3T0N6ZA2s3OC1HQnc3elNyZAjVQTkl5X2dzQUJXT1RCZAGM0YU85QUkxS3lfZAFdnUWQ3aS1iOXlTU2lfMWxFZAUUyUklmWXJvQ2dGa2xZASmYteG9YU1lDRWhsVnBCbEVFSUoxdWxnZAUN3dnBzTm9GX1J3bFAtN3FxSlh6WEpfeGo3OFlhbFBWcFM2b3FiS1lQYWNfMTEwS2ZANRGpnZA01LRkJNQzFTMGJ1OVlkOGhpVXEzRzgtekJ1REFaNnM4QlFZAczVTTEw2SVpmbEtYeEY5UVdLdlpBbFc0RzZAUaHFRUm1nbGdZATkxrdkdDNjhfYWpzZAnRFa0pqYzY4NDd3aC11dkxSMkRHRUJaNlVONkhLZAEpCQkUxN0FtWGN1MjZAFWmJRMkZAqeWFXRERKM3BJbnZAoNGVoMFlCTWxqaUFDVzBOM3VNTzVOUE95cGhpWWh4ajNXQ1RZAVEY0ZAUJROEZAiS0paeXlwMVpFWThjQjJROEJiSk9MRmVoWGN2S1RqQ2NTUnV3alJuSDNjVVFUMW1fTFQyNmExalkzUHVIT1hyQUhBMmR6dkd4OVdVLWptZAWZAJM3h1S29tQThvVWxXYXoyY2gxN1NZAQ2RBWFBsYi1YT1Axa18yaFgxblJYTktNcFJWcjUyQVItTklwNUxSdlNja0NwSE1FTzVhYVNnSnp2RmpmeWZAscnhYeFplb1pKSEJmTWRIMUJkY2ppNwZDZD",
-        "after": "QVFIVE5XMmQxQTNzOU8wNU9QdWxyZAktwS1dUTTZARc2RIMkUzWFZARcVMwVExwb1ZAvYVlFZA1pWaDFIT2tZAN3BTY0lranpZAMHVnV2NJbG4zZAEpueHd2eXpnck9vbDBfakVkWndjSTl6Ri1BTlhwTVA3eGxIektlWDlfRnpUVkpDdnNTdlVfVGZAlU09GdHg1NFdWWkFjRlg2eFBuRXdrYTBSZAG1pSkFCLXNpcV9BOUdRUmFQSGViZA0JVMFR3N3dqLW5pazVLSEtaLUZAPZAG9pSzVuZAGFEN0ZAjZAExycVdPcGdoOFR1bXJYaktubkpjb3h1dVgxQ2tjRDB6b2FjN3ZAfcWhyVjVseklTTGZAyd3U1aVVZAWkJFOHBPeVNJVUNYQUljZAGp3RDNFRTNBdGlRWVFVU2NDNEdVdzZAOWWo3MDM5Y0NRaHl3LU50dmc5OGo2dDByUW9LTi1IVERha3lWb1ZAWMTB3S2x1T3ZAEWndzRHl5WTJiTkR6bUlubHRaOGVwODJQRHAyQ3R1RDk5elFmRzNHVUM5eUlreWlWNFg3Y3hfZAVlTeGJYUGkyaTNEMlBYNU5hQmc2MjVCWjVqOTNKUFhuNWVybC1nZAG5ITlZA2TnhkX21ZAaFYzamhZAcW54eV9TdXpNWmg3YUJEdUhjQnBaMkh0V2lkUVF5Ym92ajYtSmpvR0s5bzRNVjI4YjVfME9MU1JsTGVFTm5oYmxtMzF6NFBzdjJ6VjdadFRFeGgtLWNrWjctUjAtT2s5S2NSc00tU0FDR0o5ai1PSAZDZD"
-      },
-      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTXwCYUc0sZANk08kqweSZAWYMYgUXIUFDjGWvwA1FrzDI9mhGRmRD6zxtGpX2wurexsSqZBZCMKxoWHCGYUgJUwoEpGZCNeBLRDhoRxHpHYNpFFqlP9TsFd4N9JYKj3qfHFTt1MwYnw8eGbvNxFF7UN6IoDAudQBhmRJw3ZBlZCpRJinTm9smxniJFI&limit=2&after=QVFIVE5XMmQxQTNzOU8wNU9QdWxyZAktwS1dUTTZARc2RIMkUzWFZARcVMwVExwb1ZAvYVlFZA1pWaDFIT2tZAN3BTY0lranpZAMHVnV2NJbG4zZAEpueHd2eXpnck9vbDBfakVkWndjSTl6Ri1BTlhwTVA3eGxIektlWDlfRnpUVkpDdnNTdlVfVGZAlU09GdHg1NFdWWkFjRlg2eFBuRXdrYTBSZAG1pSkFCLXNpcV9BOUdRUmFQSGViZA0JVMFR3N3dqLW5pazVLSEtaLUZAPZAG9pSzVuZAGFEN0ZAjZAExycVdPcGdoOFR1bXJYaktubkpjb3h1dVgxQ2tjRDB6b2FjN3ZAfcWhyVjVseklTTGZAyd3U1aVVZAWkJFOHBPeVNJVUNYQUljZAGp3RDNFRTNBdGlRWVFVU2NDNEdVdzZAOWWo3MDM5Y0NRaHl3LU50dmc5OGo2dDByUW9LTi1IVERha3lWb1ZAWMTB3S2x1T3ZAEWndzRHl5WTJiTkR6bUlubHRaOGVwODJQRHAyQ3R1RDk5elFmRzNHVUM5eUlreWlWNFg3Y3hfZAVlTeGJYUGkyaTNEMlBYNU5hQmc2MjVCWjVqOTNKUFhuNWVybC1nZAG5ITlZA2TnhkX21ZAaFYzamhZAcW54eV9TdXpNWmg3YUJEdUhjQnBaMkh0V2lkUVF5Ym92ajYtSmpvR0s5bzRNVjI4YjVfME9MU1JsTGVFTm5oYmxtMzF6NFBzdjJ6VjdadFRFeGgtLWNrWjctUjAtT2s5S2NSc00tU0FDR0o5ai1PSAZDZD"
     }
   }
 }
