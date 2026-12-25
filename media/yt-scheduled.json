@@ -1,7 +1,7 @@
 {
- "written_at": "2026-12-25T17:44:47Z",
- "read_at": "2026-12-25T17:42:20Z",
- "source": "videos.list part=status,snippet for every upload in the 90-day window (run 51823615223); publishAt is what the video reports, publishAtCairo is that value +02:00",
+ "written_at": "2026-12-25T17:55:11Z",
+ "read_at": "2026-12-25T17:55:11Z",
+ "source": "videos.list part=status,snippet; publishAt is what the video reports, publishAtCairo is that value +02:00",
  "scheduled": [
   {
    "id": "Xwh7G8je9dw",
