@@ -1,0 +1,1464 @@
+diff --git a/.gitignore b/.gitignore
+index ba4b2a0..202805b 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -5,3 +5,4 @@ __pycache__/
+ edge_football.db
+ scripts/assets/
+ 
++*.pyc
+diff --git a/assets/README.md b/assets/README.md
+new file mode 100644
+index 0000000..0564643
+--- /dev/null
++++ b/assets/README.md
+@@ -0,0 +1,22 @@
++# EDGE assets
++
++ثلاث جداول صغيرة، وكل واحدة ليها loader بيرفض يكمل لو الأصل مش موجود.
++
++| الأصل | الملف | العدد | الاستخدام |
++| --- | --- | --- | --- |
++| بنك الهوكات | assets/hooks/hooks.json | 44 هوك (8 مستخدمين) | بيتقرا قبل كتابة السكريبت |
++| مكتبة الصور | assets/stills/index.json | 42 صورة + 3 فجوات | المصدر الوحيد للصور في أي فيلم |
++| حركات الموشن | assets/motion/moves.json | 7 حركات | الكروت والافتتاحية |
++
++الصور نفسها مش في الريبو. هي في draft release اسمه `stills-v1`، وكل صورة في الفهرس ليها `release_asset` باسم ملفها. التنزيل:
++
++```
++gh release download stills-v1 --pattern '<release_asset>'
++```
++
++أو من غير gh:
++```
++https://github.com/<owner>/<repo>/releases/download/stills-v1/<release_asset>
++```
++
++القواعد اللي بتتحقق في الكود مش في الكلام: أي صورة من غير ترخيص أو من غير أصل في الريلز بتوقف التحميل، والفجوة مش صف صورة، والكانفاس إجباري في الحركات عشان الشورت ماياخدش مرساة الفيلم.
+diff --git a/assets/hooks/hooks.json b/assets/hooks/hooks.json
+new file mode 100644
+index 0000000..25e3dc2
+--- /dev/null
++++ b/assets/hooks/hooks.json
+@@ -0,0 +1,363 @@
++{
++ "version": 1,
++ "updated": "2026-12-25",
++ "voice": "عامية مصرية، سطر واحد، بيتلزق في أول السكريبت زي ما هو",
++ "rule": "الخانة اللي بين قوسين بتتملى من ملف المصادر. ممنوع رقم أو اسم مش موثق.",
++ "count": 44,
++ "hooks": [
++  {
++   "id": "n01",
++   "type": "رقم",
++   "line": "[رقم] سنة، و[رقم] ماتش، ومكسب واحد بس.",
++   "slots": [
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "n02",
++   "type": "رقم",
++   "line": "الرقم اللي كل الناس بتكرره، هو الرقم الوحيد اللي محدش راجعه.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "n03",
++   "type": "رقم",
++   "line": "[رقم] دقيقة لعب، وأقل من [رقم] لمسة جوه منطقة الجزاء.",
++   "slots": [
++    "[رقم]",
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "n04",
++   "type": "رقم",
++   "line": "عشرين ألف ورقة في ملف واحد، وكلها على [اسم].",
++   "slots": [
++    "[اسم]."
++   ],
++   "used": null
++  },
++  {
++   "id": "n05",
++   "type": "رقم",
++   "line": "من [رقم] ماتش، خسر [رقم] بس، وبرضو محدش فاكره بطل.",
++   "slots": [
++    "[رقم]",
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "n06",
++   "type": "رقم",
++   "line": "تلات بطولات في أربع سنين، واسم المدرب مش على لسان حد.",
++   "slots": [],
++   "used": "ريل «تلات بطولات في أربع سنين»، ٢٠ ديسمبر"
++  },
++  {
++   "id": "n07",
++   "type": "رقم",
++   "line": "[رقم] هدف في موسم، وبعدها [رقم] هدف في ست سنين.",
++   "slots": [
++    "[رقم]",
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "n08",
++   "type": "رقم",
++   "line": "أول [رقم] دقيقة من الحكاية دي مش كورة، هي [مشهد].",
++   "slots": [
++    "[رقم]",
++    "[مشهد]."
++   ],
++   "used": null
++  },
++  {
++   "id": "n09",
++   "type": "رقم",
++   "line": "الفريق ده دفع [رقم] عشان يبيع اللاعب، وبعدها دفع [رقم] عشان يرجعه.",
++   "slots": [
++    "[رقم]",
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "n10",
++   "type": "رقم",
++   "line": "[رقم] ألف واحد قالوا نفس الكلمة في نفس الدقيقة.",
++   "slots": [
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "n11",
++   "type": "رقم",
++   "line": "سبعة واحد، وتلاتة على التوالي، وعشرين ألف ورقة. إيه اللي الأرقام دي مش بتقوله؟",
++   "slots": [],
++   "used": "فيلم «سبعة واحد»، ٢٢ ديسمبر"
++  },
++  {
++   "id": "q01",
++   "type": "سؤال",
++   "line": "إمتى بقى ماتش [فريق] و[فريق] ماتش البلد كلها؟",
++   "slots": [
++    "[فريق]"
++   ],
++   "used": "فيلم «القمة»، ٢٣ ديسمبر"
++  },
++  {
++   "id": "q02",
++   "type": "سؤال",
++   "line": "إزاي فريق رجع بعد [رقم] سنة وخسر التلاتة؟",
++   "slots": [
++    "[رقم]"
++   ],
++   "used": "فيلم «٢٨ سنة»، ٢٢ ديسمبر"
++  },
++  {
++   "id": "q03",
++   "type": "سؤال",
++   "line": "ليه نادي بيوقف نجمه في أحسن سنة له؟",
++   "slots": [],
++   "used": "فيلم «الأهلي وقف نجمه»، ٢٢ ديسمبر"
++  },
++  {
++   "id": "q04",
++   "type": "سؤال",
++   "line": "إيه اللي ناقص لفريق بيخرج من نفس الدور [رقم] سنين؟",
++   "slots": [
++    "[رقم]"
++   ],
++   "used": "فيلم «الباب»، ٢٥ ديسمبر"
++  },
++  {
++   "id": "q05",
++   "type": "سؤال",
++   "line": "مين اللي قرر إن اللاعب ده مايستاهلش فرصة تانية؟",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "q06",
++   "type": "سؤال",
++   "line": "لو المدرب ده كان غلط، ليه كل الأرقام بتقول إنه صح؟",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "q07",
++   "type": "سؤال",
++   "line": "إيه اللي بيخلي جمهور يفضل يدفع وهو عارف إنه هيخسر؟",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "q08",
++   "type": "سؤال",
++   "line": "الكورة ولا المنطقة؟",
++   "slots": [],
++   "used": "فيلم «الكورة ولا المنطقة»، ٢٢ ديسمبر"
++  },
++  {
++   "id": "q09",
++   "type": "سؤال",
++   "line": "مين أول واحد قال إن [اسم] أسطورة، وإمتى بدأت الحكاية؟",
++   "slots": [
++    "[اسم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "q10",
++   "type": "سؤال",
++   "line": "إيه اللي بيتغير في فريق لما يبقى عنده [رقم] لاعبين بدل [رقم]؟",
++   "slots": [
++    "[رقم]",
++    "[رقم]؟"
++   ],
++   "used": null
++  },
++  {
++   "id": "q11",
++   "type": "سؤال",
++   "line": "إيه اللي بيخلي استاد كامل يسكت بعد هدف؟",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c01",
++   "type": "تناقض",
++   "line": "أنجح فريق في تاريخه، وأكتر فريق بيتباع لاعبيه.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c02",
++   "type": "تناقض",
++   "line": "كل الناس بتمدحه، ومحدش عايز يشتريه.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c03",
++   "type": "تناقض",
++   "line": "الفريق اللي كسب كل حاجة، هو الفريق اللي فكك نفسه بعدها.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c04",
++   "type": "تناقض",
++   "line": "بيقولوا عليه مش بيلعب لزوم، وهو أكتر واحد بيجري في الفريق.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c05",
++   "type": "تناقض",
++   "line": "أغلى لاعب في الدوري، وأقل واحد بيلعب دقايق.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c06",
++   "type": "تناقض",
++   "line": "المدرب اللي بنى الفريق، هو اللي الفريق اتخلى عنه في آخر سنة.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c07",
++   "type": "تناقض",
++   "line": "الجمهور طالب برحيله، ونفس الجمهور بيقول إنه أحسن حاجة حصلت للنادي.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c08",
++   "type": "تناقض",
++   "line": "النادي اللي بيقول إنه بيصنع النجوم، بيشتري كل نجومه من بره.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c09",
++   "type": "تناقض",
++   "line": "أحسن ماتش في الموسم كانت خسارة.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c10",
++   "type": "تناقض",
++   "line": "اللاعب اللي كل الناس فاكراه إنه كسب الماتش، هو اللي ضيّعها.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "c11",
++   "type": "تناقض",
++   "line": "أقوى هجوم قدام أقفل دفاع، والماتش خلص على ولا حاجة.",
++   "slots": [],
++   "used": "فيلم «أقوى هجوم قدام أقفل دفاع»، ٢٤ ديسمبر"
++  },
++  {
++   "id": "s01",
++   "type": "مشهد",
++   "line": "الكاميرا كانت على [اسم] وهو قاعد على الدكة، والاستاد كله كان بيقول اسمه.",
++   "slots": [
++    "[اسم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "s02",
++   "type": "مشهد",
++   "line": "الدقيقة [رقم]، والكورة في النص، ومحدش في الاستاد كان بيتنفس.",
++   "slots": [
++    "[رقم]،"
++   ],
++   "used": null
++  },
++  {
++   "id": "s03",
++   "type": "مشهد",
++   "line": "أول ما دخل، الجمهور كان لسه بيسقف على اللي خرج قبله.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "s04",
++   "type": "مشهد",
++   "line": "ورقة صغيرة في إيد المدرب، واسم واحد مكتوب عليها.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "s05",
++   "type": "مشهد",
++   "line": "الميكروفون كان مفتوح، والكلام اللي اتقال مكانش للصحافة.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "s06",
++   "type": "مشهد",
++   "line": "كان بيمسح دم من وشه وهو بيطلب الكورة تاني.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "s07",
++   "type": "مشهد",
++   "line": "الاستاد فضل ساكت [رقم] ثانية بعد الهدف، ومحدش فهم ليه.",
++   "slots": [
++    "[رقم]"
++   ],
++   "used": null
++  },
++  {
++   "id": "s08",
++   "type": "مشهد",
++   "line": "باب غرفة الملابس، وصوت جوه مش بيوعد بحاجة حلوة.",
++   "slots": [],
++   "used": null
++  },
++  {
++   "id": "s09",
++   "type": "مشهد",
++   "line": "يوم [تاريخ]، الكورة كانت في الضل، والحكم كان بعيد.",
++   "slots": [
++    "[تاريخ]،"
++   ],
++   "used": null
++  },
++  {
++   "id": "s10",
++   "type": "مشهد",
++   "line": "صورة واحدة من [سنة]، وفيها كل اللي محتاجين نقوله.",
++   "slots": [
++    "[سنة]،"
++   ],
++   "used": null
++  },
++  {
++   "id": "s11",
++   "type": "مشهد",
++   "line": "ملعب فاضي، وكيس كرات، وواحد لسه واقف لوحده.",
++   "slots": [],
++   "used": null
++  }
++ ],
++ "maintenance": [
++  "المستخدم بيتعلّم في نفس يوم نشر الفيلم، مش آخر الشهر.",
++  "لما هوك يتستخدم، الخانة بتتسجل بالقيمة اللي اتملت فعلاً، عشان نفس الهوك مايتكررش بأرقام مختلفة ويبان فكرة جديدة."
++ ]
++}
+\ No newline at end of file
+diff --git a/assets/motion/moves.json b/assets/motion/moves.json
+new file mode 100644
+index 0000000..433e988
+--- /dev/null
++++ b/assets/motion/moves.json
+@@ -0,0 +1,245 @@
++{
++ "version": 1,
++ "updated": "2026-12-25",
++ "fps": 24,
++ "frame": "1080p · 1920x1080 للطويل · 1080x1920 للقصير · ٢٤ فريم في الثانية (نفس كانفاس الأفلام)",
++ "palette": {
++  "accent": "#ff8a1f",
++  "analysis": "#8a3030",
++  "ink": "#f4f1ea",
++  "ground": "#0b0d10",
++  "rule": "البرتقالي لون واحد للتمييز. الأحمر الداكن للتحليل والأرقام بس، ومبيجيش في نفس الكادر مع البرتقالي."
++ },
++ "safe": {
++  "top_pct": 10,
++  "bottom_pct": 15,
++  "note": "النص المهم بعيد عن آخر ١٥٪ من الكادر عشان واجهة المنصة."
++ },
++ "narration": {
++  "sec_per_char": 0.084,
++  "note": "مدة الفيلم بتتحسب من عدد حروف النص قبل التسجيل."
++ },
++ "moves": [
++  {
++   "id": "open",
++   "ar": "الافتتاحية",
++   "dur": 4.0,
++   "easing": "ease-out-expo ثم ease-out-quint",
++   "timing": [
++    {
++     "t": "0.00–0.60",
++     "what": "الصورة من 1.06 لـ1.00، والعنوان لسه مخفي"
++    },
++    {
++     "t": "0.40–1.20",
++     "what": "العنوان يطلع 24px لفوق وشفافيته 0 لـ1"
++    },
++    {
++     "t": "1.20–2.40",
++     "what": "تبديل لقطة بـ240 مللي، بس لو الفيلم بيبدأ بمونتاج"
++    },
++    {
++     "t": "2.40–4.00",
++     "what": "وقفة مع زحف 2٪ في الحجم"
++    }
++   ],
++   "needs": [
++    "صورة أو لقطة أولى فيها وش أو مكان أو رقم"
++   ],
++   "rule": "أول فريم فيه وش أو مكان أو رقم. ممنوع كارت عنوان على سواد، وممنوع نفس الافتتاحية مرتين ورا بعض."
++  },
++  {
++   "id": "cut",
++   "ar": "القطع على الموسيقى",
++   "dur": 0.0,
++   "easing": "مفيش، القطع حاد",
++   "timing": [
++    {
++     "t": "الضربة",
++     "what": "القطع على أول فريم من الضربة"
++    },
++    {
++     "t": "1.60 ثانية",
++     "what": "أقل طول لقطة مسموح"
++    },
++    {
++     "t": "3 فريم",
++     "what": "فلاش، بحد أقصى واحد كل 20 ثانية"
++    }
++   ],
++   "needs": [
++    "مسارات الموسيقى بعلامات الضربات"
++   ],
++   "rule": "القطع على الضربة، وأقل طول لقطة ١٫٦ ثانية، وممنوع قطع في نص كلمة."
++  },
++  {
++   "id": "counter",
++   "ar": "العداد",
++   "dur": 2.3,
++   "easing": "ease-out-quint للدخول، ease-out-expo للعد",
++   "timing": [
++    {
++     "t": "0.00–0.20",
++     "what": "الكارت من 0.94 لـ1.00"
++    },
++    {
++     "t": "0.00–0.90",
++     "what": "الرقم بيعد من صفر للهدف"
++    },
++    {
++     "t": "0.70",
++     "what": "وحدة القياس بتظهر"
++    },
++    {
++     "t": "0.90–2.10",
++     "what": "وقفة"
++    },
++    {
++     "t": "2.10–2.30",
++     "what": "خروج بفيد و4px لفوق"
++    }
++   ],
++   "needs": [
++    "الرقم ومصدره",
++    "وحدة القياس"
++   ],
++   "rule": "رقم واحد في الكارت. لو محتاج مقارنة، كارتين مش رقمين."
++  },
++  {
++   "id": "quote",
++   "ar": "كارت الاقتباس",
++   "dur": 3.2,
++   "easing": "ease-out-quint",
++   "timing": [
++    {
++     "t": "كل 0.12",
++     "what": "سطر جديد يدخل بـ18px لفوق"
++    },
++    {
++     "t": "0.45",
++     "what": "مدة دخول السطر الواحد"
++    },
++    {
++     "t": "+0.20 بعد آخر سطر",
++     "what": "المصدر يظهر بلون أهدى"
++    },
++    {
++     "t": "وقفة",
++     "what": "وقت القراءة = عدد الكلمات ÷ 3.3 ثانية"
++    }
++   ],
++   "needs": [
++    "نص حرفي",
++    "اسم المصدر"
++   ],
++   "rule": "مفيش اقتباس من غير نص حرفي بمصدره. إعادة الصياغة في علامات تنصيص كذب."
++  },
++  {
++   "id": "photo-mark-16x9",
++   "ar": "الصورة بالعلامة · ١٦:٩",
++   "dur": 5.0,
++   "easing": "خطي للحركة، ease-out-quint للعلامة، منحنى البلاطة (1-r)^1.6",
++   "timing": [
++    {
++     "t": "طول اللقطة",
++     "what": "الصورة من 1.00 لـ1.04 مع بان 24px"
++    },
++    {
++     "t": "0.00–0.30",
++     "what": "العلامة والبلاطة تظهر لـ0.9 شفافية وتفضل"
++    },
++    {
++     "t": "البلاطة",
++     "what": "حشو 0.9×العرض و1.6×الارتفاع، أقصى سواد 59٪ في مركز العلامة، جاوسيان 12px، مفيش حافة"
++    },
++    {
++     "t": "طول اللقطة",
++     "what": "مفيش نص على الصورة"
++    },
++    {
++     "t": "الموضع",
++     "what": "كانفاس 1920x1080 · عرض العلامة 240px · 24px من الشمال · 14px من تحت"
++    }
++   ],
++   "needs": [
++    "صورة مرخّصة من المكتبة",
++    "ملف العلامة على البلاطة المفلطحة"
++   ],
++   "rule": "للفيلم الطويل بس. ممنوع تاخد المرساة دي لشورت."
++  },
++  {
++   "id": "photo-mark-9x16",
++   "ar": "الصورة بالعلامة · ٩:١٦",
++   "dur": 5.0,
++   "easing": "خطي للحركة، ease-out-quint للعلامة، منحنى البلاطة (1-r)^1.6",
++   "timing": [
++    {
++     "t": "طول اللقطة",
++     "what": "الصورة من 1.00 لـ1.04 مع بان 24px"
++    },
++    {
++     "t": "0.00–0.30",
++     "what": "العلامة والبلاطة تظهر لـ0.9 شفافية وتفضل"
++    },
++    {
++     "t": "البلاطة",
++     "what": "حشو 0.9×العرض و1.6×الارتفاع، أقصى سواد 59٪ في مركز العلامة، جاوسيان 12px، مفيش حافة"
++    },
++    {
++     "t": "طول اللقطة",
++     "what": "مفيش نص على الصورة"
++    },
++    {
++     "t": "الموضع",
++     "what": "كانفاس 1080x1920 · عرض العلامة 135px · 24px من الشمال · قاعدة البلاطة عند 1620px من فوق، يعني فوق آخر 15٪ بـ12px"
++    }
++   ],
++   "needs": [
++    "صورة مرخّصة من المكتبة",
++    "ملف العلامة على البلاطة المفلطحة"
++   ],
++   "rule": "للشورت بس. العلامة والبلاطة فوق آخر 15٪ من الكادر عشان واجهة المنصة مش تغطيها."
++  },
++  {
++   "id": "name-strip",
++   "ar": "شريط الاسم",
++   "dur": 3.0,
++   "easing": "ease-out-quint",
++   "timing": [
++    {
++     "t": "0.00–0.24",
++     "what": "دخول من 240px لـ0"
++    },
++    {
++     "t": "حتى 2.80",
++     "what": "وقوف"
++    },
++    {
++     "t": "2.80–2.98",
++     "what": "خروج"
++    }
++   ],
++   "needs": [
++    "اسم واحد",
++    "صفة واحدة قصيرة"
++   ],
++   "rule": "مبيتغطاش عين وش. اسم واحد في الشريط."
++  }
++ ],
++ "anchors": {
++  "rule": "مرساتين، واحدة لكل كانفاس. مفيش مرساة افتراضية، والاسم بيقول الكانفاس.",
++  "16x9": {
++   "canvas": "1920x1080",
++   "mark_w": 240,
++   "x": 24,
++   "y": "bottom-14"
++  },
++  "9x16": {
++   "canvas": "1080x1920",
++   "mark_w": 135,
++   "x": 24,
++   "y": 1620,
++   "note": "فوق آخر 15٪ بـ12px"
++  }
++ }
++}
+\ No newline at end of file
+diff --git a/assets/stills/README.md b/assets/stills/README.md
+new file mode 100644
+index 0000000..0b0d8c8
+--- /dev/null
++++ b/assets/stills/README.md
+@@ -0,0 +1,10 @@
++# مكتبة الصور
++
++`index.json` هو المصدر الوحيد. الصور في draft release `stills-v1`، وكل صف فيه:
++
++- `file`: اسم الملف على ويكيميديا كومنز.
++- `release_asset`: اسم الملف في الريلز، وهو اللي بيتنزل.
++- `licence`, `author`, `page`: الاعتماد في الوصف بيتكتب منهم.
++
++المسموح: CC0، Public Domain، CC BY، CC BY-SA. الممنوع: NC، ND، صور وكالات الأنباء.
++الفجوات مسجلة في `gaps` بمساراتها وقرارها، ومفيش صورة قريبة الشبه بتتحط مكانها.
+diff --git a/assets/stills/index.json b/assets/stills/index.json
+new file mode 100644
+index 0000000..a5feaef
+--- /dev/null
++++ b/assets/stills/index.json
+@@ -0,0 +1,706 @@
++{
++ "version": 1,
++ "updated": "2026-12-25",
++ "source": "Wikimedia Commons API",
++ "rule": "مسموح: CC0 و Public Domain و CC BY و CC BY-SA. ممنوع: NC و ND وصور وكالات الأنباء. الاعتماد على الصورة في الوصف، سطر لكل صورة.",
++ "count": 42,
++ "images": [
++  {
++   "subject": "egypt-1928",
++   "subject_ar": "مصر ١٩٢٨",
++   "query": "Egypt national football team 1928",
++   "file": "File:1928 Egyptian Olympic football team.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3A1928_Egyptian_Olympic_football_team.jpg",
++   "width": 505,
++   "height": 329,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 42081,
++   "release": "stills-v1",
++   "release_asset": "egypt-1928-01.jpg"
++  },
++  {
++   "subject": "egypt-1928",
++   "subject_ar": "مصر ١٩٢٨",
++   "query": "Egypt national football team 1928",
++   "file": "File:Egypt-Turkey 1928 Summer Olympics.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEgypt-Turkey_1928_Summer_Olympics.jpg",
++   "width": 1200,
++   "height": 877,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 326619,
++   "release": "stills-v1",
++   "release_asset": "egypt-1928-02.jpg"
++  },
++  {
++   "subject": "egypt-1928",
++   "subject_ar": "مصر ١٩٢٨",
++   "query": "Egypt national football team 1928",
++   "file": "File:Egypt-Turkey 1928 Summer Olympics (cropped).jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEgypt-Turkey_1928_Summer_Olympics_%28cropped%29.jpg",
++   "width": 208,
++   "height": 336,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 73735,
++   "release": "stills-v1",
++   "release_asset": "egypt-1928-03.jpg"
++  },
++  {
++   "subject": "egypt-1928",
++   "subject_ar": "مصر ١٩٢٨",
++   "query": "Egypt national football team 1928",
++   "file": "File:Egyptian National Soccer Team Olympics Amsterdam 1928 Soccer.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Keylopatra",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEgyptian_National_Soccer_Team_Olympics_Amsterdam_1928_Soccer.jpg",
++   "width": 1280,
++   "height": 853,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 136554,
++   "release": "stills-v1",
++   "release_asset": "egypt-1928-04.jpg"
++  },
++  {
++   "subject": "egypt-1928",
++   "subject_ar": "مصر ١٩٢٨",
++   "query": "Egypt national football team 1928",
++   "file": "File:Sport, Olympische Spelen Amsterdam, 1928 Het voetbalelftal van Egypte, SFA008001979.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3ASport%2C_Olympische_Spelen_Amsterdam%2C_1928_Het_voetbalelftal_van_Egypte%2C_SFA008001979.jpg",
++   "width": 3489,
++   "height": 2559,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 429319,
++   "release": "stills-v1",
++   "release_asset": "egypt-1928-05.jpg"
++  },
++  {
++   "subject": "egypt-1928",
++   "subject_ar": "مصر ١٩٢٨",
++   "query": "Egypt national football team 1928",
++   "file": "File:Valère de Besveconny 1928.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3AVal%C3%A8re_de_Besveconny_1928.jpg",
++   "width": 293,
++   "height": 391,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 16263,
++   "release": "stills-v1",
++   "release_asset": "egypt-1928-06.jpg"
++  },
++  {
++   "subject": "ismailia-1969",
++   "subject_ar": "الإسماعيلي ١٩٦٩",
++   "query": "Ismaily SC",
++   "file": "File:Giallo e Blue yellow ISM.png",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Islam90",
++   "page": "https://commons.wikimedia.org/wiki/File%3AGiallo_e_Blue_yellow_ISM.png",
++   "width": 600,
++   "height": 400,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 54752,
++   "release": "stills-v1",
++   "release_asset": "ismailia-1969-07.jpg"
++  },
++  {
++   "subject": "ismailia-1969",
++   "subject_ar": "الإسماعيلي ١٩٦٩",
++   "query": "Ismaily SC",
++   "file": "File:Ismaily 1969.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "ZeyadISC",
++   "page": "https://commons.wikimedia.org/wiki/File%3AIsmaily_1969.jpg",
++   "width": 730,
++   "height": 486,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 60862,
++   "release": "stills-v1",
++   "release_asset": "ismailia-1969-08.jpg"
++  },
++  {
++   "subject": "ismailia-1969",
++   "subject_ar": "الإسماعيلي ١٩٦٩",
++   "query": "Ismaily SC",
++   "file": "File:Ismaily SC-Yellow.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Karim.s.bayoumi",
++   "page": "https://commons.wikimedia.org/wiki/File%3AIsmaily_SC-Yellow.jpg",
++   "width": 2048,
++   "height": 2048,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 166200,
++   "release": "stills-v1",
++   "release_asset": "ismailia-1969-09.jpg"
++  },
++  {
++   "subject": "ismailia-1969",
++   "subject_ar": "الإسماعيلي ١٩٦٩",
++   "query": "Ismaily SC",
++   "file": "File:Ismaily champion of africa.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "ZeyadISC",
++   "page": "https://commons.wikimedia.org/wiki/File%3AIsmaily_champion_of_africa.jpg",
++   "width": 628,
++   "height": 378,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 80896,
++   "release": "stills-v1",
++   "release_asset": "ismailia-1969-10.jpg"
++  },
++  {
++   "subject": "ismailia-1969",
++   "subject_ar": "الإسماعيلي ١٩٦٩",
++   "query": "Ismaily SC",
++   "file": "File:Ismaily players with cup.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Ismailyclub.org",
++   "page": "https://commons.wikimedia.org/wiki/File%3AIsmaily_players_with_cup.jpg",
++   "width": 344,
++   "height": 424,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 38317,
++   "release": "stills-v1",
++   "release_asset": "ismailia-1969-11.jpg"
++  },
++  {
++   "subject": "ismailia-1969",
++   "subject_ar": "الإسماعيلي ١٩٦٩",
++   "query": "Ismaily SC",
++   "file": "File:Ultras Yellow Dragons.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "ZeyadISC",
++   "page": "https://commons.wikimedia.org/wiki/File%3AUltras_Yellow_Dragons.jpg",
++   "width": 720,
++   "height": 434,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 32043,
++   "release": "stills-v1",
++   "release_asset": "ismailia-1969-12.jpg"
++  },
++  {
++   "subject": "portugal-2004",
++   "subject_ar": "البرتغال ٢٠٠٤",
++   "query": "Euro 2004 Portugal team",
++   "file": "File:Charisteas' Siegtreffer im Finale der Euro 2004.jpg",
++   "licence": "CC BY-SA 3.0",
++   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
++   "author": "Fritz Duras",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACharisteas%27_Siegtreffer_im_Finale_der_Euro_2004.jpg",
++   "width": 640,
++   "height": 480,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 65296,
++   "release": "stills-v1",
++   "release_asset": "portugal-2004-13.jpg"
++  },
++  {
++   "subject": "portugal-2004",
++   "subject_ar": "البرتغال ٢٠٠٤",
++   "query": "Euro 2004 Portugal team",
++   "file": "File:Euro 2004.png",
++   "licence": "CC BY-SA 3.0",
++   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
++   "author": "Parutakupiu",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEuro_2004.png",
++   "width": 1200,
++   "height": 1000,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 48873,
++   "release": "stills-v1",
++   "release_asset": "portugal-2004-14.jpg"
++  },
++  {
++   "subject": "portugal-2004",
++   "subject_ar": "البرتغال ٢٠٠٤",
++   "query": "Euro 2004 Portugal team",
++   "file": "File:Henrik Larsson Euro 2004.jpg",
++   "licence": "CC BY-SA 3.0",
++   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
++   "author": "Fritz Duras",
++   "page": "https://commons.wikimedia.org/wiki/File%3AHenrik_Larsson_Euro_2004.jpg",
++   "width": 640,
++   "height": 480,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 272387,
++   "release": "stills-v1",
++   "release_asset": "portugal-2004-15.jpg"
++  },
++  {
++   "subject": "portugal-2004",
++   "subject_ar": "البرتغال ٢٠٠٤",
++   "query": "Euro 2004 Portugal team",
++   "file": "File:Portugiesische Fans bei der Euro 2004.jpg",
++   "licence": "CC BY-SA 3.0",
++   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
++   "author": "Fritz Duras; original uploader was Trainspotter at de.wikipedia",
++   "page": "https://commons.wikimedia.org/wiki/File%3APortugiesische_Fans_bei_der_Euro_2004.jpg",
++   "width": 640,
++   "height": 480,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 122000,
++   "release": "stills-v1",
++   "release_asset": "portugal-2004-16.jpg"
++  },
++  {
++   "subject": "general",
++   "subject_ar": "عمومي",
++   "query": "Cairo International Stadium",
++   "file": "File:Cairo International Stadium-gate.JPG",
++   "licence": "CC BY-SA 3.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/3.0",
++   "author": "Faris knight",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACairo_International_Stadium-gate.JPG",
++   "width": 4320,
++   "height": 2298,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 150037,
++   "release": "stills-v1",
++   "release_asset": "general-17.jpg"
++  },
++  {
++   "subject": "general",
++   "subject_ar": "عمومي",
++   "query": "Cairo International Stadium",
++   "file": "File:Cairo International Stadium.JPG",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "ZamalekGuy",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACairo_International_Stadium.JPG",
++   "width": 999,
++   "height": 341,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 153999,
++   "release": "stills-v1",
++   "release_asset": "general-18.jpg"
++  },
++  {
++   "subject": "general",
++   "subject_ar": "عمومي",
++   "query": "Cairo International Stadium",
++   "file": "File:Cairo International Stadium.jpg",
++   "licence": "CC BY-SA 3.0",
++   "licence_url": "http://creativecommons.org/licenses/by-sa/3.0/",
++   "author": "The original uploader was Realman208 at English Wikipedia.",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACairo_International_Stadium.jpg",
++   "width": 1280,
++   "height": 960,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 331958,
++   "release": "stills-v1",
++   "release_asset": "general-19.jpg"
++  },
++  {
++   "subject": "general",
++   "subject_ar": "عمومي",
++   "query": "Cairo International Stadium",
++   "file": "File:Cairo International Stadium 2019.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Crosskimo at English Wikipedia",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACairo_International_Stadium_2019.jpg",
++   "width": 4032,
++   "height": 3024,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 464702,
++   "release": "stills-v1",
++   "release_asset": "general-20.jpg"
++  },
++  {
++   "subject": "general",
++   "subject_ar": "عمومي",
++   "query": "Cairo International Stadium",
++   "file": "File:Cairo Stadium Afcon u23 2019.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Crosskimo",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACairo_Stadium_Afcon_u23_2019.jpg",
++   "width": 4032,
++   "height": 3024,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 370625,
++   "release": "stills-v1",
++   "release_asset": "general-21.jpg"
++  },
++  {
++   "subject": "general",
++   "subject_ar": "عمومي",
++   "query": "Cairo International Stadium",
++   "file": "File:Cairo stadium Egypt vs Senegal.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Crosskimo",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACairo_stadium_Egypt_vs_Senegal.jpg",
++   "width": 3616,
++   "height": 1536,
++   "cleared_by": "licence-checked",
++   "used_in": null,
++   "bytes": 256567,
++   "release": "stills-v1",
++   "release_asset": "general-22.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "كأس العالم للأندية ٢٠٢١ · الأهلي والمونتيري",
++   "group": "الأهلي في كأس العالم للأندية",
++   "file": "File:AL AHLY SC VS C.F. Monterrey in 2021 FIFA Club World Cup13.jpg",
++   "licence": "CC BY 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by/4.0",
++   "author": "Mohammad Amin Ansari",
++   "page": "https://commons.wikimedia.org/wiki/File%3AAL_AHLY_SC_VS_C.F._Monterrey_in_2021_FIFA_Club_World_Cup13.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "الأهلي في كأس العالم للأندية",
++   "release": "stills-v1",
++   "release_asset": "shipped-01.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "كأس العالم للأندية ٢٠٢١ · الميدالية البرونزية",
++   "group": "الأهلي في كأس العالم للأندية",
++   "file": "File:Al-Ahly crowned the third place and the bronze medal in the 2021 FIFA Club World Cup.jpg",
++   "licence": "CC BY 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by/4.0",
++   "author": "محمد امین انصاری",
++   "page": "https://commons.wikimedia.org/wiki/File%3AAl-Ahly_crowned_the_third_place_and_the_bronze_medal_in_the_2021_FIFA_Club_World_Cup.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "الأهلي في كأس العالم للأندية",
++   "release": "stills-v1",
++   "release_asset": "shipped-02.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "مونديال ٢٠٢٢ · ميسي يضرب ركلة جزاء",
++   "group": "مونديال ٢٠٢٢",
++   "file": "File:Argentina 3-3 Francia - Copa Mundial 2022 - Messi patea un penal.jpg",
++   "licence": "CC BY 3.0",
++   "licence_url": "https://creativecommons.org/licenses/by/3.0",
++   "author": "Sebas",
++   "page": "https://commons.wikimedia.org/wiki/File%3AArgentina_3-3_Francia_-_Copa_Mundial_2022_-_Messi_patea_un_penal.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "مونديال ٢٠٢٢",
++   "release": "stills-v1",
++   "release_asset": "shipped-06.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "مونديال ٢٠٢٢ · مونتيل يضرب ركلة الترجيح",
++   "group": "مونديال ٢٠٢٢",
++   "file": "File:Argentina 3-3 Francia - Copa Mundial 2022 - Montiel patea el penal de la victoria.jpg",
++   "licence": "CC BY 3.0",
++   "licence_url": "https://creativecommons.org/licenses/by/3.0",
++   "author": "Sebas",
++   "page": "https://commons.wikimedia.org/wiki/File%3AArgentina_3-3_Francia_-_Copa_Mundial_2022_-_Montiel_patea_el_penal_de_la_victoria.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "مونديال ٢٠٢٢",
++   "release": "stills-v1",
++   "release_asset": "shipped-07.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "مونديال ٢٠٢٢ · احتفال الفوز",
++   "group": "مونديال ٢٠٢٢",
++   "file": "File:Argentina 3-3 Francia - Copa Mundial 2022 - Celebración de victoria.jpg",
++   "licence": "CC BY 3.0",
++   "licence_url": "https://creativecommons.org/licenses/by/3.0",
++   "author": "Sebas",
++   "page": "https://commons.wikimedia.org/wiki/File%3AArgentina_3-3_Francia_-_Copa_Mundial_2022_-_Celebraci%C3%B3n_de_victoria.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "مونديال ٢٠٢٢",
++   "release": "stills-v1",
++   "release_asset": "shipped-08.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "يورو ٢٠١٦ · رونالدو",
++   "group": "يورو ٢٠١٦",
++   "file": "File:Cristiano Ronaldo Euro 2016.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Liondartois",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACristiano_Ronaldo_Euro_2016.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "يورو ٢٠١٦",
++   "release": "stills-v1",
++   "release_asset": "shipped-09.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "يورو ٢٠١٦ · كرواتيا والبرتغال",
++   "group": "يورو ٢٠١٦",
++   "file": "File:Croatie - Portugal 2016.jpg",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "Liondartois",
++   "page": "https://commons.wikimedia.org/wiki/File%3ACroatie_-_Portugal_2016.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "used_in": "يورو ٢٠١٦",
++   "release": "stills-v1",
++   "release_asset": "shipped-10.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "نهائي أوروبا ١٩٥٦ · ريال مدريد",
++   "group": "ريال مدريد ١٩٥٦",
++   "file": "File:Real madrid equipo european cup 1956.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3AReal_madrid_equipo_european_cup_1956.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "release": "stills-v1",
++   "release_asset": "shipped-08.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "نهائي أوروبا ١٩٥٦ · حديقة الأمراء",
++   "group": "ريال مدريد ١٩٥٦",
++   "file": "File:ParcdesPrincesCoupedesClubsChampions1956.png",
++   "licence": "CC BY-SA 4.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
++   "author": "L'Equipe",
++   "page": "https://commons.wikimedia.org/wiki/File%3AParcdesPrincesCoupedesClubsChampions1956.png",
++   "cleared_by": "used-in-shipped-film",
++   "release": "stills-v1",
++   "release_asset": "shipped-09.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "سان سيرو ١٩٦٠",
++   "group": "ملاعب",
++   "file": "File:MI-Milano-1960-Stadio-San-Siro.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Albertomos",
++   "page": "https://commons.wikimedia.org/wiki/File%3AMI-Milano-1960-Stadio-San-Siro.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "release": "stills-v1",
++   "release_asset": "shipped-10.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "محمد أبو تريكة ٢٠١١",
++   "group": "أبو تريكة",
++   "file": "File:Aboutrika2011.jpg",
++   "licence": "CC BY 2.0",
++   "licence_url": "https://creativecommons.org/licenses/by/2.0",
++   "author": "mustapha_ennaimi",
++   "page": "https://commons.wikimedia.org/wiki/File%3AAboutrika2011.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "release": "stills-v1",
++   "release_asset": "shipped-11.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "محمد أبو تريكة",
++   "group": "أبو تريكة",
++   "file": "File:Mohamed Aboutrika.png",
++   "licence": "CC BY 3.0",
++   "licence_url": "https://creativecommons.org/licenses/by/3.0",
++   "author": "Lalla plus",
++   "page": "https://commons.wikimedia.org/wiki/File%3AMohamed_Aboutrika.png",
++   "cleared_by": "used-in-shipped-film",
++   "release": "stills-v1",
++   "release_asset": "shipped-12.jpg"
++  },
++  {
++   "subject": "shipped",
++   "subject_ar": "أفلام اتنشرت",
++   "show": "بانوراما استاد القاهرة",
++   "group": "ملاعب",
++   "file": "File:Panorma Cairo Stadium.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "w:User:Crosskimo",
++   "page": "https://commons.wikimedia.org/wiki/File%3APanorma_Cairo_Stadium.jpg",
++   "cleared_by": "used-in-shipped-film",
++   "release": "stills-v1",
++   "release_asset": "shipped-13.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "Estádio Nacional (Portugal) (165015108).jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:Estádio Nacional (Portugal) (165015108).jpg",
++   "licence": "CC BY-SA 2.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
++   "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_%28Portugal%29_%28165015108%29.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-03.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "Estádio Nacional do Jamor (86001309).jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:Estádio Nacional do Jamor (86001309).jpg",
++   "licence": "CC BY-SA 2.0",
++   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0",
++   "author": "Vitor Oliveira from Torres Vedras, PORTUGAL",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_%2886001309%29.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-04.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "Estádio Nacional do Jamor - Entradas.jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:Estádio Nacional do Jamor - Entradas.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Tagido",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Entradas.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-05.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "Estádio Nacional do Jamor - Torre de iluminação.jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:Estádio Nacional do Jamor - Torre de iluminação.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Tagido",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Torre_de_ilumina%C3%A7%C3%A3o.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-06.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "Estádio Nacional do Jamor - Vista geral.jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:Estádio Nacional do Jamor - Vista geral.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Tagido",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Vista_geral.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-07.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "Estádio Nacional do Jamor - Vista geral 2.jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:Estádio Nacional do Jamor - Vista geral 2.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Tagido",
++   "page": "https://commons.wikimedia.org/wiki/File%3AEst%C3%A1dio_Nacional_do_Jamor_-_Vista_geral_2.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-08.jpg"
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "show": "1966–67 Inter Milan - Giacinto Facchetti.jpg",
++   "group": "لشبونة ١٩٦٧",
++   "file": "File:1966–67 Inter Milan - Giacinto Facchetti.jpg",
++   "licence": "Public domain",
++   "licence_url": "",
++   "author": "Unknown authorUnknown author",
++   "page": "https://commons.wikimedia.org/wiki/File%3A1966%E2%80%9367_Inter_Milan_-_Giacinto_Facchetti.jpg",
++   "cleared_by": "licence-checked",
++   "release": "stills-v1",
++   "release_asset": "lisbon-1967-09.jpg"
++  }
++ ],
++ "gaps": [
++  {
++   "subject": "egypt-1911",
++   "subject_ar": "أول مصري في إنجلترا ١٩١١",
++   "queries": [
++    "Hussein Hegazi",
++    "Egypt football 1910s"
++   ],
++   "reason": "مفيش صورة مجانية للاعب أو لفريق مصر في العقد ده على كومنز. اللي طلع صور حديثة لنادي دولويتش هامل، ومش مفيدة لفيلم عن ١٩١١.",
++   "answer": "رسم مولّد بأسلوب الفترة، أو صورة من أرشيف مرخّص، أو كارت نص. مش صورة كومنز قريبة الشبه."
++  },
++  {
++   "subject": "lisbon-1967",
++   "subject_ar": "لشبونة ١٩٦٧",
++   "queries": [
++    "1967 European Cup Final Celtic",
++    "Estadio Nacional Jamor 1967"
++   ],
++   "reason": "اتدوّر على Celtic 1967 و Inter 1966-67 و Estádio Nacional do Jamor. اللي موجود مجاناً هو استاد جامور نفسه وصورة فاكيتي ١٩٦٦-٦٧، ومفيش صورة مجانية للماتش ولا للفريقين في النهاردة دي.",
++   "answer": "الاستاد والفاكيتي بيدخلوا الفيلم من البنك. اللي ناقص (الماتش نفسه) بيتعمل رسم مولّد، من غير لافتة على الشاشة.",
++   "partial": true
++  },
++  {
++   "subject": "world-cup-1990",
++   "subject_ar": "كأس العالم ١٩٩٠",
++   "queries": [
++    "Category:Egypt at the 1990 FIFA World Cup",
++    "search: Egypt 1990 FIFA World Cup",
++    "بحث Netherlands-Egypt 1990"
++   ],
++   "reason": "البنك فيه ملف واحد للموضوع (مخطط تشكيل SVG)، ومفيش صورة مجانية للماتشات ولا للفريق في البطولة دي.",
++   "answer": "الفيلم بيتخطط من أول السكريبت كفيلم رسوم مولّدة، من غير لافتة على الشاشة. مش صورة كومنز قريبة الشبه، ومش تأجيل الفيلم لحد ما البنك يتحسن.",
++   "decision": "main، ٢٥ ديسمبر ٢٠٢٦: الموضوع بيفضل على الجدول (٣٠ ديسمبر)، والبنك الضعيف بيغيّر شكل الفيلم مش وجوده.",
++   "later": "لو البنك طلّع بعدين مجموعة ١٩٩٠ حقيقية وعدّت قاعدة الحقوق، بتتستخدم في مكانها."
++  }
++ ]
++}
+\ No newline at end of file
+diff --git a/assets/tools/assets.py b/assets/tools/assets.py
+new file mode 100644
+index 0000000..deb12ae
+--- /dev/null
++++ b/assets/tools/assets.py
+@@ -0,0 +1,70 @@
++"""Loader for the EDGE assets, repo layout.
++
++كل أصل بيتحمّل من مساره جوه الريبو، ولو مش موجود البناء بيقف ويقول اسم الملف.
++مفيش سكيب صامت.
++"""
++import json, os
++
++class AssetMissing(Exception):
++    """الأصل مش موجود أو ناقص. البناء بيتوقف."""
++
++ROOT = os.environ.get("EDGE_ASSETS", os.getcwd())
++PATHS = {
++    "hooks": os.path.join(ROOT, "assets", "hooks", "hooks.json"),
++    "stills": os.path.join(ROOT, "assets", "stills", "index.json"),
++    "moves": os.path.join(ROOT, "assets", "motion", "moves.json"),
++}
++CANVASES = ("16x9", "9x16")
++
++def _load(kind):
++    p = PATHS[kind]
++    if not os.path.exists(p):
++        raise AssetMissing("%s: الأصل مش موجود على المسار %s" % (kind, p))
++    with open(p, encoding="utf-8") as f:
++        return json.load(f)
++
++def load_hooks():
++    d = _load("hooks")
++    hooks = d.get("hooks") or []
++    if not hooks:
++        raise AssetMissing("hooks: الملف موجود ومفيهوش ولا هوك")
++    for h in hooks:
++        if not (h.get("id") and h.get("type") and h.get("line")):
++            raise AssetMissing("hooks: هوك ناقص الحقول: %r" % (h,))
++    return d
++
++def load_stills():
++    d = _load("stills")
++    images = d.get("images") or []
++    if not images:
++        raise AssetMissing("stills: الملف موجود ومفيهوش ولا صورة")
++    for e in images:
++        if not e.get("licence") or not e.get("file") or not e.get("release_asset"):
++            raise AssetMissing("stills: صورة بدون ترخيص أو ملف أو أصل في الريلز: %s" % e.get("file", "?"))
++    return d
++
++def resolve_still(row, stills_dir=None):
++    """مسار الصورة بعد التنزيل. لو مش موجودة، البناء بيقف هنا مش بيكمّل بكارت."""
++    stills_dir = stills_dir or os.environ.get("EDGE_STILLS_DIR")
++    if not stills_dir:
++        raise AssetMissing("stills: EDGE_STILLS_DIR مش متحدد، فمفيش مكان للصور")
++    p = os.path.join(stills_dir, row["release_asset"])
++    if not os.path.exists(p):
++        raise AssetMissing("stills: الأصل %s مش متنزّل في %s" % (row["release_asset"], stills_dir))
++    return p
++
++def load_moves():
++    d = _load("moves")
++    ids = {m["id"] for m in d.get("moves") or []}
++    for need in ("photo-mark-16x9", "photo-mark-9x16"):
++        if need not in ids:
++            raise AssetMissing("moves: الحركة %s مش موجودة" % need)
++    if not d.get("anchors"):
++        raise AssetMissing("moves: مفيش مراسي، والشورت ممكن ياخد مرساة الفيلم")
++    return d
++
++def motion(canvas):
++    """مرساة الحركة للكانفاس المطلوب. الكانفاس إجباري."""
++    if canvas not in CANVASES:
++        raise AssetMissing("moves: كانفاس غير معروف %r، لازم واحد من %s" % (canvas, CANVASES))
++    return load_moves()["anchors"][canvas]
