@@ -1,13 +1,21 @@
 {
- "checked_at": "2026-12-25T07:54:44Z",
+ "checked_at": "2026-12-25T09:01:53Z",
  "channel_id": "UCNLMhxo5HLbXt8lMdA3RBtg",
  "count": 5,
  "uploads": [
   {
+   "id": "zLg1AH803fQ",
+   "title": "ألمانيا 2014 — ٧-١ (نسخة المراجعة)",
+   "publishedAt": "2026-12-25T08:56:57Z",
+   "privacyStatus": "private",
+   "publishAt": null,
+   "uploadStatus": "processed"
+  },
+  {
    "id": "Aw2IgzmwOaU",
    "title": "ألمانيا 2014 — ٧-١ (نسخة المراجعة)",
    "publishedAt": "2026-12-25T07:48:52Z",
-   "privacyStatus": "private",
+   "privacyStatus": "unlisted",
    "publishAt": null,
    "uploadStatus": "processed"
   },
@@ -31,14 +39,6 @@
    "id": "_i4zQTHS2sY",
    "title": "أقوى هجوم قدام أقفل دفاع | تحليل ماتشات النهاردة",
    "publishedAt": "2026-12-23T17:50:08Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "uploadStatus": "processed"
-  },
-  {
-   "id": "8dJgOi0y7pg",
-   "title": "أول مصري لعب كورة في إنجلترا — سنة ١٩١١",
-   "publishedAt": "2026-12-23T14:35:24Z",
    "privacyStatus": "public",
    "publishAt": null,
    "uploadStatus": "processed"
