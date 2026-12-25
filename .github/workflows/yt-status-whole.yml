@@ -17,12 +17,14 @@ on:
         description: 'type yes to write; anything else is a dry run'
         required: true
         default: "no"
-permissions: {}
+permissions:
+  contents: read
 jobs:
   set:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: Merge the fields into the current status, PUT it whole, echo it
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
@@ -32,7 +34,9 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.error, urllib.parse
+          import os, json, sys, urllib.request, urllib.error, urllib.parse
+          sys.path.insert(0, "scripts")
+          from yt_verify import check_digits, verify
 
           WRITABLE = ["privacyStatus", "license", "embeddable", "publicStatsViewable",
                       "selfDeclaredMadeForKids", "madeForKids", "publishAt",
@@ -73,6 +77,9 @@ jobs:
                   overrides[k] = v
           if not overrides:
               raise SystemExit("NO_FIELDS given")
+          for k, v in overrides.items():
+              if isinstance(v, str):
+                  check_digits(v, "the %s value" % k)
 
           confirm = (os.environ.get("CONFIRM") or "").strip().lower()
           ids = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
@@ -98,12 +105,26 @@ jobs:
                   continue
               res = call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
               echo = (res or {}).get("status") or {}
-              print("  echo=%s" % json.dumps({k: echo.get(k) for k in overrides}, ensure_ascii=False, sort_keys=True))
+              echo_vals = {k: echo.get(k) for k in overrides}
+              print("  echo=%s" % json.dumps(echo_vals, ensure_ascii=False, sort_keys=True))
               wrong = {k: echo.get(k) for k, v in overrides.items() if echo.get(k) != v}
               if wrong:
                   print("  ::error title=STATUS_NOT_TAKEN::%s wanted %s got %s"
                         % (vid, json.dumps(overrides, ensure_ascii=False), json.dumps(wrong, ensure_ascii=False)))
                   bad += 1
+                  continue
+
+              # The echo is the first signal; the polled GET is the confirmation.
+              def read_status(one=vid):
+                  a = (call("GET", "videos", {"part": "status", "id": one}).get("items") or [{}])[0]
+                  s2 = a.get("status") or {}
+                  return {k: s2.get(k) for k in overrides}
+
+              state = verify(read_status, overrides, echo=echo_vals, label="status %s" % vid)
+              if state == "no_match":
+                  bad += 1
+              elif state == "echo_only":
+                  print("  ::warning title=STATUS_ECHO_ONLY::%s the PUT echoed the new status and the reads never showed it; the write landed and the read is behind" % vid)
               else:
                   print("  ok")
           if bad:
