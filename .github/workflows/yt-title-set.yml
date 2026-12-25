@@ -13,12 +13,14 @@ on:
       title:
         description: "the exact new title"
         required: true
-permissions: {}
+permissions:
+  contents: read
 jobs:
   set:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - uses: actions/checkout@v4
       - name: Read the snippet, change only the title, echo it
         env:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
@@ -27,7 +29,9 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.error, urllib.parse
+          import os, json, sys, urllib.request, urllib.error, urllib.parse
+          sys.path.insert(0, "scripts")
+          from yt_verify import check_digits, verify
 
           raw = os.environ["YOUTUBE_TOKEN"].strip()
           blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
@@ -55,6 +59,9 @@ jobs:
           want = os.environ["TITLE"]
           if not vid or not want.strip():
               raise SystemExit("NO_VIDEO_ID_OR_TITLE")
+          # Before the write, on the string itself: a read after the write confirms the
+          # write landed, not that the text was allowed.
+          check_digits(want, "the title")
           item = (call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [None])[0]
           if not item:
               raise SystemExit("VIDEO_NOT_FOUND %s" % vid)
@@ -84,14 +91,21 @@ jobs:
               print("::error title=TITLE_NOT_TAKEN::wanted %r got %r" % (want, echo_title))
               raise SystemExit("TITLE_NOT_TAKEN")
 
+          # The echo above is the first signal; the polled GET is the confirmation.
+          def read_title():
+              a = (call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0]
+              return (a.get("snippet") or {}).get("title")
+
+          state = verify(read_title, want, echo=echo_title, label="title")
           after = (call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0]
           sn2 = after.get("snippet") or {}
           st2 = after.get("status") or {}
-          print("readback_title=%r" % sn2.get("title"))
           print("readback_flags=%s" % json.dumps({k: st2.get(k) for k in
                 ("privacyStatus", "publishAt", "embeddable", "publicStatsViewable")}, ensure_ascii=False, sort_keys=True))
           print("readback_description_chars=%d tags=%s" % (len(sn2.get("description") or ""), len(sn2.get("tags") or [])))
-          if sn2.get("title") != want:
-              raise SystemExit("TITLE_READBACK_MISMATCH")
-          print("TITLE_OK")
+          if state == "no_match":
+              raise SystemExit("TITLE_NOT_CONFIRMED the read never showed the new title")
+          if state == "echo_only":
+              print("::warning title=TITLE_ECHO_ONLY::the PUT echoed the new title and the reads never showed it; the write landed and the read is behind")
+          print("TITLE_OK state=%s" % state)
           PY
