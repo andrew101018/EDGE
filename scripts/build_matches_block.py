@@ -71,6 +71,20 @@ def feed_matches():
             out["leagues"][L.get("key")] = L.get("matches") or []
         print("leagues feed: %s, generated %s" % (
             ", ".join("%s=%d" % (k, len(v)) for k, v in out["leagues"].items()), lg.get("generated_at")))
+        # The Egyptian league's days and kick-offs come from the league's own list, read by
+        # scripts/leagues_tsdb.py. Say in this log where they came from, and say it loudly when the
+        # league list could not be read and a fixture is carrying a date nobody verified: the round-13
+        # wrong days reached the page because a provisional slot looked exactly like a checked date.
+        egy = out["leagues"].get("egypt") or []
+        if egy:
+            src = {}
+            for m in egy:
+                src[m.get("date_source") or "thesportsdb"] = src.get(m.get("date_source") or "thesportsdb", 0) + 1
+            print("egypt dates: %s" % ", ".join("%s=%d" % kv for kv in sorted(src.items())))
+            bad = [m for m in egy if m.get("date_unverified")]
+            if bad:
+                print("EGYPTIAN LEAGUE DATES UNVERIFIED in the feed (%d): %s" % (
+                    len(bad), ", ".join("%s v %s" % (m.get("home"), m.get("away")) for m in bad)))
     except Exception as e:
         print("leagues feed unavailable: %s" % e)
     return out

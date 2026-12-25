@@ -6,7 +6,7 @@ TheSportsDB's free API (official endpoints; terms: https://www.thesportsdb.com/d
 One paced pass per run (about 4 s between calls, well under the free rate limit). Publishes leagues-tsdb.json to the
 `live-leagues` branch (not main, so no site rebuild). NOT live: GitHub scheduling and the source's community-fed scores lag.
 Usage: python3 scripts/leagues_tsdb.py <worktree_dir_on_live-leagues_branch>"""
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, time, urllib.request
 import feed_gate, tsdb_http
 from datetime import datetime, timedelta, timezone
 
@@ -32,6 +32,105 @@ PAUSE = 8
 # cap a score is a final score, so stop calling it live: a stale flag keeps the feed gate open all night and
 # draws a live badge for a match that ended hours ago.
 STALE_LIVE = timedelta(hours=4)
+
+# --- The Egyptian league's own match list is the source of record for days and kick-offs ---
+# egyptianproleague.com/league/matches is an Angular app that reads this endpoint, one call per day.
+# The `date` field it returns is UTC: round 13 read 15:00/18:00 there for the 17:00/20:00 Cairo
+# kick-offs the league published, and yallakora renders the same list in Cairo time. Checked
+# 25 Dec 2026 against rounds 13-16: TheSportsDB was wrong on 8 of round 13's 10 fixtures (6 days,
+# 2 kick-offs) because it carries provisional slots, right on all of rounds 14 and 16, and wrong
+# on one round-15 kick-off. So dates and times come from here, and TheSportsDB is kept for team
+# identity, crests, scores and status.
+EGY_API = 'https://egypl-api.azurewebsites.net/Auth/1667/matches/%s'
+EGY_TEAMS = {
+    'بيراميدز': 'Pyramids', 'المقاولون العرب': 'Al-Mokawloon al-Arab', 'سموحة': 'Smouha',
+    'مودرن سبورت': 'Modern Sport', 'الزمالك': 'Zamalek', 'وادي دجلة': 'Wadi Degla',
+    'الجونة': 'El Gouna', 'الأهلي': 'Al Ahly', 'غزل المحلة': 'Ghazl El Mahalla', 'زد': 'ZED',
+    'بتروجت': 'Petrojet', 'م.السويس بتروجت': 'Petrojet', 'م. السويس بتروجت': 'Petrojet',
+    'الشرقية إنبي': 'ENPPI', 'إنبي': 'ENPPI', 'بترول أسيوط': 'Asyut Petroleum',
+    'طلائع الجيش': "Tala'ea El Gaish", 'أبو قير للأسمدة': 'Abou Qir Fertilizers',
+    'أبو قير للاسمدة': 'Abou Qir Fertilizers', 'القناة': 'El Qanah',
+    'سيراميكا كليوباترا': 'Ceramica Cleopatra', 'البنك الأهلي': 'National Bank of Egypt',
+    'الاتحاد السكندري': 'Al Ittihad Alexandria', 'المصري': 'Al Masry',
+}
+
+
+def _egy_name(raw):
+    """The league feed's Arabic team name -> the name TheSportsDB uses for the same club."""
+    n = (raw or '').strip().replace('\u200f', '').replace('\u0640', '')
+    if n in EGY_TEAMS:
+        return EGY_TEAMS[n]
+    flat = n.replace(' ', '')
+    for k, v in EGY_TEAMS.items():
+        if k.replace(' ', '') == flat:
+            return v
+    return None
+
+
+def egy_league_kickoffs(now, lo, hi):
+    """{(home, away): 'YYYY-MM-DDTHH:MM:SSZ'} from the league's own list, plus whether the read was clean."""
+    got, days, fails, unknown = {}, 0, 0, set()
+    d = (lo - timedelta(days=1)).date()
+    end = (hi + timedelta(days=1)).date()
+    while d <= end:
+        rows = []
+        try:
+            with urllib.request.urlopen(EGY_API % d.isoformat(), timeout=20) as r:
+                rows = json.load(r) or []
+            days += 1
+        except Exception as ex:
+            fails += 1
+            print('egy league feed: %s unreadable (%s)' % (d.isoformat(), str(ex)[:70]), flush=True)
+        for m in rows:
+            h, a = _egy_name(m.get('homeTeamName')), _egy_name(m.get('awayTeamName'))
+            if not h or not a:
+                unknown.add((m.get('homeTeamName'), m.get('awayTeamName')))
+                continue
+            stamp = str(m.get('date') or '')
+            if len(stamp) == 19:
+                got[(h, a)] = stamp + 'Z'
+        d += timedelta(days=1)
+        time.sleep(0.3)
+    for u in sorted(unknown):
+        print('egy league feed: unmapped team name, fixture skipped: %r v %r' % u, flush=True)
+    return got, (fails == 0 and days > 0 and bool(got))
+
+
+def apply_egy_dates(matches, prev_matches, now, lo, hi):
+    """Put the league's day and kick-off on every Egyptian fixture; never fall back to provisional slots.
+
+    If the league feed cannot be read on this pass, the dates already published for the same
+    fixtures are kept, and a fixture with no published date is marked date_unverified instead of
+    being given TheSportsDB's provisional slot. That fallback is what put the wrong days on the
+    page for round 13.
+    """
+    got, ok = egy_league_kickoffs(now, lo, hi)
+    prev = {(p.get('home'), p.get('away')): p.get('kickoff') for p in (prev_matches or [])}
+    used = missed = kept = unverified = 0
+    for m in matches:
+        key = (m.get('home'), m.get('away'))
+        if ok and key in got:
+            m['kickoff'] = got[key]
+            m['date_source'] = 'egy-league'
+            used += 1
+        elif key in prev and prev[key]:
+            m['kickoff'] = prev[key]
+            m['date_source'] = 'egy-league-cached'
+            kept += 1
+        else:
+            m['date_unverified'] = True
+            unverified += 1
+        if ok and key not in got:
+            missed += 1
+    if not ok:
+        print('EGYPTIAN LEAGUE FEED UNREADABLE: keeping the last published dates for %d fixture(s), '
+              '%d left unverified. Not using TheSportsDB provisional slots.' % (kept, unverified), flush=True)
+    elif missed:
+        print('egy league feed: %d fixture(s) not in the league list, date left as it was' % missed, flush=True)
+    print('egy league dates: %d from the league, %d cached, %d unverified' % (used, kept, unverified), flush=True)
+    matches.sort(key=lambda x: (x.get('kickoff') or '', x.get('home') or ''))
+    return matches
+
 
 def get(path):
     # Bounded 429/5xx backoff lives in the shared request path, scripts/tsdb_http.py (see FEEDS.md).
@@ -151,6 +250,8 @@ def main():
         any_ok = any_ok or ok
         if not ok and key in prev:   # keep the last good data for a league whose requests failed
             leagues.append(prev[key]); continue
+        if key == 'egypt':
+            m = apply_egy_dates(m, (prev.get(key) or {}).get('matches') or [], now, lo, hi)
         m, carried = carry_forward(m, (prev.get(key) or {}).get('matches') or [], now)
         if carried:
             print('carried forward %d fixture(s) for %s: %s' % (
