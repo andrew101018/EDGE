@@ -1,0 +1,97 @@
+diff --git a/scripts/glyph_guard.py b/scripts/glyph_guard.py
+new file mode 100644
+index 0000000..3a3b53b
+--- /dev/null
++++ b/scripts/glyph_guard.py
+@@ -0,0 +1,49 @@
++"""Refuse to draw a character the card font cannot print.
++
++Pillow draws the same .notdef box for every character a face is missing, and the
++card then publishes looking plausible with a box where a character should be. On
++25 Dec a percent sign typed as ASCII "%" printed a box on the FPL flags card and
++the render succeeded. A missing glyph is a corruption of the reader's text, so it
++becomes a build error naming the character instead.
++
++The reference is a private-use character, which no card face here has: any
++character whose mask is byte-identical to it is missing from the face.
++"""
++
++from PIL import Image
++
++NOTDEF = "\ue000"
++_mask_cache = {}
++
++
++def _mask(font, ch):
++    """Size and pixels of one glyph, comparable between characters.
++
++    Pillow hands back an ImagingCore on some versions and an Image on others, so
++    both shapes are read the way tools/text_shape.py reads them."""
++    key = (getattr(font, "path", id(font)), getattr(font, "size", 0), ch)
++    got = _mask_cache.get(key)
++    if got is None:
++        m = font.getmask(ch)
++        try:
++            got = (m.size, bytes(m))
++        except Exception:
++            got = (m.size, Image.Image()._new(m).tobytes())
++        _mask_cache[key] = got
++    return got
++
++
++def missing(text, font):
++    """Characters this face cannot draw, in the order they first appear."""
++    ref = _mask(font, NOTDEF)
++    return [ch for ch in dict.fromkeys(text or "") if not ch.isspace() and _mask(font, ch) == ref]
++
++
++def check(text, font, label="card text"):
++    """Stop the render if any character in `text` would print as a box."""
++    bad = missing(text, font)
++    if bad:
++        raise SystemExit(
++            "refusing to draw: %s carries %r, which this card face cannot print. "
++            "Fix the text, or draw that character from a face that has it."
++            % (label, "".join(bad)))
+diff --git a/scripts/lineup_no_crest.py b/scripts/lineup_no_crest.py
+index 99312a5..2b4846c 100644
+--- a/scripts/lineup_no_crest.py
++++ b/scripts/lineup_no_crest.py
+@@ -15,6 +15,8 @@ from pathlib import Path
+ 
+ from PIL import Image, ImageDraw, ImageFont, features
+ 
++from glyph_guard import check as check_glyphs
++
+ W, H = 1080, 1350
+ BUNDLED_FONT = Path(__file__).resolve().parent.parent / "fonts" / "Almarai-ExtraBold.ttf"
+ NAVY = "#091628"
+@@ -80,6 +82,7 @@ def render(spec, font_path):
+     font_cache = {}
+ 
+     def text(x, y, value, size, width, color, anchor="mm", direction="rtl"):
++        check_glyphs(value, ImageFont.truetype(str(font_path), size), label="lineup card text")
+         for s in range(size, 19, -1):
+             f = font_cache.get(s)
+             if f is None:
+diff --git a/scripts/result_card.py b/scripts/result_card.py
+index 9436bc5..2a3d242 100644
+--- a/scripts/result_card.py
++++ b/scripts/result_card.py
+@@ -16,6 +16,8 @@ from pathlib import Path
+ 
+ from PIL import Image, ImageDraw, ImageFont, features
+ 
++from glyph_guard import check as check_glyphs
++
+ W, H = 1080, 1200
+ BUNDLED_FONT = Path(__file__).resolve().parent.parent / "fonts" / "Almarai-ExtraBold.ttf"
+ LATIN_FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+@@ -81,6 +83,7 @@ def render(spec, font_path):
+             face = str(HEAVY_FONT)
+         else:
+             face = str(font_path)
++        check_glyphs(value, ImageFont.truetype(face, size), label="result card text")
+         for s in range(size, 15, -1):
+             f = cache.get((face, s))
+             if f is None:
