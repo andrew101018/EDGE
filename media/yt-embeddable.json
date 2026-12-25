@@ -1,46 +1,20 @@
 {
- "checked_at": "2026-12-23T09:00:49Z",
- "confirm": "no",
- "channel_videos": 156,
+ "checked_at": "2026-12-25T17:46:31Z",
+ "confirm": "yes",
+ "channel_videos": 157,
  "ids_read": 155,
- "public_embeddable_false": 29,
+ "public_embeddable_false": 3,
  "outside_uploads": [
-  "jFofCbngk8A",
-  "kWM67bS0KyU"
+  "1DCu4WCYcKA",
+  "oMGUlVk-jq4"
  ],
- "attempted": 0,
- "took": 0,
+ "attempted": 3,
+ "took": 3,
  "refused": 0,
  "drift": 0,
  "refused_ids": [],
  "drifted_ids": [],
  "results": [
-  {
-   "id": "-3dSpKlA420",
-   "title": "الإسماعيلي أول نادي مصري ياخد كأس أبطال أفريقيا",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "15wyi14g8mw",
-   "title": "سابع كأس، وتالتة ورا بعض",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
   {
    "id": "1DCu4WCYcKA",
    "title": "ديربي باريس: سان جيرمان ضد باريس إف سي",
@@ -52,111 +26,28 @@
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "4BCE5VSITzw",
-   "title": "باريس سان جيرمان ٢-٠ ماميلودي صنداونز | نهائي كأس الإنتركونتيننتال — الدوحة",
-   "before": {
+   "sent": {
     "privacyStatus": "public",
     "license": "youtube",
-    "embeddable": false,
+    "embeddable": true,
     "publicStatsViewable": false,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "7wzEJMr6HDs",
-   "title": "«الأهلي وقف نجمه وخد الكأس بعده. ليه؟»",
-   "before": {
+   "after": {
     "privacyStatus": "public",
     "license": "youtube",
-    "embeddable": false,
+    "embeddable": true,
     "publicStatsViewable": false,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "AVSGIucK14Y",
-   "title": "ملخص ليلة أبطال أوروبا: أرسنال يسقط 2-4 أمام ريال مدريد وليفربول يخسر من بورتو",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "C45_p8ACIOU",
-   "title": "سبعة واحد، وتلاتة على التوالي، وعشرين ألف ورقة. إيه اللي الأرقام دي مش بتقوله؟",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "H8r4cpqHEXM",
-   "title": "باريس سان جيرمان بطلاً لكأس إنتركونتيننتال للمرة التانية على التوالي",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "Jbi7_-YkkMM",
-   "title": "مصر ١-٠ إيطاليا | كأس القارات ٢٠٠٩ — جنوب أفريقيا",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "QL1McPfxhZg",
-   "title": "الكورة ولا المنطقة؟ | تحليل ماتشات النهاردة",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "SXXcBkLRoG0",
-   "title": "٤ أهداف في نص شوط — أرسنال كسر رقم عمره ٦٣ سنة",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
+   "drift": {
+    "embeddable": {
+     "before": false,
+     "after": true
+    }
+   }
   },
   {
    "id": "ZLFWz64n4po",
@@ -169,150 +60,28 @@
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "Zo7RQBTYLDs",
-   "title": "قبل صلاح بقرب قرن، كان مصري بيلعب في إنجلترا",
-   "before": {
+   "sent": {
     "privacyStatus": "public",
     "license": "youtube",
-    "embeddable": false,
+    "embeddable": true,
     "publicStatsViewable": false,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "alOlK1ZRifI",
-   "title": "البريميرليج بعد ١٥ جولة — بين الأول والخامس ٩ نقط",
-   "before": {
+   "after": {
     "privacyStatus": "public",
     "license": "youtube",
-    "embeddable": false,
+    "embeddable": true,
     "publicStatsViewable": false,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "bXMZJFGUeI4",
-   "title": "خرج من دور الستاشر على أرضه | مصر ٢٠١٩",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "bcD-3JzcFY4",
-   "title": "تلات بطولات أفريقيا في أربع سنين، وجيل واحد، ومدرب واحد",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "h3pJJ1pRngI",
-   "title": "ليلة كأس المؤتمر: أياكس وخيتافي، برايتون وباناثينايكوس",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "invMOHRuI58",
-   "title": "مدرب جالطة سراي وقع على الأرض.. والماتش خلص بمشادة",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "jFofCbngk8A",
-   "title": "الجيم ويك 15: هالاند 95 نقطة والديدلاين السبت 3:30 عصرًا | فانتازي البريميرليج",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "kWM67bS0KyU",
-   "title": "٣ بطولات في ٤ سنين.. وبعدين ١٦ سنة من غير كأس | من فيلم «١٦ سنة من غير كأس»",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "l46dxD7gV5o",
-   "title": "الأهلي: الخطيب غادر غرفة الإفاقة ودخل العناية المركزة",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "mMqOztw_2Nc",
-   "title": "مصر في روسيا 2018: خسرنا تلاتة، واللي فضل مش نتيجة",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "o5R19hhva2w",
-   "title": "فانتازي الدوري الإنجليزي — الجولة ١٦: قفل التعديلات ١:٠٠ م",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
+   "drift": {
+    "embeddable": {
+     "before": false,
+     "after": true
+    }
+   }
   },
   {
    "id": "oMGUlVk-jq4",
@@ -325,89 +94,50 @@
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "opwP_CxtrMg",
-   "title": "مصر ١٩٣٤: أول فريق أفريقي في كأس العالم | إيدج",
-   "before": {
+   "sent": {
     "privacyStatus": "public",
     "license": "youtube",
-    "embeddable": false,
+    "embeddable": true,
     "publicStatsViewable": false,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "q2HkcviHKA8",
-   "title": "ملخص مباريات الجولة العاشرة | الدوري المصري الممتاز",
-   "before": {
+   "after": {
     "privacyStatus": "public",
     "license": "youtube",
-    "embeddable": false,
+    "embeddable": true,
     "publicStatsViewable": false,
     "selfDeclaredMadeForKids": false,
     "madeForKids": false
    },
-   "action": "dry run"
-  },
-  {
-   "id": "qCLJ9oRR8-U",
-   "title": "ليفربول كان متقدم لحد الدقيقة ٨٠.. وخرج خسران",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "tzGG5wKRQ1Q",
-   "title": "إزاي فريق متقدم بهدف يخسر أربعة؟ | خطوط",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
-  },
-  {
-   "id": "wItqExgEjyg",
-   "title": "ملخص ليلة الأوروبي والمؤتمر: بنفيكا وأتالانتا 6-1 ويوفنتوس 5-1",
-   "before": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": false,
-    "publicStatsViewable": false,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false
-   },
-   "action": "dry run"
+   "drift": {
+    "embeddable": {
+     "before": false,
+     "after": true
+    }
+   }
   }
  ],
  "lead_list_size": 31,
  "lead_missing": [],
  "lead_true_false": [
+  "1DCu4WCYcKA",
+  "ZLFWz64n4po",
+  "oMGUlVk-jq4"
+ ],
+ "lead_false_positive": [
   "-3dSpKlA420",
   "15wyi14g8mw",
-  "1DCu4WCYcKA",
   "4BCE5VSITzw",
   "7wzEJMr6HDs",
   "AVSGIucK14Y",
   "C45_p8ACIOU",
+  "DHsDi6Vyp5o",
   "H8r4cpqHEXM",
   "Jbi7_-YkkMM",
   "QL1McPfxhZg",
   "SXXcBkLRoG0",
-  "ZLFWz64n4po",
+  "ZnEyBKL0Kls",
   "Zo7RQBTYLDs",
   "alOlK1ZRifI",
   "bXMZJFGUeI4",
@@ -419,118 +149,113 @@
   "l46dxD7gV5o",
   "mMqOztw_2Nc",
   "o5R19hhva2w",
-  "oMGUlVk-jq4",
   "opwP_CxtrMg",
   "q2HkcviHKA8",
   "qCLJ9oRR8-U",
   "tzGG5wKRQ1Q",
   "wItqExgEjyg"
  ],
- "lead_false_positive": [
-  "DHsDi6Vyp5o",
-  "ZnEyBKL0Kls"
- ],
  "lead_detail": [
   {
    "id": "QL1McPfxhZg",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "7wzEJMr6HDs",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "C45_p8ACIOU",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "tzGG5wKRQ1Q",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "-3dSpKlA420",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "o5R19hhva2w",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "Zo7RQBTYLDs",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "alOlK1ZRifI",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "l46dxD7gV5o",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "H8r4cpqHEXM",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "mMqOztw_2Nc",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "h3pJJ1pRngI",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "ZnEyBKL0Kls",
    "privacy": "unlisted",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "Jbi7_-YkkMM",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "4BCE5VSITzw",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "15wyi14g8mw",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "bXMZJFGUeI4",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
@@ -554,67 +279,67 @@
   {
    "id": "jFofCbngk8A",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "kWM67bS0KyU",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "DHsDi6Vyp5o",
    "privacy": "unlisted",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "wItqExgEjyg",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "opwP_CxtrMg",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "invMOHRuI58",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "SXXcBkLRoG0",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "qCLJ9oRR8-U",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "AVSGIucK14Y",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "bcD-3JzcFY4",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   },
   {
    "id": "q2HkcviHKA8",
    "privacy": "public",
-   "embeddable": false,
+   "embeddable": true,
    "uploadStatus": "processed"
   }
  ]
