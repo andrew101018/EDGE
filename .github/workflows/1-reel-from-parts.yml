@@ -1,0 +1,136 @@
+name: Build reel.mp4 in a draft release from its own parts
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "tag of the draft release that holds the part assets"
+        required: true
+      asset_names:
+        description: "comma separated part asset names, joined IN ORDER"
+        required: true
+      asset_name:
+        description: "name of the joined asset"
+        required: false
+        default: "reel.mp4"
+      expected_sha256:
+        description: "expected sha256 of the joined bytes; the run fails if it differs"
+        required: true
+      expected_bytes:
+        description: "expected byte size of the joined file"
+        required: true
+      keep_parts:
+        description: '"true" leaves the part assets in the release; anything else deletes them after the join is verified'
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REL: ${{ inputs.release_tag }}
+      PARTS: ${{ inputs.asset_names }}
+      ASSET: ${{ inputs.asset_name }}
+      SHA: ${{ inputs.expected_sha256 }}
+      NBYTES: ${{ inputs.expected_bytes }}
+      KEEP: ${{ inputs.keep_parts }}
+    steps:
+      - name: Download the parts in order, join, verify
+        run: |
+          set -e
+          python3 - <<'PY'
+          import hashlib, json, os, urllib.request, urllib.error
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          tok = os.environ["GH_TOKEN"]
+          rel = os.environ["REL"].strip()
+          want = [p.strip() for p in (os.environ.get("PARTS") or "").split(",") if p.strip()]
+          out = (os.environ.get("ASSET") or "reel.mp4").strip()
+          sha = (os.environ.get("SHA") or "").strip().lower()
+          nb = (os.environ.get("NBYTES") or "").strip()
+
+          def api(path, accept="application/vnd.github+json"):
+              req = urllib.request.Request("https://api.github.com" + path)
+              req.add_header("Authorization", "Bearer " + tok)
+              req.add_header("Accept", accept)
+              return urllib.request.urlopen(req, timeout=600)
+
+          with api("/repos/%s/releases/tags/%s" % (repo, rel)) as r:
+              data = json.loads(r.read().decode())
+          by_name = {a["name"]: a for a in data.get("assets", [])}
+          print("release %r id=%s draft=%s assets=%d" % (data.get("name"), data.get("id"), data.get("draft"), len(by_name)))
+          missing = [n for n in want if n not in by_name]
+          if missing:
+              raise SystemExit("PARTS_MISSING %s" % missing)
+
+          h = hashlib.sha256()
+          total = 0
+          with open(out, "wb") as f:
+              for n in want:
+                  a = by_name[n]
+                  with api("/repos/%s/releases/assets/%s" % (repo, a["id"]), "application/octet-stream") as r:
+                      while True:
+                          b = r.read(8 * 1024 * 1024)
+                          if not b:
+                              break
+                          f.write(b)
+                          h.update(b)
+                          total += len(b)
+                  print("part %s done, running total %d" % (n, total))
+
+          got = h.hexdigest()
+          print("joined bytes=%d sha256=%s" % (total, got))
+          if nb and str(total) != nb:
+              raise SystemExit("SIZE_MISMATCH got %d want %s" % (total, nb))
+          if got != sha:
+              raise SystemExit("SHA_MISMATCH got %s want %s" % (got, sha))
+          PY
+      - name: Upload the joined asset, then read the release back
+        run: |
+          set -e
+          gh release upload "$REL" "$ASSET" --clobber
+          gh release view "$REL" --json name,tagName,isDraft,assets > /tmp/rel.json
+          python3 - <<'PY'
+          import json, os
+          d = json.load(open("/tmp/rel.json"))
+          print("name=%r tag=%s draft=%s" % (d.get("name"), d.get("tagName"), d.get("isDraft")))
+          print("assets:", [(a["name"], a["size"]) for a in d.get("assets", [])])
+          want = os.environ.get("ASSET", "reel.mp4")
+          got = [a for a in d.get("assets", []) if a["name"] == want]
+          if not got:
+              raise SystemExit("ASSET_MISSING %s is not in the release after upload" % want)
+          if not (d.get("name") or "").strip():
+              raise SystemExit("EMPTY_RELEASE_NAME the draft came back with no name; set it before any lane looks for it")
+          if str(got[0]["size"]) != os.environ.get("NBYTES", "").strip():
+              raise SystemExit("ASSET_SIZE got %s want %s" % (got[0]["size"], os.environ.get("NBYTES")))
+          print("REEL_OK %s %s bytes" % (want, got[0]["size"]))
+          PY
+      - name: Drop the parts once the join is verified
+        run: |
+          set -e
+          if [ "$(echo "${KEEP:-false}" | tr 'A-Z' 'a-z')" = "true" ]; then echo "keeping the parts"; exit 0; fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+          repo = os.environ["GITHUB_REPOSITORY"]; tok = os.environ["GH_TOKEN"]
+          rel = os.environ["REL"]; parts = [p.strip() for p in os.environ["PARTS"].split(",") if p.strip()]
+          def call(path, method="GET"):
+              req = urllib.request.Request("https://api.github.com" + path, method=method)
+              req.add_header("Authorization", "Bearer " + tok)
+              req.add_header("Accept", "application/vnd.github+json")
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  b = r.read().decode()
+                  return json.loads(b) if b.strip() else None
+          data = call("/repos/%s/releases/tags/%s" % (repo, rel))
+          by_name = {a["name"]: a["id"] for a in data.get("assets", [])}
+          for n in parts:
+              if n in by_name:
+                  call("/repos/%s/releases/assets/%s" % (repo, by_name[n]), "DELETE")
+                  print("deleted part", n)
+          data = call("/repos/%s/releases/tags/%s" % (repo, rel))
+          print("left:", [(a["name"], a["size"]) for a in data.get("assets", [])])
+          PY
