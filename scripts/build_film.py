@@ -60,6 +60,30 @@ def resolve_hook(ep):
     return assets.western(line)
 
 
+def apply_hook(ep):
+    """هوك الافتتاحية بيملك كابشن البيت الأول، والبناء بيقول كده بدل ما يمسحه في السكات.
+
+    قبل كده كان الكابشن اللي حد يكتبه على بيت 1 بيتشال من غير ما حد يعرف: الفيلم يطلع
+    أخضر والسطر ناقص. الكابشن اللي على بيت 1 إما يتشال، أو يتقال صراحة إن الهوك مالكه.
+    """
+    hook = resolve_hook(ep)
+    if not hook:
+        return None
+    beats = ep.get("beats") or []
+    if not beats:
+        raise SystemExit("الفيلم مفيهوش ولا بيت، والهوك مالوش مكان")
+    b1 = beats[0]
+    if b1.get("caption") and not b1.get("hook_owns_caption"):
+        raise SystemExit(
+            "بيت 1 فيه كابشن والهوك بيكتب مكانه: %r\n"
+            "اختار واحد: امسح كابشن بيت 1، أو حط \"hook_owns_caption\": true عليه "
+            "لو الهوك هو اللي بيقول السطر." % str(b1.get("caption"))[:90])
+    b1["caption"] = hook
+    b1.pop("hook_owns_caption", None)
+    print("hook owns beat 1's caption: %s" % hook)
+    return hook
+
+
 def resolve_photo(beat):
     """صورة من مكتبة الصور بالاسم، مش بمسار في وورك سبيس حد."""
     name = beat["photo"]
@@ -173,12 +197,7 @@ def main():
 
 def _main():
     ep = json.load(open(sys.argv[1], encoding="utf-8"))
-    hook = resolve_hook(ep)
-    if hook:
-        if not ep.get("beats"):
-            raise SystemExit("الفيلم مفيهوش ولا بيت، والهوك مالوش مكان")
-        ep["beats"][0]["caption"] = hook
-        print("hook: %s" % hook)
+    apply_hook(ep)
     assets.motion("16x9")
     if "--no-vertical" not in sys.argv:
         assets.motion("9x16")

@@ -64,9 +64,7 @@ def check_scores(ep):
 def check_episode(path):
     ep = json.load(open(path, encoding="utf-8"))
     import build_film as B  # نفس قرارات البناء: الهوك والصورة والحارس
-    hook = B.resolve_hook(ep)
-    if hook and ep.get("beats"):
-        ep["beats"][0]["caption"] = hook
+    B.apply_hook(ep)      # نفس قرار البناء: الهوك بيملك كابشن بيت 1، ومش بيمسحه في السكات
     bad = []
     work = tempfile.mkdtemp(prefix="edgepreflight-")
     for i, b in enumerate(ep.get("beats") or [], 1):
