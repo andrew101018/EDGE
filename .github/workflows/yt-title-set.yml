@@ -1,0 +1,97 @@
+name: YT set a video title (snippet sent whole, then echoed)
+# videos.update with part=snippet replaces the snippet object, the same way a status
+# PUT replaces the status: a write that sends only a title would drop the description,
+# the tags and the category. This reads the snippet first, changes only the title,
+# sends the whole snippet back, then echoes the title and the status flags so a caller
+# can see that nothing else moved.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id"
+        required: true
+      title:
+        description: "the exact new title"
+        required: true
+permissions: {}
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Read the snippet, change only the title, echo it
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+          TITLE: ${{ inputs.title }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, urllib.parse
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def call(method, path, params=None, body=None):
+              url = "https://www.googleapis.com/youtube/v3/" + path
+              if params:
+                  url += "?" + urllib.parse.urlencode(params)
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method,
+                                           headers={"Authorization": "Bearer " + acc,
+                                                    "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          vid = os.environ["VID"].strip()
+          want = os.environ["TITLE"]
+          if not vid or not want.strip():
+              raise SystemExit("NO_VIDEO_ID_OR_TITLE")
+          item = (call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [None])[0]
+          if not item:
+              raise SystemExit("VIDEO_NOT_FOUND %s" % vid)
+          sn = item.get("snippet") or {}
+          st = item.get("status") or {}
+          print("before_title=%r" % sn.get("title"))
+          print("before_flags=%s" % json.dumps({k: st.get(k) for k in
+                ("privacyStatus", "publishAt", "embeddable", "publicStatsViewable", "containsSyntheticMedia")},
+                ensure_ascii=False, sort_keys=True))
+          print("description_chars=%d tags=%s" % (len(sn.get("description") or ""), len(sn.get("tags") or [])))
+
+          body = {"id": vid, "snippet": {
+              "title": want,
+              "description": sn.get("description") or "",
+              "tags": sn.get("tags") or [],
+              "categoryId": sn.get("categoryId") or "17",
+          }}
+          if sn.get("defaultLanguage"):
+              body["snippet"]["defaultLanguage"] = sn["defaultLanguage"]
+          if sn.get("defaultAudioLanguage"):
+              body["snippet"]["defaultAudioLanguage"] = sn["defaultAudioLanguage"]
+
+          res = call("PUT", "videos", {"part": "snippet"}, body)
+          echo_title = ((res or {}).get("snippet") or {}).get("title")
+          print("echo_title=%r" % echo_title)
+          if echo_title != want:
+              print("::error title=TITLE_NOT_TAKEN::wanted %r got %r" % (want, echo_title))
+              raise SystemExit("TITLE_NOT_TAKEN")
+
+          after = (call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0]
+          sn2 = after.get("snippet") or {}
+          st2 = after.get("status") or {}
+          print("readback_title=%r" % sn2.get("title"))
+          print("readback_flags=%s" % json.dumps({k: st2.get(k) for k in
+                ("privacyStatus", "publishAt", "embeddable", "publicStatsViewable")}, ensure_ascii=False, sort_keys=True))
+          print("readback_description_chars=%d tags=%s" % (len(sn2.get("description") or ""), len(sn2.get("tags") or [])))
+          if sn2.get("title") != want:
+              raise SystemExit("TITLE_READBACK_MISMATCH")
+          print("TITLE_OK")
+          PY
