@@ -1,0 +1,180 @@
+{
+ "file": "docs/post-log-readings.csv",
+ "rows": 1066,
+ "distinct": 1035,
+ "duplicate_lines": 30,
+ "malformed_lines": 0,
+ "blank_lines": 1,
+ "blanks": [
+  {
+   "line": 626
+  }
+ ],
+ "malformed": [],
+ "collapsed": [
+  {
+   "line": 692,
+   "first_line": 643,
+   "row": "2026-12-14,18:52,Facebook,412961341902191_122228106434526208,1990 World Cup Short (reel06),2h,BLOCKED-SOURCE,11237,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-14T20:52:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 698,
+   "first_line": 650,
+   "row": "2026-12-15,21:23,Facebook,412961341902191_122228413712526208,Al-Ahli 3-1 Al-Ettifaq | Saudi Pro League MW16,2h,BLOCKED-SOURCE,9646,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-15T23:23:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 702,
+   "first_line": 657,
+   "row": "2026-12-16,18:02,Facebook,412961341902191_122228586158526208,Intercontinental Cup final lineups: PSG v Sundowns,2h,BLOCKED-SOURCE,8407,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-16T20:02:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 703,
+   "first_line": 658,
+   "row": "2026-12-16,18:44,Facebook,412961341902191_122228590088526208,الفتح ١-٢ الخلود | الدوري السعودي week 16,2h,BLOCKED-SOURCE,8365,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T20:44:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 704,
+   "first_line": 659,
+   "row": "2026-12-16,19:02,Facebook,412961341902191_122228591864526208,الشباب ٤-٢ نيوم | الدوري السعودي week 16,2h,BLOCKED-SOURCE,8347,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T21:02:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 705,
+   "first_line": 660,
+   "row": "2026-12-16,21:06,Facebook,412961341902191_122228601446526208,Palace v Sunderland | confirmed XIs,2h,BLOCKED-SOURCE,8223,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-16T23:06:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 706,
+   "first_line": 661,
+   "row": "2026-12-16,21:07,Facebook,412961341902191_122228601482526208,Liverpool v Bournemouth | confirmed XIs,2h,BLOCKED-SOURCE,8222,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-16T23:07:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 707,
+   "first_line": 662,
+   "row": "2026-12-16,21:26,Facebook,412961341902191_122228603654526208,Arosa v Atlético | confirmed XIs,2h,BLOCKED-SOURCE,8203,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-16T23:26:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 708,
+   "first_line": 663,
+   "row": "2026-12-16,21:26,Facebook,412961341902191_122228603690526208,Napoli v Fiorentina | confirmed XIs,2h,BLOCKED-SOURCE,8203,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-16T23:26:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 709,
+   "first_line": 664,
+   "row": "2026-12-16,19:33,Facebook,412961341902191_122228593844526208,المقاولون العرب ١-٣ مودرن سبورت,2h,BLOCKED-SOURCE,8316,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T21:33:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 710,
+   "first_line": 665,
+   "row": "2026-12-16,22:42,Facebook,412961341902191_122228609312526208,اتنين واحد — مصر رجعت المونديال بعد ٢٨ سنة,2h,BLOCKED-SOURCE,9567,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=reel; LATE READ: 2h mark due 2026-12-16T00:42:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 711,
+   "first_line": 666,
+   "row": "2026-12-16,22:18,Facebook,412961341902191_122228607512526208,المصري ٢-٢ غزل المحلة,2h,BLOCKED-SOURCE,9591,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T00:18:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 712,
+   "first_line": 667,
+   "row": "2026-12-16,22:18,Facebook,412961341902191_122228607536526208,الشرقية إنبي ١-٠ طلائع الجيش,2h,BLOCKED-SOURCE,9591,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T00:18:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 713,
+   "first_line": 668,
+   "row": "2026-12-16,22:21,Facebook,412961341902191_122228607854526208,باريس سان جيرمان ٢-٠ صن داونز,2h,BLOCKED-SOURCE,9588,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=photo; LATE READ: 2h mark due 2026-12-16T00:21:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 714,
+   "first_line": 669,
+   "row": "2026-12-16,23:44,Facebook,412961341902191_122228613518526208,كريستال بالاس ١-٠ سندرلاند,2h,BLOCKED-SOURCE,9505,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T01:44:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 715,
+   "first_line": 670,
+   "row": "2026-12-16,23:59,Facebook,412961341902191_122228614250526208,ليفربول ٤-٢ بورنموث,2h,BLOCKED-SOURCE,9490,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=result; LATE READ: 2h mark due 2026-12-16T01:59:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 716,
+   "first_line": 671,
+   "row": "2026-12-17,00:05,Facebook,412961341902191_122228614514526208,باريس سان جيرمان ٢-٠ ماميلودي صنداونز,2h,BLOCKED-SOURCE,8044,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=reel; LATE READ: 2h mark due 2026-12-17T02:05:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 717,
+   "first_line": 672,
+   "row": "2026-12-17,15:13,Facebook,412961341902191_122228679644526208,مصر ١-٠ إيطاليا كأس القارات ٢٠٠٩ (بصوته),2h,BLOCKED-SOURCE,7136,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-17T17:13:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 719,
+   "first_line": 674,
+   "row": "2026-12-17,19:00,Facebook,fb-feed-url run 6,ليلة كأس المؤتمر: أياكس مع خيتافي وباناثينايكوس مع برايتون,2h,BLOCKED-SOURCE,6909,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-17T21:00:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 721,
+   "first_line": 676,
+   "row": "2026-12-18,19:58,Facebook,412961341902191_122228839142526208,بيراميدز 1-1 الهلال السوداني,2h,BLOCKED-SOURCE,5411,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-18T21:58:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 722,
+   "first_line": 677,
+   "row": "2026-12-18,21:05,Facebook,412961341902191_122228845550526208,الموازنة فيلم برشلونة,2h,BLOCKED-SOURCE,5344,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-18T23:05:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 723,
+   "first_line": 678,
+   "row": "2026-12-18,21:16,Facebook,412961341902191_122228846888526208,الدوري التركي الجولة ١٦,2h,BLOCKED-SOURCE,5333,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-18T23:16:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 724,
+   "first_line": 679,
+   "row": "2026-12-18,21:38,Facebook,412961341902191_122228848832526208,الدوري الإيطالي الجولة ١٦ فروزينوني لاتسيو,2h,BLOCKED-SOURCE,5311,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-18T23:38:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 726,
+   "first_line": 680,
+   "row": "2026-12-19,08:00,Facebook,run 50451887750,وست بروميتش 2-0 شيفيلد يونايتد + الفتح الرباطي 2-0 الدفاع الحسني الجديدي,2h,BLOCKED-SOURCE,4689,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=news-text; LATE READ: 2h mark due 2026-12-19T10:00:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 727,
+   "first_line": 725,
+   "row": "2026-12-19,09:31,Facebook,run 50462799448,توفيق عبد الله — شورت,2h,BLOCKED-SOURCE,4598,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-19T11:31:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 730,
+   "first_line": 728,
+   "row": "2026-12-19,13:01,Facebook,run 50479115771,أبرز مباريات السبت ١٩ ديسمبر,2h,BLOCKED-SOURCE,4388,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-19T15:01:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 734,
+   "first_line": 729,
+   "row": "2026-12-19,13:36,Facebook,run 50482588421,أول مرة أتكلم فيها بنفسي — تعريف القناة,2h,BLOCKED-SOURCE,4353,2026-12-22T16:09:00+02:00,Facebook Graph read-back,type=video; LATE READ: 2h mark due 2026-12-19T15:36:00+02:00; Facebook reach is not readable through the Graph token (pages_read_engagement not granted); BLOCKED-SOURCE not zero"
+  },
+  {
+   "line": 1047,
+   "first_line": 1046,
+   "row": "2026-12-25,18:15,TikTok,7723276078353026305,فانتازي البريميرليج | الجولة 17,2h,16,108,2026-12-25T20:03:00+02:00,TikTok Studio content list (own account),type=video; 16 views; 0 likes; 0 comments read from the Studio content list row at 20:03; 108 minutes after publishing so this is 12 minutes short of the 2h mark and the age is recorded as read"
+  },
+  {
+   "line": 1064,
+   "first_line": 1062,
+   "row": "2026-12-25,17:51,Instagram,DhYI4q0uJt0,FPL الجولة 17,2h,21,298,2026-12-25T22:49:00+02:00,instagram insights page https://www.instagram.com/insights/media/406003414271895452/,type=video; LATE READ: the 2h mark was due 2026-12-25T19:51:00+02:00 and is read at 22:49; Views 21 and Viewers 17 read off the post's own insights; the earlier read at 19:06 showed 6 views and 5 viewers; likes 0 comments 0 saves 0 shares 0"
+  },
+  {
+   "line": 1065,
+   "first_line": 1063,
+   "row": "2026-12-25,22:08,Instagram,DhYl8Udnhwp,فيلم 29 — صفر صفر في أوليمبي,,,41,2026-12-25T22:49:00+02:00,instagram insights page https://www.instagram.com/insights/media/4060161936935754793/,type=film-crosspost; no mark was due for this piece tonight; UNAVAILABLE: the insights page shows Views -- and Viewers -- at 22:49 so the format is showing no view figure yet; likes 0 comments 0 saves 0 shares 0"
+  }
+ ],
+ "applied": false,
+ "copy_check": {
+  "header_unchanged": true,
+  "no_new_malformed": true,
+  "no_duplicates_left": true,
+  "collapsed_equals_dupe_count": true,
+  "no_blank_lines_left": true,
+  "row_accounting": true,
+  "distinct_preserved": true,
+  "order_preserved": true,
+  "bytes_out": 305138,
+  "all_ok": true,
+  "path": "/tmp/lognorm-ijjc76cb/collapsed.csv"
+ }
+}
