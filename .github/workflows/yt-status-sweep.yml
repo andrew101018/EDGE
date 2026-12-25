@@ -1,0 +1,147 @@
+name: YT status sweep (embeddable and publicStatsViewable over the last N days)
+# Read-only. Pages the uploads playlist, reads each video's status, and commits the ones
+# where embeddable or publicStatsViewable is false, with the publish date. Nothing is
+# changed here: the list comes first, because a public video that has been non-embeddable
+# for weeks is a fact about the channel, and its size should be known before it is touched.
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "how far back to look, in days (default 90)"
+        required: false
+        default: "90"
+      limit:
+        description: "max uploads to page through (blank = all)"
+        required: false
+        default: ""
+      include_ids:
+        description: "comma separated video ids to read even if they fall outside the window"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read every status, commit the ones with a false flag
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          DAYS: ${{ inputs.days }}
+          LIMIT: ${{ inputs.limit }}
+          INCLUDE: ${{ inputs.include_ids }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, urllib.parse, datetime
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def call(path, **q):
+              url = "https://www.googleapis.com/youtube/v3/" + path + "?" + urllib.parse.urlencode(q)
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + acc})
+              with urllib.request.urlopen(req, timeout=90) as r:
+                  return json.loads(r.read().decode())
+
+          days = int((os.environ.get("DAYS") or "90").strip() or 90)
+          limit = (os.environ.get("LIMIT") or "").strip()
+          limit = int(limit) if limit else None
+          cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=days)
+
+          ch = (call("channels", part="contentDetails", mine="true").get("items") or [{}])[0]
+          uploads = ((ch.get("contentDetails") or {}).get("relatedPlaylists") or {}).get("uploads")
+          if not uploads:
+              raise SystemExit("NO_UPLOADS_PLAYLIST")
+
+          ids, page, seen = [], None, set()
+          while True:
+              q = {"part": "contentDetails", "playlistId": uploads, "maxResults": "50"}
+              if page:
+                  q["pageToken"] = page
+              d = call("playlistItems", **q)
+              stop = False
+              for it in d.get("items") or []:
+                  v = ((it.get("contentDetails") or {}).get("videoId"))
+                  if v and v not in seen:
+                      seen.add(v)
+                      ids.append(v)
+              if limit and len(ids) >= limit:
+                  ids = ids[:limit]
+                  break
+              page = d.get("nextPageToken")
+              if not page or stop:
+                  break
+          print("upload ids paged: %d" % len(ids))
+
+          forced = [x.strip() for x in (os.environ.get("INCLUDE") or "").split(",") if x.strip()]
+          read_ids = list(dict.fromkeys(ids + forced))
+          rows, checked = [], 0
+          for k in range(0, len(read_ids), 50):
+              d = call("videos", part="status,snippet", id=",".join(read_ids[k:k+50]))
+              got = {}
+              for it in d.get("items") or []:
+                  got[it.get("id")] = it
+              for vid in read_ids[k:k+50]:
+                  it = got.get(vid)
+                  if not it:
+                      rows.append({"id": vid, "publishedAt": None, "privacyStatus": None,
+                                   "embeddable": None, "publicStatsViewable": None,
+                                   "publishAt": None, "title": None, "not_found": True,
+                                   "needs_repair": False, "forced": vid in forced})
+                      continue
+                  checked += 1
+                  sn = it.get("snippet") or {}
+                  st = it.get("status") or {}
+                  pub = sn.get("publishedAt")
+                  when = (datetime.datetime.strptime(pub, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                          if pub else None)
+                  is_forced = vid in forced
+                  if when is not None and when < cutoff and not is_forced:
+                      continue
+                  emb = st.get("embeddable")
+                  psv = st.get("publicStatsViewable")
+                  rows.append({"id": vid,
+                               "publishedAt": pub,
+                               "privacyStatus": st.get("privacyStatus"),
+                               "embeddable": emb,
+                               "publicStatsViewable": psv,
+                               "publishAt": st.get("publishAt"),
+                               "title": sn.get("title"),
+                               "needs_repair": (emb is False or psv is False),
+                               "forced": is_forced})
+
+          rows.sort(key=lambda r: (r["publishedAt"] or ""))
+          bad = [r for r in rows if r.get("needs_repair")]
+          out = {"checked_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "days": days,
+                 "cutoff": cutoff.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "paged": len(ids),
+                 "forced": forced,
+                 "read": checked,
+                 "count": len(rows),
+                 "bad_count": len(bad),
+                 "videos": rows,
+                 "bad": bad}
+          os.makedirs("media", exist_ok=True)
+          json.dump(out, open("media/yt-status-sweep.json", "w"), ensure_ascii=False, indent=1)
+          print("read %d videos, %d rows in the window, %d need a repair" % (checked, len(rows), len(bad)))
+          for r in rows:
+              print("  %s %s emb=%s psv=%s %s%s"
+                    % ((r["publishedAt"] or "")[:10], r["id"], r["embeddable"], r["publicStatsViewable"],
+                       "REPAIR " if r.get("needs_repair") else "", (r["title"] or "")[:45]))
+          PY
+          git config user.name "EDGE bot"; git config user.email "bot@users.noreply.github.com"
+          git add media/yt-status-sweep.json
+          git commit -m "yt status sweep: videos with a false embeddable or publicStatsViewable" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash origin main >/dev/null 2>&1 || true; if git push origin HEAD:main; then echo pushed; break; fi; sleep 3; done
