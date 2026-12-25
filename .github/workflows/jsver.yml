@@ -1,0 +1,40 @@
+name: asset pins
+# Derive the ?v= pin on every cached script and stylesheet from the file's own hash.
+# The pins were hand-maintained: on 25 Dec a change to app-matches.js shipped with the pin still at
+# 32, so a browser that had already loaded the old file kept it and the change was live in the
+# repository and invisible to the visitor. This runs on any change to a script, a stylesheet or a
+# page that pins one, and commits only when a pin is actually stale, so it cannot loop.
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.js'
+      - '*.css'
+      - 'index.html'
+      - 'round.html'
+      - 'egypt.html'
+      - 'site/index.html'
+      - 'scripts/version_assets.py'
+      - '.github/workflows/jsver.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: asset-pins
+  cancel-in-progress: false
+jobs:
+  pins:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Repin from the files' own hashes
+        run: python3 scripts/version_assets.py
+      - name: Commit when a pin was stale
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet; then echo "pins already current"; exit 0; fi
+          git add index.html round.html egypt.html site/index.html
+          git commit -m "asset pins: derive from file hash"
+          git push
