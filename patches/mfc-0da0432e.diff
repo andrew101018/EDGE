@@ -1,0 +1,66 @@
+--- /tmp/mfc_main.py	2026-12-25 11:46:42.588215935 +0200
++++ tools/make_fixtures_card.py	2026-12-25 11:46:42.609795105 +0200
+@@ -69,23 +69,24 @@
+ FLOOR = 30                       # smallest club size before the card refuses
+ WEEKDAYS = {0: "الاثنين", 1: "الثلاثاء", 2: "الأربعاء", 3: "الخميس",
+             4: "الجمعة", 5: "السبت", 6: "الأحد"}
+-AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
++# Western digits on every card (Main, 25 Dec 11:35): Arabic-Indic in a score or a
++# kickoff is slower to read at a glance. Either script is accepted on input.
+ MONTHS_AR = {1: "يناير", 2: "فبراير", 3: "مارس", 4: "أبريل", 5: "مايو", 6: "يونيو",
+              7: "يوليو", 8: "أغسطس", 9: "سبتمبر", 10: "أكتوبر", 11: "نوفمبر", 12: "ديسمبر"}
+ 
+ 
+-def ar_digits(s):
+-    return str(s).translate(AR_DIGITS)
++def western(s):
++    return str(s)
+ 
+ 
+ def clock_parts(when):
+-    """Hour and minutes, Arabic-Indic, and the «م» that follows them."""
++    """Hour and minutes, Western, and the «م» that follows them."""
+     h = when.strftime("%I").lstrip("0") or "12"
+-    return ar_digits(h), ar_digits(when.strftime("%M"))
++    return western(h), western(when.strftime("%M"))
+ 
+ 
+ def clock_str(when):
+-    """The kickoff as text, for the caption: «٥:٠٠ م»."""
++    """The kickoff as text, for the caption: «5:00 م»."""
+     return "%s:%s م" % clock_parts(when)
+ 
+ 
+@@ -206,7 +207,7 @@
+         return ""
+     n = len(rows) if parts > 1 else min(len(rows), 5)
+     head = "%s %s %s %s" % (SINGULAR if n == 1 else PLURAL, WEEKDAYS[day.weekday()],
+-                            ar_digits(day.day), MONTHS_AR[day.month])
++                            western(day.day), MONTHS_AR[day.month])
+     leagues = {lg for _, _, lg in rows[:n]}
+     if len(leagues) == 1:
+         head += " في " + leagues.pop()
+@@ -260,7 +261,7 @@
+         return draw_line(d, W, y, txt, size, fill, path, LAT)
+ 
+     header = title or ("%s %s" % (SINGULAR if n == 1 else PLURAL, WEEKDAYS[day.weekday()]))
+-    date_bit = "%s %s بتوقيت القاهرة" % (ar_digits(day.day), MONTHS_AR[day.month])
++    date_bit = "%s %s بتوقيت القاهرة" % (western(day.day), MONTHS_AR[day.month])
+     # The header is the day and stays the day. The league belongs in the
+     # subtitle when every match on the card is from one league, so the card
+     # cannot look like the whole of Thursday when it is one competition.
+@@ -269,9 +270,12 @@
+ 
+     latin_centred(170, "EDGE", 64, EDGE_TOP)
+     ar_centred(262, header, 104, YEL, KUFI)
+-    sub = "%s · %s" % (single_league, date_bit) if single_league else date_bit
++    # The separator is the house bar, not a middle dot: the dot is a neutral glyph
++    # drawn from the Latin font and reads as a stray bullet between the league and
++    # the date (Main, 25 Dec 11:42).
++    sub = "%s  |  %s" % (single_league, date_bit) if single_league else date_bit
+     if parts > 1:
+-        sub = "%s · %s" % (sub, PART[part])
++        sub = "%s  |  %s" % (sub, PART[part])
+     # The subtitle shrinks to fit rather than running off the card: adding the
+     # part label pushed it past the margins at the old fixed 50 px.
+     sub_size = 50
