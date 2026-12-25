@@ -1,0 +1,70 @@
+name: Set a YouTube description from a file in the repo (exact bytes, newlines kept)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id"
+        required: true
+      path:
+        description: "repo path of the UTF-8 description file, e.g. media/film29-desc.txt"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  set:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: PUT the file's text as the description, then read it back
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+          PATH_IN: ${{ inputs.path }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import hashlib, json, os, urllib.parse, urllib.request, urllib.error
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def call(method, path, params=None, body=None):
+              url = "https://www.googleapis.com/youtube/v3/" + path + ("?" + urllib.parse.urlencode(params) if params else "")
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method,
+                                           headers={"Authorization": "Bearer " + acc, "Content-Type": "application/json"})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          vid = os.environ["VID"].strip()
+          p = os.environ["PATH_IN"].strip()
+          text = open(p, encoding="utf-8").read().rstrip("\n")
+          want = hashlib.sha256(text.encode()).hexdigest()
+          item = (call("GET", "videos", {"part": "snippet", "id": vid}).get("items") or [None])[0]
+          if not item:
+              raise SystemExit("VIDEO_NOT_FOUND %s" % vid)
+          sn = item["snippet"]
+          print("before chars=%d" % len(sn.get("description") or ""))
+          body = {"id": vid, "snippet": {"title": sn.get("title"), "description": text,
+                                         "tags": sn.get("tags") or [], "categoryId": sn.get("categoryId") or "17",
+                                         "defaultLanguage": sn.get("defaultLanguage") or "ar"}}
+          call("PUT", "videos", {"part": "snippet"}, body)
+          after = ((call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [{}])[0])
+          d = (after.get("snippet") or {}).get("description") or ""
+          got = hashlib.sha256(d.rstrip("\n").encode()).hexdigest()
+          print("after chars=%d sha256=%s want=%s %s" % (len(d), got, want, "MATCH" if got == want else "MISMATCH"))
+          print("head=%r" % d[:50])
+          print("tail=%r" % d[-50:])
+          if got != want:
+              raise SystemExit("DESCRIPTION_MISMATCH the text on the video does not hash to the file")
+          print("DESCRIPTION_OK")
+          PY
