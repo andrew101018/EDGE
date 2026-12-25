@@ -1,0 +1,66 @@
+name: Apply a patch from the repo in one commit
+
+on:
+  workflow_dispatch:
+    inputs:
+      patch_path:
+        description: "repo path of the .diff/.patch to apply, e.g. patches/fix.diff"
+        required: true
+      message:
+        description: "commit message"
+        required: true
+      strip:
+        description: "git apply -p level (default 1; use 0 for plain diff -u headers)"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check the patch applies, then apply it
+        env:
+          PATCH_PATH: ${{ inputs.patch_path }}
+          STRIP: ${{ inputs.strip }}
+        run: |
+          set -e
+          test -f "$PATCH_PATH" || { echo "NO_PATCH $PATCH_PATH is not in the repo"; exit 1; }
+          echo "patch: $PATCH_PATH  $(wc -l < "$PATCH_PATH") lines"
+          if git apply --check -p"${STRIP:-1}" "$PATCH_PATH"; then
+            echo "CHECK_OK strip=${STRIP:-1}"
+          elif [ "${STRIP:-1}" != "0" ] && git apply --check -p0 "$PATCH_PATH"; then
+            echo "CHECK_OK with -p0 instead of -p${STRIP}"
+            STRIP=0
+          else
+            echo "PATCH_DOES_NOT_APPLY $PATCH_PATH against $(git rev-parse --short HEAD)"
+            git apply --check -p"${STRIP:-1}" "$PATCH_PATH" 2>&1 | head -20 || true
+            exit 1
+          fi
+          git apply -p"$STRIP" "$PATCH_PATH"
+          changed=$(git status --porcelain | wc -l)
+          echo "files changed: $changed"
+          test "$changed" -gt 0 || { echo "PATCH_CHANGED_NOTHING the patch applied but touched no file"; exit 1; }
+          git status --porcelain
+      - name: Commit and push
+        env:
+          MSG: ${{ inputs.message }}
+        run: |
+          set -e
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "$MSG"
+          echo "commit $(git rev-parse HEAD)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo "pushed $(git rev-parse --short HEAD)"; exit 0; fi
+            sleep 3
+          done
+          echo "PUSH_FAILED the commit exists only in this run"; exit 1
