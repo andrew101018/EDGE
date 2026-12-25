@@ -1,0 +1,24 @@
+{
+ "checked_at": "2026-12-25T08:16:23Z",
+ "want": true,
+ "videos": [
+  {
+   "id": "Aw2IgzmwOaU",
+   "title": "ألمانيا 2014 — ٧-١ (نسخة المراجعة)",
+   "before": null,
+   "sent_status": {
+    "privacyStatus": "unlisted",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false,
+    "containsSyntheticMedia": true
+   },
+   "after": null,
+   "privacyStatus": "unlisted",
+   "ok": false
+  }
+ ],
+ "ok": false
+}
