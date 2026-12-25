@@ -52,22 +52,37 @@ def sh(*args):
 
 
 def fetch_branch(branch, path):
-    """Read a published feed at its current commit, so no CDN cache is involved."""
-    sha = sh("git", "ls-remote", "origin", "refs/heads/" + branch).split()[0]
-    with urllib.request.urlopen(RAW % (sha, path), timeout=30) as r:
-        return json.load(r)
+    """Read a published feed at its current commit, so no CDN cache is involved.
+
+    One retry with a fresh commit id, because the publishers rewrite their branch: leagues_tsdb
+    amends its commit and force-pushes every pass, so the id this function just read can stop
+    existing between the read and the fetch. On 25 Dec that race published nine empty
+    competitions, the Egyptian league among them, and the page lost twenty fixtures until the
+    next build. A retry costs one call and closes it.
+    """
+    last = None
+    for _ in range(2):
+        sha = sh("git", "ls-remote", "origin", "refs/heads/" + branch).split()[0]
+        try:
+            with urllib.request.urlopen(RAW % (sha, path), timeout=30) as r:
+                return json.load(r)
+        except Exception as e:
+            last = e
+    raise last
 
 
 def feed_matches():
-    out = {"pl": [], "leagues": {}}
+    out = {"pl": [], "leagues": {}, "ok": {"pl": False, "leagues": False}}
     try:
         pl = fetch_branch("live", "pl-tsdb.json")
         out["pl"] = pl.get("matches") or []
+        out["ok"]["pl"] = True
         print("pl feed: %d matches, generated %s" % (len(out["pl"]), pl.get("generated_at")))
     except Exception as e:
         print("pl feed unavailable: %s" % e)
     try:
         lg = fetch_branch("live-leagues", "leagues-tsdb.json")
+        out["ok"]["leagues"] = True
         for L in lg.get("leagues") or []:
             out["leagues"][L.get("key")] = L.get("matches") or []
             if L.get("key") == "egypt":
@@ -208,6 +223,31 @@ def main():
     feeds = feed_matches()
     apply_overrides(feeds)
     groups, results = build_groups(feeds)
+    # A feed that could not be read this cycle must not empty the competitions it carries. On 25 Dec a
+    # single failed read of the leagues feed published nine empty competitions, the Egyptian league
+    # among them, with its twenty fixtures gone from the page until the next build. Keep what the last
+    # build published for a competition whose feed failed, and say so; a stale block that is named is
+    # recoverable, an empty one is a claim that nothing happened.
+    if not all(feeds["ok"].values()):
+        prev = {g.get("slug"): g for g in data.get("matches") or []}
+        kept = []
+        for g in groups:
+            ok = feeds["ok"]["pl"] if g["slug"] == "eng.1" else feeds["ok"]["leagues"]
+            if ok or g["items"]:
+                continue
+            old_items = (prev.get(g["slug"]) or {}).get("items") or []
+            if old_items:
+                g["items"] = old_items
+                kept.append("%s (%d)" % (g["league"], len(old_items)))
+        if kept:
+            print("kept the last published fixtures for competitions whose feed could not be read: %s" % ", ".join(kept))
+            res = []
+            for g in groups:
+                for i in g["items"]:
+                    if i.get("state") == "post" and i.get("hs") is not None:
+                        res.append((i["date"], "%s %s - %s %s" % (i["home"], i["hs"], i["as"], i["away"])))
+            res.sort(reverse=True)
+            results = [r[1] for r in res[:10]]
     live = sum(len(g["items"]) for g in groups)
     empty = [g["league"] for g in groups if not g["items"]]
     if not live:
