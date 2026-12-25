@@ -61,8 +61,24 @@ def part(beat, i, workdir):
     return out, d
 
 
+def preflight(ep_path):
+    """Draw every card before any encoding work.
+
+    A caption that cannot be drawn must fail here, in a second, rather than after the film has been
+    assembled around it. Same card functions, same faces, same guard.
+    """
+    import preflight as P
+    n, bad = P.check_episode(ep_path)
+    for item in bad:
+        print("PREFLIGHT FAIL beat %s (%s): %s" % (item[0], item[1], item[3][:160] or item[2]))
+    if bad:
+        raise SystemExit("preflight failed - fix the caption, never build around it")
+    print("preflight: %d beats drawn clean" % n)
+
+
 def main():
     ep = json.load(open(sys.argv[1], encoding="utf-8"))
+    preflight(sys.argv[1])
     master = sys.argv[2]
     os.makedirs(os.path.dirname(os.path.abspath(master)), exist_ok=True)
     work = tempfile.mkdtemp(prefix="edgefilm-")
