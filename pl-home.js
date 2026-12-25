@@ -218,8 +218,26 @@
       (D ? ('مواعيد ونتائج الدوري الإنجليزي من TheSportsDB. آخر تحديث: ' + esc(fS.format(new Date(D.generated_at))) + ' (بتوقيت القاهرة). ' + (veryStale() ? 'ملحوظة: التحديث واقف من فترة طويلة، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: الصفحة بتتحدّث كل دقيقة تقريباً، لكن النتيجة نفسها بتيجي من المصدر وممكن تتأخر عن الماتش بدقايق أو أكتر. ')) : '') +
       (lgOk ? 'باقي الدوريات (إسبانيا وإيطاليا وألمانيا وفرنسا وأبطال أوروبا ومصر) من TheSportsDB، أقدم تحديث فيهم: ' + esc(fS.format(new Date(lgOldest()))) + '. ' + ((Date.now() - lgOldest()) > 43200000 ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت.' : 'بتتحدث كام مرة في اليوم بس (مش لحظي) والنتيجة ممكن تتأخر.') : 'باقي الدوريات: مش متاحة دلوقتي، فمش بنعرض مواعيد غير مؤكدة.') + '</div>' +
       '<div style="text-align:center;margin:10px 0 2px"><a href="./table.html" style="color:#f59e0b;font-size:.9rem;text-decoration:none">جدول الترتيب: الإنجليزي والإيطالي ←</a></div>';
-    if (!items.length) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
-    el.innerHTML = items.map(card).join('');
+    /* الدوري المصري الأول على الواجهة. لو اليوم المعروض فيه ماتشات مصرية بتتقدم، ولو مفيش
+       بيظهر كارت بالجولة الجاية وتاريخها الكامل. الصفحة دي بيفتحها الجمهور المصري عشان دوريه،
+       وكانت أول شاشة بيعتها كلها مباريات إنجليزي. */
+    var egyName = (LG_NAMES && LG_NAMES.egypt) || 'الدوري المصري';
+    var isEgy = function (x) { return x.league === egyName; };
+    var egyItems = items.filter(isEgy);
+    var others = items.filter(function (x) { return !isEgy(x); });
+    var head = '';
+    if (!egyItems.length) {
+      var nxt = all.filter(function (x) { return isEgy(x) && x.t.getTime() > Date.now(); }).sort(byTime)[0];
+      if (nxt) head = '<div class="edge-mcard" role="button" tabindex="0" aria-label="' + esc('الجولة الجاية: ' + arC(nxt.m.home) + ' ضد ' + arC(nxt.m.away)) + '" onclick="goMulti([\'matches\',\'tv\'], null)" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();goMulti([\'matches\',\'tv\'],null);}">' +
+        '<div class="edge-mleague">🇪🇬 ' + esc(egyName) + ' — الجولة الجاية</div>' +
+        '<div class="edge-mrow"><span class="edge-mt">' + esc(arC(nxt.m.home)) + '</span></div>' +
+        '<div class="edge-mrow"><span class="edge-mt">' + esc(arC(nxt.m.away)) + '</span></div>' +
+        '<div class="edge-mscore edge-pre">' + esc(fT.format(nxt.t)) + '</div>' +
+        '<div class="edge-mstatus">' + esc(fD.format(nxt.t)) + '</div></div>';
+    }
+    var ordered = egyItems.concat(others);
+    if (!ordered.length && !head) { el.innerHTML = '<div class="card">مفيش مباريات مؤكدة في اليوم ده في الدوري الإنجليزي.</div>'; return; }
+    el.innerHTML = head + ordered.map(card).join('');
     flashChanges(el);
   }
 
