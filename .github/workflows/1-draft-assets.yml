@@ -1,0 +1,22 @@
+name: Draft release assets, with the digests GitHub recorded
+# Read-only. Drafts are invisible to anyone but the owner, and their assets are the archive
+# of record: this prints what GitHub itself stored, name, size and sha256 digest, so a local
+# file can be compared against the copy that would be restored.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  show:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print every draft release and its assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq '.[] | select(.draft) | "DRAFT id=\(.id) tag=[\(.tag_name)] name=[\(.name)] assets=\(.assets|length)"'
+          echo "--- assets"
+          gh api "repos/$GITHUB_REPOSITORY/releases" --paginate \
+            --jq '.[] | select(.draft) | .assets[] | "\(.name)\t\(.size)\t\(.digest // "NO_DIGEST")"'
