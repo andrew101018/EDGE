@@ -1,4 +1,3 @@
-name: Draft release audit (read-only sizes, and whether the work published)
 name: Draft release audit (read-only report, needs contents write to see drafts)
 on:
   workflow_dispatch:
