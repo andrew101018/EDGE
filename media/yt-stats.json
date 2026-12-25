@@ -1,61 +1,100 @@
 {
- "checked_at": "2026-12-25T10:53:52+02:00",
- "count": 9,
+ "checked_at": "2026-12-25T15:00:03+02:00",
+ "count": 6,
  "missing": [],
  "written": [
   {
-   "id": "7wzEJMr6HDs",
+   "id": "4BCE5VSITzw",
    "mark": "2h",
-   "viewCount": 7,
-   "age_minutes": 6593
+   "viewCount": 104,
+   "age_minutes": 12412
+  }
+ ],
+ "skipped": [
+  {
+   "id": "4BCE5VSITzw",
+   "mark": "12h",
+   "why": "already answered"
   },
   {
-   "id": "C91yaYXYw20",
+   "id": "4BCE5VSITzw",
    "mark": "2h",
-   "viewCount": 66,
-   "age_minutes": 2273
+   "why": "another row in this run already covers it"
   },
   {
-   "id": "Hhj7KloNtmE",
+   "id": "H8r4cpqHEXM",
    "mark": "2h",
-   "viewCount": 0,
-   "age_minutes": 5713
+   "why": "already answered"
   },
   {
-   "id": "QL1McPfxhZg",
+   "id": "H8r4cpqHEXM",
    "mark": "2h",
-   "viewCount": 4,
-   "age_minutes": 5039
+   "why": "already answered"
   },
   {
-   "id": "_i4zQTHS2sY",
+   "id": "H8r4cpqHEXM",
    "mark": "2h",
-   "viewCount": 1,
-   "age_minutes": 2343
+   "why": "already answered"
   },
   {
-   "id": "a--qeBx63Jw",
+   "id": "Jbi7_-YkkMM",
    "mark": "2h",
-   "viewCount": 2,
-   "age_minutes": 833
+   "why": "already answered"
   },
   {
-   "id": "blkYCuGqxnQ",
+   "id": "Jbi7_-YkkMM",
    "mark": "2h",
-   "viewCount": 71,
-   "age_minutes": 5009
+   "why": "already answered"
   },
   {
-   "id": "pI2MtvXayCM",
+   "id": "Jbi7_-YkkMM",
    "mark": "2h",
-   "viewCount": 78,
-   "age_minutes": 5153
+   "why": "already answered"
   },
   {
-   "id": "taqYCgcRw5A",
+   "id": "h3pJJ1pRngI",
    "mark": "2h",
-   "viewCount": 24,
-   "age_minutes": 3713
+   "why": "already answered"
+  },
+  {
+   "id": "h3pJJ1pRngI",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "h3pJJ1pRngI",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "l46dxD7gV5o",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "l46dxD7gV5o",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "l46dxD7gV5o",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "mMqOztw_2Nc",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "mMqOztw_2Nc",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "mMqOztw_2Nc",
+   "mark": "2h",
+   "why": "already answered"
   }
  ],
  "dry_run": false
