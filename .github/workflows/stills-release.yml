@@ -1,0 +1,137 @@
+name: Publish the stills library as a draft release
+# The film lane loads its photographs from assets/stills/files/ and checks each one against
+# assets/stills/index.json, which is where the licence, the author and the Commons page live.
+# This publishes the same set as a draft release so another lane can fetch a single still
+# without cloning the repo, and it refuses to publish a partial or an unindexed set:
+# a still with no index row has no licence, and a still missing from the release is a build
+# that fails at 19:20 with a filename and nothing to do about it.
+#
+# Read the counts in the output before trusting the release. A green run that uploaded 41 of
+# 42 is exactly what the refusal exists to prevent.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag"
+        required: false
+        default: "stills-v1"
+      confirm:
+        description: 'type yes to upload; anything else lists what would go up and stops'
+        required: true
+        default: "no"
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the set against the index, then upload it
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ inputs.tag }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, sys, urllib.parse, urllib.request, urllib.error
+
+          ROOT = "assets/stills"
+          index = json.load(open(os.path.join(ROOT, "index.json"), encoding="utf-8"))
+          rows = index.get("images") or []
+          if not rows:
+              raise SystemExit("INDEX_EMPTY assets/stills/index.json has no images")
+
+          expected = {}
+          for r in rows:
+              for k in ("release_asset", "subject", "licence", "file"):
+                  if not r.get(k):
+                      raise SystemExit("INDEX_ROW_INCOMPLETE %r is missing %s" % (r.get("release_asset", "?"), k))
+              expected[r["release_asset"]] = r
+
+          found = {}
+          base = os.path.join(ROOT, "files")
+          for dirpath, _, files in os.walk(base):
+              for f in files:
+                  if f.lower().endswith(".jpg"):
+                      found.setdefault(f, []).append(os.path.join(dirpath, f))
+
+          missing = sorted(set(expected) - set(found))
+          extra = sorted(set(found) - set(expected))
+          dupes = sorted(k for k, v in found.items() if len(v) > 1)
+
+          print("index: %d stills, on disk: %d files" % (len(expected), sum(len(v) for v in found.values())))
+          if dupes:
+              raise SystemExit("DUPLICATE_FILENAMES %s appear in more than one folder, so a release asset "
+                               "name would be ambiguous: %s" % (len(dupes), ", ".join(dupes[:5])))
+          if missing:
+              raise SystemExit("SET_INCOMPLETE %d of %d stills are in the index but not on disk: %s"
+                               % (len(missing), len(expected), ", ".join(missing[:5])))
+          if extra:
+              raise SystemExit("UNINDEXED_FILES %d files are on disk with no index row, so they have no "
+                               "licence: %s" % (len(extra), ", ".join(extra[:5])))
+          print("set is complete and every file is indexed")
+
+          tag = os.environ["TAG"].strip()
+          repo = os.environ["REPO"].strip()
+          token = os.environ["GH_TOKEN"].strip()
+          api = "https://api.github.com/repos/%s" % repo
+          headers = {"Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
+                     "X-GitHub-Api-Version": "2022-11-28"}
+
+          def call(method, url, body=None, raw=False):
+              data = json.dumps(body).encode() if body is not None else None
+              req = urllib.request.Request(url, data=data, method=method,
+                                           headers=dict(headers, **({"Content-Type": "application/json"} if data else {})))
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      payload = r.read()
+                      return payload if raw else json.loads(payload.decode() or "{}")
+              except urllib.error.HTTPError as e:
+                  raise SystemExit("HTTP %s on %s %s: %s" % (e.code, method, url, e.read().decode()[:400]))
+
+          confirm = (os.environ.get("CONFIRM") or "").strip().lower()
+          if confirm != "yes":
+              print("dry run: would publish %d stills to draft release %r" % (len(expected), tag))
+              print("download: gh release download %s --pattern '<release_asset>'" % tag)
+              raise SystemExit(0)
+
+          try:
+              rel = call("GET", "%s/releases/tags/%s" % (api, urllib.parse.quote(tag)))
+          except SystemExit as e:
+              if "HTTP 404" not in str(e):
+                  raise
+              rel = call("POST", "%s/releases" % api, {
+                  "tag_name": tag, "target_commitish": "main", "draft": True,
+                  "name": "Stills library v1",
+                  "body": ("مكتبة صور EDGE: %d صورة، كل واحدة بترخيصها ومؤلفها في assets/stills/index.json. "
+                           "المسموح CC0 و PD و CC BY و CC BY-SA." % len(expected))})
+              print("created draft release %r (id %s)" % (tag, rel.get("id")))
+          if not rel.get("draft"):
+              raise SystemExit("NOT_A_DRAFT release %r is already published; this workflow only fills a draft" % tag)
+
+          existing = {a["name"] for a in rel.get("assets") or []}
+          upload_url = rel["upload_url"].split("{")[0]
+          up = 0
+          for name in sorted(expected):
+              path = found[name][0]
+              if name in existing:
+                  print("  %s already on the release" % name)
+                  continue
+              data = open(path, "rb").read()
+              req = urllib.request.Request(
+                  "%s?name=%s" % (upload_url, urllib.parse.quote(name)), data=data, method="POST",
+                  headers={"Authorization": "Bearer " + token, "Content-Type": "image/jpeg",
+                           "Accept": "application/vnd.github+json"})
+              try:
+                  with urllib.request.urlopen(req, timeout=180) as r:
+                      json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  raise SystemExit("UPLOAD_FAILED %s: HTTP %s %s" % (name, e.code, e.read().decode()[:300]))
+              up += 1
+              print("  uploaded %s (%d bytes)" % (name, len(data)))
+          print("uploaded %d of %d stills to draft release %r" % (up, len(expected), tag))
+          print("download: gh release download %s --pattern '<release_asset>'" % tag)
+          PY
