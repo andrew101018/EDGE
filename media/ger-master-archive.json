@@ -1,0 +1,172 @@
+{
+ "recorded_at": "2026-12-25T22:15:11Z",
+ "release": {
+  "id": 497741347,
+  "repo": "andrew101018/EDGE",
+  "draft": true,
+  "tag": "",
+  "title": "",
+  "note": "draft: no tag resolves and no asset is public until it is published"
+ },
+ "master": {
+  "file": "deliver_gde_marked_v3.mp4",
+  "bytes": 468300961,
+  "sha256": "3061b9c77c473237248686a91f2c3cb9b6e7470a557c886a27b3405bd318a349"
+ },
+ "join": "concatenate the parts in numeric order; the result hashes to master.sha256",
+ "part_size_bytes": 25165824,
+ "verified_against": {
+  "method": "github recorded asset digests, read by .github/workflows/1-draft-ger-parts.yml",
+  "run": 51855828784,
+  "matched": 19,
+  "mismatched": 0,
+  "missing": 0
+ },
+ "parts": [
+  {
+   "name": "gde_marked_v3_part01.mp4",
+   "bytes": 25165824,
+   "sha256_local": "88bfc92068768fe2e42622052017e15406c199e9ce8a3f54174be5c30abc4afc",
+   "sha256_github": "88bfc92068768fe2e42622052017e15406c199e9ce8a3f54174be5c30abc4afc",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part02.mp4",
+   "bytes": 25165824,
+   "sha256_local": "a434e4ec7a28a174c8a7ec7a1de98b0519c70db9945780bb6b36d005ab191c7d",
+   "sha256_github": "a434e4ec7a28a174c8a7ec7a1de98b0519c70db9945780bb6b36d005ab191c7d",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part03.mp4",
+   "bytes": 25165824,
+   "sha256_local": "bed4830ff3d4eb51d77cfb40c58e7b3009739bb41e74021f6a63b5a76407c16e",
+   "sha256_github": "bed4830ff3d4eb51d77cfb40c58e7b3009739bb41e74021f6a63b5a76407c16e",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part04.mp4",
+   "bytes": 25165824,
+   "sha256_local": "b851074bcd9666ea30a83cfdf388151f3c522db767a5f121eccfe63739ff7c79",
+   "sha256_github": "b851074bcd9666ea30a83cfdf388151f3c522db767a5f121eccfe63739ff7c79",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part05.mp4",
+   "bytes": 25165824,
+   "sha256_local": "a2a30970dc3947dd73a39812e0d58e342ee084342f4a924a45e7883d4bf0660b",
+   "sha256_github": "a2a30970dc3947dd73a39812e0d58e342ee084342f4a924a45e7883d4bf0660b",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part06.mp4",
+   "bytes": 25165824,
+   "sha256_local": "7b9052671ff3fcaa54013b64c06e629165c5eab81093061cc5a101e5f1039942",
+   "sha256_github": "7b9052671ff3fcaa54013b64c06e629165c5eab81093061cc5a101e5f1039942",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part07.mp4",
+   "bytes": 25165824,
+   "sha256_local": "6f7450fb10aa78b16fb3931e060d59c4c8efa91e47effc6a82929891dbe024ec",
+   "sha256_github": "6f7450fb10aa78b16fb3931e060d59c4c8efa91e47effc6a82929891dbe024ec",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part08.mp4",
+   "bytes": 25165824,
+   "sha256_local": "4110beb8947767f8f9c2db22f35864c6684dd04f9838b4ef36cc039a3c040b4b",
+   "sha256_github": "4110beb8947767f8f9c2db22f35864c6684dd04f9838b4ef36cc039a3c040b4b",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part09.mp4",
+   "bytes": 25165824,
+   "sha256_local": "882b9a5ea1d28fdb5d547342c4d3662b66cd37a4f1733739b7bb0d06bd18573b",
+   "sha256_github": "882b9a5ea1d28fdb5d547342c4d3662b66cd37a4f1733739b7bb0d06bd18573b",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part10.mp4",
+   "bytes": 25165824,
+   "sha256_local": "6b34d95212e7694e65c3e0b8ebcb6675f006e16d8756d821cddac1e05e650572",
+   "sha256_github": "6b34d95212e7694e65c3e0b8ebcb6675f006e16d8756d821cddac1e05e650572",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part11.mp4",
+   "bytes": 25165824,
+   "sha256_local": "f4e4c6ec72e89c3c228ad9c8e3b130134580df9f72a5c30e414fcbb93ba592e7",
+   "sha256_github": "f4e4c6ec72e89c3c228ad9c8e3b130134580df9f72a5c30e414fcbb93ba592e7",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part12.mp4",
+   "bytes": 25165824,
+   "sha256_local": "5a1fb35c942a684c6a4d117cd2512bba1f51306423f6a9f93924b5fc1331daa3",
+   "sha256_github": "5a1fb35c942a684c6a4d117cd2512bba1f51306423f6a9f93924b5fc1331daa3",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part13.mp4",
+   "bytes": 25165824,
+   "sha256_local": "4059e5ce354b2212286cb35cebafbe63025205640d44d673f750d8d23539eb2c",
+   "sha256_github": "4059e5ce354b2212286cb35cebafbe63025205640d44d673f750d8d23539eb2c",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part14.mp4",
+   "bytes": 25165824,
+   "sha256_local": "c632f247dcb9b165cbf8482e137313d16d1409908c22fab01fdb65c8b8bd5bb7",
+   "sha256_github": "c632f247dcb9b165cbf8482e137313d16d1409908c22fab01fdb65c8b8bd5bb7",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part15.mp4",
+   "bytes": 25165824,
+   "sha256_local": "7ff9eed12adb57be075e25950eb5ec875289857c3ef803c4068ebf32ad68cada",
+   "sha256_github": "7ff9eed12adb57be075e25950eb5ec875289857c3ef803c4068ebf32ad68cada",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part16.mp4",
+   "bytes": 25165824,
+   "sha256_local": "f1679372e08fc9b11e47bf231f3e268af023f7009aeb0c9fffad0c0ee11efe0d",
+   "sha256_github": "f1679372e08fc9b11e47bf231f3e268af023f7009aeb0c9fffad0c0ee11efe0d",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part17.mp4",
+   "bytes": 25165824,
+   "sha256_local": "f8b4e56cb578e55b9eaef645d0ecac22830f240dc9752f2b5f8431e2919bf57c",
+   "sha256_github": "f8b4e56cb578e55b9eaef645d0ecac22830f240dc9752f2b5f8431e2919bf57c",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part18.mp4",
+   "bytes": 25165824,
+   "sha256_local": "a26a8e5b2455c30ea866b8fd2d1db6c8e7ce022df4489f6eb4668e891c75d16f",
+   "sha256_github": "a26a8e5b2455c30ea866b8fd2d1db6c8e7ce022df4489f6eb4668e891c75d16f",
+   "match": true
+  },
+  {
+   "name": "gde_marked_v3_part19.mp4",
+   "bytes": 15316129,
+   "sha256_local": "26a9f882ed42fddf33bcbf2864c3609e69fd5c772d77394c86b289f02eb75b85",
+   "sha256_github": "26a9f882ed42fddf33bcbf2864c3609e69fd5c772d77394c86b289f02eb75b85",
+   "match": true
+  }
+ ],
+ "extra_assets": [
+  {
+   "name": "gde_marked_v3_part01.2.bin",
+   "note": "leftover from a rejected upload, same bytes as part01, to be removed"
+  }
+ ],
+ "local_copies_still_present": [
+  "ger/deliver_gde_marked_v3.mp4",
+  "ger/deliver_gde_marked_v3_720p.mp4",
+  "ger/deliver_gde_marked_v2.mp4",
+  "ger/deliver_gde_marked.mp4"
+ ]
+}
