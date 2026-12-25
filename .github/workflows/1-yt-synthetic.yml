@@ -1,5 +1,6 @@
 name: YT set altered/synthetic content disclosure
 # Sets status.containsSyntheticMedia on an existing video and reads it back.
+# Sets status.containsSyntheticMedia on an existing video and reads it back.
 # Needed because yt-upload-film.yml uploads with only privacyStatus and
 # selfDeclaredMadeForKids, so the disclosure is never set at upload time.
 on:
@@ -29,7 +30,7 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.parse, datetime
+          import os, json, urllib.request, urllib.error, urllib.parse, datetime
 
           raw = os.environ["YOUTUBE_TOKEN"].strip()
           blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
@@ -44,8 +45,12 @@ jobs:
               data = json.dumps(body).encode() if body is not None else None
               req = urllib.request.Request(url, data=data, method=method,
                                            headers={"Authorization": "Bearer " + acc, "Content-Type": "application/json"})
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return json.loads(r.read().decode())
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  print("HTTP %s on %s %s: %s" % (e.code, method, path, e.read().decode()[:800]))
+                  raise
 
           want = (os.environ.get("VALUE") or "true").strip().lower() == "true"
           report = {"checked_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"), "want": want, "videos": []}
@@ -55,8 +60,12 @@ jobs:
                   report["videos"].append({"id": vid, "error": "not found by this token"})
                   continue
               before = item["status"].get("containsSyntheticMedia")
-              st = dict(item["status"])
+              WRITABLE = ["privacyStatus", "license", "embeddable", "publicStatsViewable",
+                          "selfDeclaredMadeForKids", "madeForKids", "publishAt",
+                          "containsSyntheticMedia"]
+              st = {k: item["status"][k] for k in WRITABLE if k in item["status"]}
               st["containsSyntheticMedia"] = want
+              print("sent_status=%s" % json.dumps(st, ensure_ascii=False))
               call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
               after_item = (call("GET", "videos", {"part": "status,snippet", "id": vid}).get("items") or [{}])[0]
               after_st = after_item.get("status") or {}
