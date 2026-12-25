@@ -1,0 +1,273 @@
+# إيدج كل يوم — the daily film lane, notes for whoever runs it next
+
+Started 22 December 2026. The previous lane's notes lived in a scratch box and were lost; these are
+committed to the repo so that cannot happen twice. Read this before building anything.
+
+## The film
+
+One film a day on the EDGE YouTube channel: the day's matches as performance and tactical analysis,
+not a score round-up. Six segments in a fixed order, seven card types, same look every day.
+
+1. opening stat card — one number that contradicts the expected story, then the question
+2. results — one row per match, most important first
+3. the deep look — the one match worth explaining, in two or three beats
+4. what repeats — the pattern across the day's matches
+5. what is next — the fixtures still to come, Cairo times
+6. end card — «تابع EDGE», the Telegram and Instagram addresses, nothing of his
+
+## Slot and cutoff
+
+Published at 19:30 Cairo. Coverage cutoff is 19:00 the same evening: the film carries everything
+finished since the previous film's cutoff, which on a European night means the previous evening's
+matches, plus anything that has finished by 19:00 today. The last segment is therefore tonight's
+fixtures, not tomorrow's, and it must still be upcoming at the moment the film goes public.
+
+Nothing publishes before Asr. 19:30 is after it.
+
+## Length and script budget
+
+About 920 characters of narration a film, roughly 68 seconds of talk, which lands at 1:20 to 1:30 of
+film with the cards holding. That budget exists because the long films come out of the same voice pot;
+it is not a style choice. Six segments, fewer beats, never fewer segments.
+
+## Voice
+
+His own cloned voice, the Egyptian oddadmix model. He chose it himself on 15 December 2026
+(`/memory/knowledge/decisions/voice-andrew-clone.md`); it is the only voice decision on record and it is
+what the channel ships. There is no character allowance and no date-based reset on it. The "TTSMaker
+عماد, spent until 25 December" line in the previous lane's notes belongs to a different voice on a
+different service and must not be repeated.
+
+Tone comes from the script, not from the dial: he rejected both an energetic and a calm setting of the
+same voice («لا الاتنين مش حلوين»). Write short punchy lines, one idea each, the point as the last word,
+and leave the settings alone.
+
+Three limits that actually bite:
+- the Space truncates any single call past 300 characters, silently. Split the line before sending.
+- the dataset takes 128 commits an hour. Upload a whole batch as one commit, never one per line.
+- a free Colab T4 session dies after a few hours and you get one at a time; a cold start costs about
+  four minutes. Plan one long session.
+
+## Rules that have been broken before
+
+- brand orange is #ff8a1f, not the gold #fbbf24 the site's older cards use
+- his personal handle and his GitHub page never appear on screen or in a description
+- no text written on photographs; no broadcast footage, ever
+- every number spoken or shown comes from the episode's own data file, captured before the script
+- the card carries the same words the voice says, so the eye and the ear agree
+- no source, time or date line in the description
+
+## Build
+
+- `render.py` draws the cards (1920x1080, Noto Kufi Arabic, brand orange, bug on every frame)
+- `build.py episode.json out/master.mp4` renders the stills, lays each beat against its audio clip and
+  concatenates the master; it writes a sidecar json with the beat marks
+- episode json: `{"slug": "...", "beats": [{"card": "stat|results|versus|pattern|fixtures|end",
+  "args": {...}, "caption": "ما يقوله الصوت", "audio": "/path/A01.wav"}]}`
+
+## Publish route
+
+`.github/workflows/yt-upload-film.yml` takes a draft release asset plus title, description, tags,
+privacy, `publish_at` and `thumbnail_url`, uploads private and lets YouTube publish it.
+
+`publish_at` is passed to the YouTube API verbatim: the workflow does no timezone conversion. It is an
+RFC3339 timestamp with an offset, so 19:30 Cairo in December (EET, UTC+2) is `2026-12-23T17:30:00Z`, and
+`...T19:30:00Z` would go public at 21:30 Cairo.
+
+Distribution after YouTube, per `video-pipeline-notes.md`: Telegram gets the whole film (the build must
+fit the 50 MB bot limit), Instagram gets it as a Reel, Facebook gets a card with the link because the
+token still has no `publish_video`, Threads is browser only, TikTok gets a cut. Every surface is read
+back, never reported as sent.
+
+## Data sources, and the two traps in them
+
+- **ESPN** (`site.api.espn.com`) carries the European leagues with per-team match stats, and has no
+  Egyptian league at all: `egy.1` answers 400. Do not conclude from that that the day is empty.
+- **TheSportsDB** carries the Egyptian Premier League, id 4829, season 2026-2027.
+  - The old free key `3` is **permanently disabled and answers 403**. The test key `123` works.
+  - Read fixtures from `eventsround.php`, never from `next-events.php`: next-events under-reports
+    (it returned one match for a day the round call showed ten). Times in the payload are UTC;
+    Cairo is UTC+2 in winter, so 15:00Z is 17:00 and 18:00Z is 20:00.
+  - `lookuptable.php` returns only **five rows** on the free key, and `lookuplineup`, `lookuptimeline`
+    and `lookupeventstats` return null for this league. There are no possession, shots or xG numbers.
+  - The way round the five rows: count the table yourself from the round results, then check your top
+    five against the official five. `fetch.py` does exactly that and refuses to write the file if the
+    check fails, so a missing round can never shift a number into a script.
+- A 429 from TheSportsDB is a rate limit, not a failure: wait it out, never retry in a tight loop.
+
+## 23 Dec 2026 — parked by main: the yt-upload.yml captions-scope fix
+
+Main's decision: do NOT paste .github/workflows/yt-upload.yml through the web editor.
+Reason: the "revert" would be another 27 KB paste through the same editor, so a bad paste
+needs a same-size repair, and that file publishes every film. A wrong caption check costs
+one failed step; a corrupted upload workflow costs the pipeline.
+
+State of the work:
+- The fix is written and proven as a workflow: .github/workflows/fix-yt-upload-scope.yml
+  (runs 1 dry run passed: 2 hunks, +9 -1, 27094 -> 27873 bytes, all 4 embedded scripts compile;
+  runs 2 and 3 failed at the write).
+- Why it failed: github.token is a GitHub App token and GitHub refuses workflow-file writes
+  with "refusing to allow a GitHub App to create or update workflow ... without `workflows`
+  permission". There is no `workflows` value in a workflow's permissions block. secrets.GITHUB_TOKEN
+  failed too. No token in this repo can write a workflow file via the contents API.
+- When to land it: the NEXT time that file needs a real change anyway (main says the
+  privacyStatus line in the run summary is already queued for exactly that edit). Do both
+  in one pass, scripted, when there is a reason to touch the file rather than only to correct it.
+- Long term (not this week): a fine-grained PAT with workflows permission as a secret would
+  make every future workflow-file change scriptable. It is on Andrew's list for his next sign-in.
+
+Also this run: docs/yt-scope-map.md committed (3167 bytes, verified byte-identical) — the
+scope table, the captions trap, the comment-reply wall.
+
+Operational: unauthenticated api.github.com from this host is capped at 60 req/hour. It ran out
+mid-verification. Use raw.githubusercontent.com (plus cache-busting query, though raw caching is
+sticky for ~minutes) and the browser for reads. Never report a GitHub state from a cached raw read.
+
+## 25 Dec 2026 — delivery rule (learned the hard way, twice)
+
+A script is delivered when the receiving lane has confirmed the file is on its disk.
+Not when it has been sent. Not when it appears in my own message history.
+
+Two nights went dark because the 24 and 25 December scripts were written and sent as
+message text, and the voice lane never had a file. Both lanes believed the other had it.
+The fix: every batch goes out as a FILE ATTACHMENT with tab-separated `A01<TAB>line`
+rows, exactly the format of out/voice_batch_20261223.txt, and the next message after
+sending asks for confirmation that the path exists on their side.
+
+Files:
+- out/voice_batch_20261225A.txt — film A, 25 Dec, six lines, 915 chars of narration.
+
+## 25 Dec 2026 — the runtime, as arithmetic
+
+Fixed overhead is about 6.7 s: 0.45 s of breathing room per beat across six beats (2.7 s)
+plus a 4.0 s end card. So:
+
+    narration 66-68 s  +  ~6.7 s overhead  =  73-75 s film
+
+Measured rate, from tonight's six clips: 915 characters of narration rendered to 74.00 s of
+audio, which is 12.36 characters per second. So the script budget is
+
+    66 s x 12.36 = 816     68 s x 12.36 = 841     ->  800-830 characters
+
+Tonight came in at 915 characters, a 74 s narration and an 80.72 s film: over the 70-75 rule by
+5.72 s. Not rounded down in the report. The 920-character budget that was in the brief before
+tonight was the error - it was set by eye, not from the rate.
+
+## 25 Dec 2026 — fetch.py was Egyptian-only and did not say so
+
+ESPN's scoreboard endpoint answers 400 to a dashed date; it wants YYYYMMDD. fetch.py passed
+`2026-12-26`, the request raised, and a bare `except: continue` swallowed it. The European half of
+every data file since 23 December has been empty and nothing in the output said so - invisible while
+the Egyptian round was running, fatal on a day it is not (Boxing Day, 26 December, has no Egyptian
+football at all and seventeen European matches).
+
+Fixed: `_ymd()` converts the date, failed leagues are collected into `espn_failed` and printed as a
+warning, and each match carries `on_date` so a script can separate the target day's results from the
+completed round the table needs. Also: the Egyptian round was hardcoded at 12 in three places;
+`last_completed_round()` now detects it. Pinned at 12, round 13 opening on 27 December would have
+computed the table from twelve rounds against an official thirteen-round snapshot and tripped the
+guard as a false refusal.
+
+Rule for any future data pull: a swallowed exception in a fetch loop is a silent empty half. Count
+the failures and print them.
+
+## 25 Dec 2026 — glyph guard in render.py
+
+`ar()` now asserts that the font actually drawing the run has every glyph in it. Kufi ExtraBold has
+no Latin punctuation at all: `.`, `/`, `—` all render as tofu. The captions use the SemiBold face,
+which does have `.`, so the check must read the font in hand (`font.path`), not a fixed face.
+Verified inert: rebuilding tonight's master after the change is byte-identical
+(sha256 d214b6ee..., 2,511,862 bytes, 80.72 s).
+
+## 25 Dec 2026 — local tree is ahead of the repo (unpushed)
+
+The working tree in /workspace/edge-daily is ahead of what is on main for three files:
+
+    fetch.py   -> scripts/fetch_film_data.py     (the ESPN date fix, round detection, cache warning)
+    render.py  -> scripts/render.py              (the glyph guard, diagrams, caption wrapping)
+    notes.md   -> docs/edge-daily-notes.md       (sections from 23-25 December)
+
+Pushing needs the browser dispatch form with base64 in the form, which costs a lot of context for
+three files. /workspace survives a rebuild, so this is durability debt, not a live risk. Pay it at a
+wake with context headroom, and verify with the workflow's own readback (it compares sha256 of the
+file on main against what it wrote).
+
+BAN, as a line: `except: continue` around a network call, inside a loop that builds a list, is
+forbidden. The count of failures leaves the loop and is printed, one way or another.
+
+## 25 Dec 2026 — matchday coverage is two films, and the date decides which
+
+Main's ruling, from Andrew's own rule: before a round, a film of what will happen and why; after the
+round, a film of what did happen and the tactical reading of it. So the daily slot carries whichever
+half the date calls for, and the 19:30 slot does not move for a big match — "a habit that moves for
+one big match moves every time there is one."
+
+Worked example, 26-27 December:
+- 26 Dec, PREVIEW of the Boxing Day card. Seventeen European matches, no Egyptian football (round 13
+  opens on the 27th). Honest that it is a preview: no scoreline. Newcastle v Manchester City is the
+  game of the day, 20:00Z / 22:00 Cairo.
+- 27 Dec, REVIEW of that same card with every result in, plus round 13, so the Egyptian league and
+  the European one are in the same film.
+
+Why it had to be split: at 19:30 Cairo on the 26th, six of the seventeen matches have not kicked off,
+and the last one finishes at 22:00 Cairo. A review at the normal slot would have to skip the biggest
+game of the day, and a preview written in the morning cannot know a result. The two-film rule is what
+resolves it without moving the slot.
+
+## 25 Dec 2026 — caption pre-flight, so a bad glyph fails at 09:00 not 19:20
+
+The caption draws through ar(), so it draws through the glyph guard: a character the caption face
+lacks now stops the render instead of printing a box. That is right, and it puts the failure at the
+last step - a film already built around a caption that cannot be drawn.
+
+`preflight.py` closes that. The spoken line and the caption are the same string, so the batch check is
+the caption check:
+
+    python3 preflight.py --batch out/voice_batch_YYYYMMDD.txt   # every spoken line, against the caption face
+    python3 preflight.py episode_YYYYMMDDx.json                 # draws every card, names the failing beat
+
+It runs the same card functions the build runs, so it cannot drift from the renderer, and it takes
+about a second. `build.py` calls the episode check as its first step, before any encoding, so the
+check cannot be skipped by accident - and the film it checks is byte-identical to one built without
+it (verified on 25 December: sha256 d214b6ee..., 80.72 s).
+
+Both checks pass on tonight's film and on its batch. The negative control fails correctly: a caption
+carrying an em dash reports `FAIL A07: cannot draw '—'` and exits 1.
+
+## A status update replaces the whole status object (25 December 2026)
+
+`videos.update` with `part=status` does not patch the status object, it replaces it. On 25 December
+the scheduling tool (`yt-update.yml`) sent only `privacyStatus` and `publishAt`, and every video it
+scheduled came back with `embeddable` and `publicStatsViewable` reset to false. The film going out
+that night lost both within a minute of being moved from 20:00 to 22:00, and nobody would have known
+except that the readback was taken from the video instead of from the run.
+
+The first affected date is **8 December 2026** (q2HkcviHKA8). In the ninety-day window, 31 videos
+carried both flags false, dated 8 to 23 December, 29 of them public: for three weeks the site could
+not embed most of what he published. All 31 were repaired on 25 December and the re-read of 122
+videos in the window shows every one of them true and true. If the pattern ever starts again, the
+date is the first thing worth looking at.
+
+The rule from here: a status write reads the current status, keeps every writable field it finds,
+applies only the fields it is asked to change, sends the whole object, and fails when the echo
+disagrees with what it asked for. `yt-status-whole.yml` does exactly this, and `yt-update.yml` was
+rewritten in place to do the same, so there is only one way to write status.
+
+One field needs saying separately: `containsSyntheticMedia` is **not returned by `videos.list`**, so
+a status write that omits it is what clears it, and the echo of a write is the only proof it took.
+Every status write from now on carries it, and "unknown before, true and echoed now" is the honest
+way to describe a video nobody has checked.
+
+## One number per key, not one per row (25 December 2026)
+
+The post log carries several rows for the same post, one per mark, and duplicates of those rows.
+`1-yt-stats.yml` used to append a reading for the first row of a post that had none, which means a
+second number for a post that already had one. It now collapses to one key per platform + post_ref +
+mark and skips any key that any row already answers, with a number or with `SKIPPED`.
+
+The measurement that justifies it: dispatched across six refs on 25 December, the collapsed run
+appended 1 row and skipped 17. Five of those six refs already carried a number on another row (99,
+41, 10, 12, 88), so an uncollapsed run would have written six rows, five of them a second number for
+a post that already had one. Only 4BCE5VSITzw's 2h key was genuinely blank, and it now reads 104.
+A blank row that duplicates an answered key stays blank: filling it would mean writing the same
+number twice.
