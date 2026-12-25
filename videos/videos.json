@@ -1,8 +1,16 @@
 {
- "reviewed": "2026-12-25",
+ "reviewed": "2026-12-26",
  "channel": "https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
+  {
+   "id": "ajrjXzQhhvc",
+   "title": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
   {
    "id": "fUiQ9XyDz-8",
    "title": "سبع نقاط على القمة، والفرق في الدفاع | تحليل ماتشات النهاردة",
@@ -243,6 +251,14 @@
   }
  ],
  "shorts": [
+  {
+   "id": "Xwh7G8je9dw",
+   "title": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
   {
    "id": "8dJgOi0y7pg",
    "title": "أول مصري لعب كورة في إنجلترا — سنة ١٩١١",
