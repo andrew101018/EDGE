@@ -213,3 +213,23 @@ Why it had to be split: at 19:30 Cairo on the 26th, six of the seventeen matches
 and the last one finishes at 22:00 Cairo. A review at the normal slot would have to skip the biggest
 game of the day, and a preview written in the morning cannot know a result. The two-film rule is what
 resolves it without moving the slot.
+
+## 25 Dec 2026 — caption pre-flight, so a bad glyph fails at 09:00 not 19:20
+
+The caption draws through ar(), so it draws through the glyph guard: a character the caption face
+lacks now stops the render instead of printing a box. That is right, and it puts the failure at the
+last step - a film already built around a caption that cannot be drawn.
+
+`preflight.py` closes that. The spoken line and the caption are the same string, so the batch check is
+the caption check:
+
+    python3 preflight.py --batch out/voice_batch_YYYYMMDD.txt   # every spoken line, against the caption face
+    python3 preflight.py episode_YYYYMMDDx.json                 # draws every card, names the failing beat
+
+It runs the same card functions the build runs, so it cannot drift from the renderer, and it takes
+about a second. `build.py` calls the episode check as its first step, before any encoding, so the
+check cannot be skipped by accident - and the film it checks is byte-identical to one built without
+it (verified on 25 December: sha256 d214b6ee..., 80.72 s).
+
+Both checks pass on tonight's film and on its batch. The negative control fails correctly: a caption
+carrying an em dash reports `FAIL A07: cannot draw '—'` and exits 1.
