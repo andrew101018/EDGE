@@ -1,0 +1,56 @@
+name: YT captions list probe (read only, cannot write a track)
+# Answers one question: does the repo's YouTube token carry the captions scope?
+# captions.list is a read; it cannot insert, replace or delete a track, so it is safe
+# to run against a video whose manual track must not be touched twice.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "video id to list caption tracks for"
+        required: true
+permissions: {}
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Refresh the token, then list the tracks
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          VID: ${{ inputs.video_id }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, urllib.parse
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          print("SCOPE=%s" % tok.get("scope"))
+          vid = os.environ["VID"].strip()
+          u = "https://www.googleapis.com/youtube/v3/captions?" + urllib.parse.urlencode({"part": "snippet", "videoId": vid})
+          req = urllib.request.Request(u, headers={"Authorization": "Bearer " + acc})
+          try:
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  body = r.read().decode()
+                  print("CAPTIONS_LIST_HTTP=%s" % r.status)
+                  print("CAPTIONS_LIST_BODY=%s" % body[:2000])
+                  d = json.loads(body)
+                  print("TRACKS=%d" % len(d.get("items") or []))
+                  for it in d.get("items") or []:
+                      s = it.get("snippet") or {}
+                      print("TRACK id=%s lang=%s name=%r draft=%s status=%s"
+                            % (it.get("id"), s.get("language"), s.get("name"), s.get("isDraft"), s.get("trackKind")))
+          except urllib.error.HTTPError as e:
+              print("CAPTIONS_LIST_HTTP=%s" % e.code)
+              print("CAPTIONS_LIST_BODY=%s" % e.read().decode("utf-8", "replace")[:2000])
+              raise SystemExit("CAPTIONS_LIST_FAILED %s" % e.code)
+          PY
