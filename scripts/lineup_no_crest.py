@@ -15,6 +15,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, features
 
+from glyph_guard import check as check_glyphs
+
 W, H = 1080, 1350
 BUNDLED_FONT = Path(__file__).resolve().parent.parent / "fonts" / "Almarai-ExtraBold.ttf"
 NAVY = "#091628"
@@ -80,6 +82,7 @@ def render(spec, font_path):
     font_cache = {}
 
     def text(x, y, value, size, width, color, anchor="mm", direction="rtl"):
+        check_glyphs(value, ImageFont.truetype(str(font_path), size), label="lineup card text")
         for s in range(size, 19, -1):
             f = font_cache.get(s)
             if f is None:

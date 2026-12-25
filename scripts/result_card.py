@@ -16,6 +16,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, features
 
+from glyph_guard import check as check_glyphs
+
 W, H = 1080, 1200
 BUNDLED_FONT = Path(__file__).resolve().parent.parent / "fonts" / "Almarai-ExtraBold.ttf"
 LATIN_FONT = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
@@ -81,6 +83,7 @@ def render(spec, font_path):
             face = str(HEAVY_FONT)
         else:
             face = str(font_path)
+        check_glyphs(value, ImageFont.truetype(face, size), label="result card text")
         for s in range(size, 15, -1):
             f = cache.get((face, s))
             if f is None:
