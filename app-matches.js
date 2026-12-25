@@ -146,7 +146,27 @@ function renderHomeMatches() {
   const upcoming = dayAll.filter(m => matchState(m) === 'pre').sort((a, b) => ts(a) - ts(b));
   const finished = dayAll.filter(m => matchState(m) === 'post').sort((a, b) => ts(b) - ts(a));
   const ordered = live.concat(upcoming, finished).slice(0, 40);
-  el.innerHTML = ordered.map(m => {
+  /* الدوري المصري الأول على الواجهة: لو فيه ماتشات مصرية في اليوم المعروض بتتقدم، ولو مفيش
+     بيظهر كارت بالجولة الجاية وتاريخها. الواجهة دي بيفتحها الجمهور المصري عشان دوريه، ومش
+     منطقي يلاقي وراه نتيجة أوروبية. */
+  const isEgy = m => m.slug === 'egy.1';
+  const egyToday = ordered.filter(isEgy);
+  const othersToday = ordered.filter(m => !isEgy(m));
+  let nextEgy = null;
+  if (!egyToday.length) {
+    const later = all.filter(m => isEgy(m) && Date.parse(m.date || '') > Date.now())
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    nextEgy = later[0] || null;
+  }
+  const egyCard = nextEgy ? `<div class="edge-mcard" onclick="goMulti(['matches','tv'], null)">
+      <div class="edge-mleague">🇪🇬 الدوري المصري — الجولة الجاية</div>
+      <div class="edge-mrow">${teamLogo(nextEgy.homeLogo)} <span class="edge-mt">${arClub(nextEgy.home)}</span></div>
+      <div class="edge-mrow">${teamLogo(nextEgy.awayLogo)} <span class="edge-mt">${arClub(nextEgy.away)}</span></div>
+      <div class="edge-mscore edge-pre">${fmtCairoTime(nextEgy)}</div>
+      <div class="edge-mstatus">${scheduledWhen(nextEgy) || (nextEgy.dateAr || '')}</div>
+    </div>` : '';
+  const strip = (egyToday.length ? egyToday.concat(othersToday) : ordered);
+  el.innerHTML = egyCard + strip.map(m => {
     let center, homeRow, awayRow;
     const sc = v => `<bdi class="edge-msc" dir="ltr">${v}</bdi>`;
     const hasScore = m.hs != null && m.as != null && m.hs !== '' && m.as !== '';

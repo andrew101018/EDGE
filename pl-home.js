@@ -281,7 +281,21 @@
     ((D && D.matches) || []).forEach(function (m) { if (m.finished && m.hs != null) all.push({ l: PL_NAME, m: m }); });
     ((LG && LG.leagues) || []).forEach(function (L) { (L.matches || []).forEach(function (m) { if (m.finished && m.hs != null) all.push({ l: LG_NAMES[L.key] || L.key, m: m }); }); });
     all.sort(function (a, b) { return a.m.kickoff < b.m.kickoff ? 1 : -1; });
-    all = all.slice(0, 8);
+    /* شريط النتائج مش "أحدث عشرة" على الإطلاق: كل بطولة اتلعب فيها ماتش النهاردة لازم يبقى ليها
+       سطر واحد على الأقل، والباقي بيتكمل بالأحدث. يوم ٢٢-٢٤ ديسمبر عشر نتايج أوروبية زحزحت كل
+       نتيجة مصرية برة الشريط، فالواجهة كانت بتقول لمتابع الدوري المصري إننا مش بنغطيه. */
+    (function () {
+      var CAP = 8;
+      var dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' });
+      var dayKey = function (m) { var d = new Date(m.kickoff); return isNaN(d.getTime()) ? '' : dayFmt.format(d); };
+      var today = dayFmt.format(new Date());
+      var must = [], seen = {};
+      all.forEach(function (x) { if (dayKey(x.m) === today && !seen[x.l]) { seen[x.l] = 1; must.push(x); } });
+      var picked = must.slice(0, CAP);
+      all.forEach(function (x) { if (picked.length < CAP && picked.indexOf(x) < 0) picked.push(x); });
+      picked.sort(function (a, b) { return a.m.kickoff < b.m.kickoff ? 1 : -1; });
+      all = picked;
+    })();
     var box = document.getElementById('edgeLatest');
     if (!box) { box = document.createElement('div'); box.id = 'edgeLatest'; var n = document.getElementById('plhomenote'); (n || el).parentNode.insertBefore(box, n ? n.nextSibling : el.nextSibling); }
     if (!all.length) { box.innerHTML = ''; return; }
