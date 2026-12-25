@@ -1,0 +1,100 @@
+name: YT delete a video (videos.delete, then read back that it is gone)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: "comma separated video ids"
+        required: true
+      confirm:
+        description: 'type yes to actually delete; anything else is a dry run'
+        required: true
+        default: "no"
+
+permissions:
+  contents: write
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Delete, then read back that it is gone
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          IDS: ${{ inputs.video_ids }}
+          CONFIRM: ${{ inputs.confirm }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, urllib.error, datetime
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def call(method, path, params=None):
+              url = "https://www.googleapis.com/youtube/v3/" + path + ("?" + urllib.parse.urlencode(params) if params else "")
+              req = urllib.request.Request(url, method=method, headers={"Authorization": "Bearer " + acc})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  body = r.read().decode()
+                  return json.loads(body) if body.strip() else {}
+
+          confirm = (os.environ.get("CONFIRM") or "").strip().lower()
+          ids = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
+          if not ids:
+              raise SystemExit("no video ids given")
+          report = {"checked_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "confirm": confirm, "videos": []}
+          all_ok = True
+
+          for vid in ids:
+              entry = {"id": vid}
+              found = (call("GET", "videos", {"part": "snippet,status", "id": vid}).get("items") or [])
+              if not found:
+                  entry["before"] = "absent: this token does not see it"
+                  entry["ok"] = True
+                  entry["action"] = "nothing to delete"
+                  report["videos"].append(entry)
+                  continue
+              item = found[0]
+              entry["title"] = (item.get("snippet") or {}).get("title")
+              entry["before"] = (item.get("status") or {}).get("privacyStatus")
+              if confirm != "yes":
+                  entry["action"] = "dry run, nothing deleted"
+                  entry["ok"] = False
+                  all_ok = False
+                  report["videos"].append(entry)
+                  continue
+              delete_error = None
+              try:
+                  call("DELETE", "videos", {"id": vid})
+              except urllib.error.HTTPError as e:
+                  delete_error = ("HTTP %s %s" % (e.code, e.read().decode("utf-8", "replace")))[:900]
+              except Exception as e:
+                  delete_error = str(e)[:400]
+              if delete_error:
+                  entry["delete_error"] = delete_error
+              after = (call("GET", "videos", {"part": "id", "id": vid}).get("items") or [])
+              entry["after"] = "absent" if not after else "still there"
+              entry["ok"] = (len(after) == 0)
+              if not entry["ok"]:
+                  all_ok = False
+              report["videos"].append(entry)
+
+          report["ok"] = all_ok
+          os.makedirs("media", exist_ok=True)
+          json.dump(report, open("media/yt-delete.json", "w"), ensure_ascii=False, indent=1)
+          open("/tmp/delete_ok", "w").write("1" if all_ok else "0")
+          print(json.dumps(report, ensure_ascii=False, indent=1))
+          PY
+          git config user.name "EDGE bot"; git config user.email "bot@users.noreply.github.com"
+          git add media/yt-delete.json
+          git commit -m "yt delete: readback of the deleted ids" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash origin main >/dev/null 2>&1 || true; if git push origin HEAD:main; then echo pushed; break; fi; sleep 3; done
+          if [ "$(cat /tmp/delete_ok)" != "1" ]; then echo "NOT DELETED - see media/yt-delete.json"; exit 1; fi
