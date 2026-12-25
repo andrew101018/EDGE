@@ -10,8 +10,10 @@ already publishes fresh, permitted match data from TheSportsDB on two branches:
 
 This script rewrites `matches` (one group per competition, same item shape the
 front end already reads) and `results` from those files, and stamps
-matches_updated_at. Competitions with no feed are kept as a group with no items
-and "unavailable": true, so the page can say so instead of showing stale scores.
+matches_updated_at. A competition with no feed is not carried at all: a group
+wired to nothing is not coverage, it is a claim. An empty group used to be
+flagged "unavailable": true, which nothing on the front end read, so it was a
+note pretending to be a guard.
 
 Run from the repo root: python3 scripts/build_matches_block.py
 Writes only site/data.json; everything else in it is left untouched.
@@ -37,7 +39,6 @@ GROUPS = [
     ("الدوري الإيطالي", "ita.1", "leagues", "seriea"),
     ("الدوري الألماني", "ger.1", "leagues", "bundesliga"),
     ("الدوري الفرنسي", "fra.1", "leagues", "ligue1"),
-    ("كأس الكونفدرالية الأفريقية", "caf.confed", None, None),
     ("الدوري الأمريكي", "usa.1", "leagues", "mls"),
     ("الدوري المكسيكي", "mex.1", "leagues", "ligamx"),
     ("الدوري الهولندي", "ned.1", "leagues", "eredivisie"),
@@ -181,10 +182,7 @@ def build_groups(feeds):
         items = [i for i in (to_item(m, slug) for m in raw) if i]
         # newest results first, then what is coming up
         items.sort(key=lambda i: (i["state"] != "post", i["date"]))
-        group = {"league": name, "slug": slug, "big": True, "items": items}
-        if not items:
-            group["unavailable"] = True
-        groups.append(group)
+        groups.append({"league": name, "slug": slug, "big": True, "items": items})
         for i in items:
             if i["state"] == "post" and i["hs"] is not None:
                 results.append((i["date"], "%s %s - %s %s" % (i["home"], i["hs"], i["as"], i["away"])))
@@ -211,7 +209,7 @@ def main():
     apply_overrides(feeds)
     groups, results = build_groups(feeds)
     live = sum(len(g["items"]) for g in groups)
-    missing = [g["league"] for g in groups if g.get("unavailable")]
+    empty = [g["league"] for g in groups if not g["items"]]
     if not live:
         print("no match data from either feed; leaving site/data.json untouched")
         return 1
@@ -222,8 +220,8 @@ def main():
     data["matches_checked_at"] = data["matches_updated_at"]
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
-    print("wrote %d matches across %d competitions; %d competitions marked غير متاح: %s" % (
-        live, len(groups) - len(missing), len(missing), ", ".join(missing)))
+    print("wrote %d matches across %d competitions; %d with no fixtures today: %s" % (
+        live, len(groups), len(empty), ", ".join(empty) or "none"))
     return 0
 
 

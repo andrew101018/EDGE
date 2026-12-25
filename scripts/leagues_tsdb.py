@@ -379,7 +379,11 @@ def main():
                 f.write('gated=true\n')
         return
     now = datetime.now(timezone.utc)
-    lo, hi = now - timedelta(days=4), now + timedelta(days=8)
+    # Three weeks forward, not eight days. A winter break pushes the next round of Serie A, Ligue 1,
+    # the Bundesliga, the Eredivisie, Liga MX and the Champions League past an eight-day edge, so those
+    # competitions sat with no fixtures at all while their source had the round. The round calls below
+    # already fetch the next round whatever the window; this only stops the filter from throwing it away.
+    lo, hi = now - timedelta(days=4), now + timedelta(days=21)
     prev = {}
     p = os.path.join(d, 'leagues-tsdb.json')
     if os.path.exists(p):
