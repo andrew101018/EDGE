@@ -37,6 +37,8 @@ jobs:
           VID: ${{ inputs.video_id }}
           SHA: ${{ inputs.expected_sha256 }}
           CHARS: ${{ inputs.expected_chars }}
+          PREFIX_SHA256: ${{ inputs.prefix_sha256 }}
+          PREFIX_CHARS: ${{ inputs.prefix_chars }}
         run: |
           set -e
           python3 - <<'PY'
@@ -74,6 +76,12 @@ jobs:
               print("CHARS_DIFFER got %d want %s" % (len(d), os.environ["CHARS"].strip()))
           psha = os.environ.get("PREFIX_SHA256", "").strip().lower()
           pchars = os.environ.get("PREFIX_CHARS", "").strip()
+          # Until 25 Dec these two inputs were declared on the workflow but never passed
+          # into this step, so a caller who supplied a prefix hash got no prefix check and
+          # a green run. A check that cannot see its input must refuse, not pass.
+          if pchars and not psha:
+              raise SystemExit("PREFIX_INPUT_INCOMPLETE prefix_chars was given without prefix_sha256; "
+                               "a count on its own proves nothing")
           if psha:
               n = int(pchars) if pchars else len(d)
               got = hashlib.sha256(d[:n].encode()).hexdigest()
