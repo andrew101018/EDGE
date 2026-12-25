@@ -1,0 +1,47 @@
+name: Create a draft release (tag, title, notes) with nothing in it
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "tag to create"
+        required: true
+      title:
+        description: "release title (what other lanes search for)"
+        required: true
+      notes:
+        description: "release notes"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Create the draft, then read it back
+        env:
+          TAG: ${{ inputs.tag }}
+          TITLE: ${{ inputs.title }}
+          NOTES: ${{ inputs.notes }}
+        run: |
+          set -e
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG already exists"; else
+            gh release create "$TAG" --draft --title "$TITLE" --notes "${NOTES:-created by 1-new-draft-release}"
+          fi
+          gh release view "$TAG" --json name,tagName,isDraft,assets > /tmp/rel.json
+          python3 - <<'PY'
+          import json
+          d = json.load(open("/tmp/rel.json"))
+          print("name=%r tag=%s draft=%s assets=%d" % (d.get("name"), d.get("tagName"), d.get("isDraft"), len(d.get("assets", []))))
+          if not d.get("isDraft"):
+              raise SystemExit("NOT_A_DRAFT %s is not a draft; nothing may be public" % d.get("tagName"))
+          if not (d.get("name") or "").strip():
+              raise SystemExit("EMPTY_RELEASE_NAME the release came back with no name")
+          PY
