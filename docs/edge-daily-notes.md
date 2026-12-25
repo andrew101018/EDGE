@@ -94,3 +94,122 @@ back, never reported as sent.
     five against the official five. `fetch.py` does exactly that and refuses to write the file if the
     check fails, so a missing round can never shift a number into a script.
 - A 429 from TheSportsDB is a rate limit, not a failure: wait it out, never retry in a tight loop.
+
+## 23 Dec 2026 — parked by main: the yt-upload.yml captions-scope fix
+
+Main's decision: do NOT paste .github/workflows/yt-upload.yml through the web editor.
+Reason: the "revert" would be another 27 KB paste through the same editor, so a bad paste
+needs a same-size repair, and that file publishes every film. A wrong caption check costs
+one failed step; a corrupted upload workflow costs the pipeline.
+
+State of the work:
+- The fix is written and proven as a workflow: .github/workflows/fix-yt-upload-scope.yml
+  (runs 1 dry run passed: 2 hunks, +9 -1, 27094 -> 27873 bytes, all 4 embedded scripts compile;
+  runs 2 and 3 failed at the write).
+- Why it failed: github.token is a GitHub App token and GitHub refuses workflow-file writes
+  with "refusing to allow a GitHub App to create or update workflow ... without `workflows`
+  permission". There is no `workflows` value in a workflow's permissions block. secrets.GITHUB_TOKEN
+  failed too. No token in this repo can write a workflow file via the contents API.
+- When to land it: the NEXT time that file needs a real change anyway (main says the
+  privacyStatus line in the run summary is already queued for exactly that edit). Do both
+  in one pass, scripted, when there is a reason to touch the file rather than only to correct it.
+- Long term (not this week): a fine-grained PAT with workflows permission as a secret would
+  make every future workflow-file change scriptable. It is on Andrew's list for his next sign-in.
+
+Also this run: docs/yt-scope-map.md committed (3167 bytes, verified byte-identical) — the
+scope table, the captions trap, the comment-reply wall.
+
+Operational: unauthenticated api.github.com from this host is capped at 60 req/hour. It ran out
+mid-verification. Use raw.githubusercontent.com (plus cache-busting query, though raw caching is
+sticky for ~minutes) and the browser for reads. Never report a GitHub state from a cached raw read.
+
+## 25 Dec 2026 — delivery rule (learned the hard way, twice)
+
+A script is delivered when the receiving lane has confirmed the file is on its disk.
+Not when it has been sent. Not when it appears in my own message history.
+
+Two nights went dark because the 24 and 25 December scripts were written and sent as
+message text, and the voice lane never had a file. Both lanes believed the other had it.
+The fix: every batch goes out as a FILE ATTACHMENT with tab-separated `A01<TAB>line`
+rows, exactly the format of out/voice_batch_20261223.txt, and the next message after
+sending asks for confirmation that the path exists on their side.
+
+Files:
+- out/voice_batch_20261225A.txt — film A, 25 Dec, six lines, 915 chars of narration.
+
+## 25 Dec 2026 — the runtime, as arithmetic
+
+Fixed overhead is about 6.7 s: 0.45 s of breathing room per beat across six beats (2.7 s)
+plus a 4.0 s end card. So:
+
+    narration 66-68 s  +  ~6.7 s overhead  =  73-75 s film
+
+Measured rate, from tonight's six clips: 915 characters of narration rendered to 74.00 s of
+audio, which is 12.36 characters per second. So the script budget is
+
+    66 s x 12.36 = 816     68 s x 12.36 = 841     ->  800-830 characters
+
+Tonight came in at 915 characters, a 74 s narration and an 80.72 s film: over the 70-75 rule by
+5.72 s. Not rounded down in the report. The 920-character budget that was in the brief before
+tonight was the error - it was set by eye, not from the rate.
+
+## 25 Dec 2026 — fetch.py was Egyptian-only and did not say so
+
+ESPN's scoreboard endpoint answers 400 to a dashed date; it wants YYYYMMDD. fetch.py passed
+`2026-12-26`, the request raised, and a bare `except: continue` swallowed it. The European half of
+every data file since 23 December has been empty and nothing in the output said so - invisible while
+the Egyptian round was running, fatal on a day it is not (Boxing Day, 26 December, has no Egyptian
+football at all and seventeen European matches).
+
+Fixed: `_ymd()` converts the date, failed leagues are collected into `espn_failed` and printed as a
+warning, and each match carries `on_date` so a script can separate the target day's results from the
+completed round the table needs. Also: the Egyptian round was hardcoded at 12 in three places;
+`last_completed_round()` now detects it. Pinned at 12, round 13 opening on 27 December would have
+computed the table from twelve rounds against an official thirteen-round snapshot and tripped the
+guard as a false refusal.
+
+Rule for any future data pull: a swallowed exception in a fetch loop is a silent empty half. Count
+the failures and print them.
+
+## 25 Dec 2026 — glyph guard in render.py
+
+`ar()` now asserts that the font actually drawing the run has every glyph in it. Kufi ExtraBold has
+no Latin punctuation at all: `.`, `/`, `—` all render as tofu. The captions use the SemiBold face,
+which does have `.`, so the check must read the font in hand (`font.path`), not a fixed face.
+Verified inert: rebuilding tonight's master after the change is byte-identical
+(sha256 d214b6ee..., 2,511,862 bytes, 80.72 s).
+
+## 25 Dec 2026 — local tree is ahead of the repo (unpushed)
+
+The working tree in /workspace/edge-daily is ahead of what is on main for three files:
+
+    fetch.py   -> scripts/fetch_film_data.py     (the ESPN date fix, round detection, cache warning)
+    render.py  -> scripts/render.py              (the glyph guard, diagrams, caption wrapping)
+    notes.md   -> docs/edge-daily-notes.md       (sections from 23-25 December)
+
+Pushing needs the browser dispatch form with base64 in the form, which costs a lot of context for
+three files. /workspace survives a rebuild, so this is durability debt, not a live risk. Pay it at a
+wake with context headroom, and verify with the workflow's own readback (it compares sha256 of the
+file on main against what it wrote).
+
+BAN, as a line: `except: continue` around a network call, inside a loop that builds a list, is
+forbidden. The count of failures leaves the loop and is printed, one way or another.
+
+## 25 Dec 2026 — matchday coverage is two films, and the date decides which
+
+Main's ruling, from Andrew's own rule: before a round, a film of what will happen and why; after the
+round, a film of what did happen and the tactical reading of it. So the daily slot carries whichever
+half the date calls for, and the 19:30 slot does not move for a big match — "a habit that moves for
+one big match moves every time there is one."
+
+Worked example, 26-27 December:
+- 26 Dec, PREVIEW of the Boxing Day card. Seventeen European matches, no Egyptian football (round 13
+  opens on the 27th). Honest that it is a preview: no scoreline. Newcastle v Manchester City is the
+  game of the day, 20:00Z / 22:00 Cairo.
+- 27 Dec, REVIEW of that same card with every result in, plus round 13, so the Egyptian league and
+  the European one are in the same film.
+
+Why it had to be split: at 19:30 Cairo on the 26th, six of the seventeen matches have not kicked off,
+and the last one finishes at 22:00 Cairo. A review at the normal slot would have to skip the biggest
+game of the day, and a preview written in the morning cannot know a result. The two-film rule is what
+resolves it without moving the slot.
