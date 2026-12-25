@@ -10,7 +10,9 @@ echo "== 1/4 measure voice"
 python3 prep_voice.py
 echo "== 2/4 render beat clips"
 python3 assemble.py
-echo "== 3/4 concat + voice + loudnorm"
+echo "== 3/4 rebuild credits from the beats"
+python3 credits.py
+echo "== concat + voice + loudnorm"
 python3 mux.py
 echo "== 4/4 verify"
 M=/downloads/film29/build/film29_master.mp4
