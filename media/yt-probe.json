@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-25T11:40:36Z",
+ "checked_at": "2026-12-25T12:40:52Z",
  "scope": "https://www.googleapis.com/auth/youtube",
  "video_id": "ajrjXzQhhvc",
  "status": {
   "uploadStatus": "processed",
   "privacyStatus": "private",
-  "publishAt": "2026-12-25T18:00:00Z",
+  "publishAt": "2026-12-25T20:00:00Z",
   "license": "youtube",
-  "embeddable": true,
-  "publicStatsViewable": true,
+  "embeddable": false,
+  "publicStatsViewable": false,
   "madeForKids": false,
   "selfDeclaredMadeForKids": false
  },
