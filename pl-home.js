@@ -18,11 +18,6 @@
     var state = item && item.egy_league_status;
     return state ? { at: state.last_ok_at, delayed: !!state.unreadable_since } : null;
   }
-  function otherStamp() {
-    var times = ((LG && LG.leagues) || []).filter(function (l) { return l.key !== 'egypt'; })
-      .map(function (l) { return Date.parse(l.updated_at); }).filter(Number.isFinite);
-    return times.length ? Math.min.apply(null, times) : null;
-  }
   function stampLine(label, at, delayed, separator) {
     if (!at || !Number.isFinite(new Date(at).getTime())) return '<div>' + label + ': مفيش وقت تحديث مؤكد.</div>';
     return '<div>' + label + (separator || ': ') + '<bdi>' + esc(fS.format(new Date(at))) + '</bdi>' + (delayed ? ' (التحديث متأخر)' : '') + '.</div>';
@@ -254,11 +249,10 @@
   function fixStatus() {
     var u = document.querySelector('.edge-hm-update');
     if (!u) return;
-    var D = cur(), egy = leagueStamp('egypt'), other = otherStamp();
+    var D = cur(), egy = leagueStamp('egypt');
     var line = '<div>المواعيد بتوقيت القاهرة.</div>' +
       (egy && egy.at ? stampLine('راجعنا مواعيد الدوري المصري يوم', egy.at, egy.delayed, ' ') : '<div>مفيش وقت مؤكد لآخر مراجعة لمواعيد الدوري المصري.</div>') +
-      plFreshness(D, Date.now()) +
-      stampLine('أقدم تحديث بين باقي الدوريات', other, other && Date.now() - other > 43200000);
+      plFreshness(D, Date.now());
     if (u.innerHTML !== u.dataset.plout || u.dataset.plsrc !== line) {
       u.dataset.plsrc = line; u.innerHTML = line; u.dataset.plout = u.innerHTML;
     }
