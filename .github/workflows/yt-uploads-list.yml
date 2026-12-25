@@ -1,0 +1,112 @@
+name: List the channel's uploads (read-only)
+# A read of the uploads playlist, nothing written to YouTube. Use it to answer "what is on the
+# channel, and in what state" without touching a video: id, title, published date, privacy,
+# publishAt, and whether the two flags that decide if the site can embed it are true.
+#
+# The status sweep answers a narrower question (which videos need a repair). This answers the
+# plain one, and it commits the list so a later run can diff it against the channel rather than
+# against a note that was written by hand.
+on:
+  workflow_dispatch:
+    inputs:
+      limit:
+        description: "max uploads to page through (blank = all)"
+        required: false
+        default: ""
+      since:
+        description: "only uploads published on or after this date, YYYY-MM-DD (blank = all)"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Page the uploads playlist and print the list
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          LIMIT: ${{ inputs.limit }}
+          SINCE: ${{ inputs.since }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import datetime, json, os, urllib.parse, urllib.request
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"),
+                                         "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"),
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                    "https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          def call(path, params):
+              url = "https://www.googleapis.com/youtube/v3/" + path + "?" + urllib.parse.urlencode(params)
+              req = urllib.request.Request(url, headers={"Authorization": "Bearer " + acc})
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          ch = (call("channels", {"part": "contentDetails", "mine": "true"}).get("items") or [None])[0]
+          if not ch:
+              raise SystemExit("NO_CHANNEL this token sees no channel")
+          uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+
+          limit = int(os.environ["LIMIT"]) if (os.environ.get("LIMIT") or "").strip() else None
+          since = (os.environ.get("SINCE") or "").strip()
+
+          ids, page = [], None
+          while True:
+              params = {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}
+              if page:
+                  params["pageToken"] = page
+              d = call("playlistItems", params)
+              ids.extend(i["contentDetails"]["videoId"] for i in d.get("items") or [])
+              page = d.get("nextPageToken")
+              if not page or (limit and len(ids) >= limit):
+                  break
+          if limit:
+              ids = ids[:limit]
+          print("uploads playlist %s: %d videos" % (uploads, len(ids)))
+
+          rows = []
+          for k in range(0, len(ids), 50):
+              d = call("videos", {"part": "status,snippet", "id": ",".join(ids[k:k + 50])})
+              for v in d.get("items") or []:
+                  st = v.get("status") or {}
+                  sn = v.get("snippet") or {}
+                  rows.append({"id": v["id"], "title": sn.get("title") or "",
+                               "publishedAt": sn.get("publishedAt"),
+                               "privacyStatus": st.get("privacyStatus"),
+                               "publishAt": st.get("publishAt"),
+                               "embeddable": st.get("embeddable"),
+                               "publicStatsViewable": st.get("publicStatsViewable")})
+          rows.sort(key=lambda r: (r.get("publishedAt") or ""), reverse=True)
+          if since:
+              rows = [r for r in rows if (r.get("publishedAt") or "")[:10] >= since]
+
+          for r in rows:
+              print("%s  %-8s %s  %s  %s" % (r["id"], r["privacyStatus"],
+                                             r.get("publishAt") or r.get("publishedAt") or "",
+                                             "emb" if r["embeddable"] else "NOEMB",
+                                             r["title"][:60]))
+          out = {"read_at": datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ"),
+                 "playlist": uploads, "count": len(rows), "videos": rows}
+          json.dump(out, open("media/yt-uploads-list.json", "w"), ensure_ascii=False, indent=1)
+          print("wrote media/yt-uploads-list.json: %d videos" % len(rows))
+          PY
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add media/yt-uploads-list.json
+          if git diff --cached --quiet; then
+            echo "media/yt-uploads-list.json already agrees with the channel"
+            exit 0
+          fi
+          git commit -m "uploads list: read from the channel"
+          git pull --rebase --autostash
+          git push
