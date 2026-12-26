@@ -36,7 +36,7 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.error, urllib.parse
+          import os, json, urllib.request, urllib.error, urllib.parse, datetime
 
           WRITABLE = ["privacyStatus", "license", "embeddable", "publicStatsViewable",
                       "selfDeclaredMadeForKids", "madeForKids", "publishAt",
@@ -81,7 +81,18 @@ jobs:
           pub = (os.environ.get("PUB") or "").strip()
           priv = (os.environ.get("PRIV") or "").strip()
           if pub:
-              want["publishAt"] = pub
+              # Normalise to UTC Z BEFORE the PUT. YouTube returns publishAt as Z, so an
+              # offset form can never equal its own echo even when the write succeeded:
+              # on 26 Dec run 51922115482 sent 2026-12-26T19:30:00+02:00, the write landed
+              # as 2026-12-26T17:30:00Z, and the echo check failed a job that had worked.
+              try:
+                  dt = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00"))
+              except ValueError:
+                  raise SystemExit("BAD_PUBLISH_AT %r is not RFC3339" % pub)
+              if dt.tzinfo is None:
+                  raise SystemExit("BAD_PUBLISH_AT %r needs an offset, e.g. 2026-12-26T17:30:00Z" % pub)
+              want["publishAt"] = dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+              print("publishAt_normalised=%s (input %s)" % (want["publishAt"], pub))
           if priv:
               if priv not in ("public", "unlisted", "private"):
                   raise SystemExit("BAD_PRIVACY %r (public, unlisted or private)" % priv)
@@ -93,7 +104,19 @@ jobs:
           res = call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
           echo = (res or {}).get("status") or {}
           print("echo=%s" % json.dumps({k: echo.get(k) for k in want}, ensure_ascii=False, sort_keys=True))
-          wrong = {k: echo.get(k) for k, v in want.items() if echo.get(k) != v}
+          def same(key, got, wanted):
+              # Compare publishAt as instants: a formatting difference must never fail a
+              # write that landed. Everything else is compared exactly as before.
+              if key != "publishAt":
+                  return got == wanted
+              def inst(x):
+                  try:
+                      return datetime.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
+                  except (ValueError, TypeError):
+                      return None
+              return inst(got) is not None and inst(got) == inst(wanted)
+
+          wrong = {k: echo.get(k) for k, v in want.items() if not same(k, echo.get(k), v)}
           if wrong:
               print("::error title=STATUS_NOT_TAKEN::%s wanted %s got %s"
                     % (vid, json.dumps(want, ensure_ascii=False), json.dumps(wrong, ensure_ascii=False)))
