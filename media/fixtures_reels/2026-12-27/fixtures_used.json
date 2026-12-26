@@ -1,0 +1,28 @@
+{
+ "date": "2026-12-27",
+ "slug": "egy.1",
+ "cards": 1,
+ "caption": "مباريات الأحد 27 ديسمبر في الدوري المصري: إنبي ضد البنك الأهلي 5:00 م، وبيراميدز ضد الزمالك 8:00 م. بتوقيت القاهرة.",
+ "fixtures": [
+  {
+   "kickoff": "2026-12-27T17:00:00+02:00",
+   "home": "ENPPI",
+   "away": "National Bank of Egypt",
+   "home_ar": "إنبي",
+   "away_ar": "البنك الأهلي",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-27T20:00:00+02:00",
+   "home": "Pyramids",
+   "away": "Zamalek",
+   "home_ar": "بيراميدز",
+   "away_ar": "الزمالك",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  }
+ ]
+}

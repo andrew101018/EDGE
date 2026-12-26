@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-29",
+ "slug": "egy.1",
+ "cards": 1,
+ "caption": "مباريات الثلاثاء 29 ديسمبر في الدوري المصري: طلائع الجيش ضد سيراميكا كليوباترا 5:00 م، ووادي دجلة ضد بترول أسيوط 5:00 م، ومودرن سبورت ضد المصري 8:00 م، وزد ضد سموحة 8:00 م. بتوقيت القاهرة.",
+ "fixtures": [
+  {
+   "kickoff": "2026-12-29T17:00:00+02:00",
+   "home": "Tala'ea El Gaish",
+   "away": "Ceramica Cleopatra",
+   "home_ar": "طلائع الجيش",
+   "away_ar": "سيراميكا كليوباترا",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-29T17:00:00+02:00",
+   "home": "Wadi Degla",
+   "away": "Asyut Petroleum",
+   "home_ar": "وادي دجلة",
+   "away_ar": "بترول أسيوط",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-29T20:00:00+02:00",
+   "home": "Modern Sport",
+   "away": "Al Masry",
+   "home_ar": "مودرن سبورت",
+   "away_ar": "المصري",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-29T20:00:00+02:00",
+   "home": "ZED",
+   "away": "Smouha",
+   "home_ar": "زد",
+   "away_ar": "سموحة",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  }
+ ]
+}

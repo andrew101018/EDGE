@@ -1,0 +1,48 @@
+{
+ "date": "2026-12-28",
+ "slug": "egy.1",
+ "cards": 1,
+ "caption": "مباريات الاثنين 28 ديسمبر في الدوري المصري: المقاولون العرب ضد أبوقير للأسمدة 5:00 م، والجونة ضد غزل المحلة 5:00 م، والأهلي ضد الاتحاد السكندري 8:00 م، والقناة ضد بتروجت 8:00 م. بتوقيت القاهرة.",
+ "fixtures": [
+  {
+   "kickoff": "2026-12-28T17:00:00+02:00",
+   "home": "Al-Mokawloon al-Arab",
+   "away": "Abou Qir Fertilizers",
+   "home_ar": "المقاولون العرب",
+   "away_ar": "أبوقير للأسمدة",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-28T17:00:00+02:00",
+   "home": "El Gouna",
+   "away": "Ghazl El Mahalla",
+   "home_ar": "الجونة",
+   "away_ar": "غزل المحلة",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-28T20:00:00+02:00",
+   "home": "Al Ahly",
+   "away": "Al Ittihad Alexandria",
+   "home_ar": "الأهلي",
+   "away_ar": "الاتحاد السكندري",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  },
+  {
+   "kickoff": "2026-12-28T20:00:00+02:00",
+   "home": "El Qanah",
+   "away": "Petrojet",
+   "home_ar": "القناة",
+   "away_ar": "بتروجت",
+   "league": "الدوري المصري",
+   "state": "pre",
+   "detail": ""
+  }
+ ]
+}
