@@ -12,6 +12,12 @@ Usage:
 Exit 0: every committed reel still matches the feed.
 Exit 1: at least one reel is stale (or its record is missing).
 Exit 2: the feed could not be read.
+
+Why a record and not a hash: the card PNG is reproducible across machines, so
+the same feed draws the same pixels; the mp4 is not, because ffmpeg versions
+drift and re-encode differently. Never test reel identity on an mp4 hash. If
+you want pixels, hash the PNG; if you want the fixtures, this file already
+compares fixtures_used.json.
 """
 import argparse, json, os, sys
 
