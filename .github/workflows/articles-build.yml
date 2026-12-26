@@ -70,8 +70,27 @@ jobs:
       - name: Fetch Arabic font
         run: |
           mkdir -p scripts/assets
-          curl -sL -o scripts/assets/Cairo.ttf "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf"
-          test -s scripts/assets/Cairo.ttf
+          font=scripts/assets/Cairo.ttf
+          touch "$font"
+          # A non-empty file is not a font: a rate-limited or error-page download is
+          # still non-empty, and PIL then dies with "unknown file format" in the og
+          # step. Load it here, retry once from raw.githubusercontent.com, then fail
+          # loudly with the bytes that arrived.
+          usable() {
+            python3 -c 'from PIL import ImageFont; ImageFont.truetype("scripts/assets/Cairo.ttf", 24)' 2>/dev/null
+          }
+          curl -sL --max-time 60 -o "$font" "https://github.com/google/fonts/raw/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || true
+          if ! usable; then
+            echo "first Cairo.ttf download is not a usable font; retrying from raw.githubusercontent.com"
+            curl -sL --max-time 60 -o "$font" "https://raw.githubusercontent.com/google/fonts/main/ofl/cairo/Cairo%5Bslnt%2Cwght%5D.ttf" || true
+          fi
+          if ! usable; then
+            echo "ERROR: Cairo.ttf is not a usable font after two downloads; $(wc -c < "$font") bytes, first bytes:"
+            od -An -c -N 160 "$font"
+            python3 -c 'from PIL import ImageFont; ImageFont.truetype("scripts/assets/Cairo.ttf", 24)' || true
+            exit 1
+          fi
+          echo "Cairo.ttf ok: $(wc -c < "$font") bytes"
 
       - name: Build og cards, feed and sitemap
         run: |
