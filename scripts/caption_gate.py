@@ -28,6 +28,10 @@ ARABIC_INDIC = re.compile("[\u0660-\u0669\u06F0-\u06F9]")
 
 def check(text):
     problems = []
+    # Captions travel as single-line fields with the two characters backslash-n
+    # standing for a newline; the platform turns them into real line breaks, so
+    # they count as whitespace for the glue check too.
+    text = text.replace("\\n", "\n")
     tags = HASHTAG.findall(text)
     seen = {}
     for tag in tags:
