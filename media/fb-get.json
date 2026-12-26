@@ -1,7 +1,7 @@
 {
   "path": "17841433464530081/media",
   "http": 200,
-  "checked_at": "2026-12-26T19:43:53Z",
+  "checked_at": "2026-12-26T19:46:20Z",
   "data": {
     "data": [
       {
@@ -27,26 +27,14 @@
         "caption": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟\nليلتين في ياوندي، ومية وعشرين دقيقة من غير هدف من اللعب.\n#إيدج #كأس_أمم_أفريقيا",
         "media_type": "VIDEO",
         "timestamp": "2026-12-25T20:04:22+0000"
-      },
-      {
-        "id": "17925433872553009",
-        "caption": "فانتازي البريميرليج | الجولة 17\nالقفل السبت 26 ديسمبر، 1:00 م بتوقيت القاهرة\n#إيدج #البريميرليج #فانتازي",
-        "media_type": "VIDEO",
-        "timestamp": "2026-12-25T15:51:17+0000"
-      },
-      {
-        "id": "18421345222092499",
-        "caption": "أقوى هجوم قدام أقفل دفاع | تحليل ماتشات النهاردة\n\nسموحة دخل مرماهم 7 أهداف في 11 ماتش، والنهاردة قدامهم فريق سجل 25.\n\nالفيلم كامل على يوتيوب: EDGE - ايدج\n\n#تحليل_كورة #الدوري_المصري #بيراميدز #سموحة #كورة",
-        "media_type": "VIDEO",
-        "timestamp": "2026-12-23T18:05:26+0000"
       }
     ],
     "paging": {
       "cursors": {
         "before": "QVFIVG1zckFiVlN2NXgzZAHZAxajdNVlR3U0dNVDdCak1qdklZAVUxZAUzlmSjhaNFRDUEdxYU56MmNJMmlCZAklEa0oxcGoxV19KZADlLY2IxbkVFOFV5SXJmalB3",
-        "after": "QVFIVDlVSzFtUXhDRk1NVmdFb1ZANVkFsbm9aUFRCQ0hBRU1mUDNxUFMwS2tNaFJUSW9Ba2VZAbmpIUUFNdFk3cXk2QmNaVDdqZA1BuYnBsdS1SQ3BDWVVyZAXVB"
+        "after": "QVFIVGlnS2M5TU43SC1tZAGdGSkI5VHJJSEVadjJvRklULVY0V3BWeUg1aUFxUlJ5MnZAtdFplNmFINU1kS2NvaUhhVmxYUkV0YzRWZAzhqZAkhRb0hGcWZAqRkNR"
       },
-      "next": "https://graph.facebook.com/v26.0/17841433464530081/media?fields=id,caption,timestamp,media_type&access_token=EAATDyy2gFm8BTJXb6ainH3jiTsuV2ZCy9TfGfJzFKxl9emtwGpRr2tGrueVWZAeY7ptyfpwdPCuh88Ivm1tBrUDDqDmDjeCmdOsbOvLJ3JhxZBgcerKuB9SweNpG3pbMhlsW0k6n6ZByHzFf3ASqg86LgZBYPOXCreLX66JOf0sZCGFUPZCmTxersZC8u4hgqAZDZD&limit=6&after=QVFIVDlVSzFtUXhDRk1NVmdFb1ZANVkFsbm9aUFRCQ0hBRU1mUDNxUFMwS2tNaFJUSW9Ba2VZAbmpIUUFNdFk3cXk2QmNaVDdqZA1BuYnBsdS1SQ3BDWVVyZAXVB"
+      "next": "https://graph.facebook.com/v26.0/17841433464530081/media?fields=id,caption,timestamp,media_type&access_token=EAATDyy2gFm8BTJXb6ainH3jiTsuV2ZCy9TfGfJzFKxl9emtwGpRr2tGrueVWZAeY7ptyfpwdPCuh88Ivm1tBrUDDqDmDjeCmdOsbOvLJ3JhxZBgcerKuB9SweNpG3pbMhlsW0k6n6ZByHzFf3ASqg86LgZBYPOXCreLX66JOf0sZCGFUPZCmTxersZC8u4hgqAZDZD&limit=4&after=QVFIVGlnS2M5TU43SC1tZAGdGSkI5VHJJSEVadjJvRklULVY0V3BWeUg1aUFxUlJ5MnZAtdFplNmFINU1kS2NvaUhhVmxYUkV0YzRWZAzhqZAkhRb0hGcWZAqRkNR"
     }
   }
 }
