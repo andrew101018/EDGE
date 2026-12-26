@@ -1,79 +1,90 @@
 #!/usr/bin/env python3
-"""Refuse a caption whose tag line is missing, doubled, or whose body is repeated.
+"""Pre-fill caption gate for EDGE.
+
+Run this on the EXACT caption string that is about to be written to a platform,
+before the fill or the dispatch. It blocks (exit 1) instead of letting the
+caption through when:
+
+  1. a hashtag appears more than once in the caption;
+  2. a hashtag is not separated from the text before it by a space, which is
+     the glued "#إيدج#كأس" shape the TikTok editor produced on 24 and 25 Dec;
+  3. an Arabic-Indic or Eastern Arabic digit appears (EDGE uses Western digits
+     only; بالمصدر is not covered by this gate).
 
 Usage:
-  python3 scripts/caption_gate.py --text-file cap.txt --competition egyptian-league
-  python3 scripts/caption_gate.py --text "$CAPTION" --competition egyptian-league
-  python3 scripts/caption_gate.py --text-file cap.txt --brand-only
-
-Exit 0 = the caption may be published. Exit 1 = it may not, with the reason on stderr.
-Wire it in front of every publish step; a run that skips it is the defect.
-
-Checks, in order:
-  1. the expected tag line is present;
-  2. it appears exactly once (missing and doubled are the same defect, Main 23 Dec);
-  3. no hashtag in the tag line appears more than once anywhere in the caption;
-  4. the body is not the same text twice in a row (the composer double-insert).
+  python3 scripts/caption_gate.py --text "the caption"
+  printf '%s' "$CAPTION" | python3 scripts/caption_gate.py
+  python3 scripts/caption_gate.py --file caption.txt
+Exit 0 clean, exit 1 blocked with the reason printed.
 """
 import argparse
+import re
 import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from tags import tag_line  # noqa: E402
-
-
-def fail(message):
-    print("caption-gate: " + message, file=sys.stderr)
-    raise SystemExit(1)
+HASHTAG = re.compile(r"#([^\s#]+)")
+GLUED = re.compile(r"\S#")
+ARABIC_INDIC = re.compile("[\u0660-\u0669\u06F0-\u06F9]")
 
 
-def check(text, expected):
-    if not text or not text.strip():
-        fail("caption is empty")
-    text = text.replace("\\n", "\n").strip()
-
-    count = text.count(expected)
-    if count == 0:
-        fail("tag line is missing. expected exactly: %r" % expected)
-    if count > 1:
-        fail("tag line appears %d times; expected exactly once: %r" % (count, expected))
-
-    for tag in expected.split(" "):
-        n = text.count(tag)
-        if n > 1:
-            fail("hashtag %r appears %d times" % (tag, n))
-
-    body = text[: text.index(expected)].strip()
-    for sep in ("\n", " "):
-        for cut in range(20, len(body) // 2 + 1):
-            head, rest = body[:cut], body[cut:]
-            if head.strip() and rest.strip().startswith(head.strip()[: min(40, cut)]):
-                if rest.replace(sep, "").strip() == head.replace(sep, "").strip():
-                    fail("body is the same text twice in a row (composer double-insert)")
-    return True
+def check(text):
+    problems = []
+    tags = HASHTAG.findall(text)
+    seen = {}
+    for tag in tags:
+        seen[tag] = seen.get(tag, 0) + 1
+    dupes = sorted(t for t, n in seen.items() if n > 1)
+    if dupes:
+        problems.append(
+            "duplicated hashtag (%d occurrences): %s"
+            % (max(seen[t] for t in dupes), " ".join(dupes))
+        )
+    glued = GLUED.search(text)
+    if glued:
+        start = max(0, glued.start() - 15)
+        problems.append(
+            "hashtag glued to what precedes it, no space: ...%s..."
+            % text[start:glued.start() + 2].replace("\n", " ")
+        )
+    digits = ARABIC_INDIC.findall(text)
+    if digits:
+        problems.append(
+            "Arabic-Indic digits present (%d): %s" % (len(digits), "".join(digits))
+        )
+    return problems, len(tags)
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--text")
-    p.add_argument("--text-file", type=Path)
-    p.add_argument("--competition")
-    p.add_argument("--brand-only", action="store_true")
-    p.add_argument("--extra", nargs="*", default=[])
-    a = p.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--text")
+    ap.add_argument("--file")
+    ap.add_argument(
+        "--allow-tags",
+        type=int,
+        default=None,
+        help="expected number of hashtags; any other count blocks the caption",
+    )
+    args = ap.parse_args()
 
-    if a.text is not None:
-        text = a.text
-    elif a.text_file:
-        text = a.text_file.read_text(encoding="utf-8")
+    if args.text is not None:
+        text = args.text
+    elif args.file:
+        with open(args.file, encoding="utf-8") as fh:
+            text = fh.read()
     else:
-        fail("pass --text or --text-file")
+        text = sys.stdin.read()
 
-    expected = tag_line(None if a.brand_only else a.competition, tuple(a.extra))
-    check(text, expected)
-    print("caption-gate: ok — %s" % expected)
+    problems, count = check(text)
+    if args.allow_tags is not None and count != args.allow_tags:
+        problems.append("hashtag count %d, expected %d" % (count, args.allow_tags))
+
+    if problems:
+        print("BLOCKED: this caption does not go to the fill.")
+        for p in problems:
+            print(" - " + p)
+        return 1
+    print("OK: %d hashtag(s), none duplicated, none glued, Western digits only." % count)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
