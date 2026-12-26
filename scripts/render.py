@@ -150,6 +150,19 @@ def mark_layer(im, canvas="16x9"):
     _MARK[key] = layer
     return layer
 
+def credit_line(d, xy, text, size=22, anchor="rm", colour=None):
+    """سطر الحقوق: لاتيني بحرفه، وعربي بخطه. المؤلف ممكن يكون أي حاجة."""
+    import re
+    col = colour or DIM
+    arabic = bool(re.search(r"[\u0600-\u06FF]", text))
+    if arabic:
+        ar(d, xy, text, F(F_M, size), col, anchor=anchor)
+    else:
+        d.text(xy, text, font=F(F_LAT, size), fill=col, anchor=anchor, direction="ltr")
+
+
+CAP_RESERVE = 170   # مكان شريط الكابشن على كارت الصورة، تحته مش فوقه
+
 def paste_mark(im, canvas):
     """مكان العلامة من المرساة، مرة واحدة، ومفيش ثابت في الكود."""
     a = assets.motion(canvas)
@@ -457,21 +470,30 @@ def diagram(kind, title=None, note=None, caption=None):
         ar(d, (W // 2, 940), note or p["note"], F(F_M, 34), WHITE)
     return im
 
-def photo(path, caption=None, kicker=None):
-    """صورة حقيقية من مكتبة الصور، بكابشن واحد، والعلامة على بلاطتها."""
-    im = base(caption)
+def photo(path, caption=None, kicker=None, credit=None):
+    """صورة من المكتبة، والشريط تحتها مش فوقها، وسطر الحقوق معاها."""
+    im = base(None)
     src = Image.open(path).convert("RGB")
+    area_h = H - CAP_RESERVE
     sw, sh = src.size
-    scale = max(W / sw, H / sh)
+    scale = max(W / sw, area_h / sh)
     src = src.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
     left = (src.size[0] - W) // 2
-    top = (src.size[1] - H) // 2
-    im.paste(src.crop((left, top, left + W, top + H)), (0, 0))
+    top = (src.size[1] - area_h) // 2
+    im.paste(src.crop((left, top, left + W, top + area_h)), (0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     d.rectangle([0, 0, W, 7], fill=ORANGE)
     paste_mark(im, "16x9")
     if kicker:
         ar(d, (W - 70, 96), assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
+    if credit:
+        scrim = Image.new("RGBA", (W, 150), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(scrim)
+        for i in range(150):                      # تدرّج خفيف تحت الصورة عشان سطر الحقوق يتقري
+            sd.rectangle([0, i, W, i + 1], fill=(0, 0, 0, int(190 * (i / 149.0) ** 1.6)))
+        im.paste(scrim, (0, area_h - 150), scrim)
+        d = ImageDraw.Draw(im, "RGBA")
+        credit_line(d, (W - 70, area_h - 26), assets.western(credit), 24, colour=WHITE)
     if caption:
         cap(im, caption)
     return im

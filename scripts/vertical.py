@@ -26,6 +26,7 @@ F, ar, num, numstr, fit = R.F, R.ar, R.num, R.numstr, R.fit
 F_XB, F_B, F_SB, F_M, F_R, F_LAT, F_CAP = R.F_XB, R.F_B, R.F_SB, R.F_M, R.F_R, R.F_LAT, R.F_CAP
 
 MARGIN = 64
+CAP_RESERVE_V = 240   # مكان شريط الكابشن على كارت الصورة، تحته مش فوقه
 CAP_TOP, CAP_BOTTOM = 1500, 1812
 BODY_TOP, BODY_BOTTOM = 360, 1440
 
@@ -290,21 +291,30 @@ def diagram(kind, title=None, note=None, caption=None):
     return im
 
 
-def photo(path, caption=None, kicker=None):
-    """نفس الصورة في الكانفاس الراسي: تغطية كاملة، والكابشن على الشريط."""
-    im = base(caption)
+def photo(path, caption=None, kicker=None, credit=None):
+    """نفس الصورة في الكانفاس الراسي: الصورة فوق، والشريط تحتها، والحقوق معاها."""
+    im = base(None)
     src = Image.open(path).convert("RGB")
+    area_h = VH - CAP_RESERVE_V
     sw, sh = src.size
-    scale = max(VW / sw, VH / sh)
+    scale = max(VW / sw, area_h / sh)
     src = src.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
     left = (src.size[0] - VW) // 2
-    top = (src.size[1] - VH) // 2
-    im.paste(src.crop((left, top, left + VW, top + VH)), (0, 0))
+    top = (src.size[1] - area_h) // 2
+    im.paste(src.crop((left, top, left + VW, top + area_h)), (0, 0))
     d = ImageDraw.Draw(im, "RGBA")
     d.rectangle([0, 0, VW, 8], fill=ORANGE)
     R.paste_mark(im, "9x16")
     if kicker:
         ar(d, (VW - MARGIN, 250), R.assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
+    if credit:
+        scrim = Image.new("RGBA", (VW, 180), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(scrim)
+        for i in range(180):
+            sd.rectangle([0, i, VW, i + 1], fill=(0, 0, 0, int(190 * (i / 179.0) ** 1.6)))
+        im.paste(scrim, (0, area_h - 180), scrim)
+        d = ImageDraw.Draw(im, "RGBA")
+        R.credit_line(d, (VW - MARGIN, area_h - 30), R.assets.western(credit), 26, colour=WHITE)
     if caption:
         cap(im, caption)
     return im

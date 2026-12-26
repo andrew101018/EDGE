@@ -78,7 +78,7 @@ def check_episode(path):
         try:                                     # the caption is never drawn and the check is vacuous
             B.guard_digits(b, i)
             if b.get("photo"):
-                args["path"] = B.resolve_photo(b)
+                args["path"], args["credit"] = B.resolve_photo(b, ep)
             fn(**args).save(os.path.join(work, "%02d.png" % i))
         except SystemExit as e:
             bad.append((i, b.get("card"), ["see message"], str(e)))

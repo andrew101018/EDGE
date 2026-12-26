@@ -84,13 +84,27 @@ def apply_hook(ep):
     return hook
 
 
-def resolve_photo(beat):
-    """صورة من مكتبة الصور بالاسم، مش بمسار في وورك سبيس حد."""
+def resolve_photo(beat, ep=None):
+    """صورة من المكتبة بالاسم، مربوطة بحكاية الحلقة، وبحقوقها."""
     name = beat["photo"]
-    for row in assets.load_stills()["images"]:
-        if row["release_asset"] == name:
-            return assets.resolve_still(row)
-    raise SystemExit("الصورة %r مش في الفهرس" % name)
+    row = None
+    for r in assets.load_stills()["images"]:
+        if r["release_asset"] == name:
+            row = r
+            break
+    if row is None:
+        raise SystemExit("الصورة %r مش في الفهرس" % name)
+    if ep and ep.get("subject") and row["subject"] != ep["subject"]:
+        raise SystemExit(
+            "الصورة %r من موضوع %r والحلقة موضوعها %r — الهوك والصورة لازم يكونوا نفس الحكاية"
+            % (name, row["subject"], ep["subject"]))
+    if not row.get("author") or not row.get("licence"):
+        raise SystemExit("الصورة %r من غير مؤلف أو ترخيص في الفهرس، ومش بتترسم" % name)
+    author = row["author"].strip()
+    half = len(author) // 2                      # كومونز بيرجّع الاسم مرتين ملزوقين
+    if len(author) % 2 == 0 and author[:half] == author[half:]:
+        author = author[:half]
+    return assets.resolve_still(row), "%s · %s" % (author[:60], row["licence"])
 
 
 def guard_digits(beat, i=None):
@@ -109,20 +123,20 @@ def guard_digits(beat, i=None):
     return True
 
 
-def still(beat, path, mod=R, i=None):
+def still(beat, path, mod=R, i=None, ep=None):
     guard_digits(beat, i)
     args = dict(beat.get("args") or {})
     args["caption"] = beat.get("caption")
     if beat.get("photo"):
-        args["path"] = resolve_photo(beat)
+        args["path"], args["credit"] = resolve_photo(beat, ep)
     mod.CARDS[beat["card"]](**args).save(path)
 
 
-def part(beat, i, workdir, mod=R):
+def part(beat, i, workdir, mod=R, ep=None):
     tag = "v" if mod is not R else "s"
     img = os.path.join(workdir, "%s%02d.png" % (tag, i))
     out = os.path.join(workdir, "%sp%02d.mp4" % (tag, i))
-    still(beat, img, mod, i)
+    still(beat, img, mod, i, ep)
     audio = beat.get("audio")
     if audio and os.path.exists(audio):
         d = dur_of(audio) + PAD
@@ -162,7 +176,7 @@ def build(ep, master, mod=R):
     work = tempfile.mkdtemp(prefix="edgefilm-")
     parts, total, marks = [], 0.0, []
     for i, b in enumerate(ep["beats"], 1):
-        p, d = part(b, i, work, mod)
+        p, d = part(b, i, work, mod, ep)
         parts.append(p)
         marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2)})
         total += d
