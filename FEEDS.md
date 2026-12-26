@@ -238,3 +238,26 @@ played. Both mistakes happened the same afternoon, from the same fixture.
 Known risk: nothing compares the two surfaces. The day they disagree, the site will show one thing and a
 card will say another, and nobody will know which one lied. A check is owed — for every fixture present in
 both, compare state/finished and the score, and fail loudly naming the fixture — and it is not built yet.
+
+## `generated_at` is the age of the data, and a push that changes a feed must advance it (26 December 2026)
+
+The field is read as "how old is this file" by `pl-home.js`, `pl-round.js` and `build_team_pages.py`,
+and those readers are right to read it that way: it is stamped when the producer writes the feed.
+
+On 26 December 2026 a fixtures commit edited `leagues-tsdb.json` at 09:52 to fill nine Liga MX
+kickoffs and left `generated_at` at `2026-12-25T07:44:31Z`. The file was minutes old and read as 33
+hours old. Nothing failed, because nothing was checking, and the field answered confidently either
+way - the same shape as a shallow clone where `git log -1 -- index.html` names the newest commit of
+any kind instead of the file's last writer.
+
+`scripts/check_feed_stamps.py` now runs on every push to `live` and `live-leagues` and fails when a
+feed file changed and its stamp did not, naming the file and both values. It does not rewrite
+anything: a hand edit is allowed, but it has to say when it happened.
+
+The stamp was not renamed, on purpose. `last_feed_publish` would describe the same fact more narrowly
+and would license exactly the hand edit that caused this. What was wrong was a writer that produced
+new data without recording the production, and the guard makes that impossible to leave silently.
+
+One consequence to keep in mind: the leagues feed publishes on demand, so on a quiet day its stamp is
+honest and old, while `pl-round.js` flags the leagues strip stale after twelve hours. The number is
+right there and the threshold is wrong for a feed that publishes when it has something to say.
