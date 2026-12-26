@@ -10,6 +10,12 @@ name: YT set status fields (sends the whole status object, then echoes it)
 # so a whole-status PUT that only re-sends what it could read clears the disclosure.
 # synthetic=true therefore asserts it from intent rather than from a read, and the echo is
 # its only confirmation - the workflow says so in the output instead of implying a read.
+#
+# Quota: YouTube daily quotas reset at midnight Pacific Time. In winter that is 08:00 UTC, which
+# is 10:00 Cairo; in summer it is 11:00 Cairo. A sweep started before that spends the tail of the
+# previous day's bucket and stops on 403 - and on 26 Dec a 403 that printed only "Forbidden" could
+# not be told apart from a permission failure. The call() below therefore prints the API's own
+# error reason beside the id and stops with it, so quotaExceeded and forbidden never look alike.
 on:
   workflow_dispatch:
     inputs:
@@ -74,8 +80,22 @@ jobs:
               req = urllib.request.Request(url, data=data, method=method,
                                            headers={"Authorization": "Bearer " + acc,
                                                     "Content-Type": "application/json"})
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return json.loads(r.read().decode())
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      return json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  raw = e.read().decode("utf-8", "replace")
+                  reason, message = "unknown", raw[:300]
+                  try:
+                      err = json.loads(raw).get("error") or {}
+                      reason = ((err.get("errors") or [{}])[0].get("reason")
+                                or err.get("status") or "unknown")
+                      message = err.get("message") or message
+                  except Exception:
+                      pass
+                  print("API_ERROR %s %s -> HTTP %s reason=%s message=%s"
+                        % (method, path, e.code, reason, message))
+                  raise SystemExit("API_ERROR_HTTP_%s_%s" % (e.code, reason))
 
           overrides = {}
           for part in [x.strip() for x in (os.environ.get("FIELDS") or "").split(",") if x.strip()]:
