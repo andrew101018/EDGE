@@ -1,34 +1,28 @@
 {
-  "path": "17841433464530081/media",
+  "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-26T22:06:33Z",
+  "checked_at": "2026-12-26T22:08:07Z",
   "data": {
     "data": [
       {
-        "id": "18135752470893134",
-        "caption": "نتائج السبت 26 ديسمبر — 7 من 7 | الدوري الإنجليزيأستون فيلا 2–0 ليدزإيفرتون 0–2 سندرلاندفولهام 0–4 برايتونإيبسويتش تاون 0–0 برينتفوردتوتنهام 1–0 بورنموثهال سيتي 1–1 ليفربولنيوكاسل 1–2 مانشستر سيتي#إيدج #الدوري_الإنجليزي",
-        "media_type": "IMAGE",
-        "timestamp": "2026-12-26T22:00:54+0000"
+        "id": "412961341902191_122229821966526208",
+        "created_time": "2026-12-26T22:00:39+0000"
       },
       {
-        "id": "18095722340696122",
-        "caption": "نتائج السبت 26 ديسمبر — 6 من 7 | الدوري الإنجليزي\nأستون فيلا 2–0 ليدز\nإيفرتون 0–2 سندرلاند\nفولهام 0–4 برايتون\nإيبسويتش تاون 0–0 برينتفورد\nتوتنهام 1–0 بورنموث\nهال سيتي 1–1 ليفربول\nنيوكاسل × مان سيتي 10:00 م\n#إيدج #الدوري_الإنجليزي",
-        "media_type": "IMAGE",
-        "timestamp": "2026-12-26T19:34:05+0000"
+        "id": "412961341902191_122229814262526208",
+        "created_time": "2026-12-26T19:40:22+0000"
       },
       {
-        "id": "18058603934810374",
-        "caption": "سبعتاشر ماتش في يوم واحد | تحليل يوم الكورة الكبير\n\nسبعة في البريميرليج، وخمسة في بلجيكا، وخمسة في اسكتلندا. أول ماتش اتنين ونص الضهر، ونيوكاسل ومانشستر سيتي عشرة بالليل.\n\nالفيلم كامل على يوتيوب: EDGE - ايدج\n\n#تحليل_كورة #البريميرليج #نيوكاسل #مانشستر_سيتي #كورة",
-        "media_type": "VIDEO",
-        "timestamp": "2026-12-26T18:05:25+0000"
+        "id": "412961341902191_122229813674526208",
+        "created_time": "2026-12-26T19:33:03+0000"
       }
     ],
     "paging": {
       "cursors": {
-        "before": "QVFIVFdEQ0N5R0I1dGE3NzdaZAXNuUElOdHFlMG9GWnh6enZAJbmhoeFZAjbElISDhUTk94dTdHUkw2Xy1lWE44WFhSZAUVROG1WNS1oZAlE3cUJHMlNCNkhObHZAR",
-        "after": "QVFIVHppQS1FTVVwcEJGWDh5eVFISE9HXzBFZA3lRWHBTRnlYY2EtWFdDNkZAkRWFaaXJuc3FxWUhZAYXNVblduazdJTk1NczI1M2l5UEw1UFFicFlNUWtuOGR3"
+        "before": "QVFIVEQtN3BPalplVmRMMml6RkFtckN6czN5eDREU1Mxb3N6bUl4VGctRjBJTWFYdEVEc2J4X1dZAYnp2MzdkSjRQSTJxSVctNHZAybmthZA21xVmI0djZArbVFiamZAXdGJVN1NnaGxrTXRZAd0JhbzB0ajVVTHNkSjZAGcjlDcE0zOWk4cjVTZA0xsUktQX3o2eU5rLVd5SkxsQlVlaHhRdFdGRjZA1MWVzazJtS25sWmIxbVFteGd2d2FsQjNWM3lCTm5FN2R4VEZAiY3FmczdaZAGJSUEF5eW5NRnZATRHFpSURaalNRU1R1WDkzZA2FwWDQtUnZAqMXc2U1JucnRjMnoyellzSWZAsN2RmWTlDZAThkYnJOWkNlRkJ2NHR5MjVCUHJCTW9XZAUxCLVRuQVc4bFkzQUZAwaXp5TllJcUxJT2NiaHRkamVxWHVteXpaMzhGc3JMdWVoM3YtWk9SbVBjZAjFnNEo0cjVRRDNqNzFnQ1dVemRrQ0xsVEN6TTNFdzZARR045UWpYeW4ta1BCeHg0djcwbC1sd1RPdkIwdmFneG1pY3ZA4QjU3SUJTNmR0bmtkTXFUNXNXTi1iVG1xOERoamdiakxCSmNYVTI3alBYckx3ZAFRqQ19xcTk4MjI1VHlxVXBNSG9iMVg0N2o1aVNUUVdlU0VBRDdBUEdiZADlYSHVSQi04WUZA1cGdlQTEwcTJZAYlIyLTVXaFhYZAW0wMXBVNkZACc2pQYnBqeHZACWVZAQWlFSM3JhcnY2RmJfNXdBalZAHbmpONUFPa05xcAZDZD",
+        "after": "QVFIVE9yYVNHdkJuRUROTGVzcUVBejFPbEdfTVZADOVZA1XzN0VjZAPY3RHTHlSSXozTDRmRTR3Mkd5c0RacXRuWXJjNXJaMG81N2lsckd3OThwbXhoV2M5MldtS1JaVVFvLTFVRWtNdTZAJNnNMaDVDdXpxWndCckdoZA3dzbjlQR092dDVyNzZAGVmgzMmp0cEhoeEl0cTN0UXJmY3pYU0ZAiV3JRZA0JSbHBGUGFHTi0zaE4xLWNjZAmRUVTdwU0dsU2NWRTJ5Vy1YeEZAvdjFqdEE5MDdfajZA3MGc5eE5KTWtyQjJqYzB5Qm5ORjNVckJBeW5UUWpKWGFYT3N1MEo2T3ZA4MWhyaG5uZAEhVYktvcmtwak5xN25rRHY2eE0ya1lOTGQ5UWRVOG04SG1kcVdPWWIweW9xeUtLMnZA0endkYkpSOXl6NnozN2hEX2dfMk1PLXk0cXZAraFZARcVZAhN1RYUm1obmFIUEo4VXJqOTdJRjB1UUJLdnk2WXlSdHpZAVWtSNF9BSGVVajhYcm9FTUlBczlkUm5LaWFtVzB3clRxMXNVaTlyMEZAzeUp2b3lyR1EyMzhtR3hvcFdQbl8taU9MaU55dk1jelFxT3ZA1QVNtZAlp1Q2diX1BFazNRaEN2ZAFJxdkpMRjdxZA1RpM3BxLTJLS1FQaUVKQ0ViVWlzZAi1adjcwNU1zMDYyZAnF1cE1zRUdER3prU2p6NlE3ckc2QmdTTlNaYUNYQ3pNT0x4Qy1SdllrcV93ajlZATXhWRVZAvTTVJOGpPTjVvdAZDZD"
       },
-      "next": "https://graph.facebook.com/v26.0/17841433464530081/media?fields=id,caption,timestamp,media_type&access_token=EAATDyy2gFm8BTJXb6ainH3jiTsuV2ZCy9TfGfJzFKxl9emtwGpRr2tGrueVWZAeY7ptyfpwdPCuh88Ivm1tBrUDDqDmDjeCmdOsbOvLJ3JhxZBgcerKuB9SweNpG3pbMhlsW0k6n6ZByHzFf3ASqg86LgZBYPOXCreLX66JOf0sZCGFUPZCmTxersZC8u4hgqAZDZD&limit=3&after=QVFIVHppQS1FTVVwcEJGWDh5eVFISE9HXzBFZA3lRWHBTRnlYY2EtWFdDNkZAkRWFaaXJuc3FxWUhZAYXNVblduazdJTk1NczI1M2l5UEw1UFFicFlNUWtuOGR3"
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time&access_token=EAATDyy2gFm8BTeNHBBWH3Hjcxs5rqZAlmLYDK3NAslBEhO3TFNPHEZA1X4uOS7RBGwwD6OiNL60W5ZAlqsr6FfUIcMJHVlWSd1okzgRk9vdLy6KgnhhB0fhl2igrxGYrD8F4o7mTmykbMH1ZAZB1qX3ZCXfAqw8hE1EZCe8niuZCjVB1Jy9JETeMSbbrA4VAZB018hGAg&limit=3&after=QVFIVE9yYVNHdkJuRUROTGVzcUVBejFPbEdfTVZADOVZA1XzN0VjZAPY3RHTHlSSXozTDRmRTR3Mkd5c0RacXRuWXJjNXJaMG81N2lsckd3OThwbXhoV2M5MldtS1JaVVFvLTFVRWtNdTZAJNnNMaDVDdXpxWndCckdoZA3dzbjlQR092dDVyNzZAGVmgzMmp0cEhoeEl0cTN0UXJmY3pYU0ZAiV3JRZA0JSbHBGUGFHTi0zaE4xLWNjZAmRUVTdwU0dsU2NWRTJ5Vy1YeEZAvdjFqdEE5MDdfajZA3MGc5eE5KTWtyQjJqYzB5Qm5ORjNVckJBeW5UUWpKWGFYT3N1MEo2T3ZA4MWhyaG5uZAEhVYktvcmtwak5xN25rRHY2eE0ya1lOTGQ5UWRVOG04SG1kcVdPWWIweW9xeUtLMnZA0endkYkpSOXl6NnozN2hEX2dfMk1PLXk0cXZAraFZARcVZAhN1RYUm1obmFIUEo4VXJqOTdJRjB1UUJLdnk2WXlSdHpZAVWtSNF9BSGVVajhYcm9FTUlBczlkUm5LaWFtVzB3clRxMXNVaTlyMEZAzeUp2b3lyR1EyMzhtR3hvcFdQbl8taU9MaU55dk1jelFxT3ZA1QVNtZAlp1Q2diX1BFazNRaEN2ZAFJxdkpMRjdxZA1RpM3BxLTJLS1FQaUVKQ0ViVWlzZAi1adjcwNU1zMDYyZAnF1cE1zRUdER3prU2p6NlE3ckc2QmdTTlNaYUNYQ3pNT0x4Qy1SdllrcV93ajlZATXhWRVZAvTTVJOGpPTjVvdAZDZD"
     }
   }
 }
