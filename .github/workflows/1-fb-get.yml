@@ -38,13 +38,28 @@ jobs:
           code=$(curl -sS -o /tmp/out.json -w '%{http_code}' "https://graph.facebook.com/v21.0/$P?$Q")
           echo "http $code"
           jq . /tmp/out.json || cat /tmp/out.json
+          # A readback that answers 4xx is not a readback. Fail here, in the run, with the API's words,
+          # instead of publishing an error object that later reads like an empty page.
+          if [ "$code" != "200" ]; then
+            echo "GRAPH_GET_FAILED http=$code for $P"
+            exit 1
+          fi
           jq -n --arg p "$P" --argjson h "$code" --slurpfile d /tmp/out.json '{path:$p, http:$h, checked_at:(now|todate), data:$d[0]}' > media/fb-get.json
           git config user.name "EDGE bot"
           git config user.email "bot@users.noreply.github.com"
           git add media/fb-get.json
-          git commit -m "fb get: $P" || exit 0
-          for i in 1 2 3; do
+          if git diff --cached --quiet; then echo "nothing changed to publish"; exit 0; fi
+          git commit -m "fb get: $P"
+          # The push is the whole point: this file is the evidence other lanes read. Three silent
+          # attempts and a green run is worse than a red one - on 26 Dec two readbacks went green and
+          # published nothing while three lanes were committing at once.
+          pushed=0
+          for i in 1 2 3 4 5; do
             git pull --rebase --autostash origin main >/dev/null 2>&1 || true
-            if git push origin HEAD:main; then echo pushed; break; fi
+            if git push origin HEAD:main; then echo pushed; pushed=1; break; fi
             sleep 3
           done
+          if [ "$pushed" != "1" ]; then
+            echo "PUSH_FAILED the GET succeeded but media/fb-get.json was not published after five attempts"
+            exit 1
+          fi
