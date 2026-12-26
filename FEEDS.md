@@ -261,3 +261,31 @@ new data without recording the production, and the guard makes that impossible t
 One consequence to keep in mind: the leagues feed publishes on demand, so on a quiet day its stamp is
 honest and old, while `pl-round.js` flags the leagues strip stale after twelve hours. The number is
 right there and the threshold is wrong for a feed that publishes when it has something to say.
+
+## A check that cannot see its input reports clean (26 December 2026)
+
+The home-snapshot step in `pl-tsdb.yml` and `leagues-tsdb.yml` decided whether to rebuild the page's
+match strip from this:
+
+    last=$(git log -1 --format=%ct -- index.html)
+    if [ $((now - last)) -lt 900 ]; then echo "skipping this cycle"; exit 0; fi
+
+It was meant to ask "when did the snapshot last change". In an `actions/checkout` clone with the
+default depth of one it asks "when did anything last change", because the shallow boundary commit has
+no parent: its diff is computed against an empty tree, so it looks like it touched every file.
+
+Measured, not reasoned: in a fresh `git clone --depth 1` of main,
+`git log -1 -- index.html` returns the tip commit, which that diff shows adding 1757 files. The same
+command with full history returns `4b860d69`, the articles build at 16:02, which is the commit that
+actually wrote `index.html`.
+
+So the gate almost never opened on a busy day. On 26 December the strip was rebuilt at 13:49, 14:09,
+14:36, 14:56, 15:26 and 15:41, then not again for 58 minutes, straight through the end of the Aston
+Villa match, because matches-refresh and an articles build kept landing commits. The page showed a
+stale «مباشر» badge on a finished match until a hand dispatch.
+
+The gate now reads `pl.generated_at` out of the page's own `homeSnap` block and skips only when that is
+under fifteen minutes old. It measures the age of the thing being protected instead of the age of the
+repository, it cannot be confused by any other writer, and a missing or unparseable timestamp builds
+rather than skips - a gate whose default on a missing input is to skip is how a page goes quiet for a
+day and nobody notices.
