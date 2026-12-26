@@ -228,7 +228,7 @@ def ts(e):
     except Exception: return None
 
 def league(lid, now, lo, hi):
-    evs, rounds, upcoming, ok = {}, set(), [], False
+    evs, rounds, eligible_mx, ok = {}, set(), [], False
     for path in ('eventspastleague.php?id=' + lid, 'eventsnextleague.php?id=' + lid):
         r = get(path)
         time.sleep(PAUSE)
@@ -240,8 +240,8 @@ def league(lid, now, lo, hi):
         r, season = to_int(e.get('intRound')), e.get('strSeason')
         if k and r and season:
             rounds.add((r, season))
-            if now <= k <= hi and e.get('strStatus') not in DONE | {'PST', 'CANC', 'ABD'}:
-                upcoming.append((k, r, season))
+            if lid == '4350' and lo <= k <= hi and 1 <= r <= 17:
+                eligible_mx.append((k, r, season))
     if rounds:
         # Fetch the current round and the next one, not the two lowest round numbers.
         # On 24 Dec 2026 the Egyptian feed stopped at round 12: eventsnextleague.php for 4829
@@ -250,10 +250,11 @@ def league(lid, now, lo, hi):
         # (27-29 December, Pyramids v Zamalek among them) was on the source all along at
         # eventsround.php. The highest round seen is the current one; its successor is the next.
         top_r, top_s = max(rounds)
-        if lid == '4350' and upcoming:
+        if eligible_mx:
             # The Apertura and Clausura reuse round numbers in the same season. A December
             # playoff was numbered 200; that must not outrank the dated January opener.
-            _, top_r, top_s = min(upcoming)
+            ahead = [entry for entry in eligible_mx if entry[0] >= now]
+            _, top_r, top_s = min(ahead) if ahead else max(eligible_mx)
         for r in (top_r, top_r + 1):
             rr = get('eventsround.php?id=%s&r=%s&s=%s' % (lid, r, top_s))
             time.sleep(PAUSE)

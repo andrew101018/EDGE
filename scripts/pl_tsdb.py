@@ -34,7 +34,7 @@ def build():
     now = datetime.now(timezone.utc)
     lo, hi = now - timedelta(days=3), now + timedelta(days=8)
     evs = {}
-    rounds, upcoming = set(), []
+    rounds, dated, upcoming = set(), [], []
     for path in ('eventspastleague.php?id=' + LEAGUE, 'eventsnextleague.php?id=' + LEAGUE):
         for e in get(path):
             evs[e['idEvent']] = e
@@ -45,13 +45,14 @@ def build():
         r, season = to_int(e.get('intRound')), e.get('strSeason')
         if lo <= k <= hi and r and season:
             rounds.add((r, season))
+            dated.append((k, r, season))
             if k >= now and e.get('strStatus') not in DONE | {'PST', 'CANC', 'ABD'}:
                 upcoming.append((k, r, season))
-    picks = sorted(rounds, reverse=True)[:3]
-    if upcoming:
+    picks = []
+    if dated:
         # The rolling list currently returns one match from round 17, not round 18.
         # Always ask for the next numbered round as well; keep the up-to-three-call budget.
-        _, r, season = min(upcoming)
+        _, r, season = min(upcoming) if upcoming else max(dated)
         picks = [(r, season), (r + 1, season)]
         past = sorted((prev for prev in rounds if prev[1] == season and prev[0] < r), reverse=True)
         if past:
