@@ -1,0 +1,40 @@
+name: indexnow
+# Announce changed article pages to the engines that accept IndexNow: Bing, Yandex, Seznam.cz, Naver,
+# Yep. Google does not participate and retired its anonymous sitemap ping in 2023, so this does
+# nothing for Google; Search Console is the only route there and it needs the owner's account.
+# The key file is <key>.txt at the repo root, served at /EDGE/<key>.txt. A dispatch with full=true
+# announces every URL in sitemap.xml, which is for a first submission, not for routine use.
+on:
+  push:
+    paths:
+      - 'articles/**.html'
+      - 'articles-src/**'
+      - 'sitemap.xml'
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "true = submit every URL in sitemap.xml (a first announcement, not a routine)"
+        required: false
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  announce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Submit the changed pages
+        env:
+          FULL: ${{ inputs.full }}
+        run: |
+          set -euo pipefail
+          if [ "${FULL:-false}" = "true" ]; then
+            python3 scripts/indexnow_submit.py --full
+          else
+            python3 scripts/indexnow_submit.py
+          fi
