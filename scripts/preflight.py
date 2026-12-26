@@ -77,7 +77,9 @@ def check_episode(path):
             args["caption"] = b["caption"]      # the caption lives on the beat, not in args; without this
         try:                                     # the caption is never drawn and the check is vacuous
             B.guard_digits(b, i)
-            if b.get("photo"):
+            if b.get("card") == "photo" and not (b.get("photo") or b.get("still_id")):
+                raise SystemExit("بيت صورة من غير still_id ولا photo — الحلقة لازم تسمّي صورتها")
+            if b.get("photo") or b.get("still_id"):
                 args["path"], args["credit"] = B.resolve_photo(b, ep)
             fn(**args).save(os.path.join(work, "%02d.png" % i))
         except SystemExit as e:
