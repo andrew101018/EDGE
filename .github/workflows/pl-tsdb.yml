@@ -54,11 +54,34 @@ jobs:
           # Pages build is running. Every commit to main cancels an in-progress Pages build, so during a
           # live window the frequent snapshot commits stopped new pages deploying at all (16 Dec). The
           # page fetches the feed in the browser, so a snapshot up to fifteen minutes old costs nothing.
-          last=$(git log -1 --format=%ct -- index.html 2>/dev/null || echo 0)
-          now=$(date +%s)
-          if [ -n "$last" ] && [ $((now - last)) -lt 900 ]; then
-            echo "snapshot is $((now - last))s old; skipping this cycle"; exit 0
-          fi
+                    # How old is the snapshot in the page? Ask the page, not git.
+                    # A shallow checkout cannot answer "when did index.html last change": its boundary commit
+                    # has no parent, so its diff is computed against an empty tree and it looks like it touched
+                    # every file. `git log -1 -- index.html` therefore returns the newest commit of any kind,
+                    # which made this gate skip whenever anything at all had landed on main in the last 15
+                    # minutes -- on 26 Dec 2026 that left the strip 58 minutes stale through a live match.
+                    # A missing or unparseable timestamp prints nothing, and the caller then builds.
+                    age=$(python3 - <<'PY'
+          import datetime, json, re
+          try:
+              page = open('index.html', encoding='utf-8').read()
+              m = re.search(r'id="homeSnap">(.*?)</script>', page, re.S)
+              snap = json.loads(m.group(1)) if m else {}
+              stamp = (snap.get('pl') or {}).get('generated_at') or ''
+              when = datetime.datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+              if when.tzinfo is None:
+                  when = when.replace(tzinfo=datetime.timezone.utc)
+              age = int((datetime.datetime.now(datetime.timezone.utc) - when).total_seconds())
+              if age >= 0:
+                  print(age)
+          except Exception:
+              pass
+          PY
+                    )
+                    if [ -n "$age" ] && [ "$age" -lt 900 ]; then
+                      echo "snapshot is ${age}s old; skipping this cycle"; exit 0
+                    fi
+                    echo "snapshot age: ${age:-unknown, building}"
           pages=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/pages/builds?per_page=1" \
             | python3 -c 'import json,sys;b=json.load(sys.stdin);print(b[0]["status"] if b else "none")' 2>/dev/null || echo none)
