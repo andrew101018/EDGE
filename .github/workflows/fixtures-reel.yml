@@ -46,7 +46,9 @@ jobs:
       - name: Install ffmpeg and the fonts the card draws with
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-dejavu-core
+          # fonts-noto-extra carries NotoKufiArabic-Black and NotoSansArabic-SemiBold, which
+          # fonts-noto-core does not: run 1 of this workflow failed on exactly those two files.
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-noto-extra fonts-dejavu-core
 
       - name: Install Pillow with libraqm
         run: python3 -m pip install --upgrade "pillow>=10"
