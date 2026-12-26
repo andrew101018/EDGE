@@ -130,7 +130,19 @@ def draw_names(d, y, home, away, maxw, start, colour):
 
 
 def state_of(it, when, now):
-    """pre / post / unknown, from the feed's own fields and the kickoff time."""
+    """pre / live / post / unknown: what the feed says about this match's state.
+
+    One function, one meaning. This answers a question about state, never about
+    whether something should be published: "should this go on the card" is the
+    caller's decision, made explicitly at the call site.
+
+    It used to answer "post" for a match in play -- in, live, 1h, 2h, ht -- which
+    made a live match look finished to every caller at once. On 26 Dec 2026 that
+    drew a full-time results card for Aston Villa-Leeds while the match was still
+    being played, and would have dropped the same match off the fixtures card as
+    "already played". "live" is its own answer now, and a caller with no branch
+    for it is a caller that has not decided.
+    """
     st = (it.get("state") or "").strip().lower()
     detail = (it.get("detail") or "").strip().upper()
     if st == "post" or detail in ("FT", "AET", "PEN"):
@@ -138,7 +150,7 @@ def state_of(it, when, now):
     if st == "pre":
         return "pre"
     if st in ("in", "live", "1h", "2h", "ht"):
-        return "post"
+        return "live"
     if st:
         return "unknown"
     return "pre" if when > now else "unknown"
@@ -169,6 +181,9 @@ def pick(data, slug, day, include_played=False, now=None):
             if st == "unknown":
                 skipped.append((it, "state could not be read"))
                 continue
+            # A match in play stays on the card and draw() marks it in play. It is
+            # never skipped: a fixtures card that omits the match being played, and
+            # records it as "already played", is wrong twice over.
             rows.append((when, it, league))
     # Deterministic order: kickoff, then the club names as the feed spells them.
     # Sorting on the feed's own names (not the Arabic ones) keeps the order
@@ -177,6 +192,8 @@ def pick(data, slug, day, include_played=False, now=None):
     rows.sort(key=lambda x: (x[0], x[1].get("home", "").lower(), x[1].get("away", "").lower()))
     return rows, skipped
 
+
+LIVE_MARK = "مباشر"
 
 PART = {1: "الجزء الأول", 2: "الجزء الثاني"}
 
@@ -284,14 +301,19 @@ def draw(rows, day, out_dir, title=None, stills_only=False, part=None, parts=1):
     ar_centred(424, sub, sub_size, GREY, REG)
 
     y = y0
+    now = dt.datetime.now(CAIRO)
     for when, it, league in rows[:n]:
         d.rounded_rectangle([70, y, W - 70, y + row_h], radius=30,
                             fill=ROW_BG, outline=ROW_BR, width=3)
         # the per-row league earns its place only on a mixed card
         if not single_league:
             ar_centred(y + int(row_h * 0.10), league, sz["lg"], GOLD)
-        draw_clock(d, y + int(row_h * (0.10 if single_league else 0.26)), when,
-                   sz["tm"], YEL)
+        clock_y = y + int(row_h * (0.10 if single_league else 0.26))
+        if state_of(it, when, now) == "live":
+            # the kickoff has passed; in play is what a viewer needs in its place
+            ar_centred(clock_y, LIVE_MARK, sz["tm"], YEL)
+        else:
+            draw_clock(d, clock_y, when, sz["tm"], YEL)
         home = arabic(it.get("home", "")) or it.get("home", "")
         away = arabic(it.get("away", "")) or it.get("away", "")
         draw_names(d, y + int(row_h * (0.52 if single_league else 0.60)),
