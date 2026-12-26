@@ -1,0 +1,63 @@
+name: Delete one social post (telegram message, facebook post, instagram media)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "tg, fb or ig"
+        required: true
+      id:
+        description: "telegram message_id, facebook post id, or instagram media id"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  act:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TGT: ${{ inputs.target }}
+      SID: ${{ inputs.id }}
+      TG: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      CH: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+      FB: ${{ secrets.FB_PAGE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: delete
+        run: |
+          set -e
+          echo "::add-mask::$TG"
+          echo "::add-mask::$FB"
+          python3 - <<'PYEOF'
+          import os, json, urllib.request, urllib.parse, urllib.error
+          tgt = os.environ["TGT"].strip()
+          sid = os.environ["SID"].strip()
+          def call(url, method="GET"):
+              req = urllib.request.Request(url, method=method)
+              try:
+                  return json.loads(urllib.request.urlopen(req, timeout=90).read().decode()), 200
+              except urllib.error.HTTPError as e:
+                  raw = e.read().decode()
+                  try:
+                      return json.loads(raw), e.code
+                  except Exception:
+                      return {"raw": raw[:300]}, e.code
+          if tgt == "tg":
+              if not sid.isdigit():
+                  raise SystemExit("id must be a telegram message_id, got %r" % sid)
+              url = "https://api.telegram.org/bot%s/deleteMessage?chat_id=%s&message_id=%s" % (
+                  os.environ["TG"], urllib.parse.quote(os.environ["CH"]), sid)
+              d, code = call(url, "POST")
+              print("delete ->", json.dumps({k: d.get(k) for k in ("ok", "description", "error_code")}))
+              if not d.get("ok"):
+                  raise SystemExit("telegram refused the delete: %s" % d.get("description"))
+          elif tgt in ("fb", "ig"):
+              d, code = call("https://graph.facebook.com/v21.0/%s?access_token=%s" % (sid, os.environ["FB"]), "DELETE")
+              print("delete ->", code, json.dumps(d)[:300])
+              if code != 200 or not d.get("success"):
+                  raise SystemExit("%s refused the delete: http=%s %s" % (tgt, code, json.dumps(d)[:200]))
+          else:
+              raise SystemExit("unknown target %r" % tgt)
+          PYEOF
