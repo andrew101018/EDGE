@@ -96,7 +96,15 @@
     var now = Date.now(), a = cd(new Date(now - 2 * 86400000)), z = cd(new Date(now + 5 * 86400000));
     var fmtD = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long' });
     var fmtT = new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true });
-    var old = (now - new Date(LGD.generated_at).getTime()) > 43200000;
+    // A leagues feed publishes when it has something to say, so age alone is not staleness. What
+    // matters is whether today's fixtures are in it: if they are, it is fresh; if its window ends
+    // before today it cannot cover today; if no league fixture is today there is nothing to warn
+    // about. A badge that appears every quiet day is one readers learn to ignore.
+    var todayC = cd(new Date(now)), maxDay = '', hasToday = false;
+    LGD.leagues.forEach(function (L) { (L.matches || []).forEach(function (m) {
+      var c = cd(new Date(m.kickoff)); if (c === todayC) hasToday = true; if (c > maxDay) maxDay = c;
+    }); });
+    var old = !hasToday && !!maxDay && maxDay < todayC;
     var html = LGD.leagues.map(function (L) {
       var ms = (L.matches || []).filter(function (m) { var c = cd(new Date(m.kickoff)); return c >= a && c <= z; });
       if (!ms.length) return '';
