@@ -63,15 +63,23 @@ jobs:
                   raise SystemExit("telegram refused the delete: %s" % d.get("description"))
           elif tgt in ("fb", "ig"):
               def page_token(pid):
+                  """The page's own token, or stop. There is no fallback: the stored token is a user
+                  token, and a user token cannot delete a page post (#200, proven on 26 Dec 2026).
+                  Falling back would turn a definite failure into a later, less legible one."""
                   d, code = call("https://graph.facebook.com/v21.0/me/accounts?fields=id,access_token&access_token=%s" % os.environ["FB"])
-                  if code == 200:
-                      for a in (d.get("data") or []):
-                          if a.get("id") == pid:
-                              return a.get("access_token")
-                  return os.environ["FB"]
-              pid = sid.split("_")[0] if "_" in sid else ""
-              tok = page_token(pid) if pid else os.environ["FB"]
-              print("token: %s" % ("page token for " + pid if tok != os.environ["FB"] else "stored token"))
+                  if code != 200:
+                      raise SystemExit("cannot list pages: http=%s %s" % (code, json.dumps(d)[:200]))
+                  pages = d.get("data") or []
+                  for a in pages:
+                      if a.get("id") == pid:
+                          return a.get("access_token")
+                  seen = ", ".join(a.get("id", "?") for a in pages) or "none"
+                  raise SystemExit("no page %r among the pages this token administers (%s) - refusing to try another token" % (pid, seen))
+              if "_" not in sid:
+                  raise SystemExit("facebook post id needs the page component (pageid_postid); got %r" % sid)
+              pid = sid.split("_")[0]
+              tok = page_token(pid)
+              print("token: page token for %s" % pid)
               d, code = call("https://graph.facebook.com/v21.0/%s?access_token=%s" % (sid, tok), "DELETE")
               print("delete ->", code, json.dumps(d)[:300])
               if code != 200 or not d.get("success"):
