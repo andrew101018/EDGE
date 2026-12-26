@@ -1,0 +1,26 @@
+name: feed-stamp-check
+# A feed commit that changes the data must advance generated_at, or the stamp describes a file that
+# no longer exists. On 26 Dec 2026 a fixtures commit edited leagues-tsdb.json and left the stamp at
+# the previous day, so the file read as 33 hours old while it was minutes old, and every reader that
+# uses generated_at as "how old is this data" was told a lie that looked like a fact.
+on:
+  push:
+    branches:
+      - live
+      - live-leagues
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Check the stamp moved with the data
+        run: |
+          set -euo pipefail
+          python3 scripts/check_feed_stamps.py pl-tsdb.json leagues-tsdb.json
