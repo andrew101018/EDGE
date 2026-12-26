@@ -210,12 +210,18 @@ def draw(rows, day, out_dir, league="", part=None, parts=1, stills_only=False,
         if stotal <= W - 140:
             break
         sub_size -= 2
-    sasc = ts.font(REG, sub_size).getmetrics()[0]
-    sb = 424 + sasc
+    # One baseline for the whole sub-line, and it is the baseline each run will
+    # actually be drawn on: draw_line adds the run's own ascent, and an Arabic
+    # run's ascent is larger than a Latin digit run's, so passing the same y to
+    # every run puts the digits higher than the words beside them -- «5» read
+    # larger and lifted against «7» at feed size (Main, 26 Dec 21:19). The y
+    # handed to each run is the shared baseline minus that run's own ascent.
+    sb = 424 + max(ts.font(REG, sub_size).getmetrics()[0],
+                   ts.font(REG, sub_size).getmetrics()[0])
     sx = (W - stotal) // 2
     for t, w in zip(sub_runs, widths):
-        asc = ts.font(REG, sub_size).getmetrics()[0]
-        draw_line(d, W, sb - asc, t, sub_size, GREY, REG, LAT, centre=False, x_left=sx)
+        run_asc = max(f.getmetrics()[0] for _, f, _ in ts.runs_of(t, sub_size, REG, LAT))
+        draw_line(d, W, sb - run_asc, t, sub_size, GREY, REG, LAT, centre=False, x_left=sx)
         sx += w + sgap
 
     y = y0
