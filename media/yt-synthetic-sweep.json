@@ -14,8 +14,8 @@
   "entries_paged": 153,
   "unique_ids": 153,
   "in_window": 124,
-  "swept_ok": 114,
-  "blocked": 10
+  "swept_ok": 124,
+  "blocked": 0
  },
  "runs": [
   {
@@ -56,6 +56,39 @@
    "result": "failed",
    "stopped_at": "fUiQ9XyDz-8",
    "error": "HTTP 403 Forbidden on the PUT"
+  },
+  {
+   "run": 51915293875,
+   "chunk": "1 of the 09:15 retry",
+   "ids": 5,
+   "result": "partial",
+   "ok": 1,
+   "note": "dwmBDeJ8Z84 written and read back matched, synthetic confirmed by the echo; HTTP 403 on the second id because the daily quota had not reset yet",
+   "cairo": "2026-12-26T09:26:00+02:00"
+  },
+  {
+   "run": 51915335267,
+   "chunk": "2 of the 09:15 retry",
+   "ids": 5,
+   "result": "partial",
+   "note": "zLg1AH803fQ PUT echoed the new status, the read lagged (STATUS_ECHO_ONLY); the write landed",
+   "cairo": "2026-12-26T09:27:00+02:00"
+  },
+  {
+   "run": 51920304282,
+   "chunk": "after the real reset - the four newest publishes",
+   "ids": 4,
+   "result": "success",
+   "note": "fUiQ9XyDz-8, Xwh7G8je9dw, Hhj7KloNtmE, ajrjXzQhhvc - all four took the fields, synthetic confirmed by the echo; only the Node 20 warning",
+   "cairo": "2026-12-26T10:14:00+02:00"
+  },
+  {
+   "run": 51920515986,
+   "chunk": "after the real reset - the remaining four plus zLg1AH803fQ re-confirmed",
+   "ids": 5,
+   "result": "success",
+   "note": "8dJgOi0y7pg, _i4zQTHS2sY, C91yaYXYw20, a--qeBx63Jw, zLg1AH803fQ - all took the fields; only the Node 20 warning",
+   "cairo": "2026-12-26T10:16:00+02:00"
   }
  ],
  "finding": "fUiQ9XyDz-8 took the same PUT successfully earlier tonight (run 51845306115 and chunks 1-2), and now returns 403 on the PUT. The video is not the cause: the account's YouTube API write quota is exhausted. videos.update costs 50 units, and about 114 updates tonight plus the uploads and reads have spent the day's allowance. Writes resume after the quota resets at midnight Pacific, 09:00 Cairo.",
@@ -66,18 +99,7 @@
   "publicStatsViewable": true,
   "verdict": "the 20:00 repair held; nothing wrote it back"
  },
- "blocked_ids": [
-  "dwmBDeJ8Z84",
-  "8dJgOi0y7pg",
-  "_i4zQTHS2sY",
-  "C91yaYXYw20",
-  "a--qeBx63Jw",
-  "zLg1AH803fQ",
-  "fUiQ9XyDz-8",
-  "Xwh7G8je9dw",
-  "Hhj7KloNtmE",
-  "ajrjXzQhhvc"
- ],
+ "blocked_ids": [],
  "swept_ok_ids": [
   "uYT3Jb4bfAA",
   "WCCgh2MLADk",
@@ -194,5 +216,6 @@
   "V0-sHP9-wYg",
   "sA2cJkkuMXg"
  ],
- "next": "re-run the blocked ids after 09:00 Cairo, in batches small enough to stay inside one day's quota"
+ "next": "none - all 10 done on 26 Dec. YouTube daily quotas reset at midnight Pacific Time: 08:00 UTC, which is 10:00 Cairo in winter and 11:00 in summer. Schedule a sweep after that, never at 09:00.",
+ "completed_at_cairo": "2026-12-26T10:16:00+02:00"
 }
