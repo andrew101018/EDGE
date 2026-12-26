@@ -388,3 +388,20 @@ Rules this leaves behind:
   something behind it.
 - The digits guard lives in the build, not in the lane that remembers. Any Arabic-Indic numeral in a
   string that gets drawn stops the build and names the beat.
+
+## Digits: EDGE western, بالمصدر Arabic-Indic, and why (26 December 2026)
+
+Not an accident of who typed the hook. EDGE draws western digits on every surface, cards included, and
+the build refuses an Arabic-Indic numeral in any string it draws. بالمصدر draws Arabic-Indic on its
+cards. Both are deliberate:
+
+- EDGE is football. Football is written in western digits everywhere it is measured: the score, the
+  minute, the table, the standings. A 2-1 set as ٢-١ next to a western scoreboard is one number in two
+  shapes on one screen.
+- بالمصدر is analysis meant to be read, and the Arabic-Indic form sits inside Arabic prose as part of
+  it, which is the register its audience is used to.
+
+So there is no single rule to spread. Both rules are **decided, not inferred**: the reason above is the
+decision, written down here so the next person does not re-open it. The EDGE rule does not extend to
+بالمصدر and the بالمصدر rule does not extend to EDGE, and nobody widens either one on their own reading
+of the other brand.
