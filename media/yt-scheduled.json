@@ -4,20 +4,6 @@
  "source": "videos.list part=status,snippet; publishAt is what the video reports, publishAtCairo is that value +02:00",
  "scheduled": [
   {
-   "id": "aAZZr4qtGZE",
-   "publishAt": "2026-12-26T17:30:00Z",
-   "publishAtCairo": "2026-12-26T19:30:00+02:00",
-   "privacyStatus": "private",
-   "title": "سبعتاشر ماتش في يوم واحد | تحليل يوم الكورة الكبير"
-  },
-  {
-   "id": "n_k8ji09hiE",
-   "publishAt": "2026-12-26T19:00:00Z",
-   "publishAtCairo": "2026-12-26T21:00:00+02:00",
-   "privacyStatus": "private",
-   "title": "أربع حكايات، ودقيقتين. إيه اللي بينهم؟"
-  },
-  {
    "id": "gVs73yXGXU0",
    "publishAt": "2026-12-27T19:00:00Z",
    "publishAtCairo": "2026-12-27T21:00:00+02:00",
@@ -31,5 +17,6 @@
    "privacyStatus": "private",
    "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟"
   }
- ]
+ ],
+ "alarms": []
 }
