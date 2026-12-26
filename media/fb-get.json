@@ -1,25 +1,41 @@
 {
-  "path": "1536304851718226",
+  "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-25T20:24:58Z",
+  "checked_at": "2026-12-26T14:16:14Z",
   "data": {
-    "id": "1536304851718226",
-    "description": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟\nليلتين في ياوندي، مية وعشرين دقيقة، ولا هدف من اللعب، والاتنين اتحسموا من نقطة الجزاء.\nالفيلم بيرجع للسؤال اللي بيتكرر بعد كل ماتش زي ده: لما الماتش كله يتحدد من ضربة واحدة، إيه اللي بيفرق بين اللي بيكسب واللي بيخسر؟\n#إيدج",
-    "created_time": "2026-12-25T20:23:24+0000",
-    "permalink_url": "/reel/1536304851718226/",
-    "status": {
-      "video_status": "ready",
-      "uploading_phase": {
-        "status": "complete"
+    "data": [
+      {
+        "id": "412961341902191_122229788984526208",
+        "created_time": "2026-12-26T14:13:26+0000",
+        "message": "البوكسينج داي في البريميرليج\nباقي مباريات النهاردة بتوقيت القاهرة:\n5:00 م إيفرتون × سندرلاند\n5:00 م توتنهام × بورنموث\n5:00 م فولهام × برايتون\n5:00 م إيبسويتش × برينتفورد\n7:30 م هال سيتي × ليفربول\n10:00 م نيوكاسل × مانشستر سيتي\n#إيدج #الدوري_الإنجليزي"
       },
-      "processing_phase": {
-        "status": "complete"
+      {
+        "id": "412961341902191_122229720068526208",
+        "created_time": "2026-12-25T20:46:28+0000",
+        "message": "ريال مدريد ست سنين بيخرج من الدور. إيه اللي ناقص؟ | «الباب»\nالفيلم كامل: https://youtu.be/Hhj7KloNtmE"
       },
-      "publishing_phase": {
-        "status": "complete",
-        "publish_status": "published",
-        "publish_time": "2026-12-25T20:23:24+0000"
+      {
+        "id": "412961341902191_122229719966526208",
+        "created_time": "2026-12-25T20:45:06+0000",
+        "message": "سبع نقاط على القمة، والفرق في الدفاع | تحليل ماتشات النهاردة\nالتحليل كامل: https://youtu.be/fUiQ9XyDz-8"
+      },
+      {
+        "id": "412961341902191_122229719846526208",
+        "created_time": "2026-12-25T20:43:50+0000",
+        "message": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟\nالحلقة كاملة: https://www.youtube.com/watch?v=Xwh7G8je9dw"
+      },
+      {
+        "id": "412961341902191_122229719774526208",
+        "created_time": "2026-12-25T20:42:28+0000",
+        "message": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟\nليلتين في ياوندي، مية وعشرين دقيقة من غير هدف من اللعب، والكأس اتحسمت من نقطة الجزاء.\nhttps://youtu.be/ajrjXzQhhvc"
       }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVHBoTzBjQ3RYYUJFazlsSlBENFp1ZAllQVk5UczBqMzUyR0ZADYkY1TElZAM0dFbWFnMDMtVUdnWWlhSnVzNTNXTUpDWHh5a3kxLWlPUWtqdnVxcTlkMW05VHJjc2ZAYMFZAYblFMcVVKdjlmRlB6SjRGZAl9DejZAvZAWdvSVZAXU3R3cElXYmdXVlV5WWVOMXo1SXNsTkNEeUZABODNpX3hhTnN3eGVTcVByZADQ1ZAUxzTGZAUZAW1NLW9zR3hEcGRXenpHRlBQQmkxR2ktZAzVmQmtzWnlIc2hlcnZAnOXd5VHozSGpoRmhCR3JhUEtEd0hBSEwwUzZAsbExPdFNlVDg4bnhLekVMN2xFQ3NPNWoxR1FjYzB0TE9WdjUwd2EzS0ZAfUjRIT3hLZAUJMLUZAlM2dJQjZAoejFLb0Ewd1N2aUQzWFFZASHBiRmF5aUlUMmI2X0p1eEZAKdHItMVlnUmlvVVZA5OGM5Wm1rSTU2bEdLYk9mVHN5MkxqWk92OXpWQzUxWGhNbmh4bkR2Y0RWUGVZASU9fNnd0OGJocjNGSTE4dDhPX1ZA0NXRaN0hfajFPelAwU1dJT2dHZAUxqWHFJWEY3N1lEbzFpMFcwaENkeHdQM09nbW80aHpFWEhtSk40TnpnRzIyY1NHVzVmak5nUm9fdXlUaGhfR0RreExRYjZAkNGVDNnJYZAWlMb2loRVQzcGdCNkJmVjgzZAG1DcEctcGlfYUlCV2V1eUU5aEZA6a0MyVE1jNzg5bnhiNG5VVmJtSXZAnN2hpdzQybmNrQgZDZD",
+        "after": "QVFIVEd4amdzTllLOXF5S3d1b1VjUncwM0hsUDN0U0Rub1llYjZARdm9QcFFwRFM1cDBMYTRXT01tQlBBeGRGLVJNd1ZAqaU4yenNvcmtyT3lvNWQ3VGM3N3l6aUUtZAXVLa3lnM0l6TnVnOTFnOGtMaWZAPZAUpBRVg3STJmVV83VVFmZAEpicVRFNkJjZAkF2UkhOdFlhaVVUSWp5VTJKRHk4WXlLdzctTDVob3hPZAl9zNnc2V28wWVhTbXVNd0EwUURGOFFWTUI1NE9jU21ScFRxdFFhWVQ0dzJjcVphTzYwb2JUSUllZAmg1SlBjX01kOGNfMHpkZA0YwSmJNcjA1ZAEE0TjZA4SkVMUDU0VnBmOVp3a3NVTUJpUjZAFWnpOeFRONUxvd3BSckV4MV9QbXkwWW5GOVgyZAG11TloweHd4b1ZA5b3dLTi16YkZArNUVUMW1SYnV2Sm1UZAEwtWW50WHVFamxpcXFsSlpiU1IwZAWtrZAFRIQmo4dTZA2VTlMR0VUR0c3NnlEcDRBUUY2ZAnRTc2VjRzZA4NUtjVTkzcVJVdnhMNHJydmxrTEJMeWZAmdldpTGg5R2J1ZA0NjNWpHblNNTmZAOWkNkWlF0aXV0ZAjltYnBjVWNRM1ZARNzd6dnNwUHJZAbkRmRm8yNEVtYkVfbHZAYYWhBSWI5dHNrWlplMEQzNm40V3hBMXZAPY0NGeW12eXJvWnE0bjQ2djhwSElBNEYyTVhOZAmE1bl9FN3ZAjT3ZA3dGpqZAjBUQWZAaNllNcUpFbnhydXZARTlJUdDBCTwZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTRd2Utrud8TOFPsNZACq1Kxgq3RP40LjzWzu3eS8RN0vvwJV7kmzWrZBxlZC5ByYmhB9BTX4Y02z2bFW01pE92byAH82kEIq2QyRzoRBmjDyiN5mabJCKbMdZBMAsMPRTpfBJUlLdk6VNI5qpl9DBpWZB1ZAsGE1oQ8A01HH6AOvqbGvMPQuUoeqS41ZBHz&limit=5&after=QVFIVEd4amdzTllLOXF5S3d1b1VjUncwM0hsUDN0U0Rub1llYjZARdm9QcFFwRFM1cDBMYTRXT01tQlBBeGRGLVJNd1ZAqaU4yenNvcmtyT3lvNWQ3VGM3N3l6aUUtZAXVLa3lnM0l6TnVnOTFnOGtMaWZAPZAUpBRVg3STJmVV83VVFmZAEpicVRFNkJjZAkF2UkhOdFlhaVVUSWp5VTJKRHk4WXlLdzctTDVob3hPZAl9zNnc2V28wWVhTbXVNd0EwUURGOFFWTUI1NE9jU21ScFRxdFFhWVQ0dzJjcVphTzYwb2JUSUllZAmg1SlBjX01kOGNfMHpkZA0YwSmJNcjA1ZAEE0TjZA4SkVMUDU0VnBmOVp3a3NVTUJpUjZAFWnpOeFRONUxvd3BSckV4MV9QbXkwWW5GOVgyZAG11TloweHd4b1ZA5b3dLTi16YkZArNUVUMW1SYnV2Sm1UZAEwtWW50WHVFamxpcXFsSlpiU1IwZAWtrZAFRIQmo4dTZA2VTlMR0VUR0c3NnlEcDRBUUY2ZAnRTc2VjRzZA4NUtjVTkzcVJVdnhMNHJydmxrTEJMeWZAmdldpTGg5R2J1ZA0NjNWpHblNNTmZAOWkNkWlF0aXV0ZAjltYnBjVWNRM1ZARNzd6dnNwUHJZAbkRmRm8yNEVtYkVfbHZAYYWhBSWI5dHNrWlplMEQzNm40V3hBMXZAPY0NGeW12eXJvWnE0bjQ2djhwSElBNEYyTVhOZAmE1bl9FN3ZAjT3ZA3dGpqZAjBUQWZAaNllNcUpFbnhydXZARTlJUdDBCTwZDZD"
     }
   }
 }
