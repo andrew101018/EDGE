@@ -1,0 +1,76 @@
+name: fixtures-reel
+
+# The fixtures reels are built from site/data.json, never by hand, so a stale
+# reel cannot exist: when the feed changes the reel is rebuilt from the new feed
+# in the same run. tools/make_fixtures_card.py refuses rather than guesses (a
+# missing glyph, a name too wide, a row it cannot read), so a refusal here stops
+# the run loudly instead of shipping a wrong card.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site/data.json'
+      - 'tools/make_fixtures_card.py'
+      - 'tools/text_shape.py'
+      - 'tools/team_ar.json'
+  schedule:
+    - cron: '0 4 * * *'          # 06:00 Cairo, before the day's posting starts
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'days ahead to build, today included'
+        default: '3'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fixtures-reel
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      DAYS: ${{ github.event.inputs.days || '3' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install ffmpeg and the fonts the card draws with
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-noto-core fonts-dejavu-core
+
+      - name: Install Pillow with libraqm
+        run: python3 -m pip install --upgrade "pillow>=10"
+
+      - name: Check the text stack before drawing anything
+        run: python3 scripts/check_text_stack.py
+
+      - name: Build the reels from the feed
+        run: python3 scripts/build_fixture_reels.py --data site/data.json --days "$DAYS"
+
+      - name: Prove every committed reel still matches the feed
+        run: python3 scripts/check_fixture_reels.py --data site/data.json --reels media/fixtures_reels
+
+      - name: Commit the reels
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            python3 scripts/build_fixture_reels.py --data site/data.json --days "$DAYS"
+            python3 scripts/check_fixture_reels.py --data site/data.json --reels media/fixtures_reels
+            git add media/fixtures_reels
+            if git diff --cached --quiet; then echo "reels already current"; exit 0; fi
+            git commit -m "fixtures: reels rebuilt from site/data.json"
+            if git push; then echo pushed; exit 0; fi
+          done
+          echo "push failed after retries"; exit 1
