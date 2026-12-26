@@ -205,7 +205,7 @@ def cap(im, text):
     y1 = H - 6
     y0 = y1 - h
     d.rounded_rectangle([120, y0, W - 120, y1], radius=10, fill=PANEL)
-    d.rectangle([120, y0, 130, y1], fill=ORANGE)
+    d.rectangle([W - 130, y0, W - 120, y1], fill=ORANGE)   # بداية السطر العربي على اليمين
     cy = (y0 + y1) // 2
     if n == 1:
         ar(d, (W // 2, cy + 1), lines[0], f, WHITE)

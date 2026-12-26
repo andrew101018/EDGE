@@ -80,7 +80,7 @@ def cap(im, text):
     y1 = CAP_BOTTOM
     y0 = max(CAP_TOP, y1 - h)
     d.rounded_rectangle([MARGIN, y0, VW - MARGIN, y1], radius=12, fill=PANEL)
-    d.rectangle([MARGIN, y0, MARGIN + 12, y1], fill=ORANGE)
+    d.rectangle([VW - MARGIN - 12, y0, VW - MARGIN, y1], fill=ORANGE)   # بداية السطر العربي على اليمين
     cy = (y0 + y1) // 2
     if n == 1:
         ar(d, (VW // 2, cy + 1), lines[0], f, WHITE)
