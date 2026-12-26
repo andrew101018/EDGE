@@ -1,0 +1,71 @@
+# Patch: yt-update.yml must accept the publish_at shape its own help documents
+#
+# FAILING SHAPE, observed 26 Dec 2026: publish_at = 2026-12-26T19:30:00+02:00
+#   run 51922115482, step "Merge the change into the current status, PUT it whole, echo it",
+#   failed in 1 s. The PUT succeeded; YouTube stored and echoed the instant as
+#   2026-12-26T17:30:00Z, the job compared that echo to the string it had typed, and
+#   failed with STATUS_NOT_TAKEN on a write that had in fact landed.
+# WORKING SHAPE, same instant, run 51922303992: publish_at = 2026-12-26T17:30:00Z
+#   Both must parse to the same instant. After this patch they do, and the echo is
+#   compared as an instant rather than as a string, so neither half of the bug remains.
+#
+# What the patch changes, and nothing else in the file:
+#   1. imports datetime;
+#   2. normalises publish_at to UTC Z before the PUT, and rejects an input with no
+#      offset instead of sending it;
+#   3. compares the echoed publishAt as an instant, everything else exactly as before.
+#
+# Apply with: git apply media/yt-update-offset.patch
+#
+--- a/.github/workflows/yt-update.yml
++++ b/.github/workflows/yt-update.yml
+@@ -36,7 +36,7 @@
+         run: |
+           set -e
+           python3 - <<'PY'
+-          import os, json, urllib.request, urllib.error, urllib.parse
++          import os, json, urllib.request, urllib.error, urllib.parse, datetime
+ 
+           WRITABLE = ["privacyStatus", "license", "embeddable", "publicStatsViewable",
+                       "selfDeclaredMadeForKids", "madeForKids", "publishAt",
+@@ -81,7 +81,18 @@
+           pub = (os.environ.get("PUB") or "").strip()
+           priv = (os.environ.get("PRIV") or "").strip()
+           if pub:
+-              want["publishAt"] = pub
++              # Normalise to UTC Z BEFORE the PUT. YouTube returns publishAt as Z, so an
++              # offset form can never equal its own echo even when the write succeeded:
++              # on 26 Dec run 51922115482 sent 2026-12-26T19:30:00+02:00, the write landed
++              # as 2026-12-26T17:30:00Z, and the echo check failed a job that had worked.
++              try:
++                  dt = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00"))
++              except ValueError:
++                  raise SystemExit("BAD_PUBLISH_AT %r is not RFC3339" % pub)
++              if dt.tzinfo is None:
++                  raise SystemExit("BAD_PUBLISH_AT %r needs an offset, e.g. 2026-12-26T17:30:00Z" % pub)
++              want["publishAt"] = dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
++              print("publishAt_normalised=%s (input %s)" % (want["publishAt"], pub))
+           if priv:
+               if priv not in ("public", "unlisted", "private"):
+                   raise SystemExit("BAD_PRIVACY %r (public, unlisted or private)" % priv)
+@@ -93,7 +104,19 @@
+           res = call("PUT", "videos", {"part": "status"}, {"id": vid, "status": st})
+           echo = (res or {}).get("status") or {}
+           print("echo=%s" % json.dumps({k: echo.get(k) for k in want}, ensure_ascii=False, sort_keys=True))
+-          wrong = {k: echo.get(k) for k, v in want.items() if echo.get(k) != v}
++          def same(key, got, wanted):
++              # Compare publishAt as instants: a formatting difference must never fail a
++              # write that landed. Everything else is compared exactly as before.
++              if key != "publishAt":
++                  return got == wanted
++              def inst(x):
++                  try:
++                      return datetime.datetime.fromisoformat(str(x).replace("Z", "+00:00"))
++                  except (ValueError, TypeError):
++                      return None
++              return inst(got) is not None and inst(got) == inst(wanted)
++
++          wrong = {k: echo.get(k) for k, v in want.items() if not same(k, echo.get(k), v)}
+           if wrong:
+               print("::error title=STATUS_NOT_TAKEN::%s wanted %s got %s"
+                     % (vid, json.dumps(want, ensure_ascii=False), json.dumps(wrong, ensure_ascii=False)))
