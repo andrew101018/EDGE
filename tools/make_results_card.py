@@ -23,7 +23,7 @@ Rules, and why they are here:
   - past five results the day splits into «الجزء الأول» and «الجزء الثاني», the
     same as the fixtures card, and refuses past ten.
 """
-import argparse, datetime as dt, json, os, subprocess, sys
+import argparse, datetime as dt, json, os, re, subprocess, sys
 from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +39,24 @@ EDGE_TOP, EDGE_FOOT = mf.EDGE_TOP, mf.EDGE_FOOT
 TOP, BOTTOM = mf.TOP, mf.BOTTOM
 BOLD, REG, KUFI, LAT = mf.BOLD, mf.REG, mf.KUFI, mf.LAT
 PART = mf.PART
+
+NBSP = "\u00a0"
+RESULT_WORD = "نتائج"
+
+
+def _nb(s):
+    """Keep a Latin digit run from welding onto the Arabic word beside it.
+
+    The bidi run boundary swallows the plain space between a number and an
+    Arabic word -- "26diسمبر", "5من 7" -- so the gap is written as a
+    non-breaking space on both sides of the boundary instead of being typed
+    and trusted. Fixed 26 Dec 2026 after both shapes came out on the results
+    card at feed size.
+    """
+    s = re.sub(r"([0-9])(?=[\u0600-\u06FF])", r"\1" + NBSP, s)
+    s = re.sub(r"([\u0600-\u06FF])(?=[0-9])", r"\1" + NBSP, s)
+    return s
+
 
 
 def is_final(it, when, now):
@@ -107,7 +125,7 @@ def caption(rows, day, part=None, parts=1, league=""):
         head += " — %s" % PART[part]
     if parts == 1 and league:
         pass
-    return "%s: %s. بتوقيت القاهرة." % (head, "، و".join(bits))
+    return "%s: %s." % (_nb(head), "، و".join(bits))
 
 
 def draw(rows, day, out_dir, league="", part=None, parts=1, stills_only=False,
@@ -137,8 +155,8 @@ def draw(rows, day, out_dir, league="", part=None, parts=1, stills_only=False,
             raise CardTextError("%r: no glyph for %r" % (txt, "".join(bad)))
         return draw_line(d, W, y, txt, size, fill, path, LAT)
 
-    header = "نتائج %s %s %s" % (mf.WEEKDAYS[day.weekday()], mf.western(day.day),
-                                 mf.MONTHS_AR[day.month])
+    header = _nb("نتائج %s %s %s" % (mf.WEEKDAYS[day.weekday()], mf.western(day.day),
+                                      mf.MONTHS_AR[day.month]))
     ar_centred(170, "EDGE", 64, EDGE_TOP, LAT)
     # The header shrinks to fit rather than running past the margins: «نتائج
     # السبت ٢٦ ديسمبر» is far longer than the fixtures card's «مباريات الأحد»
@@ -146,20 +164,59 @@ def draw(rows, day, out_dir, league="", part=None, parts=1, stills_only=False,
     head_size = 92
     while head_size > 44 and line_width(header, head_size, KUFI, LAT) > W - 140:
         head_size -= 2
-    ar_centred(262, header, head_size, YEL, KUFI)
-    sub = "%s، %s" % (league, "بتوقيت القاهرة") if league else "بتوقيت القاهرة"
+    # The header is drawn as three measured runs, not one string: a Latin digit
+    # run beside an Arabic word loses the plain space between them in the
+    # shaper, so «26» welded itself to the month at every separator a plain
+    # string could carry (space, NBSP, thin, hair, narrow no-break). Measured
+    # gaps cannot be swallowed. Fixed 26 Dec 2026.
+    head_runs = [mf.MONTHS_AR[day.month], mf.western(day.day),
+                 "%s %s" % (RESULT_WORD, mf.WEEKDAYS[day.weekday()])]
+    while head_size > 44:
+        widths = [line_width(t, head_size, KUFI, LAT) for t in head_runs]
+        gap_px = max(10, int(head_size * 0.20))
+        total = sum(widths) + gap_px * (len(head_runs) - 1)
+        if total <= W - 140:
+            break
+        head_size -= 2
+    head_asc = ts.font(KUFI, head_size).getmetrics()[0]
+    baseline = 262 + head_asc
+    x = (W - total) // 2
+    for t, w in zip(head_runs, widths):
+        asc = ts.font(KUFI if t != head_runs[1] else LAT, head_size).getmetrics()[0]
+        draw_line(d, W, baseline - asc, t, head_size, YEL,
+                  LAT if t == head_runs[1] else KUFI, LAT, centre=False, x_left=x)
+        x += w + gap_px
+    sub = league or ""
     # A card that leaves a match out says so on its face: «٦ من ٧» in the
     # subtitle. A results card must not claim the whole day when it shows part
     # of it -- the same rule as never printing «مباريات السبت» over a partial
     # slate.
+    # Drawn as measured runs for the same reason as the header: «5 من 7» came
+    # out as «5من 7» at feed size whenever the count sat in one shaped string.
+    # Right to left the reading is league, then the shown count, then «من»,
+    # then the day's total, so the runs are laid out in that order.
+    sub_runs = []
     if partial:
-        sub = "%s، %s من %s" % (sub, mf.western(partial[0]), mf.western(partial[1]))
+        sub_runs = [mf.western(partial[1]), "من", mf.western(partial[0])]
+    if sub:
+        sub_runs.append(sub + "،" if partial else sub)
     if parts > 1:
-        sub = "%s، %s" % (sub, PART[part])
+        sub_runs.insert(0, PART[part] + "،")
     sub_size = 50
-    while sub_size > 34 and line_width(sub, sub_size, REG, LAT) > W - 140:
+    while sub_size > 34:
+        widths = [line_width(t, sub_size, REG, LAT) for t in sub_runs]
+        sgap = max(8, int(sub_size * 0.18))
+        stotal = sum(widths) + sgap * (len(sub_runs) - 1)
+        if stotal <= W - 140:
+            break
         sub_size -= 2
-    ar_centred(424, sub, sub_size, GREY, REG)
+    sasc = ts.font(REG, sub_size).getmetrics()[0]
+    sb = 424 + sasc
+    sx = (W - stotal) // 2
+    for t, w in zip(sub_runs, widths):
+        asc = ts.font(REG, sub_size).getmetrics()[0]
+        draw_line(d, W, sb - asc, t, sub_size, GREY, REG, LAT, centre=False, x_left=sx)
+        sx += w + sgap
 
     y = y0
     for when, it, hs, as_ in rows:
