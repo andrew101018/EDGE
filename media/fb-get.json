@@ -1,11 +1,64 @@
 {
-  "path": "412961341902191",
+  "path": "412961341902191/published_posts",
   "http": 200,
-  "checked_at": "2026-12-26T18:31:46Z",
+  "checked_at": "2026-12-26T18:32:21Z",
   "data": {
-    "id": "412961341902191",
-    "name": "Edge Footballl",
-    "username": "andygmall",
-    "link": "https://www.facebook.com/412961341902191"
+    "data": [
+      {
+        "id": "412961341902191_122229804950526208",
+        "created_time": "2026-12-26T17:37:00+0000",
+        "status_type": "added_video",
+        "message": "سبعتاشر ماتش في يوم واحد | تحليل يوم الكورة الكبير\nسبعة في البريميرليج، وخمسة في بلجيكا، وخمسة في اسكتلندا. أول ماتش اتنين ونص الضهر، ونيوكاسل ومانشستر سيتي عشرة بالليل.\nفي الفيديو: مواعيد النهاردة بتوقيت القاهرة، وتلات حاجات هتحسم اليوم، ونيوكاسل ومانشستر سيتي، والدوري المصري بيرجع بكرة.\n🎬 الفيلم كامل: https://youtu.be/aAZZr4qtGZE\n#تحليل_كورة #البريميرليج #نيوكاسل #مانشستر_سيتي"
+      },
+      {
+        "id": "412961341902191_122229799304526208",
+        "created_time": "2026-12-26T16:34:46+0000",
+        "status_type": "mobile_status_update",
+        "message": "الدوري الإنجليزي الممتاز · الجولة 17\nهال سيتي × ليفربول — 7:30 م\nتشكيل ليفربول بحسب إعلان النادي:\nأليسون، جوميز، جاكيه، كيركيز، سوبوسلاي، إيساك، ماك أليستر، مونيوز، فرينبونج، نيوني، نجوما\nأربع تغييرات: فرينبونج وجوميز في الدفاع، وأراوخو موقوف، وباركولا وجاكبو خارج القائمة. ليوني على الدكة بعد إصابة طويلة.\n#إيدج #الدوري_الإنجليزي"
+      },
+      {
+        "id": "412961341902191_122229790814526208",
+        "created_time": "2026-12-26T14:34:39+0000",
+        "status_type": "mobile_status_update",
+        "message": "الدوري الإنجليزي الممتاز · الجولة 17\nأستون فيلا 2-0 ليدز يونايتد\nأول نتيجة في البوكسينج داي\n#إيدج #الدوري_الإنجليزي"
+      },
+      {
+        "id": "412961341902191_122229788984526208",
+        "created_time": "2026-12-26T14:13:26+0000",
+        "status_type": "mobile_status_update",
+        "message": "البوكسينج داي في البريميرليج\nباقي مباريات النهاردة بتوقيت القاهرة:\n5:00 م إيفرتون × سندرلاند\n5:00 م توتنهام × بورنموث\n5:00 م فولهام × برايتون\n5:00 م إيبسويتش × برينتفورد\n7:30 م هال سيتي × ليفربول\n10:00 م نيوكاسل × مانشستر سيتي\n#إيدج #الدوري_الإنجليزي"
+      },
+      {
+        "id": "412961341902191_122229720068526208",
+        "created_time": "2026-12-25T20:46:28+0000",
+        "status_type": "mobile_status_update",
+        "message": "ريال مدريد ست سنين بيخرج من الدور. إيه اللي ناقص؟ | «الباب»\nالفيلم كامل: https://youtu.be/Hhj7KloNtmE"
+      },
+      {
+        "id": "412961341902191_122229719966526208",
+        "created_time": "2026-12-25T20:45:06+0000",
+        "status_type": "mobile_status_update",
+        "message": "سبع نقاط على القمة، والفرق في الدفاع | تحليل ماتشات النهاردة\nالتحليل كامل: https://youtu.be/fUiQ9XyDz-8"
+      },
+      {
+        "id": "412961341902191_122229719846526208",
+        "created_time": "2026-12-25T20:43:50+0000",
+        "status_type": "mobile_status_update",
+        "message": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟\nالحلقة كاملة: https://www.youtube.com/watch?v=Xwh7G8je9dw"
+      },
+      {
+        "id": "412961341902191_122229719774526208",
+        "created_time": "2026-12-25T20:42:28+0000",
+        "status_type": "mobile_status_update",
+        "message": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟\nليلتين في ياوندي، مية وعشرين دقيقة من غير هدف من اللعب، والكأس اتحسمت من نقطة الجزاء.\nhttps://youtu.be/ajrjXzQhhvc"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVG5fa1hKYjMxNGROVUwtSEYzUlllVlp2QkkwcEp0TWs1bTdrVnJfemRVdE5QUWczWXdqd0VsdkRZAZAHRlNDNhemJSOEhnR1pUWWMyaG1JRmUwWnJ1REc5eWdXRUtYSUdoZAF8wNkRSdUZAHcko3S1M3a1o5cnh4Wi1rWXVUV1BvOGxfWnBDelBtQzBwV3NhcldzV0tOeXBGaWZAUOGRXNUpvTHJNa0QtQkN3a1FqcU5XeklSMEdFa0w0VThOS25qQzUyQ3M4UHJ6S0VQRkw2cVFWd19vZAnl0RzFxUmVhbmRrTkpURlZAyNTN4UUdnWlpDamZAXejFPYzE1NFlvTW4xeXBVRU12ZAkxJem9aSWViXzRtT3FQSDVKOUQzeThIYWFnRUVRQWZApLUwwUzR4YjFmOXNMelhUVnB1WWs3eEd5M2dhRjBGemZArSW0wZAXMwc1pKR2xqa2xhcDJFU2pzRExBREU3Q215cjJhWjhpajZAoV25NVVpDdGFhNHZAVYm5ON1U2RkdBSmlRQUd2LTJCQk8zLTM0MzVrbExWQ0lXX2tTRndkQXBiNGFtc3NfLUNMSDAyeGN1ZA0U5aXBmMGRQbkpJbmhEQ180ejFtTlhCTEZAESnh6dk9seHZAOVXVnU3NUa0VyMXQzZAFQtVDcxNUZAfck85MFBiXzBTbmJXaFRBa0l3bk4yanN3eVREVnpZARTJmc2lUdVlQSVVOcGxXS24tTzJvcWJoQ1lxM1FycHN2VXAtaU42M0E2LVB0NUpic0puM3EyRHkzQQZDZD",
+        "after": "QVFIVDYzUXU5dHZAkWG5YU0J0MzJaZAHAzQnZApb1JGZAGNPLWFoSmpIbC1yY0UxY0U1NGs0c1h5TUdsbEhWSzZAJV0ExcmVWaHYwS0pHamhCWkhtOGpmU2Y5UWtnclJHYmMydUhidHp2NGtzdWJPMjRYZAmk0WmI0US1wYXNKRFpvc01iRU4xN2hReDVtSGF6UTZABdENhSjFWdDhBUUVubjZAfS1E0Qms1RW15WUhhQ0ZAlVGtzTUpsb1JJQTdJZAzB4R0hTazBxblNzLWhqamVaNHFqSTVCZATlpbDI4R0xSWkRKOEZAneVhJYV9CaENZAMlZAqNExLeFhZAZA1ppVWRVMm00TFhYQlI4cVZA3Q09uXzJ3V0VYbGpkREF6NkNETHBGVmRmNi1HU2FFRjEzSWp3V1ppMEdsdkRfXzBja1BGT3BUcHdHTF96V0IweUtQRkJ0X0o2NWlnLU9xcWdfZAnB0QmVkcVh3LUtETmVLOHVLeFJTT0FqUHVna1JieWwwXzNwNDNCVVV0aU5tSkg4UkYtWDE0UUlKUUF0cTZATaHpFTzNaV21PeFRMWFlBWGd1elE4Y3hRVG1nS3VEVFdiTWVpNVFtOWUtU0o0QlIwOG10d3gwVkdRX3pFUGF3OXNqbGg4MS1qYWRfNjZArQWVQZAkpRamx2T3padk5SMmRaOWEyX0wxMGdSSjVSRG1IdmFqNDBCcUh6VU55Mm0yY3hwUGh0ZADJhZAENBNkE0TjdieEc2UHdxNzRQSFg2RFdiZA2UweGZAjWHBvZAXI4RjdpTQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,status_type,message&access_token=EAATDyy2gFm8BTVi5qZAyWbTgExWqf1D0SLZAo27dHUmMnPgtefZCSgBkIytpqIntCIam94cdpYNrMv56ndtTnKVfa2kTgGZA5ufBtE9MktTE6BokPN0qTMsZBL3KJHbEvXjdElDBPcfSncexbCrZBdjLZAkzMgZA9JuPQNHmtmpTpO4ulXZB3cHk2PzDlBuBU2zn3GE374t4p&limit=8&after=QVFIVDYzUXU5dHZAkWG5YU0J0MzJaZAHAzQnZApb1JGZAGNPLWFoSmpIbC1yY0UxY0U1NGs0c1h5TUdsbEhWSzZAJV0ExcmVWaHYwS0pHamhCWkhtOGpmU2Y5UWtnclJHYmMydUhidHp2NGtzdWJPMjRYZAmk0WmI0US1wYXNKRFpvc01iRU4xN2hReDVtSGF6UTZABdENhSjFWdDhBUUVubjZAfS1E0Qms1RW15WUhhQ0ZAlVGtzTUpsb1JJQTdJZAzB4R0hTazBxblNzLWhqamVaNHFqSTVCZATlpbDI4R0xSWkRKOEZAneVhJYV9CaENZAMlZAqNExLeFhZAZA1ppVWRVMm00TFhYQlI4cVZA3Q09uXzJ3V0VYbGpkREF6NkNETHBGVmRmNi1HU2FFRjEzSWp3V1ppMEdsdkRfXzBja1BGT3BUcHdHTF96V0IweUtQRkJ0X0o2NWlnLU9xcWdfZAnB0QmVkcVh3LUtETmVLOHVLeFJTT0FqUHVna1JieWwwXzNwNDNCVVV0aU5tSkg4UkYtWDE0UUlKUUF0cTZATaHpFTzNaV21PeFRMWFlBWGd1elE4Y3hRVG1nS3VEVFdiTWVpNVFtOWUtU0o0QlIwOG10d3gwVkdRX3pFUGF3OXNqbGg4MS1qYWRfNjZArQWVQZAkpRamx2T3padk5SMmRaOWEyX0wxMGdSSjVSRG1IdmFqNDBCcUh6VU55Mm0yY3hwUGh0ZADJhZAENBNkE0TjdieEc2UHdxNzRQSFg2RFdiZA2UweGZAjWHBvZAXI4RjdpTQZDZD"
+    }
   }
 }
