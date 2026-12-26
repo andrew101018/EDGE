@@ -217,3 +217,24 @@ queued behind a heartbeating chain is cancelled by the chain's next hop. Five re
 way in ten minutes. Forced runs therefore get their own concurrency group, which the chain cannot cancel.
 If you ever remove that, remove the force lever with it, or a rescue will look like it ran and change
 nothing.
+
+## Two feeds, two shapes, and nothing comparing them (26 December 2026)
+
+The browser and the card tooling read different files about the same matches.
+
+- The live pages read the `live` and `live-leagues` branches straight from raw.githubusercontent.com:
+  `pl-home.js` and `pl-round.js` fetch `pl-tsdb.json` and `leagues-tsdb.json`, and the team pages do the
+  same. Those rows are shaped `{id, kickoff, gw, home, away, hs, as, finished, live}`, published by
+  `pl-tsdb.yml` and `seriea-tsdb.yml` through `scripts/pl_tsdb.py` and `scripts/leagues_tsdb.py`.
+- The card tooling reads `site/data.json`, committed by `matches-refresh`. Its rows are shaped
+  `{date, home, away, hs, as, state, detail}` and there is no `finished` field at all.
+
+On 26 December 2026 both described Aston Villa-Leeds correctly and differently: `data.json` said
+`state: "in"`, `detail: «مباشر»`, 2-0; `pl-tsdb.json` said `finished: false`, `live: true`, 2-0. A reader
+looking for `finished` in `data.json` concluded the field did not exist. A helper that mapped `"in"` to
+`"post"` concluded the match was over, and a full-time results card was drawn for a match still being
+played. Both mistakes happened the same afternoon, from the same fixture.
+
+Known risk: nothing compares the two surfaces. The day they disagree, the site will show one thing and a
+card will say another, and nobody will know which one lied. A check is owed — for every fixture present in
+both, compare state/finished and the score, and fail loudly naming the fixture — and it is not built yet.
