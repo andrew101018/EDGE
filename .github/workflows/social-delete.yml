@@ -1,4 +1,12 @@
 name: Delete one social post (telegram message, facebook post, instagram media)
+# Two things this cost a run each to learn, both on 26 Dec 2026:
+#  - A Facebook page post id is not addressable as a bare node on v21. It needs the page
+#    component in front (412961341902191_122229801986526208). Without it the API answers
+#    (#12) "singular statuses API is deprecated", which points at the wrong thing entirely.
+#  - Deleting a page post needs the PAGE's own token, not the user token: (#200) "Page token
+#    is required to delete posts on page". The page token is resolved below from
+#    /me/accounts, the same way 1-fb-get.yml does it.
+# Instagram media cannot be deleted with a page token at all; it needs an IG-scoped token.
 
 on:
   workflow_dispatch:
@@ -54,7 +62,17 @@ jobs:
               if not d.get("ok"):
                   raise SystemExit("telegram refused the delete: %s" % d.get("description"))
           elif tgt in ("fb", "ig"):
-              d, code = call("https://graph.facebook.com/v21.0/%s?access_token=%s" % (sid, os.environ["FB"]), "DELETE")
+              def page_token(pid):
+                  d, code = call("https://graph.facebook.com/v21.0/me/accounts?fields=id,access_token&access_token=%s" % os.environ["FB"])
+                  if code == 200:
+                      for a in (d.get("data") or []):
+                          if a.get("id") == pid:
+                              return a.get("access_token")
+                  return os.environ["FB"]
+              pid = sid.split("_")[0] if "_" in sid else ""
+              tok = page_token(pid) if pid else os.environ["FB"]
+              print("token: %s" % ("page token for " + pid if tok != os.environ["FB"] else "stored token"))
+              d, code = call("https://graph.facebook.com/v21.0/%s?access_token=%s" % (sid, tok), "DELETE")
               print("delete ->", code, json.dumps(d)[:300])
               if code != 200 or not d.get("success"):
                   raise SystemExit("%s refused the delete: http=%s %s" % (tgt, code, json.dumps(d)[:200]))
