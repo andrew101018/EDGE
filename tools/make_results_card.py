@@ -41,6 +41,39 @@ BOLD, REG, KUFI, LAT = mf.BOLD, mf.REG, mf.KUFI, mf.LAT
 PART = mf.PART
 
 
+def is_final(it, when, now):
+    """Whether the feed says this match has finished, in the order that matters.
+
+    1. the feed's own `finished` flag, when it carries one: true is final,
+       false is NOT final however long ago the kickoff was.
+    2. without the flag, the feed's state: post/FT/AET/PEN is final, and a
+       match that is in play -- in, live, 1h, 2h, ht -- is never final. That is
+       the same reading make_fixtures_card.state_of() gives since 26 Dec 2026,
+       when it stopped calling a live match "post" and drew a full-time card for
+       a match still being played.
+    3. with no state at all, the clock: a match is not final until 130 minutes
+       after kickoff, which covers half time and a little stoppage.
+    """
+    fin = it.get("finished")
+    if isinstance(fin, bool):
+        return fin
+    if isinstance(fin, str) and fin.strip():
+        low = fin.strip().lower()
+        if low in ("true", "1", "yes", "finished", "ft"):
+            return True
+        if low in ("false", "0", "no", "live", "in"):
+            return False
+    st = (it.get("state") or "").strip().lower()
+    detail = (it.get("detail") or "").strip().upper()
+    if st == "post" or detail in ("FT", "AET", "PEN"):
+        return True
+    if st in ("in", "live", "1h", "2h", "ht", "et", "pen"):
+        return False
+    if st == "pre":
+        return False
+    return now >= when + dt.timedelta(minutes=130)
+
+
 def finished(data, slug, day, now):
     """The league's finished matches on that Cairo date, with their scores."""
     league = next((m for m in data.get("matches", []) if m.get("slug") == slug), None)
@@ -51,9 +84,8 @@ def finished(data, slug, day, now):
         when = dt.datetime.fromisoformat(it["date"])
         if when.date() != day:
             continue
-        st = mf.state_of(it, when, now)
         hs, as_ = (it.get("hs") or "").strip(), (it.get("as") or "").strip()
-        if st == "post" and hs and as_:
+        if is_final(it, when, now) and hs and as_:
             rows.append((when, it, hs, as_))
         else:
             not_final.append(it)
