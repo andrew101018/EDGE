@@ -1,13 +1,17 @@
 name: feed-stamp-check
-# A feed commit that changes the data must advance generated_at, or the stamp describes a file that
-# no longer exists. On 26 Dec 2026 a fixtures commit edited leagues-tsdb.json and left the stamp at
-# the previous day, so the file read as 33 hours old while it was minutes old, and every reader that
-# uses generated_at as "how old is this data" was told a lie that looked like a fact.
+# generated_at is read as "how old is this data" by the pages and by build_team_pages.py, so it must
+# be at least as new as the last commit that touched the feed file. On 26 Dec 2026 a fixtures commit
+# edited leagues-tsdb.json and left the stamp at the previous day: a file minutes old read as 33 hours
+# old, and nothing failed because nothing was looking.
+#
+# This runs from main on a schedule rather than from the feed branches, because a workflow triggered
+# by a push to a branch only runs if the workflow file exists on that branch, and live and
+# live-leagues are orphan branches carrying feed JSON and nothing else. A guard placed there would
+# never fire, which is the failure it exists to catch.
 on:
-  push:
-    branches:
-      - live
-      - live-leagues
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,9 +22,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 2
-      - name: Check the stamp moved with the data
+      - name: Check each feed's stamp against the commit that changed it
         run: |
           set -euo pipefail
-          python3 scripts/check_feed_stamps.py pl-tsdb.json leagues-tsdb.json
+          python3 scripts/check_feed_stamps.py
