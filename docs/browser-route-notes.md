@@ -105,3 +105,5 @@ Rules that follow from this:
 - Do not build a crest library, and do not fetch a crest at publish time, not even from a club's own site.
 - `media/crests/` is legacy. Leave it alone; do not add to it.
 - A missing crest is never a reason to delay or drop a card, and never a line in a report as though it were a gap.
+- Threads, native video (26 Dec): the safe order is not settled - on 26 Dec the Attach media control opened the file picker and then disappeared from the modal, and Escape closed the picker but left a composer with no way back to it. The caption survived and the post went as text with the link. If the attach control is gone, post the text rather than cancelling again.
+- TikTok Studio (26 Dec): the description is auto-filled from the uploaded filename, and the clear methods we have are either unproven or break the Draft editor (24 Dec). So the filename is copy: name the file as if it were the title, because a caption with the filename glued to its last word is what naming it like an artefact produces.
