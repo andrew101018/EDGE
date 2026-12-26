@@ -85,6 +85,7 @@ jobs:
               # offset form can never equal its own echo even when the write succeeded:
               # on 26 Dec run 51922115482 sent 2026-12-26T19:30:00+02:00, the write landed
               # as 2026-12-26T17:30:00Z, and the echo check failed a job that had worked.
+              # The compact +0200 form parses on the runner's Python 3.11+ but 3.10 refuses it.
               try:
                   dt = datetime.datetime.fromisoformat(pub.replace("Z", "+00:00"))
               except ValueError:
