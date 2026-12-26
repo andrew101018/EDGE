@@ -431,7 +431,7 @@ jobs:
           except Exception as e:
               info = "tokeninfo_error=%s" % e
           caps = [s.strip() for s in scopes.split() if s.strip()]
-          captions_ok = any(s.endswith("/youtube") or s.endswith("/youtube.force-ssl") for s in caps)
+          captions_ok = any(s.endswith("/youtube.force-ssl") or s.endswith("/youtubepartner") for s in caps)
           print("captions_scope_present=%s" % captions_ok)
           vid_test = (os.environ.get("VID") or "").strip() or "5MTbrBLHDho"
           probe = ""
