@@ -1,0 +1,84 @@
+name: YT read statistics for a list of videos (read-only, with a diff against the last read)
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_ids:
+        description: "comma separated video ids"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read statistics, diff against the previous snapshot, commit both
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          IDS: ${{ inputs.video_ids }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.parse, datetime
+
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({"client_id": blob.get("client_id"), "client_secret": blob.get("client_secret"),
+                                         "refresh_token": blob.get("refresh_token"), "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
+                    headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              acc = json.loads(r.read().decode())["access_token"]
+
+          ids = [x.strip() for x in (os.environ.get("IDS") or "").split(",") if x.strip()]
+          out = {"checked_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "videos": []}
+          for k in range(0, len(ids), 50):
+              u = ("https://www.googleapis.com/youtube/v3/videos?part=statistics,snippet,status,contentDetails&id="
+                   + urllib.parse.quote(",".join(ids[k:k + 50])))
+              with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + acc}), timeout=60) as r:
+                  d = json.loads(r.read().decode())
+              for it in d.get("items") or []:
+                  sn = it.get("snippet") or {}
+                  st = it.get("statistics") or {}
+                  pub = sn.get("publishedAt")
+                  age = None
+                  if pub:
+                      try:
+                          t = datetime.datetime.strptime(pub, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                          age = round((datetime.datetime.now(datetime.timezone.utc) - t).total_seconds() / 3600.0, 1)
+                      except Exception:
+                          pass
+                  out["videos"].append({"id": it["id"], "title": sn.get("title"), "published_at": pub,
+                                        "age_hours": age, "duration": (it.get("contentDetails") or {}).get("duration"),
+                                        "privacy": (it.get("status") or {}).get("privacyStatus"),
+                                        "views": st.get("viewCount"), "likes": st.get("likeCount"),
+                                        "comments": st.get("commentCount")})
+          found = {v["id"] for v in out["videos"]}
+          out["missing"] = [i for i in ids if i not in found]
+          # the snapshot goes to a temp file first: the committed one is the baseline the diff
+          # reads, so overwriting it before diffing would compare the new read with itself
+          json.dump(out, open("/tmp/yt-stats-new.json", "w"), ensure_ascii=False, indent=1)
+          print(json.dumps(out, ensure_ascii=False, indent=1))
+          PY
+          set +e
+          python3 scripts/yt_stats_diff.py media/yt-stats.json /tmp/yt-stats-new.json --report media/yt-stats-diff.json
+          rc=$?
+          set -e
+          if [ "$rc" = "3" ]; then
+            echo "::warning title=NO_BASELINE::there was no usable previous snapshot, so this run reports every video as new instead of inventing deltas"
+          elif [ "$rc" != "0" ]; then
+            echo "::error title=DIFF_FAILED::yt_stats_diff.py exited $rc"
+            exit 1
+          fi
+          mv /tmp/yt-stats-new.json media/yt-stats.json
+      - name: Commit the snapshot and its diff
+        run: |
+          set -e
+          git config user.name "EDGE bot"; git config user.email "bot@users.noreply.github.com"
+          git add media/yt-stats.json media/yt-stats-diff.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "yt stats: readback and the movement since the last read" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash origin main >/dev/null 2>&1 || true; if git push origin HEAD:main; then echo pushed; break; fi; sleep 3; done
