@@ -1,8 +1,24 @@
 {
- "reviewed": "2026-12-27",
+ "reviewed": "2026-12-28",
  "channel": "https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
+  {
+   "id": "gVs73yXGXU0",
+   "title": "كان بيخطط لمطبخ، والدنمارك كسبت يورو ١٩٩٢ وهي مش في البطولة",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "ax_u6hV4J_E",
+   "title": "41 هدف في يوم واحد | مين كسب وهو مش أحسن؟",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
   {
    "id": "n_k8ji09hiE",
    "title": "أربع حكايات، ودقيقتين. إيه اللي بينهم؟",
@@ -226,6 +242,14 @@
   }
  ],
  "shorts": [
+  {
+   "id": "l6ViC98jL1s",
+   "title": "الدنمارك ١٩٩٢: عشرة أيام قبل البطولة",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
   {
    "id": "eerhRpFEFlg",
    "title": "نيوكاسل 1-2 مانشستر سيتي: غلطة الحارس، ورد السيتي في دقيقتين",
