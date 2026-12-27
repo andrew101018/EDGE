@@ -1,0 +1,293 @@
+# The video line
+
+One production line for EDGE and بالمصدر: topic → facts → script → voice → picture →
+export → package → publish → legs → report. Every stage writes a file the next stage
+reads, and a gate at the end of each stage compares the new part against the parts
+already on disk. Written 27 December 2026, after Andrew's «عايز خط انتاج الفيديوهات
+تحط فيه مجهود كبير عشان ده أهم مصدر لينا».
+
+## Why it is built this way
+
+The morning of 27 December produced five failures of one shape:
+
+1. a spoken time that disagreed with its own card;
+2. a caption that named one thing while the voice named another;
+3. a dictionary that disagreed with itself;
+4. a title that carried Arabic-Indic digits the brand forbids;
+5. a completeness check that ran after the upload instead of before it.
+
+Each part was correct on its own. Nothing compared the parts, so nothing caught the
+whole being inconsistent. `docs/one-door-rules.md` names the same shape from a
+different direction: a rule enforced on one door is not a rule.
+
+So the line has two properties, and they are the whole design:
+
+- **A gate compares two artefacts.** Never "is this field present" alone: the card
+  against the voice, the title against the facts, the upload against the master, the
+  published caption against the caption that passed.
+- **A gate is only a gate if it fails on the thing it is for.** `--selftest` seeds one
+  defect per gate and reports any gate that stayed green (`VACUOUS`). A gate added
+  without a negative fixture does not merge.
+
+## The line
+
+```
+  intake ──▶ facts ──▶ script ──▶ voice ──▶ picture ──▶ export ──▶ package ──▶ publish ──▶ legs
+    │          │         │          │          │           │           │           │          │
+  piece.json facts.json beats      audio/*    assets.json durations  captions   publish.json legs
+             + evidence  + budget   + measured + licence   + marks    + title    + readback  + reasons
+```
+
+| Stage | The lane writes | The gate at the end of it | Codes |
+|---|---|---|---|
+| 0 intake | `piece.json`: channel, class, slot, pillar, fixture, target | shape, ids, slot is an offset timestamp | G01 |
+| 1 facts | `facts.json`: one row per claim, with URL, quote, retrieval time | evidence exists, is fresh, contested claims have two hosts | G02 |
+| 2 script | `beats[]` in `piece.json`: line, caption, card, args | every published number is a fact; card = voice; times agree; digits; budget | G03–G07 |
+| 3 voice | `audio/A01.wav…`, `audio_duration_s` per beat | voice against script: pace, missing files, the voice lane's numbers | G08 |
+| 4 picture | `assets.json` + files | every beat has a licensed asset; real plus generated; no text on photos | G10 |
+| 5 export | `durations.json`: master length, beat marks, audio lengths | export against parts: master = marks + overhead; a beat holds its line | G09 |
+| 6 package | `captions/*.txt`, title, description, hashtags | title rules, description rules, hashtags, personal identifiers | G11–G13 |
+| 7 publish | `publish.json`: id, title, duration, caption hashes, times | the platform's answer against what was approved | G14 |
+| 8 legs | `legs{}` in `piece.json` | every leg has an id or a named reason; Telegram within ten minutes | G15 |
+
+Run it:
+
+```
+python3 scripts/line_gate.py --job production/jobs/<piece> --stage 1
+python3 scripts/line_gate.py --job production/jobs/<piece> --all
+python3 scripts/line_gate.py --job production/jobs/<piece> --all --json
+python3 scripts/line_gate.py --job production/jobs/<piece> --status   # the next stage to clear
+python3 scripts/line_gate.py --make-example /tmp/example     # a clean job to copy (needs ffmpeg)
+python3 scripts/line_gate.py --selftest                      # proves each gate can fail
+```
+
+Exit 0 clears the stage; exit 1 blocks it and names the gate and the two artefacts that
+disagree. `--status` prints the earliest open stage and its first problems, which is the
+line the night report carries. Nothing in the harness writes to a platform or the
+network: it decides whether a lane may.
+
+## The job directory
+
+One directory per piece, `production/jobs/<channel>-<YYYYMMDD>-<slug>/`:
+
+```
+piece.json        the job: channel, class, slot, fixture, target, beats, captions, legs
+facts.json        one row per claim: id, claim, value, source, url, retrieved_at, quote
+assets.json       one row per file: licence, licence_page, author, subject, generated
+audio/A01.wav     one file per beat, named by beat id; a readable WAV, measured by G08
+assets/*          stills and clips
+master.mp4        the film; probed by G09, not trusted from a record
+vertical.mp4      the 9:16 cut when the piece needs one; probed for shape and length
+captions/*.txt    one file per platform, exactly the bytes that will be sent
+durations.json    written by the build: master_s, overhead_s, beat marks, audio lengths
+publish.json      written by the publish lane: video id, title, duration, caption hashes
+```
+
+Three rules make the directory worth having:
+
+- **The caption file is the caption.** The platform gets the bytes of `captions/*.txt`,
+  and `publish.json` carries their sha256. A caption retyped into a composer is a
+  caption that was never gated.
+- **The build writes its own marks.** `durations.json` is the build's claim about what
+  it produced; the gate checks the master against it and the beats against the voice.
+  A build that reports success while dropping a beat fails G09.
+- **A skip is a sentence, not a blank.** Every leg has an id or a reason of at least
+  twelve characters (`legcheck.py` already enforces this; G15 reads the same rule).
+
+## What each gate catches
+
+| Code | Compares | The failure it exists for |
+|---|---|---|
+| G01 | piece shape against the schema | a beat with no audio, a slot with no timezone |
+| G02 | each fact against its evidence | a source row with no quote: a check that checked nothing |
+| G03 | every published number against `facts.json` | a number invented in the script or the title |
+| G04 | the card caption against the spoken line | the eye and the ear telling different stories |
+| G05 | every clock time against fact times | the spoken 17:00 over a card that says 18:00 |
+| G06 | published text against the digit rule | «٢٨» in a title EDGE writes in western digits |
+| G07 | narration length against the budget | a beat over 300 chars, which the voice truncates silently |
+| G08 | each beat's WAV, measured, against its line and the piece's pace | one clip rendered at the wrong rate, a truncated or missing file |
+| G09 | the master file, probed, against the build's marks, the audio and the vertical cut | a dropped beat, a stretched end card, a letterboxed "vertical" |
+| G10 | each asset against its licence and the beat | an unlicensed still, a photo declared as carrying text |
+| G11 | title against length, clickbait, facts, fixture | a title that promises what the film does not say |
+| G12 | description against sources, store link, personal ids | a description missing a source it used, or carrying his handle |
+| G13 | hashtags against the set and the platform text | a duplicated tag, a glued `#إيدج#كأس` |
+| G14 | the platform's answer against the approved piece | a published title or duration that is not the one gated |
+| G15 | the leg table against the six canonical legs | a leg that went missing quietly |
+
+## What the line cannot see
+
+Three things stay with the lane, and the line should not pretend otherwise:
+
+- **Pixels.** G10 reads the asset record. `scripts/frame_proof.py`, `preflight.py` and a
+  human look at the frames are what catch a card that is correct in the data and broken
+  on the screen.
+- **Pronunciation.** G08 measures pace, not sounds. The voice lane's word-by-word
+  transcript against the script (26 December) is what catches «هيك المرنوك».
+- **Whether a quote says what the claim says.** G02 proves a quote exists and is fresh;
+  it cannot read Arabic for you. That is the editor's job, and it is the one job this
+  line deliberately leaves human.
+
+## Proof that the gates are gates
+
+`--selftest` builds the clean example, runs every gate, then seeds one defect per gate and
+requires that gate to fail. The result on 27 December 2026:
+
+```
+SELFTEST clean job: PASS
+  G01 beat without audio            FIRED
+  G02 fact with no quote            FIRED
+  G03 number not in facts           FIRED  (also: G05)
+  G04 card says a different name    FIRED
+  G05 card time not in facts        FIRED  (also: G03)
+  G06 Arabic-Indic digits in title  FIRED  (also: G14)
+  G07 narration far over budget     FIRED  (also: G08)
+  G08 one beat's audio out of pace  FIRED  (also: G09)
+  G09 master longer than its marks  FIRED  (also: G14)
+  G10 asset with no licence         FIRED
+  G11 title too long                FIRED  (also: G14)
+  G12 store link removed            FIRED
+  G13 duplicate hashtag             FIRED
+  G14 platform title differs        FIRED
+  G15 Telegram leg missing          FIRED
+SELFTEST vacuous gates: none
+```
+
+The same example, seeded with this morning's shapes, one at a time:
+
+| Seeded defect | Gates that fired |
+|---|---|
+| the voice says 18:00, the card says 17:00 | G03, G04 |
+| the card names بيراميدز, the voice names الزمالك | G04 |
+| the title carries ٢٨ | G03, G06, G11, G14 |
+| the platform title is not the approved one | G14 |
+| a 320×180 file uploaded as the vertical cut | G09 |
+
+A gate that never fires in the selftest is reported as `VACUOUS` and fails the selftest.
+That is the answer to "several checks passed because they checked nothing": here a check
+that checks nothing cannot pass its own test.
+
+## Two profiles, one line
+
+`PROFILES` in `scripts/line_gate.py`:
+
+| | EDGE | بالمصدر |
+|---|---|---|
+| digits | western only | Arabic-Indic allowed (main's 25 Dec carve-out) |
+| description | no source line, store link required | sources required, no store link |
+| hashtags | 2–5; lineups carry league + both clubs | 2–5 |
+| length | news and analysis, 70 s to 8 min | 3–40 min, one story |
+
+The line is the same; only the profile changes. A rule that differs by channel is a
+profile field, not a fork of the harness.
+
+## Cadence and throughput
+
+### EDGE
+
+| Slot (Cairo) | Piece | Gate deadline |
+|---|---|---|
+| 09:30 | Shorts batch (3–5) | package by 09:15 |
+| ~1 h before kick-off | lineup card | publish within 10 min of the sheet |
+| 19:30 | daily film: review or preview, fixed slot, cutoff 19:00 | facts 13:00, script 15:00, voice 17:00, picture 18:00, export 19:00 |
+| 21:00 Sun/Wed/Fri | long film | export by 20:30 |
+| 12–24 h before a gameweek | FPL episode | facts at publication |
+| end of the day | results card | after the last whistle |
+
+### بالمصدر
+
+The cadence is **not settled** and the line does not pretend it is. Three live versions:
+
+- the 15–22 December trial: two videos a day, 10:00 and 14:00 (review was due 22 December);
+- the master prompt of 27 December, item 35: one long film a day, starting at three a
+  week and ramping, produced in batches (a research-and-script day, a voice day, an edit day);
+- what actually ran today: one film at 20:00.
+
+Until Andrew picks one, the line runs the safest of the three: **three long films a week
+plus Shorts cut from them**, with the daily slot filled only by a film that passed every
+gate. Item 36's «15 سلوت» is still undefined (7 long + 8 Shorts is a guess, not a rule).
+
+### The daily shape
+
+From the master prompt's 4.8, the three hours:
+
+```
+10 min  scan the day's matches and pick the piece
+90 min  facts, script, voice, picture, export (the lane does the work; the gates run at each stage)
+30 min  Shorts and reels cut from the same master
+20 min  publish, cross-post, first replies
+10 min  night report: what shipped, what was held, which gate held it
+```
+
+A piece that cannot clear its gate by its deadline is **held and reported**, not
+published with a note. That is the same rule as «مفيش فيلم ضعيف بينزل عشان العدد».
+
+## The five failures of 27 December, and where they now stop
+
+| Failure | Gate that stops it now |
+|---|---|
+| spoken time against its own card | G05 (times against facts) and G04 (caption against line) |
+| caption against the spoken name | G04, and G03 for the name's number |
+| dictionary against itself | G06/G13 on the output; the dictionary is an input the gates read |
+| title against the digit rule | G06, run before the write, not after |
+| completeness check after the upload | G14 is a read-back; G01–G13 all run before a byte is sent |
+
+The order matters as much as the checks: **rules run on the input, confirmations run on
+the output.** A readback can only prove the write landed; it can never prove the text
+was allowed.
+
+## How the line meets the doors that already exist
+
+The line does not replace the repo's tools; it calls them and then compares their
+outputs.
+
+| Stage | Existing tool | The line adds |
+|---|---|---|
+| facts | `scripts/fetch_film_data.py` (ESPN + TheSportsDB, failure counting) | G02: every fact carries a quote and a time |
+| script | `scripts/preflight.py`, `scripts/glyph_guard.py` | G03/G04/G05/G07: numbers, speech, times, budget |
+| voice | the voice lane's batch (TSV, 300-char limit) | G08: pace and file map, not "the batch ran" |
+| picture | `scripts/render.py`, `scripts/lineup.py`, `scripts/thumb.py` | G10: licence and subject per asset |
+| export | `scripts/build_film.py` (`build.py`) | G09: master against its own marks |
+| package | `scripts/caption_gate.py`, `scripts/numbers_gate.py` | G11–G13: title, description, hashtags |
+| publish | `yt-upload-film.yml`, `yt-status-whole.yml`, `tg-post.yml`, `fb-post.yml` | G14: the platform's answer against the approved piece |
+| legs | `scripts/legcheck.py` | G15: the same rule, read from the job |
+
+Where a door already enforces a rule (`caption_gate`, `numbers_gate`, `yt_verify`), the
+line keeps it and adds the comparison the door cannot make alone. Where two doors do the
+same job, both get the rule in the same change — that is `one-door-rules.md`, and it is
+the line's standing instruction to whoever lands this.
+
+## Rollout
+
+**Day 1 — land the line.**
+1. `scripts/line_gate.py` and this document into the repo.
+2. `production/jobs/` with the generated example (`--make-example`, which needs ffmpeg),
+   committed as the template every lane copies.
+3. One line in `MAINTENANCE.md` pointing here.
+
+**Day 2 — wire the doors.**
+4. `build_film.py` writes `durations.json` and refuses to exit 0 if `line_gate --stage 4`
+   fails.
+5. `yt-upload-film.yml` runs `line_gate --stage 6` before the insert and `--stage 7`
+   after the read-back.
+6. The cross-post lane runs `--stage 8` before it reports a piece done.
+
+**Day 3–7 — prove it on real pieces.**
+7. Every piece that ships gets a job directory, including the ones built by hand.
+8. The night report carries one line per piece: `CLEAR` or `BLOCKED <codes>`.
+9. The first week's review asks one question: which gate fired most, and was it right?
+
+**Acceptance.** A lane that has never seen this repo can take the example job, replace
+its parts, run the gates, and know whether the piece may ship. If that is not true, the
+line is not finished.
+
+## Open decisions for Andrew
+
+1. **The daily EDGE film's shape.** Today's 19:30 film is 57 seconds; his 27 December
+   master prompt asks for a 6–8 minute analysis film within 2–4 hours of the final
+   whistle. Both cannot be the daily slot. The line supports both classes; which one
+   owns 19:30 is his call.
+2. **بالمصدر's cadence.** Two a day (trial), one long a day ramping from three a week
+   (master prompt), or one at 20:00 (today). Pick one; the line will hold it.
+3. **«15 سلوت».** Seven long plus eight Shorts is a reading, not a decision.
+4. **Does a blocked gate stop a publish, or only report?** The line's default is stop.
+   An override should be a named, logged decision, never a retry.
