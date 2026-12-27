@@ -1,0 +1,51 @@
+diff --git a/.github/workflows/yt-upload-film.yml b/.github/workflows/yt-upload-film.yml
+index 01a37814..a09d9aaf 100644
+--- a/.github/workflows/yt-upload-film.yml
++++ b/.github/workflows/yt-upload-film.yml
+@@ -577,6 +577,46 @@ jobs:
+               if got_priv != "private" or not got_pub or got_pub.replace(".000Z", "Z") != pub.replace(".000Z", "Z"):
+                   print("SCHEDULE_MISMATCH video_id=%s wanted_privacy=private wanted_publishAt=%s got_privacy=%s got_publishAt=%s" % (vid, pub, got_priv, got_pub))
+                   raise SystemExit(1)
++              # Nothing looked at a scheduled film's flags between the upload and its slot:
++              # yt-publish-check only judges slots that have passed and yt-embeddable only
++              # repairs videos that are already public, so the first read of a scheduled
++              # film came after it was live - and on 27 Dec 2026 after the cross-post that
++              # needs embeddable had already been staged. Read the two flags here, and
++              # repair rather than refuse: a red run after the upload leaves the fix to
++              # whoever is watching the slot. The read and the write both stay in the log,
++              # and only a repair that does not take turns the run red.
++              #
++              # containsSyntheticMedia is never returned by videos.list, so this read
++              # cannot confirm the disclosure: the echo from the write above is its only
++              # evidence. The repair re-asserts it from intent for the same reason - a
++              # whole-status PUT that re-sent only what it could read would clear it.
++              preslot = {k: st2.get(k) for k in ("embeddable", "publicStatsViewable")}
++              print("PRESLOT_BEFORE %s" % json.dumps(preslot))
++              broken = [k for k, v in preslot.items() if v is not True]
++              if broken:
++                  want = {k: True for k in broken}
++                  want["containsSyntheticMedia"] = True
++                  send = merge(st2, want)
++                  print("PRESLOT_REPAIR fields=%s sending=%s" % (",".join(broken), describe(send)))
++                  body = json.dumps({"id": vid, "status": send}).encode()
++                  req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status",
++                                               data=body, method="PUT",
++                                               headers={"Authorization": "Bearer " + access,
++                                                        "Content-Type": "application/json"})
++                  with urllib.request.urlopen(req, timeout=60) as r:
++                      out = json.loads(r.read().decode())
++                  print("PRESLOT_ECHO %s" % describe((out or {}).get("status") or {}))
++                  st3, _ = status(vid)
++                  after = {k: st3.get(k) for k in ("embeddable", "publicStatsViewable")}
++                  print("PRESLOT_AFTER %s" % json.dumps(after))
++                  still = [k for k in broken if after.get(k) is not True]
++                  if still:
++                      print("PRESLOT_REPAIR_FAILED video_id=%s still=%s" % (vid, ",".join(still)))
++                      raise SystemExit(1)
++                  print("PRESLOT_REPAIRED video_id=%s fields=%s" % (vid, ",".join(broken)))
++              else:
++                  print("PRESLOT_OK video_id=%s embeddable=%s publicStatsViewable=%s"
++                        % (vid, preslot.get("embeddable"), preslot.get("publicStatsViewable")))
+               # Record what we scheduled so a checker can confirm it later. Nothing looks
+               # between the upload and the slot otherwise, which is how a film went missing
+               # on 23 Dec 2026 with every run green.
