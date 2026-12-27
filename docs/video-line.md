@@ -281,25 +281,44 @@ line keeps it and adds the comparison the door cannot make alone. Where two door
 same job, both get the rule in the same change — that is `one-door-rules.md`, and it is
 the line's standing instruction to whoever lands this.
 
+## The bench
+
+Tools being tried sit beside the line, never inside a gate. `bench/README.md` holds the
+rule; `bench/TRIAGE.md` holds the 27 December tool list, one line per tool.
+
+Two entries so far:
+
+- **NotebookLM**, beside stage 1: a quote-supports-claim pass. On its first run it
+  flagged a claim that G02 passed — the quote gave a kick-off time, the claim said
+  «بعد المغرب» — which is exactly the check the line leaves to the editor.
+- **Nano Banana**, beside stage 3: tested against the line's own image action on the same
+  prompt and rejected. The in-house action returned a larger file (1440×810 against
+  1344×756) in less time, with no browser or crop.
+
+A bench tool may produce an artefact a lane reads. It may not decide whether a piece
+ships, and promotion needs three pieces where its output changed something a reader could
+see — not one good demo.
+
 ## Rollout
 
 **Day 1 — land the line.**
 1. `scripts/line_gate.py` and this document into the repo.
 2. `production/jobs/` with the generated example (`--make-example`, which needs ffmpeg),
    committed as the template every lane copies.
-3. One line in `MAINTENANCE.md` pointing here.
+3. `bench/` with the rule, the triage and the two entries.
+4. One line in `MAINTENANCE.md` pointing here.
 
 **Day 2 — wire the doors.**
-4. `build_film.py` writes `durations.json` and refuses to exit 0 if `line_gate --stage 4`
+5. `build_film.py` writes `durations.json` and refuses to exit 0 if `line_gate --stage 4`
    fails.
-5. `yt-upload-film.yml` runs `line_gate --stage 6` before the insert and `--stage 7`
+6. `yt-upload-film.yml` runs `line_gate --stage 6` before the insert and `--stage 7`
    after the read-back.
-6. The cross-post lane runs `--stage 8` before it reports a piece done.
+7. The cross-post lane runs `--stage 8` before it reports a piece done.
 
 **Day 3–7 — prove it on real pieces.**
-7. Every piece that ships gets a job directory, including the ones built by hand.
-8. The night report carries one line per piece: `CLEAR` or `BLOCKED <codes>`.
-9. The first week's review asks one question: which gate fired most, and was it right?
+8. Every piece that ships gets a job directory, including the ones built by hand.
+9. The night report carries one line per piece: `CLEAR` or `BLOCKED <codes>`.
+10. The first week's review asks one question: which gate fired most, and was it right?
 
 **Acceptance.** A lane that has never seen this repo can take the example job, replace
 its parts, run the gates, and know whether the piece may ship. If that is not true, the
