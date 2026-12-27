@@ -43,6 +43,20 @@ def main():
             return 1
         text = open(path, encoding="utf-8").read()
         count = 0
+        # Colour-variant alt text: alt="NAME - تيشيرت أسود" carries the design name and
+        # then a colour, so a bare-name pattern misses it. Qualify the name inside the
+        # alt as well, or a screen reader and an image search cannot tell a 600 tee
+        # from a 400 one even though the card can. Runs first, so the plain-name pass
+        # below never sees an alt it has already qualified.
+        altc = 0
+        for old, new in RENAMES.items():
+            pat = 'alt="%s - ' % old
+            n = text.count(pat)
+            if n:
+                text = text.replace(pat, 'alt="%s - ' % new)
+                altc += n
+        if altc:
+            print(f"{rel}: {altc} colour-variant alt(s) qualified")
         for old, new in RENAMES.items():
             for pattern in ('data-n="%s"' % old, 'alt="%s"' % old, '>%s<' % old, '"name":"%s"' % old):
                 n = text.count(pattern)
