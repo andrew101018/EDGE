@@ -1,41 +1,15 @@
 {
- "checked_at": "2026-12-27T07:22:50Z",
- "video_id": "ajrjXzQhhvc",
- "image_url": "https://raw.githubusercontent.com/andrew101018/EDGE/main/media/thumbs/thumb_20261227-3d342064.jpg",
+ "checked_at": "2026-12-27T08:30:27Z",
+ "video_id": "nflfiz1LXEQ",
+ "image_url": "https://andrew101018.github.io/EDGE/media/thumbs/thumb_20261227.jpg",
  "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
- "video_title": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟",
- "channel_title": "EDGE - ايدج",
- "thumbnail_before": "https://i.ytimg.com/vi/ajrjXzQhhvc/default.jpg",
+ "video_title": null,
+ "channel_title": null,
+ "thumbnail_before": null,
  "image_bytes": 82643,
  "image_content_type": "image/jpeg",
- "thumbnail_set_http": 200,
- "thumbnail_set_body": "{\n  \"kind\": \"youtube#thumbnailSetResponse\",\n  \"etag\": \"UDlOeAh8pedKuTYPYO3tss034cI\",\n  \"items\": [\n    {\n      \"default\": {\n        \"url\": \"https://i.ytimg.com/vi/ajrjXzQhhvc/default.jpg\",\n        \"width\": 120,\n        \"height\": 90\n      },\n      \"medium\": {\n        \"url\": \"https://i.ytimg.com/vi/ajrjXzQhhvc/mqdefault.jpg\",\n        \"width\": 320,\n        \"height\": 180\n      },\n      \"high\": {\n        \"url\": \"https://i.ytimg.com/vi/ajrjXzQhhvc/hqdefault.jpg\",\n        \"width\": 480,\n        \"height\": 360\n      },\n      \"standard\": {\n        \"url\": \"https://i.ytimg.com/vi/ajrjXzQhhvc/sddefault.jpg\",\n        \"width\": 640,\n        \"height\": 480\n      },\n      \"maxres\": {\n        \"url\": \"https://i.ytimg.com/vi/ajrjXzQhhvc/maxresdefault.jpg\",\n        \"width\": 1280,\n        \"height\": 720\n      }\n    ",
- "thumbnail_after": "https://i.ytimg.com/vi/ajrjXzQhhvc/default.jpg",
- "thumbnails_after_all": {
-  "default": {
-   "url": "https://i.ytimg.com/vi/ajrjXzQhhvc/default.jpg",
-   "width": 120,
-   "height": 90
-  },
-  "medium": {
-   "url": "https://i.ytimg.com/vi/ajrjXzQhhvc/mqdefault.jpg",
-   "width": 320,
-   "height": 180
-  },
-  "high": {
-   "url": "https://i.ytimg.com/vi/ajrjXzQhhvc/hqdefault.jpg",
-   "width": 480,
-   "height": 360
-  },
-  "standard": {
-   "url": "https://i.ytimg.com/vi/ajrjXzQhhvc/sddefault.jpg",
-   "width": 640,
-   "height": 480
-  },
-  "maxres": {
-   "url": "https://i.ytimg.com/vi/ajrjXzQhhvc/maxresdefault.jpg",
-   "width": 1280,
-   "height": 720
-  }
- }
+ "thumbnail_set_http": 403,
+ "thumbnail_set_body": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\n    \"errors\": [\n      {\n        \"message\": \"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\n        \"domain\": \"youtube.thumbnail\",\n        \"reason\": \"forbidden\",\n        \"location\": \"videoId\",\n        \"locationType\": \"parameter\"\n      }\n    ]\n  }\n}\n",
+ "thumbnail_after": null,
+ "thumbnails_after_all": null
 }
