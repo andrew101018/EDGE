@@ -1,0 +1,57 @@
+[
+  {
+    "file": "assets/walkout.jpg",
+    "kind": "photo",
+    "licence": "CC BY-SA 4.0",
+    "licence_page": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+    "author": "Example",
+    "subject": "stadium",
+    "generated": false
+  },
+  {
+    "file": "assets/nbe.jpg",
+    "kind": "photo",
+    "licence": "CC BY-SA 4.0",
+    "licence_page": "https://commons.wikimedia.org/wiki/File:Example2.jpg",
+    "author": "Example",
+    "subject": "crest",
+    "generated": false
+  },
+  {
+    "file": "assets/pitch.jpg",
+    "kind": "graphic",
+    "licence": "own work",
+    "licence_page": "https://andrew101018.github.io/EDGE/",
+    "author": "EDGE",
+    "subject": "pitch",
+    "generated": false
+  },
+  {
+    "file": "assets/generated-night.jpg",
+    "kind": "generated",
+    "licence": "own work",
+    "licence_page": "https://andrew101018.github.io/EDGE/",
+    "author": "EDGE",
+    "subject": "night match",
+    "generated": true,
+    "prompt": "stadium at night, no faces"
+  },
+  {
+    "file": "assets/fixtures.jpg",
+    "kind": "graphic",
+    "licence": "own work",
+    "licence_page": "https://andrew101018.github.io/EDGE/",
+    "author": "EDGE",
+    "subject": "fixtures",
+    "generated": false
+  },
+  {
+    "file": "assets/end.jpg",
+    "kind": "graphic",
+    "licence": "own work",
+    "licence_page": "https://andrew101018.github.io/EDGE/",
+    "author": "EDGE",
+    "subject": "end card",
+    "generated": false
+  }
+]
