@@ -1,0 +1,32 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,created_time",
+  "http": 200,
+  "checked_at": "2026-12-27T18:53:58Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122229915686526208",
+        "message": "مانشستر يونايتد 2-0 نوتنجهام فورست\nالدوري الإنجليزي الممتاز - الجولة 17\nفوز يونايتد بهدفين على أولد ترافورد\n#البريميرليج #إيدج",
+        "created_time": "2026-12-27T18:49:00+0000"
+      },
+      {
+        "id": "412961341902191_122229913478526208",
+        "message": "تشكيل كريستال بالاس وأرسنال\nالدوري الإنجليزي الممتاز | الجولة 17\n9:00 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #كريستال_بالاس #أرسنال",
+        "created_time": "2026-12-27T18:13:33+0000"
+      },
+      {
+        "id": "412961341902191_122229911042526208",
+        "message": "41 هدف في يوم واحد | مين كسب وهو مش أحسن؟\n\nسبعتاشر ماتش، وواحد وأربعين هدف. هال وقفت قدام ليفربول وخدت نقطة، وسيلتك ضربت اتنين وعشرين مرة وجابت هدف واحد.\n\nفي الفيديو: ليه ليفربول خرج بنقطة وهو شايل الكورة، وسيلتك وبرايتون بنفس التسديدات ونتيجة مختلفة، وقفلة هال، ونتايج الباقي.\n\n🎬 الفيلم كامل: https://youtu.be/ax_u6hV4J_E\n\n#تحليل_كورة #البريميرليج #ليفربول #سيلتك",
+        "created_time": "2026-12-27T17:34:47+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVEdYRnNRX05VOV9zRXJobnE1eWFoVHNDbDhhcmIwT1dJSXgwSzNGQzZA5ZAElmZAmF3UWNuTjV5UFdUQ21PZAVdXVW9paTNubm0zWWhnMnlQLV9kaVdHQk00VUh4OUNUNlp6b2FxdFlPOG1fWjBzbk9NWlV3ZAmJhakF3REZA4N0kzRHZAVUElSajNfdkFOMHhDNnlNaTk1M0l4RGJyVXA2VDRmMnNuczd3WVVsSENscGd1LU95U1duR2JjY3JyNTN3TlBzWHQtU0VDU0dQOWJoS1hhZAWNrMXJJMGxhaXBFLVB5aHd0QTVCcF9BY2FqX2x5NHF3UEFpbEZABSUhGeG5Ca3Q0d0lDaGRBR1BDdk8ySndkZA1RjVU0tMWdiNUtwTm1fUEJYRE1mMVdYMWx0bXlGZAElhTWFUOFNaUGczaTFyVE5zSFNGcVFjNFdUbzFQZAFUtMzFhOGpmeDVHelVwS1ZAqLWR2cGNwc043SmN5SXo1RlRpeUZA3SG05bDU4ZA0FXQURVUjFWaVE0bzZAPZA3d4MGZAzaC1vOGh1MGMtZAFhaa29xOUVGYmluWkllc0hPVnFLT1JULUZAfSTVBbkluS2J0WEl3bGNybmxHemZAxa3RLZADZAaczdLeXdTYlE1ZA3Y3QldTWHo4M3BPRk5sTmRaQmpTcHdWOGI3LUlVVmg3N2RTUllRUzcyNkhsT3lJTllPSzEtcjRWZAzdKcmpYak1PdUlMR2xkNFV3MGxKRUpoRUFvS0paR3FtcTcyNDFoVzVra3lrMEJpeG1FVAZDZD",
+        "after": "QVFIVGRhQlN6VndZASS13SmVNdGRmZAVhSdEo1ZA3hhLU1OcXA4WjRyVU5tTEJkZA3pCTnI5MDM5UlNBQlJWUmZAGc04zZAGkxUkpsYlFQeEhUd3A2QWNEU2FtZAHhKVHo4WW95YnJ0YndNbE9FaGlZAM1IwS25LMko5Q3dKd3V3SGRDcnhjSW9ZAelhOMzN1UFFCRDFxNHpLamxOS1FWcXYzUHVPZA0wxZAlh0d2p2TlRHR3E2LTVnS2ZApY0VmMm80WGE4MjR2NmlwcjE2VTdQSWNuWDhGbFJTSnJPZAXpXZAEMtU0FMOG94elJ6VlpDQS1iVlBkNFJwRFhvXzF0OUx2UVhObDZAFZA3Q0WE93WXRNbzhSeEc1ZAEJDOVcyMlRIMnpyNlFRalhjVWx2eHROd2ltT0gwNE9UQ0lkZATFZALTFuWnNWZA0N6V2ZAGT19VbTVZAZAHRpbDEyRm9jTUc4b3dpVUw0ZAi1sT21WRHY5eHM4TmhUVEJfeHh6c01qSG9xOE9uS19Pby1NWV9kTWJqOEo4SHZAzY00tNnYxNUFYbFZASZAzRtX0ltSzBISVk4b3NZAX1E0RlhzM0l5ZAWJzanIxVlRsNGxFdGdESDNxYXNDQ0xrclNMNS1BM1pPYWRkWUNNMnJiNDExdmh3eDl2YjJNaEZAabk5ScDV2OWJXU3JObHF3QzZAHMTZAxMXpMdGNobmRwTnJMamhza0IxWXdGS3hNelhMaDQ0UUlUS0NWbElZAVUdNT1BQZAzZAaejZA6YmlOYVB0UjBUZAUVaWDVMRGd5Mk14YQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time&access_token=EAATDyy2gFm8BTVWtFrfNZCtZCVQfpy2MMUKZBADvAO4o6MaQvVaVLejmaAxo5qMUE4bhlRiwRKd1wXv7f0mBcMDkOzUAulvqQ3UYiBl3HMmWeu4MFZBuTa36LogiHFKVlfAom6ldVSTVs2WSoSTpZApNhbhZBPLqy6biVD8gLn0BPYhAEeVUMxsNDjy361wC2zcmyoImZC5&limit=3&after=QVFIVGRhQlN6VndZASS13SmVNdGRmZAVhSdEo1ZA3hhLU1OcXA4WjRyVU5tTEJkZA3pCTnI5MDM5UlNBQlJWUmZAGc04zZAGkxUkpsYlFQeEhUd3A2QWNEU2FtZAHhKVHo4WW95YnJ0YndNbE9FaGlZAM1IwS25LMko5Q3dKd3V3SGRDcnhjSW9ZAelhOMzN1UFFCRDFxNHpLamxOS1FWcXYzUHVPZA0wxZAlh0d2p2TlRHR3E2LTVnS2ZApY0VmMm80WGE4MjR2NmlwcjE2VTdQSWNuWDhGbFJTSnJPZAXpXZAEMtU0FMOG94elJ6VlpDQS1iVlBkNFJwRFhvXzF0OUx2UVhObDZAFZA3Q0WE93WXRNbzhSeEc1ZAEJDOVcyMlRIMnpyNlFRalhjVWx2eHROd2ltT0gwNE9UQ0lkZATFZALTFuWnNWZA0N6V2ZAGT19VbTVZAZAHRpbDEyRm9jTUc4b3dpVUw0ZAi1sT21WRHY5eHM4TmhUVEJfeHh6c01qSG9xOE9uS19Pby1NWV9kTWJqOEo4SHZAzY00tNnYxNUFYbFZASZAzRtX0ltSzBISVk4b3NZAX1E0RlhzM0l5ZAWJzanIxVlRsNGxFdGdESDNxYXNDQ0xrclNMNS1BM1pPYWRkWUNNMnJiNDExdmh3eDl2YjJNaEZAabk5ScDV2OWJXU3JObHF3QzZAHMTZAxMXpMdGNobmRwTnJMamhza0IxWXdGS3hNelhMaDQ0UUlUS0NWbElZAVUdNT1BQZAzZAaejZA6YmlOYVB0UjBUZAUVaWDVMRGd5Mk14YQZDZD"
+    }
+  }
+}
