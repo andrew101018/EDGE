@@ -1,55 +1,74 @@
-# Custom thumbnails on the بالمصدر channel: a known limitation
+# Custom thumbnails on the بالمصدر channel: no limitation, and how a 403 fooled us
 
-27 December 2026. The 20:00 film `nflfiz1LXEQ` cannot take a designed thumbnail
-through the API, and the reason is narrower than "one token, one channel".
+27 December 2026, corrected the same day at 10:42 Cairo. This file replaces an
+earlier version that said the EDGE token could not set a thumbnail on بالمصدر.
+That was wrong, and the way it went wrong is worth more than the conclusion.
 
-## What we tried, and the answer
+## What is true
 
-`thumbnails.set` on `nflfiz1LXEQ` with the EDGE token returned:
+`thumbnails.set` with `secrets.YOUTUBE_TOKEN`, the EDGE token, returned **HTTP 200**
+on `nlfIiz1LXEQ`, a بالمصدر video, twice on 27 December: run 3 with the wrong image
+and run 4 with the right one. The token can manage thumbnails on both channels.
+
+Nothing has to be minted. No second token, no `YOUTUBE_TOKEN_MASDAR`, and Andrew is
+not asked for anything.
+
+Evidence: `media/yt-thumb-set.json` at commits `1bd05434` and `7958e4e4`, plus the
+video's own `maxresdefault.jpg` showing the designed card.
+
+## How the mistake happened
+
+The first call went to `nflfiz1LXEQ`. That is a mistyped id with two letters
+transposed, not the video's id. YouTube answered:
 
     403 youtube.thumbnail / forbidden / location videoId
     "The thumbnail can't be set for the specified video. The request might not be properly authorized."
 
-The same run's `videos.list` read returned no item at all — no title, no channel.
-So the token cannot see the video, which is a different failure from an endpoint
-refusing a call it is otherwise allowed to make. Nothing was set, so nothing had
-to be undone.
+and `videos.list` for the same id returned no item at all.
 
-## Why it is not the Manager role
+Both of those are exactly what a video id that does not exist produces. I read them
+as an access wall, then wrote a note explaining the wall with a distinction that
+sounded right: a Manager on the channel is not the same as an OAuth client
+authorised for it. It read as analysis. It was a guess sitting on top of a typo.
 
-The account behind the token, `andrewgamal471@gmail.com`, is a Manager on the
-بالمصدر channel — Andrew added it on 7 December. **Being a Manager on a channel is
-not the same as the OAuth client being authorised for that channel.** A Manager
-sees the channel in YouTube Studio; an OAuth client sees only the channels linked
-to its Google Cloud project, or the channel the token was minted for. The token
-here was minted for EDGE, so the client is authorised for EDGE and nothing else.
+The corrected id came from the Studio DOM, the read-only probe returned the film's
+title and channel, and the set call returned 200 on the first try. Nothing about the
+token had ever been wrong.
 
-This distinction cost an hour on 27 December and will cost it again, so it is
-written down rather than remembered.
+## How to tell the two apart
 
-## The two routes out, both one step for someone who holds a credential
+Do the read first. `1-yt-probe.yml` takes a video id, runs a read-only `videos.list`
+GET and commits `media/yt-probe.json`. If it comes back with a title and a channel,
+the token can see the video, and a 403 on a set call is about something else. If it
+comes back empty, suspect the id before suspecting access.
 
-1. **A workflow that mints it.** Print the consent URL using the `client_id` from
-   the stored secret, take the returned code as a dispatch input, exchange it
-   inside the runner, and write the new refresh token straight to a secret. This
-   needs a PAT with `secrets:write` stored once. The token must never be printed:
-   this repository is public, so its Actions logs are public.
-2. **Andrew consents in his own browser.** Sign in on that account, pick the
-   بالمصدر channel on the account chooser, and paste the refresh token into
-   Settings, Secrets as `YOUTUBE_TOKEN_MASDAR`. No project configuration changes.
+    run 18, 27 Dec: nlfIiz1LXEQ -> بالمصدر, "الإيرادات الضريبية زادت ٧٠٪..."
+    earlier:        nflfiz1LXEQ -> no item
 
-Neither is worth asking him for until the gap is shown to matter. See below.
-
-## What decides whether it matters
-
-Whether the auto-generated frame reads as a thumbnail: if it is a card carrying
-the number, the gap is small; if it is a blurry mid-transition frame, it is worth
-his two minutes. Measure that first, then ask, with the picture.
+Same token, same day, two letters apart. A 403 with `location: videoId` next to an
+empty read means the id is wrong until it is proven otherwise.
 
 ## Rules that came out of this
 
-- A probe against a live post uses that post's own image or nothing. Setting a
-  designed image from another film would have been permanent: a custom thumbnail
-  can be replaced but never removed.
-- A 403 plus an empty read cannot be told apart from a wrong video id. Ask for the
-  id's provenance before drawing a conclusion about access.
+- **The image and the video are named in the same sentence before a set call runs.**
+  "Here is the image" in one message and "the video is X" in another is how the EDGE
+  football card landed on a tax film.
+- **Every set is verified by looking at YouTube's own image.** Fetch
+  `https://i9.ytimg.com/vi/<id>/maxresdefault.jpg` with a cache-busting query, open
+  it, and confirm the card. An API 200 says the request was accepted, not that the
+  right picture is on the video. This is the standard for both channels.
+- **The image has to be a public URL.** `thumbnails.set` fetches it, so a local file
+  is written to the repo first (`media/thumbs/<name>.jpg` through `1-write-file.yml`)
+  and the Pages URL is checked against the local sha256 before the set call. The
+  bytes YouTube reads are then the bytes that were approved.
+- **A custom thumbnail can be replaced but never removed.** A wrong one is
+  recoverable, which is why the second set overwrites the first and there is no
+  third state to fall back to.
+
+## What this changes going forward
+
+Every بالمصدر film gets a designed thumbnail from now on, set the same way and read
+back by looking at the image. Click-through on that channel has been close to zero,
+and for a day this was believed to be unavailable.
+
+The filename is kept because links point at it. The title says what is true.
