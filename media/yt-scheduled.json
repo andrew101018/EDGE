@@ -4,13 +4,6 @@
  "source": "videos.list part=status,snippet; publishAt is what the video reports, publishAtCairo is that value +02:00",
  "scheduled": [
   {
-   "id": "gVs73yXGXU0",
-   "publishAt": "2026-12-27T19:00:00Z",
-   "publishAtCairo": "2026-12-27T21:00:00+02:00",
-   "privacyStatus": "private",
-   "title": "كان بيخطط لمطبخ، والدنمارك كسبت يورو ١٩٩٢ وهي مش في البطولة"
-  },
-  {
    "id": "FDB9B_IGxiA",
    "publishAt": "2026-12-28T19:00:00Z",
    "publishAtCairo": "2026-12-28T21:00:00+02:00",
