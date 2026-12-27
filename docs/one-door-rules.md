@@ -39,3 +39,29 @@ like a failure, which is its own kind of wrong answer.
 
 A check that compares two parts against each other catches what no check on either
 part alone can.
+
+## A workflow file cannot be pushed with the App token
+
+27 December 2026. `apply-patch.yml` applied `patches/pre-slot-flags.diff`, committed it
+as `d3a0aa14`, and then threw that commit away three times:
+
+    ! [remote rejected]   HEAD -> main (refusing to allow a GitHub App to create or
+                           update workflow `.github/workflows/yt-upload-film.yml`
+                           without `workflows` permission)
+    PUSH_FAILED the commit exists only in this run
+
+That message reads like a lost race and is nothing of the sort. `GITHUB_TOKEN` inside a
+workflow is not allowed to create or update a file under `.github/workflows`, so the push
+is rejected and the commit exists only in that run. A retry loop cannot fix it and neither
+can a rebase, which is why three attempts looked like contention.
+
+Two routes work, and both were used on 27 December:
+
+- the file editor in the signed-in browser, which commits as Andrew and has the
+  permission (that is how `74fb487e` landed the pre-slot repair);
+- a workflow that pushes with the PAT secret, the way `fix-yt-upload-scope.yml` uses
+  `GH_ALT` (that is how this morning's `b28112b0` and `ce68d7bc` landed).
+
+Either way, read the change back off origin afterwards: byte count and sha256 against the
+file you meant to write, not a green run. A green run with a discarded commit is the exact
+shape this document exists to catch.
