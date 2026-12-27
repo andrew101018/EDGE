@@ -22,6 +22,19 @@ import re
 import sys
 import unicodedata
 
+# THE LEAGUE TAG ALLOWLIST (Main, 27 Dec 20:52, after one card went out with
+# #البريميريليج against 104 uses of #البريميرليج). A hashtag is the one part of a
+# post meant to route strangers to a tag page; a variant routes them nowhere, and
+# 104 to 1 is a missing allowlist rather than a typo. Every competition tag this
+# script may emit is listed here and nothing else is accepted. If a competition
+# needs a new tag, it is added HERE, once, and then used everywhere.
+LEAGUE_TAGS = {
+    "#البريميرليج": "الدوري الإنجليزي الممتاز",
+    "#الدوري_المصري": "الدوري المصري الممتاز",
+    "#الدوري_الإيطالي": "الدوري الإيطالي",
+    "#كأس_أمم_أفريقيا": "كأس أمم أفريقيا",
+}
+
 ARABIC_INDIC = re.compile("[\u0660-\u0669\u06F0-\u06F9]")
 
 
@@ -58,6 +71,12 @@ def main():
     league = args.league.strip()
     if not league.startswith("#") or " " in league:
         fail("--league must be a single hashtag, e.g. '#الدوري_المصري'")
+    if league not in LEAGUE_TAGS:
+        fail(
+            "league tag %r is not on the allowlist; refusing to emit a variant. "
+            "Allowed: %s. Add the new tag to LEAGUE_TAGS in this file first."
+            % (league, ", ".join(sorted(LEAGUE_TAGS)))
+        )
 
     tags = [league, club_tag(home), club_tag(away)]
     if len(set(tags)) != 3:
