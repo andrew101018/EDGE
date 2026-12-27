@@ -1,28 +1,10 @@
 {
- "checked_at": "2026-12-27T08:11:53Z",
+ "checked_at": "2026-12-27T08:13:41Z",
  "want": true,
  "videos": [
   {
-   "id": "ax_u6hV4J_E",
-   "title": "41 هدف في يوم واحد | مين كسب وهو مش أحسن؟",
-   "before": null,
-   "sent_status": {
-    "privacyStatus": "private",
-    "license": "youtube",
-    "embeddable": true,
-    "publicStatsViewable": true,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false,
-    "publishAt": "2026-12-27T17:30:00Z",
-    "containsSyntheticMedia": true
-   },
-   "echo": true,
-   "echo_privacy": "private",
-   "ok": true
-  },
-  {
-   "id": "ajrjXzQhhvc",
-   "title": "ماتشين صفر صفر في تلات أيام… إيه اللي فرق بين بطل وخسران؟",
+   "id": "ZvEDkc9xUvc",
+   "title": "من اين لنا ♥️",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -38,8 +20,8 @@
    "ok": true
   },
   {
-   "id": "Hhj7KloNtmE",
-   "title": "ريال مدريد ست سنين بيخرج من الدور. إيه اللي ناقص؟ | «الباب»",
+   "id": "4oVBFT0bv7I",
+   "title": "قالوا لا يوجد لاعب حقق كل شيء لذا ميسي لن يفوز بكأس العالم، لقد وضعوا حدوداً للاعب الذي ليس له حدود.",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -55,8 +37,8 @@
    "ok": true
   },
   {
-   "id": "Xwh7G8je9dw",
-   "title": "أعلى فورمة في الجولة 17… ومش هتلاقيه كابتن. ليه؟",
+   "id": "l46dxD7gV5o",
+   "title": "الأهلي: الخطيب غادر غرفة الإفاقة ودخل العناية المركزة",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -72,8 +54,8 @@
    "ok": true
   },
   {
-   "id": "fUiQ9XyDz-8",
-   "title": "سبع نقاط على القمة، والفرق في الدفاع | تحليل ماتشات النهاردة",
+   "id": "H8r4cpqHEXM",
+   "title": "باريس سان جيرمان بطلاً لكأس إنتركونتيننتال للمرة التانية على التوالي",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -89,8 +71,59 @@
    "ok": true
   },
   {
-   "id": "zLg1AH803fQ",
-   "title": "٧-١: ألمانيا كسرت البرازيل في بيتها — كأس العالم ٢٠١٤",
+   "id": "mMqOztw_2Nc",
+   "title": "مصر في روسيا 2018: خسرنا تلاتة، واللي فضل مش نتيجة",
+   "before": null,
+   "sent_status": {
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false,
+    "containsSyntheticMedia": true
+   },
+   "echo": true,
+   "echo_privacy": "public",
+   "ok": true
+  },
+  {
+   "id": "h3pJJ1pRngI",
+   "title": "ليلة كأس المؤتمر: أياكس وخيتافي، برايتون وباناثينايكوس",
+   "before": null,
+   "sent_status": {
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false,
+    "containsSyntheticMedia": true
+   },
+   "echo": true,
+   "echo_privacy": "public",
+   "ok": true
+  },
+  {
+   "id": "h3HPQ-T5M8I",
+   "title": "حداشر وتلاتة في أمستردام ١٩٢٨ — مصر اللي وصلت آخر أربعة، وكأس العالم ١٩٣٤",
+   "before": null,
+   "sent_status": {
+    "privacyStatus": "public",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false,
+    "containsSyntheticMedia": true
+   },
+   "echo": true,
+   "echo_privacy": "public",
+   "ok": true
+  },
+  {
+   "id": "ZnEyBKL0Kls",
+   "title": "اتنين واحد — مصر رجعت المونديال بعد ٢٨ سنة",
    "before": null,
    "sent_status": {
     "privacyStatus": "unlisted",
@@ -106,8 +139,8 @@
    "ok": true
   },
   {
-   "id": "a--qeBx63Jw",
-   "title": "أفضل لحظات 2026 | الجزء الثاني: من غير المونديال",
+   "id": "Jbi7_-YkkMM",
+   "title": "مصر ١-٠ إيطاليا | كأس القارات ٢٠٠٩ — جنوب أفريقيا",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -123,8 +156,8 @@
    "ok": true
   },
   {
-   "id": "C91yaYXYw20",
-   "title": "«القمة»: إمتى بقى ماتش الأهلي والزمالك ماتش البلد كلها؟",
+   "id": "4BCE5VSITzw",
+   "title": "باريس سان جيرمان ٢-٠ ماميلودي صنداونز | نهائي كأس الإنتركونتيننتال — الدوحة",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -140,8 +173,8 @@
    "ok": true
   },
   {
-   "id": "_i4zQTHS2sY",
-   "title": "أقوى هجوم قدام أقفل دفاع | تحليل ماتشات النهاردة",
+   "id": "4gZ8R1kyWmY",
+   "title": "اتنين واحد — مصر رجعت المونديال بعد ٢٨ سنة",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -157,8 +190,8 @@
    "ok": true
   },
   {
-   "id": "8dJgOi0y7pg",
-   "title": "أول مصري لعب كورة في إنجلترا — سنة ١٩١١",
+   "id": "15wyi14g8mw",
+   "title": "سابع كأس، وتالتة ورا بعض",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -174,8 +207,8 @@
    "ok": true
   },
   {
-   "id": "dwmBDeJ8Z84",
-   "title": "مصر رابعة على العالم سنة ١٩٢٨ — وهدفين لعلي رياض في ماتش إيطاليا",
+   "id": "xDH6GEkIetw",
+   "title": "جايلك يا أبو زيد انتظرني @DroosOnline4u",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -191,8 +224,8 @@
    "ok": true
   },
   {
-   "id": "sA2cJkkuMXg",
-   "title": "فانتازي البريميرليج | الجولة ١٧ — الميعاد والماتشات والكابتن",
+   "id": "OQvC3f53DBs",
+   "title": "١٠ مصريين بيلعبوا في أوروبا الموسم ده — مين الأكبر فيهم؟",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -208,8 +241,8 @@
    "ok": true
   },
   {
-   "id": "V0-sHP9-wYg",
-   "title": "كويز الأرقام: عرفت كام من ٨؟",
+   "id": "5MTbrBLHDho",
+   "title": "أول كأس أمم في التاريخ | مصر ٤ إثيوبيا ٠ | الخرطوم ١٩٥٧",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -225,8 +258,8 @@
    "ok": true
   },
   {
-   "id": "taqYCgcRw5A",
-   "title": "أفضل لحظات 2026 | الجزء الأول: المونديال اللي قلب الدنيا",
+   "id": "uA4y2B2UOQM",
+   "title": "خمس كؤوس، وأول واحدة في تلاتة ورا بعض.",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -242,26 +275,8 @@
    "ok": true
   },
   {
-   "id": "FDB9B_IGxiA",
-   "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟",
-   "before": null,
-   "sent_status": {
-    "privacyStatus": "private",
-    "license": "youtube",
-    "embeddable": true,
-    "publicStatsViewable": true,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false,
-    "publishAt": "2026-12-28T19:00:00Z",
-    "containsSyntheticMedia": true
-   },
-   "echo": true,
-   "echo_privacy": "private",
-   "ok": true
-  },
-  {
-   "id": "zAAFH6kpyQ4",
-   "title": "الهلال أربعة وصفر على الرياض | الجولة التاسعة",
+   "id": "bXMZJFGUeI4",
+   "title": "خرج من دور الستاشر على أرضه | مصر ٢٠١٩",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -277,8 +292,8 @@
    "ok": true
   },
   {
-   "id": "blkYCuGqxnQ",
-   "title": "أول منتخب أفريقي في كأس العالم — مصر ١٩٣٤",
+   "id": "-ZqyNkMKTnM",
+   "title": "حكاية أبو تريكة: أربع لحظات مفيش واحدة كانت مضمونة",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -294,8 +309,8 @@
    "ok": true
   },
   {
-   "id": "QL1McPfxhZg",
-   "title": "الكورة ولا المنطقة؟ | تحليل ماتشات النهاردة",
+   "id": "nrUOSc4ev80",
+   "title": "الحظ مش بييجي أربع مرات",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -311,8 +326,8 @@
    "ok": true
   },
   {
-   "id": "pI2MtvXayCM",
-   "title": "«مصر رجعت المونديال بعد ٢٨ سنة وخسرت التلاتة. إزاي؟» | «٢٨ سنة»",
+   "id": "H6XbIXXMeX8",
+   "title": "أول نقطة لمصر في كأس العالم، من ضربة جزاء في التلاتة وتمانين.",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -328,8 +343,8 @@
    "ok": true
   },
   {
-   "id": "n_k8ji09hiE",
-   "title": "أربع حكايات، ودقيقتين. إيه اللي بينهم؟",
+   "id": "lsRMCvg3RQI",
+   "title": "أسرع 5 أهداف في تاريخ دوري الأبطال ⚡",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -345,8 +360,8 @@
    "ok": true
   },
   {
-   "id": "k8x6ZKkHqZU",
-   "title": "كويز كورة مصرية: كام واحدة عرفت من ١٠؟",
+   "id": "ZLFWz64n4po",
+   "title": "ملخص ١١ ديسمبر | ديربي جدة ١-١",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -362,8 +377,8 @@
    "ok": true
   },
   {
-   "id": "7wzEJMr6HDs",
-   "title": "«الأهلي وقف نجمه وخد الكأس بعده. ليه؟»",
+   "id": "8xxPJiERTEY",
+   "title": "«١٦ سنة من غير كأس»: إزاي مصر كسبت تلات بطولات أفريقيا ورا بعض وبعدين وقفت",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -379,8 +394,8 @@
    "ok": true
   },
   {
-   "id": "tzGG5wKRQ1Q",
-   "title": "إزاي فريق متقدم بهدف يخسر أربعة؟ | خطوط",
+   "id": "jFofCbngk8A",
+   "title": "الجيم ويك 15: هالاند 95 نقطة والديدلاين السبت 3:30 عصرًا | فانتازي البريميرليج",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -396,8 +411,8 @@
    "ok": true
   },
   {
-   "id": "IF18Y1aZgVo",
-   "title": "كويز الأعلام: عرفت كام من ١٠؟",
+   "id": "kWM67bS0KyU",
+   "title": "٣ بطولات في ٤ سنين.. وبعدين ١٦ سنة من غير كأس | من فيلم «١٦ سنة من غير كأس»",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -413,8 +428,25 @@
    "ok": true
   },
   {
-   "id": "C45_p8ACIOU",
-   "title": "سبعة واحد، وتلاتة على التوالي، وعشرين ألف ورقة. إيه اللي الأرقام دي مش بتقوله؟",
+   "id": "DHsDi6Vyp5o",
+   "title": "أربعة وسبعين واحد ماتوا، والدوري وقف سنتين",
+   "before": null,
+   "sent_status": {
+    "privacyStatus": "unlisted",
+    "license": "youtube",
+    "embeddable": true,
+    "publicStatsViewable": true,
+    "selfDeclaredMadeForKids": false,
+    "madeForKids": false,
+    "containsSyntheticMedia": true
+   },
+   "echo": true,
+   "echo_privacy": "unlisted",
+   "ok": true
+  },
+  {
+   "id": "ur8BCBQXppU",
+   "title": "الإجابة مش في الملعب",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -430,8 +462,8 @@
    "ok": true
   },
   {
-   "id": "-3dSpKlA420",
-   "title": "الإسماعيلي أول نادي مصري ياخد كأس أبطال أفريقيا",
+   "id": "wItqExgEjyg",
+   "title": "ملخص ليلة الأوروبي والمؤتمر: بنفيكا وأتالانتا 6-1 ويوفنتوس 5-1",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -447,8 +479,8 @@
    "ok": true
   },
   {
-   "id": "o5R19hhva2w",
-   "title": "فانتازي الدوري الإنجليزي — الجولة ١٦: قفل التعديلات ١:٠٠ م",
+   "id": "BO0bYskQH0A",
+   "title": "٣٨ ماتش من غير خسارة: التلات ليالي اللي أرسنال كان قريب يكسّر الرقم",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -464,8 +496,8 @@
    "ok": true
   },
   {
-   "id": "Zo7RQBTYLDs",
-   "title": "قبل صلاح بقرب قرن، كان مصري بيلعب في إنجلترا",
+   "id": "4F3ckwB3xxo",
+   "title": "أربعة وسبعين واحد ماتوا، والدوري وقف سنتين",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -481,8 +513,8 @@
    "ok": true
   },
   {
-   "id": "FdaTsvMt9sY",
-   "title": "إزاي برشلونة خسر ميسي وهو مش عايز يمشي؟ | «الموازنة»",
+   "id": "opwP_CxtrMg",
+   "title": "مصر ١٩٣٤: أول فريق أفريقي في كأس العالم | إيدج",
    "before": null,
    "sent_status": {
     "privacyStatus": "public",
@@ -495,41 +527,6 @@
    },
    "echo": true,
    "echo_privacy": "public",
-   "ok": true
-  },
-  {
-   "id": "alOlK1ZRifI",
-   "title": "البريميرليج بعد ١٥ جولة — بين الأول والخامس ٩ نقط",
-   "before": null,
-   "sent_status": {
-    "privacyStatus": "public",
-    "license": "youtube",
-    "embeddable": true,
-    "publicStatsViewable": true,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false,
-    "containsSyntheticMedia": true
-   },
-   "echo": true,
-   "echo_privacy": "public",
-   "ok": true
-  },
-  {
-   "id": "gVs73yXGXU0",
-   "title": "كان بيخطط لمطبخ، والدنمارك كسبت يورو ١٩٩٢ وهي مش في البطولة",
-   "before": null,
-   "sent_status": {
-    "privacyStatus": "private",
-    "license": "youtube",
-    "embeddable": true,
-    "publicStatsViewable": true,
-    "selfDeclaredMadeForKids": false,
-    "madeForKids": false,
-    "publishAt": "2026-12-27T19:00:00Z",
-    "containsSyntheticMedia": true
-   },
-   "echo": true,
-   "echo_privacy": "private",
    "ok": true
   }
  ],
