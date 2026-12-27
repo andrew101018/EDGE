@@ -37,7 +37,7 @@ on:
         required: false
         default: "private"
       mode:
-        description: "upload, check or probe (probe lists the release and reads the asset, no upload)"
+        description: "upload, check or probe (check runs the completeness test and stops before any upload; probe lists the release and reads the asset)"
         required: false
         default: "upload"
       source:
@@ -299,6 +299,73 @@ jobs:
               sys.exit(1)
           print("all_links_ok")
           PYLC
+      - name: Refuse an incomplete film (no reduced cross-post copy)
+        # Runs BEFORE the upload. It used to run after, so a missing 720p turned a
+        # finished, scheduled, irreversible upload into a red run: on 27 Dec the film
+        # went up correctly and the run still failed on this check. Now a missing copy
+        # stops the dispatch instead of reporting after it. mode=check runs this alone.
+        if: ${{ inputs.mode == 'upload' || inputs.mode == 'check' }}
+        env:
+          REL: ${{ inputs.release_tag }}
+          REDUCED: ${{ inputs.reduced_release }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYP'
+          import json, os, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]; tok = os.environ["GH_TOKEN"]
+          rel = (os.environ.get("REL") or "").strip()
+          red = (os.environ.get("REDUCED") or "").strip()
+
+          def gh(path):
+              req = urllib.request.Request("https://api.github.com" + path)
+              req.add_header("Authorization", "Bearer " + tok)
+              req.add_header("Accept", "application/vnd.github+json")
+              with urllib.request.urlopen(req, timeout=60) as r:
+                  return json.loads(r.read().decode())
+
+          def names(tag):
+              # A draft release is addressed as untagged-<id> and /releases/tags/<tag> does
+              # not resolve for it, so list the releases and match tag_name or name. Same
+              # lookup publish-meta uses.
+              page = 1
+              while True:
+                  batch = gh("/repos/%s/releases?per_page=100&page=%d" % (repo, page))
+                  if not batch:
+                      break
+                  for rel_obj in batch:
+                      if (rel_obj.get("tag_name") or "") == tag or (rel_obj.get("name") or "") == tag:
+                          return [a.get("name", "") for a in rel_obj.get("assets", [])]
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              try:
+                  d = gh("/repos/%s/releases/tags/%s" % (repo, tag))
+                  return [a.get("name", "") for a in d.get("assets", [])]
+              except Exception:
+                  return None
+
+          def reduced(ns):
+              return [n for n in ns if n.lower() == "reel.mp4" or n.lower().endswith("_720p.mp4")]
+
+          if not rel:
+              raise SystemExit("NO_RELEASE_GIVEN the run needs release_tag")
+          rel_names = names(rel)
+          if rel_names is None:
+              raise SystemExit("RELEASE_NOT_FOUND no release with tag or name %r, so the master cannot be checked" % rel)
+          hit = reduced(rel_names)
+          if not hit and red:
+              try:
+                  hit = reduced(names(red))
+              except Exception as e:
+                  print("REDUCED_RELEASE_UNREADABLE %s %s" % (red, e))
+          if not hit:
+              print("INCOMPLETE_FILM no reduced cross-post copy beside the master")
+              print("looked for reel.mp4 or *_720p.mp4 on release %s%s" % (rel, (" and on " + red) if red else " only"))
+              print("build it with make_deliverables.py <master>.mp4 720, put it in the film's draft release as reel.mp4, and pass that release as reduced_release")
+              raise SystemExit(1)
+          print("REDUCED_COPY ok=%s" % ",".join(hit))
+          PYP
       - name: Upload
         if: ${{ inputs.mode == 'upload' }}
         run: |
@@ -503,69 +570,6 @@ jobs:
               print("READBACK video_id=%s privacy=%s uploadStatus=%s" % (vid, st2.get("privacyStatus"), st2.get("uploadStatus")))
           print("DONE video_id=%s ready=%s" % (vid, ready))
           PY
-      - name: Refuse an incomplete film (no reduced cross-post copy)
-        if: ${{ inputs.mode == 'upload' }}
-        env:
-          REL: ${{ inputs.release_tag }}
-          REDUCED: ${{ inputs.reduced_release }}
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 - <<'PYP'
-          import json, os, urllib.request
-
-          repo = os.environ["GITHUB_REPOSITORY"]; tok = os.environ["GH_TOKEN"]
-          rel = (os.environ.get("REL") or "").strip()
-          red = (os.environ.get("REDUCED") or "").strip()
-
-          def gh(path):
-              req = urllib.request.Request("https://api.github.com" + path)
-              req.add_header("Authorization", "Bearer " + tok)
-              req.add_header("Accept", "application/vnd.github+json")
-              with urllib.request.urlopen(req, timeout=60) as r:
-                  return json.loads(r.read().decode())
-
-          def names(tag):
-              # A draft release is addressed as untagged-<id> and /releases/tags/<tag> does
-              # not resolve for it, so list the releases and match tag_name or name. Same
-              # lookup publish-meta uses.
-              page = 1
-              while True:
-                  batch = gh("/repos/%s/releases?per_page=100&page=%d" % (repo, page))
-                  if not batch:
-                      break
-                  for rel_obj in batch:
-                      if (rel_obj.get("tag_name") or "") == tag or (rel_obj.get("name") or "") == tag:
-                          return [a.get("name", "") for a in rel_obj.get("assets", [])]
-                  if len(batch) < 100:
-                      break
-                  page += 1
-              try:
-                  d = gh("/repos/%s/releases/tags/%s" % (repo, tag))
-                  return [a.get("name", "") for a in d.get("assets", [])]
-              except Exception:
-                  return None
-
-          def reduced(ns):
-              return [n for n in ns if n.lower() == "reel.mp4" or n.lower().endswith("_720p.mp4")]
-
-          if not rel:
-              raise SystemExit("NO_RELEASE_GIVEN the run needs release_tag")
-          rel_names = names(rel)
-          if rel_names is None:
-              raise SystemExit("RELEASE_NOT_FOUND no release with tag or name %r, so the master cannot be checked" % rel)
-          hit = reduced(rel_names)
-          if not hit and red:
-              try:
-                  hit = reduced(names(red))
-              except Exception as e:
-                  print("REDUCED_RELEASE_UNREADABLE %s %s" % (red, e))
-          if not hit:
-              print("INCOMPLETE_FILM no reduced cross-post copy beside the master")
-              print("looked for reel.mp4 or *_720p.mp4 on release %s%s" % (rel, (" and on " + red) if red else " only"))
-              print("build it with make_deliverables.py <master>.mp4 720, put it in the film's draft release as reel.mp4, and pass that release as reduced_release")
-              raise SystemExit(1)
-          print("REDUCED_COPY ok=%s" % ",".join(hit))
-          PYP
       - name: Prune draft releases (report by default)
         if: always()
         env:
