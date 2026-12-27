@@ -180,6 +180,24 @@ def preflight(ep_path):
     print("preflight: %d beats drawn clean" % n)
 
 
+def check_pairing(film_dir, when):
+    """الجدول والخريطة لازم يتفقوا قبل البناء وبعده.
+
+    photo_slots.json بيقول كل سلوت شايل أنهي ملف، و visual_map.json بيقول البناء بيعرض إيه.
+    جدول اتصلح لوحده من غير الخريطة مش بيغيّر حاجة في الفيلم، فاختلاف بينهم بيوقف البناء.
+    حلقة من غير جدول سلوتات (الأفلام اليومية) بتقول إنها اتخطّت بصوت عالي، مش بتعدّي في الهدوء.
+    """
+    path = os.path.join(film_dir, "photo_slots.json")
+    if not os.path.exists(path):
+        print("PAIRING_SKIPPED no photo_slots.json in %s (%s)" % (film_dir, when))
+        return
+    r = subprocess.run([sys.executable, os.path.join(_ROOT, "tools", "check_pairing.py"), film_dir],
+                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    print(r.stdout.decode(errors="replace").strip())
+    if r.returncode != 0:
+        raise SystemExit("pairing check failed %s - the slot table and the map disagree, do not build" % when)
+
+
 def build(ep, master, mod=R):
     os.makedirs(os.path.dirname(os.path.abspath(master)), exist_ok=True)
     work = tempfile.mkdtemp(prefix="edgefilm-")
@@ -221,12 +239,15 @@ def main():
 def _main():
     ep = json.load(open(sys.argv[1], encoding="utf-8"))
     apply_hook(ep)
+    film_dir = ep.get("film_dir") or os.path.dirname(os.path.abspath(sys.argv[1]))
+    check_pairing(film_dir, "before build")
     assets.motion("16x9")
     if "--no-vertical" not in sys.argv:
         assets.motion("9x16")
     preflight(sys.argv[1])
     master = sys.argv[2]
     info = build(ep, master)
+    check_pairing(film_dir, "after build")
     print(json.dumps({k: info[k] for k in ("seconds", "size", "master")}, ensure_ascii=False))
     if "--no-vertical" not in sys.argv:
         vpath = vertical_path(master)
