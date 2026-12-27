@@ -1,0 +1,47 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,created_time",
+  "http": 200,
+  "checked_at": "2026-12-27T18:22:52Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122229913478526208",
+        "message": "تشكيل كريستال بالاس وأرسنال\nالدوري الإنجليزي الممتاز | الجولة 17\n9:00 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميريليج #كريستال_بالاس #أرسنال",
+        "created_time": "2026-12-27T18:13:33+0000"
+      },
+      {
+        "id": "412961341902191_122229911042526208",
+        "message": "41 هدف في يوم واحد | مين كسب وهو مش أحسن؟\n\nسبعتاشر ماتش، وواحد وأربعين هدف. هال وقفت قدام ليفربول وخدت نقطة، وسيلتك ضربت اتنين وعشرين مرة وجابت هدف واحد.\n\nفي الفيديو: ليه ليفربول خرج بنقطة وهو شايل الكورة، وسيلتك وبرايتون بنفس التسديدات ونتيجة مختلفة، وقفلة هال، ونتايج الباقي.\n\n🎬 الفيلم كامل: https://youtu.be/ax_u6hV4J_E\n\n#تحليل_كورة #البريميرليج #ليفربول #سيلتك",
+        "created_time": "2026-12-27T17:34:47+0000"
+      },
+      {
+        "id": "412961341902191_122229910670526208",
+        "message": "تشكيل بيراميدز والزمالك\nالدوري المصري الممتاز | الجولة 13\n8:00 م بتوقيت القاهرة\nبحسب إعلان المدير الفني\n#الدوري_المصري #بيراميدز #الزمالك",
+        "created_time": "2026-12-27T17:29:50+0000"
+      },
+      {
+        "id": "412961341902191_122229906302526208",
+        "message": "كوفنتري سيتي 1-3 تشيلسي\nالدوري الإنجليزي الممتاز - الجولة 17\nفوز تشيلسي بثلاثية في كوفنتري\n#البريميرليج #إيدج",
+        "created_time": "2026-12-27T16:03:48+0000"
+      },
+      {
+        "id": "412961341902191_122229902924526208",
+        "message": "تشكيل مانشستر يونايتد ونوتنجهام فورست\nالدوري الإنجليزي الممتاز | الجولة 17\n6:30 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #مانشستر_يونايتد #نوتنجهام_فورست",
+        "created_time": "2026-12-27T15:32:34+0000"
+      },
+      {
+        "id": "412961341902191_122229892334526208",
+        "message": "تشكيل كوفنتري سيتي وتشيلسي\nالدوري الإنجليزي الممتاز — الجولة 17\n4:00 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #كوفنتري_سيتي #تشيلسي",
+        "created_time": "2026-12-27T13:12:18+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVHNwWTFkRmhsOWhQNkRHTklqZAmR1TXNZAb3NGdmZAMNHB0a2FEVXpjVkJ4WlFBMGRldjZAxeGlyeVRMZAG5EVDBhNFo3UHhQelJqVUVBWXd4M2RSYVc0dlVpcG1fMU9IbkJnalBqX2tka2I4aFJkdnk0ZAmcxcG5scVlXdHFlZA3F2ZA0tGUS04UXRVcDd5Y09JNk9hcDlia1RUOU5QUHMwVGZAGdVI5cVZASV3FqTERnZA2h5dHN3dmZA1andHdjNNc21ZAMzcyRTdUdWxEY1d4NUEyUUtKY1YtZAWkzeFdjYjdrbmlVb3pKakR5NTZARQ1lLNlFfclNHSURMUjVwS3RSRkpQY3FlNVFpNGprazBmOVNreW41ZATVvcDJiZAWNjeTZA3bnVEaDR6N3kxU1lxT0F2RXdyUGc3N1pHbWpubG12QTI3aC1hc2g1X0FfbGhWWEFJbFFKdE9VcXNmUWJPbkRPUkM4OE9JTmZAfVXdCMXIwLTl3UmN6QThESmRjOWxCdXVhUWE1U3hmekp6Wk9icGF4SlhZAWjhUQ0lyM0VDSTQyeW52TmVla1pZAdlV3SU1RY2ItNFpCX2NMM0VjUVNfLUpDZAkFWTkpfa01PYk1SbWlZAQ1ZAmNDNMb2hYZAHE4d2RjZAnIyWXViVDZADVWdacklFeGNOMTBxNGpyNTRjbkdSOHZARNU9KZAE11MnF3eUVUeHVMNEdZASkJ0T2x5bmVLS3cyQUQ3azVfN3M3U1JBNGVEbmxQSkVuYWpzRFVHQ3RsdF9ROTBXSWpfOXhVRAZDZD",
+        "after": "QVFIVEtVcGpjb2M4R0U0R0FBY2NTNEJDZAmNLbGx5d0FobFRJVmtCMU5tenlTSVVZAV2NreGV4WUowQ3dtd1Rab0E0VXdwcms5dzRHWVZAnV3RGNmtQV2VMOWdWNVpWb0NtNGhYS2U1U0lvMHNfcW12VmxOdjZA4NHdRa3ZARY29YRWNDUnQtOFZAscE85eE5tSFI1dzZANT3VvcEY4MFRJTkpuZAE5YQWJucEJ2MVE0LWNkcDEzR19zY0FpaUphVFI1MW42YVhhN2x4bVRMeDJhb2MyNU9WUW5tSEZA2blFCaDZAxM3RzUHFtN1dfc282N2tMWUFmNS0yWUdfTUdJNjRWTGE2QlJZAUXBib3BUcXVEd1lLSkNmOVlCN3lLT3otOS1uZA0FaekNVZAlFwRjI1T2VkQWdEZAE9zTXdHS25PXzR5MVM5TkxnQnBacTFMUlAtY0J1UlIzUVdkRTItbGtXT2lZAb0N0akdhSWFWRk5nMEIxeUk1bjl5OVVqd0pSQjhzUk55dVVJbjdVZAWpCSl9VUUZAyV0dLYl9FeGZABZAnJqRkhpVldDTkhyaFY2ZAUh3eHNaTFdFWTg3cUpxYkVFTFA2YS1rWTV4MEhQcTN2dTJvblFJbkNXU3o5aHhzYXZAjMERoN20wNUxmTVViNkk2bU91OE9meXJoS0xlcS1VNTJEQUg1dG11UkR5enFMSlItOWEwaUtNV0xNRHZAiY1VGMjhiOE1yYkI0NGw1bW5Rc1kyVlh2TEJ5LV9Ga2dqWEs5SDlYekp1R0RpRTNSQQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time&access_token=EAATDyy2gFm8BTRzNqMySSlkPz32boi4IZCPRaCATpmUxWTYwuZBGZAbrY8aAcBes6jlB4xL4AEE0Oqnuyw44j6j4CZCuRVJ8pkEOZAjs5rC9ozWygtmGZAkZBnliAc5hT8ny9ZA6tufqj01o09iRQZAo5C2Mlakd5xR0brqJ5UxDwArASu9ZAACdwpxFCunI0FCUgbKJXe&limit=6&after=QVFIVEtVcGpjb2M4R0U0R0FBY2NTNEJDZAmNLbGx5d0FobFRJVmtCMU5tenlTSVVZAV2NreGV4WUowQ3dtd1Rab0E0VXdwcms5dzRHWVZAnV3RGNmtQV2VMOWdWNVpWb0NtNGhYS2U1U0lvMHNfcW12VmxOdjZA4NHdRa3ZARY29YRWNDUnQtOFZAscE85eE5tSFI1dzZANT3VvcEY4MFRJTkpuZAE5YQWJucEJ2MVE0LWNkcDEzR19zY0FpaUphVFI1MW42YVhhN2x4bVRMeDJhb2MyNU9WUW5tSEZA2blFCaDZAxM3RzUHFtN1dfc282N2tMWUFmNS0yWUdfTUdJNjRWTGE2QlJZAUXBib3BUcXVEd1lLSkNmOVlCN3lLT3otOS1uZA0FaekNVZAlFwRjI1T2VkQWdEZAE9zTXdHS25PXzR5MVM5TkxnQnBacTFMUlAtY0J1UlIzUVdkRTItbGtXT2lZAb0N0akdhSWFWRk5nMEIxeUk1bjl5OVVqd0pSQjhzUk55dVVJbjdVZAWpCSl9VUUZAyV0dLYl9FeGZABZAnJqRkhpVldDTkhyaFY2ZAUh3eHNaTFdFWTg3cUpxYkVFTFA2YS1rWTV4MEhQcTN2dTJvblFJbkNXU3o5aHhzYXZAjMERoN20wNUxmTVViNkk2bU91OE9meXJoS0xlcS1VNTJEQUg1dG11UkR5enFMSlItOWEwaUtNV0xNRHZAiY1VGMjhiOE1yYkI0NGw1bW5Rc1kyVlh2TEJ5LV9Ga2dqWEs5SDlYekp1R0RpRTNSQQZDZD"
+    }
+  }
+}
