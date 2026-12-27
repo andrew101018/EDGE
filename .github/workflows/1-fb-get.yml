@@ -52,9 +52,15 @@ jobs:
           OUT="media/fb-get/${SLUG}-${STAMP}.json"
           mkdir -p media/fb-get
           jq -n --arg p "$P" --arg f "$F" --argjson h "$code" --slurpfile d /tmp/out.json '{path:$p, fields:$f, http:$h, checked_at:(now|todate), data:$d[0]}' > "$OUT"
+          # Keep the last twenty reads for this target, oldest first, and never the file just written:
+          # twenty is enough to compare today against yesterday and last week, and it bounds a stuck
+          # dispatch loop without anyone having to notice.
+          for old in $(ls -1t media/fb-get/"${SLUG}"-*.json 2>/dev/null | tail -n +21); do
+            if [ "$old" != "$OUT" ]; then git rm -q "$old"; fi
+          done
           git config user.name "EDGE bot"
           git config user.email "bot@users.noreply.github.com"
-          git add media/fb-get
+          git add -A media/fb-get
           if git diff --cached --quiet; then echo "nothing changed to publish"; exit 0; fi
           git commit -m "fb get: $P -> $OUT"
           # The push is the whole point: these files are the evidence other lanes read. Three silent
