@@ -3,8 +3,12 @@
 
 News items come from the site's own refreshed data (same source the homepage
 renders). Article items are the static articles/*.html pages; pubDate comes
-from each file's last git commit date, never the run date. Run from the repo
-root:
+from the piece's own datePublished in the page's JSON-LD, falling back to the
+file's last git commit only when a page carries no date. It is never the run
+date. The git date was the wrong source: every article shares the timestamp of
+the last build that touched the pages, so one template change re-dates the whole
+feed to that day and the feed stops being a record of publication. Run from the
+repo root:
 
     python3 scripts/build_feed.py
 """
@@ -57,6 +61,16 @@ def item(title, link, guid, pubdate=None, description=None):
     return "\n".join(lines)
 
 
+def article_published(path):
+    """The date the piece carries, from the JSON-LD build_articles.py writes."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r'"datePublished"\s*:\s*"(\d{4}-\d{2}-\d{2})"', f.read())
+        return m.group(1) if m else None
+    except OSError:
+        return None
+
+
 def article_title(path):
     try:
         with open(path, encoding="utf-8") as f:
@@ -74,8 +88,9 @@ def main():
         title = article_title(path)
         if not title:
             continue
+        published = article_published(path) or git_datetime(path)
         items.append(item(title, f"{SITE}/{path}", path,
-                          pubdate=rfc822(git_datetime(path))))
+                          pubdate=rfc822(published)))
 
     # News from the site's own refreshed data.
     try:
