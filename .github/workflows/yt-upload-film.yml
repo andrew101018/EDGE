@@ -299,6 +299,24 @@ jobs:
               sys.exit(1)
           print("all_links_ok")
           PYLC
+      - name: Refuse a title or description with Arabic-Indic digits
+        # EDGE writes Western digits in every field. yt-title-set.yml has enforced this
+        # since 25 Dec; this workflow did not, which is how «٤١ هدف» reached a live video
+        # on 27 Dec and had to be corrected afterwards. A rule enforced on one door is
+        # not a rule. Runs before anything is inserted, so a bad title costs no upload.
+        if: ${{ inputs.mode == 'upload' || inputs.mode == 'check' }}
+        env:
+          TITLE: ${{ inputs.title }}
+          DESC: ${{ inputs.description }}
+        run: |
+          python3 - <<'PYD'
+          import os, sys
+          sys.path.insert(0, "scripts")
+          from yt_verify import check_digits
+          check_digits(os.environ.get("TITLE", ""), "the title")
+          check_digits((os.environ.get("DESC") or "").replace("\\n", "\n"), "the description")
+          print("DIGITS_WESTERN title and description")
+          PYD
       - name: Refuse an incomplete film (no reduced cross-post copy)
         # Runs BEFORE the upload. It used to run after, so a missing 720p turned a
         # finished, scheduled, irreversible upload into a red run: on 27 Dec the film
@@ -421,7 +439,13 @@ jobs:
           pub = (os.environ.get("PUB_AT") or "").strip()
           thumb = (os.environ.get("THUMB") or "").strip()
           meta = {"snippet": {"title": os.environ["TITLE"], "description": desc, "tags": tags, "categoryId": "17"},
-                  "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
+                  # containsSyntheticMedia is the AI-disclosure label: Andrew's standing rule is
+                  # that it stays on every film while the on-screen text label comes off. It was
+                  # never set here, so every upload through this workflow carried a cloned voice
+                  # with no declaration. videos.list never returns it, so this is set from intent
+                  # at insert and the write echo is its only confirmation.
+                  "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False,
+                             "containsSyntheticMedia": True}}
           if pub:
               meta["status"]["publishAt"] = pub
               print("schedule_requested=%s" % pub)
@@ -525,7 +549,7 @@ jobs:
                   "https://www.googleapis.com/youtube/v3/videos?part=status&id=" + vid,
                   headers={"Authorization": "Bearer " + access}), timeout=60).read().decode())
               cur_st = ((cur.get("items") or [{}])[0]).get("status") or {}
-              send = merge(cur_st, {"privacyStatus": "public"})
+              send = merge(cur_st, {"privacyStatus": "public", "containsSyntheticMedia": True})
               print("status_before=%s" % describe(cur_st))
               print("status_sending=%s" % describe(send))
               body = json.dumps({"id": vid, "status": send}).encode()
