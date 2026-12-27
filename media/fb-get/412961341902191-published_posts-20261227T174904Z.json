@@ -1,0 +1,32 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,created_time",
+  "http": 200,
+  "checked_at": "2026-12-27T17:49:04Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122229911042526208",
+        "message": "41 هدف في يوم واحد | مين كسب وهو مش أحسن؟\n\nسبعتاشر ماتش، وواحد وأربعين هدف. هال وقفت قدام ليفربول وخدت نقطة، وسيلتك ضربت اتنين وعشرين مرة وجابت هدف واحد.\n\nفي الفيديو: ليه ليفربول خرج بنقطة وهو شايل الكورة، وسيلتك وبرايتون بنفس التسديدات ونتيجة مختلفة، وقفلة هال، ونتايج الباقي.\n\n🎬 الفيلم كامل: https://youtu.be/ax_u6hV4J_E\n\n#تحليل_كورة #البريميرليج #ليفربول #سيلتك",
+        "created_time": "2026-12-27T17:34:47+0000"
+      },
+      {
+        "id": "412961341902191_122229910670526208",
+        "message": "تشكيل بيراميدز والزمالك\nالدوري المصري الممتاز | الجولة 13\n8:00 م بتوقيت القاهرة\nبحسب إعلان المدير الفني\n#الدوري_المصري #بيراميدز #الزمالك",
+        "created_time": "2026-12-27T17:29:50+0000"
+      },
+      {
+        "id": "412961341902191_122229906302526208",
+        "message": "كوفنتري سيتي 1-3 تشيلسي\nالدوري الإنجليزي الممتاز - الجولة 17\nفوز تشيلسي بثلاثية في كوفنتري\n#البريميرليج #إيدج",
+        "created_time": "2026-12-27T16:03:48+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVHFPTDdlbnBoWmhXOWY2RV8zTTRseVYzSnk0d1ExdUJPV1hoQ0trTG5TVlhIN2NaMDY5b1dxN2QxckE3T19hRUxsc2cxVzg0dnZA6THV3V3J2MXVHaUdMQlNidENWb1V1RjZAXSFFuYU8yV21UYUNOaXBJSEVFLTBwcTBBY3doazRqczd0Ylh4VTd1U0QxdDRPY2hzMXVDUmNEVXp5LXFEVllCOW1hbG5RaUM3SWdsSTFtOGU5NF80bEo4bGVyRlJuQ3E3elJMQ3RidWFONzBDNlQ1b3lmV21mQ3NKUHBKZAzV1dDBCLUJZAOGdBUzZAFR2ZAuQjh5bl9SWlM1Q1VxdzJaVVBDeWZAMTU9ENkZAoeUNZAWk5hcDJieVdIV2tMMkRnaktoVV9YdGVnYmRnNExINDFqUG1teU9TanBmbzlwalZADbDZA2RGg5eGVweVQ0MzNaTWNxczE2S2xtd2FZATjBYYmtDRlNBMll2OTU0MnJra18tX0JnNXV2SkFNb3RzSEhGX1Rhbkx5SDFsOURSTzlMMUZAVQXREdmFKNGw4aTFseC1hU0hRSnBKVUVwVnR3RVBDdjZAfS0h6clNwa2ZAaN0ZArMDJMS2xpU1pOSGJERndqcVJWeUNmZADVVSDJFM1REYnBoSkg5bFpZAdVVMSEFSVVNRb3VrQ0drcElYSmRIeUNwZAXdVZAmI0d3RLbG1kMkJPZAXZArUXJrWHE3V3M5UHV3MVNoZAmtERngySzhGVmtuOE1xZAkxmd1dRd20xTVpHclNEaHl2eWdUOAZDZD",
+        "after": "QVFIVFE4QmoyNUtybkZATNnlOQmNVemJKd0JLSVJiOEc3YWwzWGRsRkRudGtmYmlZAMjdubERtN0NpMHBSTGZAIYjlnUXFtOGRSZAFhWbDVMaFZA3U1dfajRNLXpyNUtjUmtxOUpvTUN2ZA0E3aGRUQklURkkwa2NGUml4TV9seVVERDBtZADVsSVNQWjdNMldBUmVFeHZAfMkVmTTQyeWE4Y1A4Qy1Ba01nUjU3bUMxLVQ5aG9pV0M2TjFUVTBxbldhaVNzUjdLMEJMN1YwMGJWU0pxSTgzRnE3LW1wbkNsaERRSncxQUcyeG1vUEJWVkhNMVFjVHJYNF96Mnc2RW5jcXhtYmR5MFVFcVFsaW9DT3pwMWxTd3lRb0FVd1RVUUw2aEI5VGNCYWJsR3FBWGZAXMU5FRWVfUlJsYWVkZAlMyOWo0WFh0c0JjbW1RTFNlakUtLWNERm10RWdmM0tyaWFJbS1jV19QQ0xJVWNQOUhscUgxRU9tc3NTVEdteDVZARjlKNG5sbDlaNVlVeFl3OWtjbW5teGNlNjZAQbVJub2lnbU93MGJoX2U1b29YLUwydG55X3ZAydDFybjlUUVU2bWJoX19kbDhyQi1FWEQ0WHh1R3E4LXBMcVV5empfam1LTmptMlBVZAWZA0eC1MOGF3aHMxWkN2V2VwbTMxN0hoc19yeUNFYlAydGlxOVc4WDZAObUs3S2NIYWVVeTZAfaTBrRWhvR0daVF9IUDljYU1ONjVNaE1pbU5OZAHhDSEt5ZA00wMHlDX3I3R3FyVAZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time&access_token=EAATDyy2gFm8BTbXO3bmZBQumBDBrZCb5H64Q6DGLgDp6YXGsYih1sbx9qF3tSxw90yaBWQ7HUQuebID4nz58uuIlzcucEE2XBCsAOnsZAa9aB5GfBkHbcon1Td3uo2ZAskDdajmUZAHFEDJppjCfEv4Kq8ayKe3Cr92kKEGNF0d6HinqXqshPULpQ5PdbhZAfT2Tnl&limit=3&after=QVFIVFE4QmoyNUtybkZATNnlOQmNVemJKd0JLSVJiOEc3YWwzWGRsRkRudGtmYmlZAMjdubERtN0NpMHBSTGZAIYjlnUXFtOGRSZAFhWbDVMaFZA3U1dfajRNLXpyNUtjUmtxOUpvTUN2ZA0E3aGRUQklURkkwa2NGUml4TV9seVVERDBtZADVsSVNQWjdNMldBUmVFeHZAfMkVmTTQyeWE4Y1A4Qy1Ba01nUjU3bUMxLVQ5aG9pV0M2TjFUVTBxbldhaVNzUjdLMEJMN1YwMGJWU0pxSTgzRnE3LW1wbkNsaERRSncxQUcyeG1vUEJWVkhNMVFjVHJYNF96Mnc2RW5jcXhtYmR5MFVFcVFsaW9DT3pwMWxTd3lRb0FVd1RVUUw2aEI5VGNCYWJsR3FBWGZAXMU5FRWVfUlJsYWVkZAlMyOWo0WFh0c0JjbW1RTFNlakUtLWNERm10RWdmM0tyaWFJbS1jV19QQ0xJVWNQOUhscUgxRU9tc3NTVEdteDVZARjlKNG5sbDlaNVlVeFl3OWtjbW5teGNlNjZAQbVJub2lnbU93MGJoX2U1b29YLUwydG55X3ZAydDFybjlUUVU2bWJoX19kbDhyQi1FWEQ0WHh1R3E4LXBMcVV5empfam1LTmptMlBVZAWZA0eC1MOGF3aHMxWkN2V2VwbTMxN0hoc19yeUNFYlAydGlxOVc4WDZAObUs3S2NIYWVVeTZAfaTBrRWhvR0daVF9IUDljYU1ONjVNaE1pbU5OZAHhDSEt5ZA00wMHlDX3I3R3FyVAZDZD"
+    }
+  }
+}
