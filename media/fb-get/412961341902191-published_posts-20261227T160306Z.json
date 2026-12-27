@@ -1,0 +1,37 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,created_time",
+  "http": 200,
+  "checked_at": "2026-12-27T16:03:06Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122229902924526208",
+        "message": "تشكيل مانشستر يونايتد ونوتنجهام فورست\nالدوري الإنجليزي الممتاز | الجولة 17\n6:30 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #مانشستر_يونايتد #نوتنجهام_فورست",
+        "created_time": "2026-12-27T15:32:34+0000"
+      },
+      {
+        "id": "412961341902191_122229892334526208",
+        "message": "تشكيل كوفنتري سيتي وتشيلسي\nالدوري الإنجليزي الممتاز — الجولة 17\n4:00 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #كوفنتري_سيتي #تشيلسي",
+        "created_time": "2026-12-27T13:12:18+0000"
+      },
+      {
+        "id": "412961341902191_122229877244526208",
+        "message": "غلطة الحارس، ورد السيتي في دقيقتين\n\nالحارس رمى الكورة لمورفي، ومورفي لعبها من بره المنطقة. وبعد دقيقتين دوكو خدها من هالاند ولفها في الزاوية البعيدة. الماتش اتحسم في دقيقتين، والسيتي خرج كسبان.\n\n#إيدج #البريميرليج #مانشستر_سيتي",
+        "created_time": "2026-12-27T10:30:54+0000"
+      },
+      {
+        "id": "412961341902191_122229821966526208",
+        "message": "نتائج السبت 26 ديسمبر — 7 من 7 | الدوري الإنجليزيأستون فيلا 2–0 ليدزإيفرتون 0–2 سندرلاندفولهام 0–4 برايتونإيبسويتش تاون 0–0 برينتفوردتوتنهام 1–0 بورنموثهال سيتي 1–1 ليفربولنيوكاسل 1–2 مانشستر سيتي#إيدج #الدوري_الإنجليزي",
+        "created_time": "2026-12-26T22:00:39+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVDZAQT19vQkRZAa2t5N2pOdW9Vaktua1dfWHZAVNk83RnVya0dhaWdia1NTNVpyWHUzRURfTTBqLUlsQl9mTGdLSVZAwcVBKSU5idEJRRXlGVHh0Y2hqM2ZAMZA3FFQ2tPMjBQMFR5aU5PcnJTNm54ZAHhEbllxemJEd1RvWDdTeTJzM2MyRWViSnZAsR2phOXNrN1RkeXpVZAkFxMkZAxOVFWZAk13OGZArYlk4eTJ0Y05kMXdzWEk0UUVaMU5oZAnJGYk5ZAOHlSY1AyQWpqeVNnWG9WZAFJtWWMxTy1sSF9LY0p5OVFBTG5nMFlNaEN1M19zVmdHM1YtWU5aMV96R1U5bjdjRmRMNnN2c29pdW8xVDFEWnZApSVZARdWxBbU9OSTdRNl9UeWU4d0pyNldJRFdURU1ocjNPZA0VKVHhUenpleEdfRkJnYkxfRm9XRXZAldmstNTZAfRXViNGZAhWDNQdUhuaFl2YkhlYXZAfSFhuLVZAWUldKWWhjdGpWa1d1WWRVNVFxdEZAQaG5zWjA3dzgza1RwTFROblc4ZA1hkR0dWV0lkOW1FYXRjZADRNQnhsc0QyNzltNjFRdmQ2a0ZAZAM3dRRGJXeE5qcklnWUlRMTRMR1BCTGJhZAHhjSk5hQ0dBMjNad0liLWRuR1BJRzg3VWdPSHhxUkludmhsVTh1TkJLOFF2T094UDNuVW15aGQ0RndvQkp1NnNpRjNaNVJqTEttTk9CS2Y4Rk1VVWY5MDlpR0VnOXphMXBpckpfZAHBHSGNlX3FIMGhxWVA2dwZDZD",
+        "after": "QVFIVE1EY2JZAVkxfaTZApdlI0VURHMS1pR2FlaUVQcjFFSkJ4V3kwUWdXWm5NbzRremVXaVU4aE1xZAXVPeE81Ml94OTNubEs3cVJ1dVhpd1VnR1EwbWpLSFo2NzAwdFhnOFRlUHF2dGZANUmwwTlBKbUVmQUtZAV2JacWRST1lNYTltTVhiWEl1Tnl5WHF4MXZAWNEdCbUU3TTRjaHJRSktfbFNlTXFMU05mM2VGc0IwMVY1WVotNW1lSmJNNWVSWUxCcV9NVlZABZA0pUMlVkS2pPald5V2xyTTNyNGtwS0J2clRqRXRScmZATSVRObHlEdEpRQm10WTRhZA1JramNUNFA2Uk94a204UUR1OWdoR0hnSDVtSFBiNGlmVkJaMl85dEdmTkFLU0RJYklUN1RyaHo1SDBBZAFRjZADV1SWRmMktJMy11WDFQWUhsZAHlFVG9nNDlWT3JadkViLUsycG9vY2JXOXV1dlkxbEFBR2taTmVSR295U1Awc0o1cGhXUWx0ZAWZA5aXI2VnE1UlBRNFVhaHY0c0NPNmJjVjA4TkxNZAi16STRKb1AxUlNiZAXAzU1JXblV0WHVIdFJoWk5QbU83d3JJd2ZAuM1BMWGE4SjJiRm9nNlB0WWRfUTZAmUVgxQlNzd1FoY2oyWVdPcU94Vkg2UUpQSDloUld2X3ZArX1FyMHVyc29haWVFN0o5UG5ZANzByWGQ0UFppOFdwckVQUi15WHZAFWE4xT09HNTNHdEprRFg2UkRrUlktLXBlQnBFcjg4UjUxTHRyQgZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time&access_token=EAATDyy2gFm8BTers9oEIneXLYBHaAYh5ZAeZC8TZADq6EKRJ3zjo1syxfffUYhhgY3tjYZBlfOFfRLrKpRb52TWwb4OdvoUOZCr92ZB65fxhZAjtufzWEIOYrQDkX8lGEkSst2XjBBnQuk7CbUoefk1Vblx5Hg2Pid2MQjEyQw8OqJiRK6lK94jj317qztPeYxp3679&limit=4&after=QVFIVE1EY2JZAVkxfaTZApdlI0VURHMS1pR2FlaUVQcjFFSkJ4V3kwUWdXWm5NbzRremVXaVU4aE1xZAXVPeE81Ml94OTNubEs3cVJ1dVhpd1VnR1EwbWpLSFo2NzAwdFhnOFRlUHF2dGZANUmwwTlBKbUVmQUtZAV2JacWRST1lNYTltTVhiWEl1Tnl5WHF4MXZAWNEdCbUU3TTRjaHJRSktfbFNlTXFMU05mM2VGc0IwMVY1WVotNW1lSmJNNWVSWUxCcV9NVlZABZA0pUMlVkS2pPald5V2xyTTNyNGtwS0J2clRqRXRScmZATSVRObHlEdEpRQm10WTRhZA1JramNUNFA2Uk94a204UUR1OWdoR0hnSDVtSFBiNGlmVkJaMl85dEdmTkFLU0RJYklUN1RyaHo1SDBBZAFRjZADV1SWRmMktJMy11WDFQWUhsZAHlFVG9nNDlWT3JadkViLUsycG9vY2JXOXV1dlkxbEFBR2taTmVSR295U1Awc0o1cGhXUWx0ZAWZA5aXI2VnE1UlBRNFVhaHY0c0NPNmJjVjA4TkxNZAi16STRKb1AxUlNiZAXAzU1JXblV0WHVIdFJoWk5QbU83d3JJd2ZAuM1BMWGE4SjJiRm9nNlB0WWRfUTZAmUVgxQlNzd1FoY2oyWVdPcU94Vkg2UUpQSDloUld2X3ZArX1FyMHVyc29haWVFN0o5UG5ZANzByWGQ0UFppOFdwckVQUi15WHZAFWE4xT09HNTNHdEprRFg2UkRrUlktLXBlQnBFcjg4UjUxTHRyQgZDZD"
+    }
+  }
+}
