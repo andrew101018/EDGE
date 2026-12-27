@@ -96,7 +96,7 @@ def render(spec, font_path):
     d = ImageDraw.Draw(im)
     cache = {}
 
-    def text(x, y, value, size, width, colour, anchor="mm", direction="rtl"):
+    def text(x, y, value, size, width, colour, anchor="mm", direction="rtl", ink_centre=False):
         for s in range(size, 19, -1):
             f = cache.get(s)
             if f is None:
@@ -106,9 +106,17 @@ def render(spec, font_path):
                   "language": "ar" if direction == "rtl" else None}
             box = d.textbbox((x, y), value, **kw)
             if box[2] - box[0] <= width:
+                draw_y = y
+                if ink_centre:
+                    # Centre the string's INK, not its font box. Two team names whose
+                    # tallest letters differ otherwise sit at different heights even on a
+                    # shared baseline, and side by side that reads as a slip
+                    # (Main, 27 Dec 15:19: the two panels were not level).
+                    draw_y = y - (((box[1] + box[3]) // 2) - y)
+                    box = d.textbbox((x, draw_y), value, **kw)
                 if not (0 <= box[0] <= box[2] <= W and 0 <= box[1] <= box[3] <= H):
                     fail("text falls outside card")
-                d.text((x, y), value, fill=colour, **kw)
+                d.text((x, draw_y), value, fill=colour, **kw)
                 return
         fail(f"text does not fit at readable size: {value[:20]}")
 
@@ -130,13 +138,13 @@ def render(spec, font_path):
         right = left + 478
         centre = (left + right) // 2
         d.rounded_rectangle((left, 290, right, 1180), radius=22, fill=PANEL)
-        text(centre, 350, name, 49, 420, INK)
+        text(centre, 350, name, 49, 420, INK, anchor="mm", ink_centre=True)
         d.line((left + 32, 392, right - 32, 392), fill=LINE, width=2)
         y = y0
         for pname, pos in players:
-            text(right - 34, y, pname, 39, 410, INK, anchor="rm")
+            text(right - 34, y, pname, 39, 410, INK, anchor="rs")
             if pos:
-                text(right - 34, y + 26, pos, 22, 410, SOFT, anchor="rm")
+                text(right - 34, y + 26, pos, 22, 410, SOFT, anchor="rs")
             y += step
         if y > 1176:
             fail("player rows overflow the panel")

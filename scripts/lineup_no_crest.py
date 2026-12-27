@@ -107,7 +107,7 @@ def render(spec, font_path):
         right = left + 478
         center = (left + right) // 2
         d.rounded_rectangle((left, 267, right, 1177), radius=22, fill=PANEL)
-        text(center, 329, name, 49, 420, INK)
+        text(center, 329, name, 49, 420, INK, anchor="ms")
         text(center, 389, shape, 37, 410, GOLD, direction="ltr")
         y = 469
         for j, row in enumerate(rows):
@@ -115,7 +115,7 @@ def render(spec, font_path):
                 d.line((left + 32, y - 18, right - 32, y - 18), fill=LINE, width=2)
                 y += 11
             for p in row:
-                text(right - 34, y, p, 39, 410, INK, anchor="rm")
+                text(right - 34, y, p, 39, 410, INK, anchor="rs")
                 y += 51
         if y > 1155:
             fail("player rows overflow the panel")
