@@ -188,23 +188,41 @@ profile field, not a fork of the harness.
 |---|---|---|
 | 09:30 | Shorts batch (3–5) | package by 09:15 |
 | ~1 h before kick-off | lineup card | publish within 10 min of the sheet |
-| 19:30 | daily film: review or preview, fixed slot, cutoff 19:00 | facts 13:00, script 15:00, voice 17:00, picture 18:00, export 19:00 |
-| 21:00 Sun/Wed/Fri | long film | export by 20:30 |
+| 19:30 | daily film: the short film, review or preview, fixed slot, cutoff 19:00 | facts 13:00, script 15:00, voice 17:00, picture 18:00, export 19:00 |
+| 21:00 on a match night | the 6–8 minute analysis film (master prompt item 1), in place of the stories/history film | facts 16:30, script 18:00, voice 19:30, picture 20:15, export 20:45 |
+| 21:00 otherwise | the scheduled long film | export by 20:30 |
 | 12–24 h before a gameweek | FPL episode | facts at publication |
 | end of the day | results card | after the last whistle |
 
+**A long film displaced by a match night is not dropped.** When the analysis film takes
+21:00, the long film that would have run there takes the next free long slot. A trilogy
+film is never quietly lost to a match night.
+
+**The analysis film analyses a match that has finished by 21:00.** If the day's match
+finishes after 21:00, its analysis takes the next long slot and 21:00 carries the
+scheduled film; a film about a match still in play is not a film.
+
 ### بالمصدر
 
-The cadence is **not settled** and the line does not pretend it is. Three live versions:
+Two films a day, **16:30 and 20:00**. That is the settled cadence, not a trial.
 
-- the 15–22 December trial: two videos a day, 10:00 and 14:00 (review was due 22 December);
-- the master prompt of 27 December, item 35: one long film a day, starting at three a
-  week and ramping, produced in batches (a research-and-script day, a voice day, an edit day);
-- what actually ran today: one film at 20:00.
+The master prompt's «١٥ سلوت» reads as **7 long + 8 Shorts a week**, and Andrew agreed
+to that reading on 27 December 2026. The daily pair is produced in batches (a
+research-and-script day, a voice day, an edit day) so a thin news day cannot empty the
+slots; a slot with nothing worth publishing is swapped, never padded.
 
-Until Andrew picks one, the line runs the safest of the three: **three long films a week
-plus Shorts cut from them**, with the daily slot filled only by a film that passed every
-gate. Item 36's «15 سلوت» is still undefined (7 long + 8 Shorts is a guess, not a rule).
+### Settled by Andrew, 27 December 2026
+
+Andrew approved («اوك», relayed by main at 16:52) both recommendations:
+
+1. **EDGE's 19:30 daily film stays the short film.** The 6–8 minute analysis film takes
+   the 21:00 slot on a match night, in place of the stories or history film that would
+   have run there. On a night with nothing worth analysing, 21:00 belongs to whatever
+   long film was scheduled.
+2. **بالمصدر keeps two films a day at 16:30 and 20:00.** The master prompt's «15 slots»
+   reads as 7 long + 8 shorts.
+
+Nothing in this section is conditional. The gates and deadlines above follow from it.
 
 ### The daily shape
 
@@ -220,6 +238,13 @@ From the master prompt's 4.8, the three hours:
 
 A piece that cannot clear its gate by its deadline is **held and reported**, not
 published with a note. That is the same rule as «مفيش فيلم ضعيف بينزل عشان العدد».
+
+## Overrides
+
+A blocked gate stops the publish. An override is a named, logged decision by main,
+recorded on the piece with the gate code and the reason; it is never a retry and never
+silent. A lane that overrides without recording it has published a piece the line says
+is not ready.
 
 ## The five failures of 27 December, and where they now stop
 
@@ -279,15 +304,3 @@ the line's standing instruction to whoever lands this.
 **Acceptance.** A lane that has never seen this repo can take the example job, replace
 its parts, run the gates, and know whether the piece may ship. If that is not true, the
 line is not finished.
-
-## Open decisions for Andrew
-
-1. **The daily EDGE film's shape.** Today's 19:30 film is 57 seconds; his 27 December
-   master prompt asks for a 6–8 minute analysis film within 2–4 hours of the final
-   whistle. Both cannot be the daily slot. The line supports both classes; which one
-   owns 19:30 is his call.
-2. **بالمصدر's cadence.** Two a day (trial), one long a day ramping from three a week
-   (master prompt), or one at 20:00 (today). Pick one; the line will hold it.
-3. **«15 سلوت».** Seven long plus eight Shorts is a reading, not a decision.
-4. **Does a blocked gate stop a publish, or only report?** The line's default is stop.
-   An override should be a named, logged decision, never a retry.
