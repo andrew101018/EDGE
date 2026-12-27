@@ -365,10 +365,39 @@ def redirect_page(old_id, new_id):
             '</body></html>')
 
 
+def vanished_rows(data):
+    """Rows the channel listing no longer shows, for the build to report.
+
+    --sync marks a row unseen or missing when the listing stops carrying it. The
+    build never drops such a row by itself: it prints the row so the question gets
+    asked, and the row leaves the file only when someone decides it should. The
+    page goes with it, because a page whose row is gone would otherwise sit there
+    forever with a dead video behind it.
+    """
+    out = []
+    for bucket in ('videos', 'shorts'):
+        for row in data.get(bucket, []):
+            if row.get('state') in ('unseen', 'missing'):
+                out.append((row.get('state'), row.get('id'), row.get('state_since') or '?', row.get('title') or ''))
+    return out
+
+
+def report_vanished(data):
+    """Print every row that is not on the channel listing. Returns how many."""
+    rows = vanished_rows(data)
+    if not rows:
+        return 0
+    print(f"warning: {len(rows)} row(s) not on the channel listing")
+    for state, vid, since, title in rows:
+        print(f"  {state:8s} {vid} since {since}: {title[:70]}")
+    return len(rows)
+
+
 def main():
     data = json.load(open(DATA, encoding='utf-8'))
     reviewed = ar_date(data.get('reviewed', ''))
     videos = data.get('videos', [])
+    report_vanished(data)
     shorts = data.get('shorts', [])
     os.makedirs(OUT, exist_ok=True)
     allv = videos + shorts
@@ -392,7 +421,7 @@ def main():
     for f in sorted(os.listdir(OUT)):
         if f.endswith('.html') and f not in keep:
             os.remove(os.path.join(OUT, f))
-            print('pruned', f)
+            print('pruned', f, '(no row in videos.json)')
     print(f"built {len(videos) + len(shorts)} video pages + index (reviewed {reviewed})")
 
 
