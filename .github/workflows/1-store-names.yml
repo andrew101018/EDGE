@@ -1,0 +1,38 @@
+name: store names (print tier in the name)
+
+# One-off: puts the print tier into every design name so a 600 tee and a 400 tee
+# cannot be confused on a card. Runs the patch, rebuilds store/p/*.html, commits.
+# Idempotent: the patch finds nothing to change on a second run and the build is
+# deterministic, so a re-dispatch commits nothing.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Apply the names and rebuild the pages
+        run: |
+          set -e
+          python3 scripts/store_names_patch.py
+          python3 scripts/build_product_pages.py
+          git config user.name "edge-site-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add store
+          if git diff --cached --quiet; then echo "nothing changed to publish"; exit 0; fi
+          git commit -m "store: print tier in the design name"
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; exit 0; fi
+            sleep 3
+          done
+          echo "PUSH_FAILED"; exit 1
