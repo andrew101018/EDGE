@@ -132,15 +132,6 @@
    "state": "seen"
   },
   {
-   "id": "M7KKerba7PU",
-   "title": "«الباب»: ست سنين ريال مدريد بيخرج من دور واحد",
-   "topics": [
-    "madrid"
-   ],
-   "state": "missing",
-   "state_since": "2026-12-23"
-  },
-  {
    "id": "-ZqyNkMKTnM",
    "title": "حكاية أبو تريكة: أربع لحظات مفيش واحدة كانت مضمونة",
    "topics": [
@@ -205,44 +196,12 @@
    "state": "seen"
   },
   {
-   "id": "Fr3Ro751suk",
-   "title": "الفانتازي الجولة 12 | رأي إيدج: الأسماء والإصابات قبل الديدلاين",
-   "topics": [
-    "epl"
-   ],
-   "state": "missing",
-   "state_since": "2026-12-25"
-  },
-  {
    "id": "W5JhPUo_P1Q",
    "title": "ليلة دوري الأبطال كاملة | الجولة الخامسة",
    "topics": [
     "ucl"
    ],
    "state": "seen"
-  },
-  {
-   "id": "w1xbPtrLdhw",
-   "title": "دوري الأبطال: مراجعة الجولة 4 وتوقعات الجولة 5",
-   "published": "2026-11-24",
-   "duration": "PT3M3S",
-   "topics": [
-    "ucl"
-   ],
-   "state": "missing",
-   "state_since": "2026-12-25"
-  },
-  {
-   "id": "KUfZ8VQdUAA",
-   "title": "بيراميدز يهزم الأهلي 2-0 | ملخص وأرقام قمة الجولة 9",
-   "published": "2026-11-23",
-   "duration": "PT4M51S",
-   "topics": [
-    "egy"
-   ],
-   "article": "ahly-0-pyramids-2.html",
-   "state": "missing",
-   "state_since": "2026-12-25"
   },
   {
    "id": "qMYzUkP2R1I",
