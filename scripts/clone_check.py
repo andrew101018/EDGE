@@ -55,6 +55,13 @@ def main():
         print("CLONE STALE fetch failed: %s" % err[:200])
         return 1
 
+    # A pull can abort for reasons `status` does not show: an untracked file that
+    # collides with an incoming path blocks --ff-only exactly as a local edit does
+    # (27 Dec, twice in ten minutes). So attempt the pull and report its failure
+    # rather than predicting it.
+    pull_code, pull_out, pull_err = git("pull", "--ff-only", "--quiet", "origin", "main")
+    pull_failed = pull_code != 0
+
     code, head, _ = git("rev-parse", "HEAD")
     code2, remote, _ = git("rev-parse", "origin/main")
     if code != 0 or code2 != 0:
@@ -79,7 +86,7 @@ def main():
 
     behind = head != remote
     too_old = age_min > args.max_age_minutes
-    ok = (not dirty) and (not behind) and (not too_old)
+    ok = (not dirty) and (not behind) and (not too_old) and (not pull_failed)
 
     line = ("CLONE %s head=%s committed=%s age=%dm clean=%s current=%s"
             % ("OK" if ok else "STALE", head[:12], committed.isoformat(),
@@ -97,6 +104,9 @@ def main():
         if too_old:
             reasons.append("HEAD commit is %dm old, limit %dm"
                            % (age_min, args.max_age_minutes))
+        if pull_failed:
+            reasons.append("git pull --ff-only failed: %s"
+                           % (pull_err or pull_out)[:200])
         line += " | " + "; ".join(reasons)
     if not args.quiet or not ok:
         print(line)
