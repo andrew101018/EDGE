@@ -239,6 +239,20 @@ From the master prompt's 4.8, the three hours:
 A piece that cannot clear its gate by its deadline is **held and reported**, not
 published with a note. That is the same rule as «مفيش فيلم ضعيف بينزل عشان العدد».
 
+### Script length and render cost
+
+Render cost per line, measured 27 Dec 2026 on twenty controlled lines. A line costs 118 s fixed plus 0.63 s per character (correlation 0.93 across seventeen completed lines). Long lines (mean 172 characters) take 227 s and produce 8.0 s of audio; short lines (mean 68.6) take 161 s and produce 4.7 s. So a long line is 1.8x cheaper per character but only 1.2x cheaper per second of delivered audio, and a 15-minute film is 7.1 hours in long lines against 8.5 in short ones, about 17%. Fewer, longer lines are worth having and cost nothing, but they do not move a delivery date. Any older figure of 2.3x is superseded: it came from two points and compared characters to seconds.
+
+Two consequences:
+
+- **The writing rule stands.** The daily six-segment film keeps 130–140 character lines;
+  long blocks (37+ lines) keep 150–200. Nothing in this document promises a date saving
+  from line length, because the measurement does not support one.
+- **A render session is reclaimed at about 60 minutes, so a run is twelve lines and never
+  sixteen.** Twelve long lines is 45 minutes with fifteen minutes of slack; a reclaim
+  costs the line in flight plus about six minutes of bootstrap. Portugal's 127 lines is
+  eleven runs, not eight.
+
 ## Overrides
 
 A blocked gate stops the publish. An override is a named, logged decision by main,
@@ -323,3 +337,4 @@ see — not one good demo.
 **Acceptance.** A lane that has never seen this repo can take the example job, replace
 its parts, run the gates, and know whether the piece may ship. If that is not true, the
 line is not finished.
+
