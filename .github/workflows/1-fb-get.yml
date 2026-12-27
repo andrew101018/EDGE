@@ -7,9 +7,9 @@ on:
         required: true
         default: "412961341902191"
       fields:
-        description: "comma separated fields"
+        description: "comma separated fields (published_posts rejects created_time, link, permalink_url)"
         required: true
-        default: "id,name,username,link"
+        default: "id"
       limit:
         description: "edge limit, blank for none"
         required: false
@@ -44,13 +44,20 @@ jobs:
             echo "GRAPH_GET_FAILED http=$code for $P"
             exit 1
           fi
-          jq -n --arg p "$P" --argjson h "$code" --slurpfile d /tmp/out.json '{path:$p, http:$h, checked_at:(now|todate), data:$d[0]}' > media/fb-get.json
+          # One path per read. A single fixed filename meant every read replaced the evidence of the
+          # read before it: on 27 Dec an id-only readback overwrote the page that had proved three
+          # deletions. Target and read time go in the filename, so reads accumulate instead.
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          SLUG=$(printf '%s' "$P" | tr '/ ' '--' | tr -cd 'A-Za-z0-9._-')
+          OUT="media/fb-get/${SLUG}-${STAMP}.json"
+          mkdir -p media/fb-get
+          jq -n --arg p "$P" --arg f "$F" --argjson h "$code" --slurpfile d /tmp/out.json '{path:$p, fields:$f, http:$h, checked_at:(now|todate), data:$d[0]}' > "$OUT"
           git config user.name "EDGE bot"
           git config user.email "bot@users.noreply.github.com"
-          git add media/fb-get.json
+          git add media/fb-get
           if git diff --cached --quiet; then echo "nothing changed to publish"; exit 0; fi
-          git commit -m "fb get: $P"
-          # The push is the whole point: this file is the evidence other lanes read. Three silent
+          git commit -m "fb get: $P -> $OUT"
+          # The push is the whole point: these files are the evidence other lanes read. Three silent
           # attempts and a green run is worse than a red one - on 26 Dec two readbacks went green and
           # published nothing while three lanes were committing at once.
           pushed=0
@@ -60,6 +67,6 @@ jobs:
             sleep 3
           done
           if [ "$pushed" != "1" ]; then
-            echo "PUSH_FAILED the GET succeeded but media/fb-get.json was not published after five attempts"
+            echo "PUSH_FAILED the GET succeeded but $OUT was not published after five attempts"
             exit 1
           fi
