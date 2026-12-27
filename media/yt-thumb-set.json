@@ -1,39 +1,39 @@
 {
- "checked_at": "2026-12-27T08:41:13Z",
- "video_id": "nlfIiz1LXEQ",
- "image_url": "https://andrew101018.github.io/EDGE/media/thumbs/tax_20261227.jpg",
- "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
- "video_title": "الإيرادات الضريبية زادت ٧٠٪ في سنتين: والوزارة تستهدف ١٢٠٪ في ٣ سنين",
+ "checked_at": "2026-12-27T18:34:02Z",
+ "video_id": "9-eTbBkHdlA",
+ "image_url": "https://andrew101018.github.io/EDGE/media/thumb-9-eTbBkHdlA-2026-12-28-1630-bdb8e5e3.jpg",
+ "granted_scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
+ "video_title": "١٣٠ مليار جنيه أذون خزانة: المركزي بيقترض للمالية النهاردة",
  "channel_title": "بالمصدر",
- "thumbnail_before": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=COCdw9kG&rs=AOn4CLB7LeSC9FNNdJyJGWX5GB8VCRvi0A",
- "image_bytes": 38081,
+ "thumbnail_before": "https://i9.ytimg.com/vi/9-eTbBkHdlA/default.jpg?sqp=CKiyxdkG&rs=AOn4CLCC2goVqX68SfzFB5Rh64zI01biog",
+ "image_bytes": 46290,
  "image_content_type": "image/jpeg",
  "thumbnail_set_http": 200,
- "thumbnail_set_body": "{\n  \"kind\": \"youtube#thumbnailSetResponse\",\n  \"etag\": \"8RjveFirlJZkwTch5otucmeWmHM\",\n  \"items\": [\n    {\n      \"default\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=COCdw9kG&rs=AOn4CLB7LeSC9FNNdJyJGWX5GB8VCRvi0A\",\n        \"width\": 120,\n        \"height\": 90\n      },\n      \"medium\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/mqdefault.jpg?sqp=COCdw9kG&rs=AOn4CLDN0wlMiPctc5UptT2LmIXYv0SabA\",\n        \"width\": 320,\n        \"height\": 180\n      },\n      \"high\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/hqdefault.jpg?sqp=COCdw9kG&rs=AOn4CLDM4VJQE8vH1QbxQYvcNOyUgRz1_Q\",\n        \"width\": 480,\n        \"height\": 360\n      },\n      \"standard\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/sddefault.jpg?sqp=COCdw9kG&rs=AOn4CLBw-CFiAxSnduPjWsJBw8Ih",
- "thumbnail_after": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=COCdw9kG&rs=AOn4CLB7LeSC9FNNdJyJGWX5GB8VCRvi0A",
+ "thumbnail_set_body": "{\n  \"kind\": \"youtube#thumbnailSetResponse\",\n  \"etag\": \"wrQaXp7mou5a6iZOQAs7-Bh_WX0\",\n  \"items\": [\n    {\n      \"default\": {\n        \"url\": \"https://i9.ytimg.com/vi/9-eTbBkHdlA/default.jpg?sqp=CKiyxdkG&rs=AOn4CLCC2goVqX68SfzFB5Rh64zI01biog\",\n        \"width\": 120,\n        \"height\": 90\n      },\n      \"medium\": {\n        \"url\": \"https://i9.ytimg.com/vi/9-eTbBkHdlA/mqdefault.jpg?sqp=CKiyxdkG&rs=AOn4CLD0xtXbOD_AL-bZzodN5gbEUCpOnw\",\n        \"width\": 320,\n        \"height\": 180\n      },\n      \"high\": {\n        \"url\": \"https://i9.ytimg.com/vi/9-eTbBkHdlA/hqdefault.jpg?sqp=CKiyxdkG&rs=AOn4CLD_juNIgtcczwF0y5sXNshP1KJtrA\",\n        \"width\": 480,\n        \"height\": 360\n      },\n      \"standard\": {\n        \"url\": \"https://i9.ytimg.com/vi/9-eTbBkHdlA/sddefault.jpg?sqp=CKiyxdkG&rs=AOn4CLBwFxQrbAJH_Qy7TJBcyys6",
+ "thumbnail_after": "https://i9.ytimg.com/vi/9-eTbBkHdlA/default.jpg?sqp=CKiyxdkG&rs=AOn4CLCC2goVqX68SfzFB5Rh64zI01biog",
  "thumbnails_after_all": {
   "default": {
-   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=COCdw9kG&rs=AOn4CLB7LeSC9FNNdJyJGWX5GB8VCRvi0A",
+   "url": "https://i9.ytimg.com/vi/9-eTbBkHdlA/default.jpg?sqp=CKiyxdkG&rs=AOn4CLCC2goVqX68SfzFB5Rh64zI01biog",
    "width": 120,
    "height": 90
   },
   "medium": {
-   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/mqdefault.jpg?sqp=COCdw9kG&rs=AOn4CLDN0wlMiPctc5UptT2LmIXYv0SabA",
+   "url": "https://i9.ytimg.com/vi/9-eTbBkHdlA/mqdefault.jpg?sqp=CKiyxdkG&rs=AOn4CLD0xtXbOD_AL-bZzodN5gbEUCpOnw",
    "width": 320,
    "height": 180
   },
   "high": {
-   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/hqdefault.jpg?sqp=COCdw9kG&rs=AOn4CLDM4VJQE8vH1QbxQYvcNOyUgRz1_Q",
+   "url": "https://i9.ytimg.com/vi/9-eTbBkHdlA/hqdefault.jpg?sqp=CKiyxdkG&rs=AOn4CLD_juNIgtcczwF0y5sXNshP1KJtrA",
    "width": 480,
    "height": 360
   },
   "standard": {
-   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/sddefault.jpg?sqp=COCdw9kG&rs=AOn4CLBw-CFiAxSnduPjWsJBw8IhJppMnQ",
+   "url": "https://i9.ytimg.com/vi/9-eTbBkHdlA/sddefault.jpg?sqp=CKiyxdkG&rs=AOn4CLBwFxQrbAJH_Qy7TJBcyys6mAcObA",
    "width": 640,
    "height": 480
   },
   "maxres": {
-   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/maxresdefault.jpg?sqp=COCdw9kG&rs=AOn4CLBl8IMwDgqTQnh6RxY0rCe_Bj6d4g",
+   "url": "https://i9.ytimg.com/vi/9-eTbBkHdlA/maxresdefault.jpg?sqp=CKiyxdkG&rs=AOn4CLBy8cmVP_1h9QJzLh69OAbMKlf_Sg",
    "width": 1280,
    "height": 720
   }
