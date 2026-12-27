@@ -1,15 +1,46 @@
 {
- "checked_at": "2026-12-27T08:30:27Z",
- "video_id": "nflfiz1LXEQ",
+ "checked_at": "2026-12-27T08:37:25Z",
+ "video_id": "nlfIiz1LXEQ",
  "image_url": "https://andrew101018.github.io/EDGE/media/thumbs/thumb_20261227.jpg",
  "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
- "video_title": null,
- "channel_title": null,
- "thumbnail_before": null,
+ "video_title": "الإيرادات الضريبية زادت ٧٠٪ في سنتين: والوزارة تستهدف ١٢٠٪ في ٣ سنين",
+ "channel_title": "بالمصدر",
+ "thumbnail_before": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=CLSbw9kG&rs=AOn4CLBINUeOVVdVRtr_qqMsb30cbyfjQQ",
  "image_bytes": 82643,
  "image_content_type": "image/jpeg",
- "thumbnail_set_http": 403,
- "thumbnail_set_body": "{\n  \"error\": {\n    \"code\": 403,\n    \"message\": \"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\n    \"errors\": [\n      {\n        \"message\": \"The thumbnail can't be set for the specified video. The request might not be properly authorized.\",\n        \"domain\": \"youtube.thumbnail\",\n        \"reason\": \"forbidden\",\n        \"location\": \"videoId\",\n        \"locationType\": \"parameter\"\n      }\n    ]\n  }\n}\n",
- "thumbnail_after": null,
- "thumbnails_after_all": null
+ "thumbnail_set_http": 200,
+ "thumbnail_set_body": "{\n  \"kind\": \"youtube#thumbnailSetResponse\",\n  \"etag\": \"aoJfqMIs_syL8IFTq5R8vReQ0WI\",\n  \"items\": [\n    {\n      \"default\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=CLSbw9kG&rs=AOn4CLBINUeOVVdVRtr_qqMsb30cbyfjQQ\",\n        \"width\": 120,\n        \"height\": 90\n      },\n      \"medium\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/mqdefault.jpg?sqp=CLSbw9kG&rs=AOn4CLB94IwtJ0myEWwucQ5ApM9p72C4MQ\",\n        \"width\": 320,\n        \"height\": 180\n      },\n      \"high\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/hqdefault.jpg?sqp=CLSbw9kG&rs=AOn4CLBCCTxhAD9BvozXrelPtaZnmm64gw\",\n        \"width\": 480,\n        \"height\": 360\n      },\n      \"standard\": {\n        \"url\": \"https://i9.ytimg.com/vi/nlfIiz1LXEQ/sddefault.jpg?sqp=CLSbw9kG&rs=AOn4CLD1aDvHNmgf0PysA6Nr7WUo",
+ "thumbnail_after": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=CLSbw9kG&rs=AOn4CLBINUeOVVdVRtr_qqMsb30cbyfjQQ",
+ "thumbnails_after_all": {
+  "default": {
+   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/default.jpg?sqp=CLSbw9kG&rs=AOn4CLBINUeOVVdVRtr_qqMsb30cbyfjQQ",
+   "width": 120,
+   "height": 90
+  },
+  "medium": {
+   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/mqdefault.jpg?sqp=CLSbw9kG&rs=AOn4CLB94IwtJ0myEWwucQ5ApM9p72C4MQ",
+   "width": 320,
+   "height": 180
+  },
+  "high": {
+   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/hqdefault.jpg?sqp=CLSbw9kG&rs=AOn4CLBCCTxhAD9BvozXrelPtaZnmm64gw",
+   "width": 480,
+   "height": 360
+  },
+  "standard": {
+   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/sddefault.jpg?sqp=CLSbw9kG&rs=AOn4CLD1aDvHNmgf0PysA6Nr7WUoNzwmOA",
+   "width": 640,
+   "height": 480
+  },
+  "maxres": {
+   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/maxresdefault.jpg?sqp=CLSbw9kG&rs=AOn4CLCe7_5b6pYciuE_fjEa6Lj506dfUA",
+   "width": 1280,
+   "height": 720
+  },
+  "fhd": {
+   "url": "https://i9.ytimg.com/vi/nlfIiz1LXEQ/fhddefault.jpg?sqp=CLSbw9kG&rs=AOn4CLAIHFbhMFWtcxNkD8TOzbl4YkWXvg",
+   "width": 1920,
+   "height": 1080
+  }
+ }
 }
