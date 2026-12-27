@@ -22,6 +22,13 @@ RENAMES = {'90+': '90+ · طبعة قدام وورا', '90TH MINUTE': '90TH MINU
 
 CAP = "WASHED CAP"  # no print, no qualifier
 
+# The store header logo is an image whose alt text is exactly "EDGE". It is the
+# shop's wordmark, not a design, so it must never take a print tier: on the first
+# run it did, and every store page carried alt="EDGE · طبعة قدام وورا" next to
+# "Edge Store". This puts it back and keeps it back on every later run.
+LOGO_BAD = 'alt="EDGE · طبعة قدام وورا"><span>Edge Store</span>'
+LOGO_OK = 'alt="EDGE"><span>Edge Store</span>'
+
 
 def main():
     ap = argparse.ArgumentParser()
@@ -43,7 +50,10 @@ def main():
                     replacement = pattern.replace(old, new, 1)
                     text = text.replace(pattern, replacement)
                     count += n
-        print(f"{rel}: {count} name occurrence(s) updated")
+        logo = text.count(LOGO_BAD)
+        if logo:
+            text = text.replace(LOGO_BAD, LOGO_OK)
+        print(f"{rel}: {count} name occurrence(s) updated" + (f", {logo} logo alt restored" if logo else ""))
         total += count
         if not args.dry_run:
             open(path, "w", encoding="utf-8").write(text)
