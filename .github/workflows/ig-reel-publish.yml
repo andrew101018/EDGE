@@ -13,6 +13,10 @@ on:
         description: "Optional: an existing IG container id to finish instead of uploading again. Use this to retry a container the poll gave up on; it publishes that container rather than making a second one."
         required: false
         default: ""
+      test_only:
+        description: "1 = stop once the container is FINISHED and do not publish (used to separate an account problem from a bad file)"
+        required: false
+        default: "0"
 
 permissions:
   contents: write
@@ -28,6 +32,7 @@ jobs:
       REL: ${{ inputs.release_tag }}
       CAPTION: ${{ inputs.caption }}
       CONTAINER_IN: ${{ inputs.container_id }}
+      TEST_ONLY: ${{ inputs.test_only }}
     steps:
       - name: Download asset
         run: |
@@ -131,6 +136,11 @@ jobs:
           # THE media_publish RESPONSE IS THE ONLY THING THAT COUNTS AS PUBLISHED. No id back from
           # media_publish means nothing was published, whatever the container said.
           def publish(cid):
+              # TEST_ONLY: a container that reaches FINISHED is the answer to "is this account able to
+              # process a reel right now", and publishing is not needed to get it (Main, 28 Dec 14:47).
+              if os.environ.get("TEST_ONLY", "").strip() == "1":
+                  print("TEST_ONLY container=%s reached FINISHED, not publishing" % cid)
+                  return "TEST_ONLY"
               for _ in range(4):
                   p = post("/" + ig + "/media_publish", {"creation_id": str(cid)})
                   if p.get("id"):
