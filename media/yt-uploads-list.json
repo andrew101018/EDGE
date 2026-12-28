@@ -1,13 +1,31 @@
 {
- "read_at": "2026-12-28T18:11:21Z",
+ "read_at": "2026-12-28T18:34:49Z",
  "playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
- "count": 4,
+ "count": 5,
  "videos": [
+  {
+   "id": "sn5BZWTBdt4",
+   "title": "بيراميدز 1-0 الزمالك: الجزاء حسم القمة، والفارق عشرة",
+   "publishedAt": "2026-12-28T18:33:24Z",
+   "privacyStatus": "public",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
+  {
+   "id": "NoRcKsakMYo",
+   "title": "مصر 0-1 الجزائر: هدف واحد خرج بيه المونديال",
+   "publishedAt": "2026-12-28T18:29:19Z",
+   "privacyStatus": "private",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
   {
    "id": "vUZe50-leNY",
    "title": "الأهلي 12: أكبر رقم في تاريخ دوري أبطال أفريقيا",
-   "publishedAt": "2026-12-28T18:08:30Z",
-   "privacyStatus": "private",
+   "publishedAt": "2026-12-28T18:15:42Z",
+   "privacyStatus": "public",
    "publishAt": null,
    "embeddable": true,
    "publicStatsViewable": true
@@ -17,15 +35,6 @@
    "title": "الأهلي ساب نقطتين والاتحاد جاي من كسب | مين هيكمّل؟",
    "publishedAt": "2026-12-28T18:05:18Z",
    "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "sn5BZWTBdt4",
-   "title": "بيراميدز 1-0 الزمالك: الجزاء حسم القمة، والفارق عشرة",
-   "publishedAt": "2026-12-28T16:57:15Z",
-   "privacyStatus": "private",
    "publishAt": null,
    "embeddable": true,
    "publicStatsViewable": true
