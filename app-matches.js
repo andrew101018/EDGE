@@ -60,12 +60,24 @@ function _matchDataStamp() {
     const t = Date.parse(s);
     if (!Number.isNaN(t)) return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t));
   }
-  return d.matches_checked_at || d.matches_updated_at || '';
+  const raw = d.matches_checked_at || d.matches_updated_at || '';
+  const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/);
+  if (m) {
+    const hh = (+m[4]) % 12 + (m[6] === 'PM' ? 12 : 0);
+    const t = Date.UTC(+m[1], +m[2] - 1, +m[3], hh - 2, +m[5]);
+    return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t));
+  }
+  return raw;
 }
 
 function statusNote(m) {
   if (m.state === 'in') {
     if (_matchDataAgeMs() > 20 * 60 * 1000) return 'آخر تحديث ' + _matchDataStamp();
+    /* A league match is over about two hours after kick-off. If the source still calls
+       it live long after that, it has not told us the result, and «مباشر» would be our
+       guess rather than its answer. */
+    const k = Date.parse(m.date || '');
+    if (!Number.isNaN(k) && Date.now() - k > 150 * 60 * 1000) return 'في انتظار النتيجة النهائية';
     return 'مباشر';
   }
   if (m.detail === 'FT' || m.state === 'post') return 'انتهت';
