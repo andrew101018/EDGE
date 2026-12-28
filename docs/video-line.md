@@ -253,34 +253,60 @@ Two consequences:
   costs the line in flight plus about six minutes of bootstrap. Portugal's 127 lines is
   eleven runs, not eight.
 
-#### A line is 185 base characters or less
+#### A line is 185 base characters or less, and a part is 200 typed characters or less
 
-**Base characters means the characters the voice reads, marks excluded.** Tashkeel adds
-about a third again to the typed string, so a limit counted on the typed string is a limit
-no real Arabic line can meet.
+Two limits, two audiences, different questions:
 
-Measured on 28 December 2026: **185 base characters or fewer needs no split; 188 is the
-working maximum that renders clean; 200 and over is where the voice invents words that are
-not in the line.** Two line sets in a row arrived at 198 to 265, which doubled the part
-count and put a join in every line.
+- **The writing limit: 185 base characters, marks excluded.** Base characters are what the
+  voice reads. Tashkeel adds about a third again to the typed string, so a limit counted on
+  the typed string is one no fully vocalised Arabic line could meet. This belongs to
+  whoever writes the lines.
+- **The engine limit: 200 typed characters, marks included.** 188 is the working maximum
+  that has rendered clean every time; 200 and over is where the voice invents speech that
+  is not in the line. This belongs to the render side, and its split is mechanical.
 
-This is a requirement on whoever writes the lines, not a workaround on the render side.
-185 base characters is about 246 typed with tashkeel, inside G07's 300-character cap on
-the typed string.
+The evidence: a 410-character part invented speech at 16–18 s and again at 27–34 s in the
+same take; split at sentence boundaries into 188, 161 and 59 characters, the same passage
+rendered clean. A 306-character part split into 178 and 127 came back clean. Two line sets
+in a row arrived at 198–265, which doubled the part count and put a join in every line.
+
+A fully vocalised 185-base-character line is about 245 typed, so it will be split for the
+engine limit. That split is mechanical and changes no word; the shape rule below is what
+keeps it from damaging the read.
+
+G07 enforces both: 185 base on the line, 200 typed on every part, and 300 typed as the
+point where the Space truncates silently.
+
+#### A split ends on a full sentence with a subject
+
+A split boundary is a rule about shape, not length. A 161-character part, well inside every
+limit, ended on «ألفين وتمانية، اليابان.» and the voice then invented about twenty seconds
+of speech; the tell was **4.8 characters per second** against a band of 12–15. The fix was
+not the words: the fragment moved to the front of the next part, where it belonged, and
+both parts re-rendered clean at 12.6 and 11.3 cps.
+
+So a split ends on a full sentence with a subject. G07 refuses a continuation part that
+starts with a number or a venue fragment, or that is too short to carry a subject, and
+refuses a part whose predecessor does not end a sentence. A splitter that counts characters
+only reproduces the fault and looks correct in the log.
 
 #### An episode renders inside 2.25 hours
 
 A three-hour working window minus that day's film leaves **2.25 hours** for series work.
-Cost is dominated by a fixed charge per part, so the number of lines decides whether an
+Cost is dominated by a fixed charge per part, so the number of parts decides whether an
 episode fits; writing style does not.
 
-An episode that will not fit is **two days on the calendar, not a squeezed launch.** The
-UCL pilot renders at 2.3 hours and sits right on the line, which is how the limit was
-found.
+What 2.25 hours buys is a **range, not a number.** At the measured fit, 8,100 seconds is:
 
-At the measured fit, 2.25 hours is about **34 lines of 185 base characters** (118 s fixed
-plus 0.63 s per character is 234.6 s a line; 8,100 s of render). That is the ceiling a
-writer can plan against without doing the arithmetic.
+- **33 parts at the 200-character ceiling** — 244 s each, about **6,600 characters**
+- **43 parts at the pilot's 116-character average** — 191 s each, about **4,970 characters**
+
+So roughly **33 to 43 parts, or 4,700 to 6,600 characters**, and the shorter the lines the
+fewer characters the same 2.25 hours holds. The pilot is the expensive end: 43 parts, 4,970
+characters, 2.28 hours, of which 1.41 hours is the fixed cost of starting 43 parts. That is
+why it sits on the line rather than under it.
+
+An episode that will not fit is **two days on the calendar, not a squeezed launch.**
 
 ## Overrides
 
