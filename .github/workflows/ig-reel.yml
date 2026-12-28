@@ -43,7 +43,10 @@ jobs:
         run: |
           set -e
           echo "::add-mask::$FB_PAGE_TOKEN"
-          ASSETS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate | jq -r --arg n "$REL" '.[] | select(.name==$n) | .assets[] | select(.name|endswith(".mp4")) | .url')
+          # MATCH BY NAME OR BY TAG (Main, 28 Dec 09:35, and again 28 Dec 14:52 after this probe
+          # reported "found 0" for a release whose name differs from its tag). Same fix as
+          # ig-reel-publish.yml.
+          ASSETS=$(gh api "repos/$GITHUB_REPOSITORY/releases" --paginate | jq -r --arg n "$REL" '.[] | select(.name==$n or .tag_name==$n) | .assets[] | select(.name|endswith(".mp4")) | .url')
           COUNT=$(printf '%s\n' "$ASSETS" | grep -c . || true)
           if [ "$COUNT" -ne 1 ]; then
             echo "expected exactly one mp4 asset in release $REL, found $COUNT"
