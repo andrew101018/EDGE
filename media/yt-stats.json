@@ -1,61 +1,26 @@
 {
- "checked_at": "2026-12-28T21:06:56Z",
- "videos": [
+ "checked_at": "2026-12-29T00:01:24+02:00",
+ "count": 1,
+ "missing": [],
+ "written": [
   {
    "id": "sn5BZWTBdt4",
-   "title": "بيراميدز 1-0 الزمالك: الجزاء حسم القمة، والفارق عشرة",
-   "published_at": "2026-12-28T18:33:24Z",
-   "age_hours": 2.6,
-   "duration": "PT14S",
-   "privacy": "public",
-   "views": "44",
-   "likes": "0",
-   "comments": "0"
-  },
-  {
-   "id": "vUZe50-leNY",
-   "title": "الأهلي 12: أكبر رقم في تاريخ دوري أبطال أفريقيا",
-   "published_at": "2026-12-28T18:15:42Z",
-   "age_hours": 2.9,
-   "duration": "PT18S",
-   "privacy": "public",
-   "views": "136",
-   "likes": "0",
-   "comments": "0"
-  },
-  {
-   "id": "NoRcKsakMYo",
-   "title": "مصر 0-1 الجزائر: هدف واحد خرج بيه المونديال",
-   "published_at": "2026-12-28T18:37:49Z",
-   "age_hours": 2.5,
-   "duration": "PT21S",
-   "privacy": "public",
-   "views": "128",
-   "likes": "1",
-   "comments": "0"
-  },
-  {
-   "id": "HijQr0y37Ho",
-   "title": "الأهلي ساب نقطتين والاتحاد جاي من كسب | مين هيكمّل؟",
-   "published_at": "2026-12-28T18:05:18Z",
-   "age_hours": 3.0,
-   "duration": "PT1M31S",
-   "privacy": "public",
-   "views": "1",
-   "likes": "0",
-   "comments": "0"
-  },
-  {
-   "id": "FDB9B_IGxiA",
-   "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟",
-   "published_at": "2026-12-28T19:00:11Z",
-   "age_hours": 2.1,
-   "duration": "PT8M47S",
-   "privacy": "public",
-   "views": "4",
-   "likes": "0",
-   "comments": "0"
+   "mark": "-",
+   "viewCount": 44,
+   "age_minutes": 208
   }
  ],
- "missing": []
+ "skipped": [
+  {
+   "id": "sn5BZWTBdt4",
+   "mark": "2h",
+   "why": "already answered"
+  },
+  {
+   "id": "sn5BZWTBdt4",
+   "mark": "2h",
+   "why": "already answered"
+  }
+ ],
+ "dry_run": false
 }
