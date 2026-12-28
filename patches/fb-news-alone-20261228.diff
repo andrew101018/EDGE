@@ -1,0 +1,21 @@
+diff --git a/runner.py b/runner.py
+index 19887ad..c06d533 100644
+--- a/runner.py
++++ b/runner.py
+@@ -1244,10 +1244,13 @@ def main():
+         if tg_ok or TG_CHANNEL_PAUSED:
+             if tg_ok:
+                 print("✅ نُشر:", title[:40])
+-                if fb_ok:
+-                    send_fb(content + "\n\n⚽ Edge Football\n🌐 https://andrew101018.github.io/EDGE/", img or None)
+             else:
+-                print("🗞️ الموقع فقط (تيليجرام مقفول):", title[:40])
++                print("🗞️ الموقع وفيسبوك (تيليجرام مقفول):", title[:40])
++            # Facebook takes the news on its own (Main, 2026-12-28 21:57): the channel is dead,
++            # Facebook is not. Recorded caveat: Facebook is UNREAD - the last figure is 29 Nov and
++            # read_insights is missing, so we publish there without knowing whether anyone sees it.
++            if fb_ok:
++                send_fb(content + "\n\n⚽ Edge Football\n🌐 https://andrew101018.github.io/EDGE/", img or None)
+             posted.add(item["hash"])
+             recent_titles.append(item["nt"])
+             openers.append(content.splitlines()[0][:80])
