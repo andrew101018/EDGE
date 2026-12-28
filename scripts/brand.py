@@ -44,6 +44,21 @@ def gradient(img):
         img.paste(tuple(int(BG_TOP[i] + (BG_BOT[i] - BG_TOP[i]) * t) for i in range(3)), (0, y, w, y + 1))
 
 
+# A CARD FOOTER IS READ BY THE AUDIENCE, NOT BY US (Main, 28 Dec 14:22).
+# The GW16 flags card shipped «العلامات لحظة بناء الكارت» - an internal note about when the card was
+# built - and the GW18 card inherited it from the same layout. Any card builder that prints a footer
+# calls check_footer() first; the phrases below describe our process and must never reach a viewer.
+INTERNAL_FOOTER_PHRASES = ("لحظة بناء", "بناء الكارت", "لحظة البناء", "TODO", "FIXME", "internal")
+
+
+def check_footer(note):
+    """Raise if a footer note is internal language rather than something a viewer can read."""
+    for bad in INTERNAL_FOOTER_PHRASES:
+        if bad in note:
+            raise ValueError("footer reads as an internal note, rewrite it for the viewer: %r" % note)
+    return note
+
+
 def bottom_bar(d, w, h, thickness=10):
     d.rectangle([0, h - thickness, w, h], fill=BAR)
 
