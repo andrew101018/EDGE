@@ -163,11 +163,26 @@ ABSOLUTE_CLAIM = re.compile(
 )
 
 
+# A build log is read by a person deciding whether a sentence is right. A cut of the
+# sentence makes that reader judge words the piece does not contain, which is worse
+# than no check at all, so every finding prints the whole sentence around the match.
+SENTENCE_END = re.compile(r"[.\u061f!\n]")
+
+
+def sentence_at(text, start, end):
+    left = 0
+    for m in SENTENCE_END.finditer(text, 0, start):
+        left = m.end()
+    m = SENTENCE_END.search(text, end)
+    right = m.end() if m else len(text)
+    return text[left:right].strip()
+
+
 def check_internal_marks(slug, where, text, problems):
     for pattern, why in INTERNAL_MARKS:
         m = pattern.search(text)
         if m:
-            problems.append("%s: %s has %s — «%s»" % (slug, where, why, text[max(0, m.start() - 30):m.start() + 40]))
+            problems.append("%s: %s has %s — «%s»" % (slug, where, why, sentence_at(text, m.start(), m.end())))
 
 
 def validate(slug, data):
@@ -217,8 +232,9 @@ def validate(slug, data):
         for field in ("h", "p", "quote"):
             if isinstance(block.get(field), str):
                 check_internal_marks(slug, "block %d.%s" % (i, field), block[field], problems)
-                claims = [m.group(1) for m in ABSOLUTE_CLAIM.finditer(block[field])]
-                for claim in claims:
+                for m in ABSOLUTE_CLAIM.finditer(block[field]):
+                    claim = m.group(1)
+                    sentence = sentence_at(block[field], m.start(), m.end())
                     # From 7 January 2027 an absolute claim needs its proof named on the block.
                     # Pieces published before that keep the warning: main's call on 28 December
                     # was that rewriting 39 live blocks to satisfy a new rule costs more than it
@@ -226,12 +242,12 @@ def validate(slug, data):
                     if str(data.get("date") or "") >= "2027-01-07" and not block.get("checked"):
                         problems.append(
                             "%s: block %d.%s makes an absolute claim (%s) and the block has no 'checked' "
-                            "field naming what proves it" % (slug, i, field, claim)
+                            "field naming what proves it — «%s»" % (slug, i, field, claim, sentence)
                         )
                     else:
                         WARNINGS.append(
-                            "%s: block %d.%s makes an absolute claim (%s) — check it against a source"
-                            % (slug, i, field, claim)
+                            "%s: block %d.%s makes an absolute claim (%s) — check it against a source — «%s»"
+                            % (slug, i, field, claim, sentence)
                         )
         if isinstance(block.get("list"), list):
             for item in block["list"]:
