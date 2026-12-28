@@ -54,14 +54,14 @@
         } else if (t.getTime() <= Date.now()) {
           center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت، بنستنى تحديث النتيجة</div>';
         } else {
-          center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div>';
+          center = '<div class="mtime"><bdi dir="ltr">' + esc(fmtT.format(t)) + '</bdi></div>';
         }
         return head + '<div class="mrow"><div class="team home"><span>' + esc(arName(m.home)) + '</span>' + hs + '</div><div class="center">' + center +
           '</div><div class="team away"><span>' + esc(arName(m.away)) + '</span>' + as + '</div></div>';
       }).join('');
       var gen = new Date(d.generated_at);
       box.innerHTML = '<div class="league-block"><div class="league-name">🏆 الدوري الإنجليزي (مواعيد الجولة)</div>' + rows +
-        '<div class="mstatus" style="padding:10px 12px;border-top:1px solid #273449">المصدر: TheSportsDB. ' + (stale0() ? 'ملحوظة: التحديث واقف دلوقتي، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ') + 'آخر تحديث: ' +
+        '<div class="mstatus" style="padding:10px 12px;border-top:1px solid #273449">المصدر: <bdi>TheSportsDB</bdi>. ' + (stale0() ? 'ملحوظة: التحديث واقف دلوقتي، فالنتيجة المعروضة ممكن تكون اتغيرت. ' : 'مش لحظية: بتتحدث كل شوية وممكن تتأخر عن الماتش بدقايق أو أكتر. ') + 'آخر تحديث: ' +
         esc(fmtD.format(gen) + ' ' + fmtT.format(gen)) + ' (بتوقيت القاهرة)</div></div>';
       ok = true;
       dropStalePL();
@@ -119,13 +119,13 @@
           center = liveNow ? '<div class="mstatus" style="color:#f87171;font-weight:800">⚽ جارية (النتيجة ممكن تتأخر)</div>' : '<div class="mstatus">انتهت</div>';
         } else if (m.live && (now - t.getTime()) >= OVERDUE) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بانتظار النتيجة من المصدر</div>';
         else if (t.getTime() <= now) center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div><div class="mstatus">بدأت أو خلصت، النتيجة لسه متحدثتش</div>';
-        else center = '<div class="mtime">' + esc(fmtT.format(t)) + '</div>';
+        else center = '<div class="mtime"><bdi dir="ltr">' + esc(fmtT.format(t)) + '</bdi></div>';
         return head + '<div class="mrow"><div class="team home"><span>' + esc(arName(m.home)) + '</span>' + hs + '</div><div class="center">' + center + '</div><div class="team away"><span>' + esc(arName(m.away)) + '</span>' + as + '</div></div>';
       }).join('');
       return '<div class="league-block"><div class="league-name">' + esc(LGN[L.key] || L.key) + '</div>' + rows + '</div>';
     }).join('');
     var g = new Date(LGD.generated_at);
-    lbox.innerHTML = html + '<div class="mstatus" style="padding:10px 12px;text-align:center;color:#a8a29a">باقي الدوريات من TheSportsDB. ' + (old ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت. ' : 'بتتحدث أثناء الماتشات كل شوية، والنتيجة ممكن تتأخر عن الماتش بدقايق أو أكتر. ') + 'آخر تحديث: ' + esc(fmtD.format(g) + ' ' + fmtT.format(g)) + ' (بتوقيت القاهرة)</div>';
+    lbox.innerHTML = html + '<div class="mstatus" style="padding:10px 12px;text-align:center;color:#a8a29a">باقي الدوريات من <bdi>TheSportsDB</bdi>. ' + (old ? 'التحديث واقف دلوقتي، فالنتايج ممكن تكون اتغيرت. ' : 'بتتحدث أثناء الماتشات كل شوية، والنتيجة ممكن تتأخر عن الماتش بدقايق أو أكتر. ') + 'آخر تحديث: ' + esc(fmtD.format(g) + ' ' + fmtT.format(g)) + ' (بتوقيت القاهرة)</div>';
     dropOldLeagues();
   }
   function pollLg() { if (document.visibilityState === 'hidden') return; fetch(LGU + '?t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.leagues) { LGD = d; showLg(); } }).catch(function () {}); }

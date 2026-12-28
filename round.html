@@ -211,7 +211,7 @@
           } else {
             var t = Date.parse(m.date || '');
             var passed = !Number.isNaN(t) && t <= Date.now();
-            center = '<div class="mtime">' + escH(fmtTime(m.date)) + '</div><div class="mstatus">' +
+            center = '<div class="mtime"><bdi dir="ltr">' + escH(fmtTime(m.date)) + '</bdi></div><div class="mstatus">' +
               (passed ? 'غير مؤكد' : (escH(DAYS_AR[m.day] || '') + (m.dateAr ? ' ' + escH(m.dateAr) : ''))) + '</div>';
           }
           return '<div class="mrow" data-eid="' + escH(m.eid || '') + '">' +
