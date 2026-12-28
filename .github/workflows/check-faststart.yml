@@ -90,8 +90,19 @@ jobs:
         if: always()
         run: |
           set -e
-          git config user.email edge@local
-          git config user.name EDGE
+          git config user.email "bot@users.noreply.github.com"
+          git config user.name "EDGE bot"
           git add media/faststart-check.json
-          git commit -m "check-faststart: $REL / $ASSET" || echo "nothing to commit"
-          git push
+          if git diff --cached --quiet; then echo "nothing changed to record"; exit 0; fi
+          git commit -m "check-faststart: $REL / $ASSET"
+          # A detached checkout has no upstream, so a bare git push fails 128 and the verdict is lost.
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; pushed=1; break; fi
+            sleep 3
+          done
+          if [ "$pushed" != "1" ]; then
+            echo "PUSH_FAILED the check ran but media/faststart-check.json was not published"
+            exit 1
+          fi
