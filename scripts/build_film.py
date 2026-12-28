@@ -214,6 +214,7 @@ def build(ep, master, mod=R):
             f.write("file '%s'\n" % p)
     sh(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
         "-c", "copy", "-movflags", "+faststart", master])
+    assert_faststart(master)
     info = {"master": master, "seconds": round(dur_of(master), 2), "size": os.path.getsize(master),
             "beats": marks, "slug": ep.get("slug")}
     json.dump(info, open(os.path.splitext(master)[0] + ".json", "w"), ensure_ascii=False, indent=1)
@@ -258,3 +259,39 @@ def _main():
 
 if __name__ == "__main__":
     main()
+
+
+def assert_faststart(path):
+    """Refuse a master whose moov atom sits after mdat (Main, 28 Dec 15:24).
+
+    A file like that plays in a player that reads the whole file and stalls the
+    platforms that fetch progressively: on 28 Dec an Instagram container sat
+    IN_PROGRESS for 40 minutes on a master whose only fault was atom order.
+    Every master this script writes is checked before the build reports success.
+    """
+    import struct
+    size = os.path.getsize(path)
+    order = []
+    with open(path, "rb") as f:
+        off = 0
+        while off < size:
+            f.seek(off)
+            h = f.read(8)
+            if len(h) < 8:
+                break
+            n = struct.unpack(">I", h[:4])[0]
+            t = h[4:8].decode("latin1")
+            if n == 1:
+                n = struct.unpack(">Q", f.read(8))[0]
+            elif n == 0:
+                n = size - off
+            if n < 8:
+                break
+            order.append(t)
+            off += n
+    print("ATOM ORDER %s %s" % (path, " ".join(order)))
+    if "moov" not in order or "mdat" not in order:
+        raise SystemExit("FASTSTART_UNKNOWN %s: no moov or no mdat" % path)
+    if order.index("moov") > order.index("mdat"):
+        raise SystemExit("NOT_FASTSTART %s: moov is after mdat - re-mux with -movflags +faststart" % path)
+    print("FASTSTART OK %s" % path)
