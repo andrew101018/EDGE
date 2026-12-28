@@ -62,9 +62,36 @@ jobs:
                   order.append(t)
                   off += n
           print("ATOM ORDER", " ".join(order))
+          # The answer is written to the repo as well as the log: a job log has failed to render
+          # three times today, and an answer nobody can read is not an answer.
+          import hashlib, json, time
+          verdict = "OK"
           if "moov" not in order or "mdat" not in order:
+              verdict = "UNKNOWN"
+          elif order.index("moov") > order.index("mdat"):
+              verdict = "NOT_FASTSTART"
+          h = hashlib.sha256()
+          with open(p, "rb") as fh:
+              for chunk in iter(lambda: fh.read(1 << 20), b""):
+                  h.update(chunk)
+          os.makedirs("media", exist_ok=True)
+          json.dump({"release": os.environ.get("REL"), "asset": os.environ.get("ASSET"),
+                     "bytes": size, "sha256": h.hexdigest(), "atoms": order,
+                     "verdict": verdict, "checked_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())},
+                    open("media/faststart-check.json", "w"), indent=1)
+          print("VERDICT", verdict)
+          if verdict == "UNKNOWN":
               sys.exit("FASTSTART_UNKNOWN no moov or no mdat")
-          if order.index("moov") > order.index("mdat"):
+          if verdict == "NOT_FASTSTART":
               sys.exit("NOT_FASTSTART moov is after mdat - re-mux with -movflags +faststart")
           print("FASTSTART OK")
           PY
+      - name: Record the answer in the repo
+        if: always()
+        run: |
+          set -e
+          git config user.email edge@local
+          git config user.name EDGE
+          git add media/faststart-check.json
+          git commit -m "check-faststart: $REL / $ASSET" || echo "nothing to commit"
+          git push
