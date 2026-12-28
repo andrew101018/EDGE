@@ -38,8 +38,36 @@ function lastKnownCheck(m) {
   const mp = (typeof DATA !== 'undefined' && DATA.matches_checked_by_source) || {};
   return mp[m.slug] || (typeof DATA !== 'undefined' && (DATA.matches_checked_at || DATA.matches_updated_at)) || '';
 }
+
+/* «مباشر» is a claim about now. When the summary the page is reading has stopped
+   moving, the honest label is the time of the last update, not a live badge: a page
+   that says مباشر over quarter-hour-old numbers is telling the visitor something the
+   data does not support. 20 minutes is main's line (28 Dec). */
+function _matchDataAgeMs() {
+  const d = (typeof DATA !== 'undefined' && DATA) || {};
+  const s = d.matches_checked_iso || d.matches_updated_iso || d.matches_checked_at || d.matches_updated_at || '';
+  if (!s) return Infinity;
+  if (/T/.test(s)) { const t = Date.parse(s); return Number.isNaN(t) ? Infinity : Date.now() - t; }
+  const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/);
+  if (!m) return Infinity;
+  const hh = (+m[4]) % 12 + (m[6] === 'PM' ? 12 : 0);
+  return Date.now() - Date.UTC(+m[1], +m[2] - 1, +m[3], hh - 2, +m[5]);
+}
+function _matchDataStamp() {
+  const d = (typeof DATA !== 'undefined' && DATA) || {};
+  const s = d.matches_checked_iso || d.matches_updated_iso || '';
+  if (s) {
+    const t = Date.parse(s);
+    if (!Number.isNaN(t)) return new Intl.DateTimeFormat('ar-EG', { timeZone: 'Africa/Cairo', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(t));
+  }
+  return d.matches_checked_at || d.matches_updated_at || '';
+}
+
 function statusNote(m) {
-  if (m.state === 'in') return 'مباشر';
+  if (m.state === 'in') {
+    if (_matchDataAgeMs() > 20 * 60 * 1000) return 'آخر تحديث ' + _matchDataStamp();
+    return 'مباشر';
+  }
   if (m.detail === 'FT' || m.state === 'post') return 'انتهت';
   const t = Date.parse(m.date || '');
   if (!Number.isNaN(t) && t <= Date.now()) return '⏳ في انتظار تحديث المصدر'; // عدّى موعد البداية والمصدر لسه مجدولة - لا نعرف: تأجيل/إلغاء/انتهاء محتمل

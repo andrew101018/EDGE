@@ -366,12 +366,12 @@ function renderFreshness() {
   }
   const _parseMu = s => { const _pm = (s || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/); if (!_pm) return 0; const _hh = (+_pm[4]) % 12 + (_pm[6] === 'PM' ? 12 : 0); return Date.UTC(+_pm[1], +_pm[2] - 1, +_pm[3], _hh - 2, +_pm[5]); };
   const _globalTs = _parseMu(DATA.matches_checked_at || '') || _parseMu(DATA.matches_updated_at || '');
-  const _feedStale = !_globalTs || (Date.now() - _globalTs) > 30 * 60 * 1000;
+  const _feedStale = !_globalTs || (Date.now() - _globalTs) > 20 * 60 * 1000;
   const _srcMap = DATA.matches_checked_by_source || {};
-  const _srcStale = slug => { const t = _parseMu(_srcMap[slug] || '') || _globalTs; return !t || (Date.now() - t) > 30 * 60 * 1000; };
+  const _srcStale = slug => { const t = _parseMu(_srcMap[slug] || '') || _globalTs; return !t || (Date.now() - t) > 20 * 60 * 1000; };
   let demoted = false;
   MATCHES.forEach(g => (g.items || []).forEach(m => { const t0 = Date.parse(m.date || ''); if (m.state === 'in' && !(m._liveAt && Date.now() - m._liveAt < 10 * 60 * 1000) && (_srcStale(g.slug) || (!Number.isNaN(t0) && Date.now() - t0 > 3 * 3600 * 1000))) { m._stale = true; m.state = undefined; if (m.detail !== 'FT') m.detail = ''; demoted = true; } }));
-  const _ovFresh = window._liveOverlayAt && Date.now() - window._liveOverlayAt < 30 * 60 * 1000;
+  const _ovFresh = window._liveOverlayAt && Date.now() - window._liveOverlayAt < 20 * 60 * 1000;
   /* This line comes and goes with the feed, so it belongs with the matches, not in the
      header: a line that only sometimes exists must not push the whole page down. */
   try {
