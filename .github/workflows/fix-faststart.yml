@@ -87,6 +87,13 @@ jobs:
           fi
           # Repair, verify, and publish the repaired copy into its own release. The original release is
           # never written to: a superseded take beside the right one is the coin flip of 25 December.
+          # The runner does not ship ffmpeg (run 52312807256, 28 Dec 16:17: "ffmpeg: command not found").
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            echo "INSTALLING_FFMPEG the runner has none"
+            sudo apt-get update -qq >/dev/null 2>&1 || true
+            sudo apt-get install -y -qq ffmpeg >/dev/null 2>&1
+          fi
+          command -v ffmpeg >/dev/null 2>&1 || { echo "FFMPEG_UNAVAILABLE cannot repair without it"; exit 1; }
           ffmpeg -y -v error -i src.mp4 -c copy -movflags +faststart fixed.mp4
           python3 - <<'PY'
           import os, struct, sys
