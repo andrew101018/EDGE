@@ -1,11 +1,10 @@
 {
- "release": "film-captions-20261228",
- "asset": "yt_20261228.srt",
- "video_id": "HijQr0y37Ho",
+ "release": "film8-captions-20261228",
+ "asset": "film8_subs_ar.srt",
+ "video_id": "FDB9B_IGxiA",
  "language": "ar",
- "srt_bytes": 2364,
- "srt_cues": 18,
- "granted_scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
- "caption_id": "AUieDaZPZseHePzBIpQhQhMEp8v0bAIxBVwe3COMpX982t8b09s8NpbZfBZm2vTV-EM",
- "note": "28 Dec 22:26 Cairo: this run attached the 28 Dec film's own SRT to HijQr0y37Ho. The earlier 1917 SRT (asset film_ahly_ar-c2aa9d82.srt, release ahly-1917-captions) was attached to 7wzEJMr6HDs, the video it belongs to - it is NOT an Ahly-Ittihad caption and must never be put on HijQr0y37Ho. Verified on the watch page at 22:28: two ar tracks, the second named 'Arabic - yt_20261228.srt'."
+ "srt_bytes": 16636,
+ "srt_cues": 149,
+ "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
+ "caption_id": "AUieDaa0knIb5b_45o671SgLMA2kWFL9mHdnoy1gmVXLZk6Xxyg-bMj7_c8W-eyyr42fEw"
 }
