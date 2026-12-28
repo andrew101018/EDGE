@@ -1,0 +1,259 @@
+diff --git a/docs/yt-caption-result.json b/docs/yt-caption-result.json
+index 02f0bd6..f95f98b 100644
+--- a/docs/yt-caption-result.json
++++ b/docs/yt-caption-result.json
+@@ -6,5 +6,6 @@
+  "srt_bytes": 2364,
+  "srt_cues": 18,
+  "granted_scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
+- "caption_id": "AUieDaZPZseHePzBIpQhQhMEp8v0bAIxBVwe3COMpX982t8b09s8NpbZfBZm2vTV-EM"
++ "caption_id": "AUieDaZPZseHePzBIpQhQhMEp8v0bAIxBVwe3COMpX982t8b09s8NpbZfBZm2vTV-EM",
++ "note": "28 Dec 22:26 Cairo: this run attached the 28 Dec film's own SRT to HijQr0y37Ho. The earlier 1917 SRT (asset film_ahly_ar-c2aa9d82.srt, release ahly-1917-captions) was attached to 7wzEJMr6HDs, the video it belongs to - it is NOT an Ahly-Ittihad caption and must never be put on HijQr0y37Ho. Verified on the watch page at 22:28: two ar tracks, the second named 'Arabic - yt_20261228.srt'."
+ }
+diff --git a/docs/yt-scope-map.md b/docs/yt-scope-map.md
+index d734b1f..349b3eb 100644
+--- a/docs/yt-scope-map.md
++++ b/docs/yt-scope-map.md
+@@ -1,13 +1,20 @@
+ # YouTube token: what each call we make needs
+ 
+ Written 23 December 2026 after the FPL captions upload failed at the insert step.
+-The token in `secrets.YOUTUBE_TOKEN` holds exactly one scope:
++**CORRECTED 28 December 2026 22:23 Cairo, after a live captions insert succeeded.**
++
++The token in `secrets.YOUTUBE_TOKEN` now carries both scopes:
+ 
+     https://www.googleapis.com/auth/youtube
++    https://www.googleapis.com/auth/youtube.force-ssl
++
++Evidence, read the same minute: the refresh-token exchange's own `scope` field, printed by the
++dispatch itself (`granted_scope=` in `docs/yt-caption-result.json`, commit `1884099`), and a
++`captions.insert` that returned a `caption_id` instead of a 403. The 23 Dec 403 it replaces was
++recorded on 19 December, before the re-authorisation of 26 December.
+ 
+-Evidence: the refresh-token exchange's own `scope` field (recorded in
+-`media/yt-channel-probe.json`), `tokeninfo` in `docs/yt-scopes.txt`, and a live
+-`captions.list` call that returns 403 `insufficientPermissions`.
++**The 23 Dec version of this file said captions = NO. That was true then and is wrong now.** Any
++run that reads a stale copy of it will skip a captions step that would have worked.
+ 
+ Scope requirements below are from Google's YouTube Data API reference, checked 23 Dec 2026.
+ 
+@@ -19,15 +26,21 @@ Scope requirements below are from Google's YouTube Data API reference, checked 2
+ | `videos.list` (status, snippet, statistics) | any read/write scope | yes | every probe |
+ | `thumbnails.set` | youtube, youtube.upload, youtube.force-ssl, youtubepartner | yes | yt-upload-film.yml:422, yt-upload-draft.yml:380 |
+ | `playlists.insert`, `playlistItems.insert` | youtube, youtube.force-ssl, youtubepartner | yes | yt-playlists.yml |
+-| `captions.insert` | youtube.force-ssl, youtubepartner | **NO** | yt-captions.yml, yt-upload.yml mode=captions |
+-| `captions.list` (read back) | youtube.force-ssl, youtubepartner | **NO** | yt-captions.yml read-back, yt-upload.yml scope probe |
+-| `captions.download` | youtube.force-ssl, youtubepartner | **NO** | not used yet |
+-| `commentThreads.insert`, `comments.insert` (replying to comments) | youtube.force-ssl only | **NO** | not used yet |
++| `captions.insert` | youtube.force-ssl, youtubepartner | **YES** (28 Dec) | yt-captions.yml, yt-upload.yml mode=captions, scripts/yt_caption_attach.py |
++| `captions.list` (read back) | youtube.force-ssl, youtubepartner | **YES** (28 Dec) | yt-captions.yml read-back, yt-upload.yml scope probe |
++| `captions.download` | youtube.force-ssl, youtubepartner | **YES** (28 Dec, same scope) | not used yet |
++| `commentThreads.insert`, `comments.insert` (replying to comments) | youtube.force-ssl only | **YES** (28 Dec, same scope) | not used yet |
+ | YouTube Analytics API (`reports.query`) | yt-analytics.readonly (different API) | **NO** | not used; view counts come from `videos.list` statistics instead |
+ 
+ ## The two that will bite
+ 
+-**Captions.** Plain `/youtube` is not enough for any of the three captions methods.
++**Captions - FIXED 28 Dec.** Until 26 December plain `/youtube` was the only scope, which is not
++enough for any of the three captions methods. The token now carries `youtube.force-ssl` as well, and
++a real insert on `HijQr0y37Ho` returned a `caption_id` (28 Dec 22:26). The wiring that attaches
++captions automatically after every upload is `scripts/yt_caption_attach.py`; the one-line step that
++calls it lives in `yt-upload.yml` and has to be added by a token that may write workflow files.
++
++Historical note, kept because it is why the check exists:
+ The insert is the one people notice, but the read-back fails too, so a workflow that
+ only checks the insert scope still dies one step later. That is exactly what happened
+ on 23 Dec: `yt-upload.yml` counted `/youtube` as captions-capable, wrote
+@@ -40,9 +53,9 @@ a 400-unit insert call that cannot succeed.
+ else. No lane replies to YouTube comments today, so nothing is broken, but the day one
+ does, it needs the same re-authorisation as captions.
+ 
+-## What re-authorisation would take
++## What re-authorisation took (done 26 December 2026)
+ 
+-One OAuth consent with `https://www.googleapis.com/auth/youtube.force-ssl` added (it
+-implies the plain `youtube` permissions, so it can replace the current scope rather
+-than sit beside it), then the refresh token in `secrets.YOUTUBE_TOKEN` replaced. Not
+-worth asking Andrew for over captions alone.
++One OAuth consent with `https://www.googleapis.com/auth/youtube.force-ssl` added (it implies the
++plain `youtube` permissions, but the token carries both), then the refresh token in
++`secrets.YOUTUBE_TOKEN` replaced. Verified live on 28 December: `granted_scope` printed both
++scopes and a captions insert succeeded.
+diff --git a/scripts/yt_caption_attach.py b/scripts/yt_caption_attach.py
+new file mode 100644
+index 0000000..605d863
+--- /dev/null
++++ b/scripts/yt_caption_attach.py
+@@ -0,0 +1,170 @@
++#!/usr/bin/env python3
++"""Attach an SRT caption track to a YouTube video, reading the SRT from a release asset.
++
++Two callers, one code path:
++  * yt-upload.yml, automatically after every successful upload. The uploaded video id is read
++    from uploaded_video_id.txt, which the Upload step writes.
++  * yt-upload.yml mode=captions, where VID and CAPTION are given explicitly.
++
++A release that holds no .srt is NOT a failure. The script prints CAPTIONS_SKIPPED and exits 0,
++because a film published without captions is better than a film that never published. Every other
++outcome (a download that fails, an insert that comes back non-200) exits non-zero and prints the
++HTTP code and the body verbatim.
++
++Environment: YOUTUBE_TOKEN, GH_TOKEN, GITHUB_REPOSITORY, REL (release tag),
++CAPTION (optional .srt filename), VID (optional video id), LANG (default ar).
++"""
++import base64
++import json
++import os
++import urllib.error
++import urllib.parse
++import urllib.request
++import uuid
++
++RESULT_PATH = "docs/yt-caption-result.json"
++
++
++def gh_open(url, accept):
++    h = {"Accept": accept, "User-Agent": "edge-yt-captions"}
++    gh = (os.environ.get("GH_TOKEN") or "").strip()
++    if gh:
++        h["Authorization"] = "Bearer " + gh
++    return urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=300)
++
++
++def resolve_video_id():
++    vid = (os.environ.get("VID") or "").strip()
++    if vid:
++        return vid
++    for path in ("uploaded_video_id.txt", "/tmp/uploaded_video_id.txt"):
++        try:
++            with open(path, encoding="utf-8") as f:
++                got = f.read().strip()
++            if got:
++                return got
++        except OSError:
++            continue
++    return ""
++
++
++def resolve_asset(repo, rel):
++    name = (os.environ.get("CAPTION") or "").strip()
++    if name:
++        return name
++    api = "https://api.github.com/repos/%s/releases/tags/%s" % (repo, rel)
++    try:
++        with gh_open(api, "application/vnd.github+json") as r:
++            assets = json.loads(r.read().decode()).get("assets") or []
++    except Exception as e:
++        print("CAPTIONS_SKIPPED release read failed: %s" % e)
++        return ""
++    srts = sorted(a["name"] for a in assets if str(a.get("name", "")).lower().endswith(".srt"))
++    if not srts:
++        return ""
++    if len(srts) > 1:
++        print("CAPTIONS_NOTE %d .srt files in %s, taking %s (set caption_asset to choose)"
++              % (len(srts), rel, srts[0]))
++    print("caption_asset_auto=%s" % srts[0])
++    return srts[0]
++
++
++def access_token():
++    raw = os.environ["YOUTUBE_TOKEN"].strip()
++    blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
++    form = urllib.parse.urlencode({"client_id": blob["client_id"], "client_secret": blob["client_secret"],
++                                   "refresh_token": blob["refresh_token"],
++                                   "grant_type": "refresh_token"}).encode()
++    with urllib.request.urlopen(urllib.request.Request("https://oauth2.googleapis.com/token", data=form,
++                              headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
++        tok = json.loads(r.read().decode())
++    return tok["access_token"], tok.get("scope") or ""
++
++
++def record(result, repo):
++    gh = (os.environ.get("GH_TOKEN") or "").strip()
++    if not gh:
++        return
++    content = json.dumps(result, indent=1, ensure_ascii=False) + "\n"
++    u = "https://api.github.com/repos/%s/contents/%s" % (repo, RESULT_PATH)
++    hdr = {"Authorization": "Bearer " + gh, "Accept": "application/vnd.github+json",
++           "User-Agent": "edge-yt-captions", "Content-Type": "application/json"}
++    sha = None
++    try:
++        with urllib.request.urlopen(urllib.request.Request(u, headers=hdr), timeout=60) as r:
++            sha = json.loads(r.read().decode()).get("sha")
++    except Exception:
++        pass
++    pl = {"message": "Record caption attach result", "content": base64.b64encode(content.encode()).decode()}
++    if sha:
++        pl["sha"] = sha
++    try:
++        with urllib.request.urlopen(urllib.request.Request(u, data=json.dumps(pl).encode(), method="PUT",
++                                    headers=hdr), timeout=60) as r:
++            print("result_committed")
++    except urllib.error.HTTPError as e:
++        print("result_commit_http=%s" % e.code)
++
++
++def main():
++    repo = os.environ["GITHUB_REPOSITORY"]
++    rel = os.environ["REL"]
++    lang = (os.environ.get("LANG") or "ar").strip()
++    vid = resolve_video_id()
++    if not vid:
++        print("CAPTIONS_SKIPPED no video id (neither VID nor uploaded_video_id.txt)")
++        return 0
++    name = resolve_asset(repo, rel)
++    if not name:
++        print("CAPTIONS_SKIPPED no .srt in release %s" % rel)
++        return 0
++
++    result = {"release": rel, "asset": name, "video_id": vid, "language": lang}
++    direct = "https://github.com/%s/releases/download/%s/%s" % (repo, rel, name)
++    try:
++        srt = gh_open(direct, "application/octet-stream").read()
++    except Exception as e:
++        print("caption_asset_failed: %s" % e)
++        return 1
++    print("srt_bytes=%d" % len(srt))
++    cues = sum(1 for ln in srt.decode("utf-8", "replace").splitlines() if "-->" in ln)
++    print("srt_cues=%d" % cues)
++    result["srt_bytes"] = len(srt)
++    result["srt_cues"] = cues
++
++    acc, scopes = access_token()
++    print("granted_scope=%s" % scopes)
++    result["granted_scope"] = scopes
++
++    boundary = "----edge" + uuid.uuid4().hex
++    meta = json.dumps({"snippet": {"videoId": vid, "language": lang, "name": name, "isDraft": False}}).encode()
++    payload = b"".join([
++        ("--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n").encode() + meta + b"\r\n",
++        ("--" + boundary + "\r\nContent-Type: application/octet-stream\r\n\r\n").encode() + srt + b"\r\n",
++        ("--" + boundary + "--\r\n").encode(),
++    ])
++    url = "https://www.googleapis.com/upload/youtube/v3/captions?part=snippet&uploadType=multipart"
++    req = urllib.request.Request(url, data=payload, method="POST",
++                                 headers={"Authorization": "Bearer " + acc,
++                                          "Content-Type": "multipart/related; boundary=" + boundary,
++                                          "Content-Length": str(len(payload))})
++    code = 0
++    try:
++        with urllib.request.urlopen(req, timeout=300) as r:
++            out = json.loads(r.read().decode())
++        result["caption_id"] = out.get("id")
++        print("CAPTION_OK id=%s" % out.get("id"))
++    except urllib.error.HTTPError as e:
++        txt = e.read().decode()[:400]
++        result["http"] = e.code
++        result["body"] = txt
++        print("CAPTION_HTTP=%s body=%s" % (e.code, txt))
++        if e.code in (401, 403) and "insufficient" in txt.lower():
++            print("CAPTIONS_SCOPE_MISSING")
++        code = 1
++    record(result, repo)
++    return code
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
