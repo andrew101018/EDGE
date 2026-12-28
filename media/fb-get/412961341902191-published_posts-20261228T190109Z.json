@@ -1,0 +1,41 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message",
+  "http": 200,
+  "checked_at": "2026-12-28T19:01:09Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230023536526208",
+        "message": "الأهلي خرج بتعادل، والاتحاد داخل بفوز. الفيلم ده عن الفرق بين فريق ضيّع نقطتين وفريق خد تلاتة، وعن الحاجة الوحيدة اللي بتحسم ماتش زي ده في أول تلاتين دقيقة.\nhttps://youtu.be/HijQr0y37Ho\n#إيدج"
+      },
+      {
+        "id": "412961341902191_122230023392526208",
+        "message": "الأهلي — التشكيل\nالدوري المصري — الجولة 13\nبحسب إعلان النادي\nتشكيل الاتحاد السكندري لم يُعلن حتى وقت النشر\n#إيدج #الدوري_المصري"
+      },
+      {
+        "id": "412961341902191_122230022444526208",
+        "message": "مصر 0-1 الجزائر في ماتش أم درمان الفاصل، 18 نوفمبر 2009. هدف واحد بعّد مصر عن مونديال 2010.\n#إيدج #المنتخب_المصري"
+      },
+      {
+        "id": "412961341902191_122230020872526208",
+        "message": "الأهلي كسب دوري أبطال أفريقيا للمرة 12، بفوزه 1-0 بمجموع الماتشين على الترجي في النهائي.\n#إيدج #الأهلي"
+      },
+      {
+        "id": "412961341902191_122230015472526208",
+        "message": "الدوري المصري — الجولة 13\nالمقاولون العرب 1-0 أبو قير للأسمدة\nالجونة 0-1 غزل المحلة\nهدف في كل ماتش، وثلاث نقاط غالية للمقاولون وغزل المحلة.\n#إيدج #الدوري_المصري"
+      },
+      {
+        "id": "412961341902191_122230014752526208",
+        "message": "بيراميدز 1-0 الزمالك في قمة الجولة 13. هدف ماهر من ركلة جزاء، وركلة جزاء أضاعها الدباغ، وهدفين اتلغوا تسلل. الفارق مع الأهلي بقى عشرة نقاط.\n#إيدج #الدوري_المصري"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVEFoc1VvZAWFZATnRtV25TWjBPNTczdmF2VEFiWDVVRkVMZAXFxcURMdE10aUs4VmluSEpqbVl5ZADVyc1ZAqR3JmWlptSUx5ZAFFyT3NWWktBTnVRQUE0R3VGb2hFVjVqSHJFSGdIb0tqenJzZAU83cld5OWlRVzBXY2RIVTlWS2xncE1tbi1ENEpGVVpqeFVSMU5wS1RPOGY2VDl3RWx6YkVuclZAva3ZAYMDZAYSVJaa0lwZADNZAUkVPUkFFR2dpdnNXd04xRV80WnBRaEdnZADVYZAGpuWXhOMEdub1NvVm4tMlp4TmplUEx0bUtlWTJwNFpEMlJwYlBzR3o2WkkyQUNCUTdZAUlo3a2ZAVbFNUX21tMHUyQkFLcE04ZAGVXNDdIS2F6X3B4emp0cVVid21lTkpmU2xGSDhuNU5RTFdzVTNTb180Wm4yZAVE1LV8yU3huWnpSdWJyWDF5WDVMdkFqS1J4dE9WVF9VaHdsS0RfOUdYTkxWeVdtV3BTMERJeUkxUTM0NkE1YWhMOHIycVF1S0JwMm53YUFxTDQzc2g3alNDNVU2LWh0bGxLQ1dRdy1YZAWw2eEJuNjItdmdRczJMOXJuWFFwWU1BRzQzYUNSR2RDUjVkVlU4MTNrX0J5QnV1em03V0J3SXZAISndFRFptQnFTZAlJzWVlXME5GSl9vM3hCcFMtZA3p0bE1lQlREcGdTNElCaGVxVml2TFlyY2ZAKUkxuWWVRanhJcEZANbkJscmFyYmxSQnp4RHphU3VLR2xCSW8xZAzdUSgZDZD",
+        "after": "QVFIVFpfMUh3SFU5c01lSkVNTmNfTnVZAMlVPUkxWSmpnMmp4SDVOQTd5bWpLOV8xWl9XeTh3MzlfbVVVeEk3aFhBRDFULW1QeVc2RkRySjZAIdU9rRGZAEMkxpbXRoX3NfRjNmSGhOU3E4M2FXbjBzRElUVmNfOXYwcUZAwUlliWV9IVkYyM1VHcVRVUFl5T1ZAFQWN3WXNiYnVHWC1xLW9QWWtNTS1fMk5rdWcwT2x3UDFsbmlmY2ZAHNkhMLTRQTi1hZAGhrY29vcHdab0xpbWU3bTZAXQ0huUVZAUREMxeVcyOTRzaVVMY2xHeVlxbzdZAMXlvdndqbEJIU01OcjdaU3pjZAHhxRE9WWEh6eWFlakMyUFk2RXh0YUpud2FXeXBESUFGeGFuS3pnTmZAwSEpOamJuYjBrRXZATWWVXTlJqal9yVVc1ZAXZA4R0Q5MHRmRUI5NmlXcUw3VVZADaWJpa0o1RUJIQ0hpMEhPOEVadTRaaFZAOYjVLVHUzMmdVLTlMYWxPWTc2dUNHeXJ6WEgwQUdXRjZAtaS1tOGJWOHRNZAFFlM0dlQ0ZAzaWVBejU5TFdudUtmVF9yY2lULW00U0RJWTlvSnJheGpYN00tTEw3RmlfUFBzWWx3US1FNnctb0FpV0hhNEFiZAkVsY3hLX1FtQmdmb1JpeUw0RkJwTG5YS2Vuc3FCM1RhT1dlU2Itckw5NXNtQ0FtQl9RUVQzNG1BQWtlbUlHdTFSVWNLSVZAQSXljTWUxbHRuVFJiMGFzSXZAKdTRUZAkVuaHdGMAZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message&access_token=EAATDyy2gFm8BTf6xJ6CJVsNuuFTgtVENe0c0xvEPqwEYy8DdZAu1V55ImRHy60YIZCNxMYtbyWXd3m9Dieob1PGhpZCTdEyaaUQGsXwJ9fV7jmE3bxWjZAHJtdZA5G3BSXXo9CbTeeaYvmYVbNNjFQc3ZCd82XXoLWja9vWZAW0zkeJJcSZAgDaGnqZCb083ZBUHw355ZB8&limit=6&after=QVFIVFpfMUh3SFU5c01lSkVNTmNfTnVZAMlVPUkxWSmpnMmp4SDVOQTd5bWpLOV8xWl9XeTh3MzlfbVVVeEk3aFhBRDFULW1QeVc2RkRySjZAIdU9rRGZAEMkxpbXRoX3NfRjNmSGhOU3E4M2FXbjBzRElUVmNfOXYwcUZAwUlliWV9IVkYyM1VHcVRVUFl5T1ZAFQWN3WXNiYnVHWC1xLW9QWWtNTS1fMk5rdWcwT2x3UDFsbmlmY2ZAHNkhMLTRQTi1hZAGhrY29vcHdab0xpbWU3bTZAXQ0huUVZAUREMxeVcyOTRzaVVMY2xHeVlxbzdZAMXlvdndqbEJIU01OcjdaU3pjZAHhxRE9WWEh6eWFlakMyUFk2RXh0YUpud2FXeXBESUFGeGFuS3pnTmZAwSEpOamJuYjBrRXZATWWVXTlJqal9yVVc1ZAXZA4R0Q5MHRmRUI5NmlXcUw3VVZADaWJpa0o1RUJIQ0hpMEhPOEVadTRaaFZAOYjVLVHUzMmdVLTlMYWxPWTc2dUNHeXJ6WEgwQUdXRjZAtaS1tOGJWOHRNZAFFlM0dlQ0ZAzaWVBejU5TFdudUtmVF9yY2lULW00U0RJWTlvSnJheGpYN00tTEw3RmlfUFBzWWx3US1FNnctb0FpV0hhNEFiZAkVsY3hLX1FtQmdmb1JpeUw0RkJwTG5YS2Vuc3FCM1RhT1dlU2Itckw5NXNtQ0FtQl9RUVQzNG1BQWtlbUlHdTFSVWNLSVZAQSXljTWUxbHRuVFJiMGFzSXZAKdTRUZAkVuaHdGMAZDZD"
+    }
+  }
+}
