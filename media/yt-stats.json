@@ -1,15 +1,39 @@
 {
- "checked_at": "2026-12-27T15:44:17+02:00",
- "count": 1,
- "missing": [],
- "written": [
+ "checked_at": "2026-12-28T19:56:58Z",
+ "videos": [
   {
-   "id": "eerhRpFEFlg",
-   "mark": "2h",
-   "viewCount": 0,
-   "age_minutes": 159
+   "id": "9-eTbBkHdlA",
+   "title": "١٣٠ مليار جنيه أذون خزانة: المركزي بيقترض للمالية النهاردة",
+   "published_at": "2026-12-28T14:30:07Z",
+   "age_hours": 5.4,
+   "duration": "PT44S",
+   "privacy": "public",
+   "views": "0",
+   "likes": "0",
+   "comments": "0"
+  },
+  {
+   "id": "yNBXvDgVua8",
+   "title": "٢٠٫٦ مليار دولار صادرات مصر لدول العشرين في ١٠ شهور: زيادة ١٧٫٧٪",
+   "published_at": "2026-12-28T18:00:01Z",
+   "age_hours": 1.9,
+   "duration": "PT44S",
+   "privacy": "public",
+   "views": "0",
+   "likes": "0",
+   "comments": "0"
+  },
+  {
+   "id": "nlfIiz1LXEQ",
+   "title": "الإيرادات الضريبية زادت ٧٠٪ في سنتين: والوزارة تستهدف ١٢٠٪ في ٣ سنين",
+   "published_at": "2026-12-27T18:00:05Z",
+   "age_hours": 25.9,
+   "duration": "PT40S",
+   "privacy": "public",
+   "views": "1",
+   "likes": "0",
+   "comments": "0"
   }
  ],
- "skipped": [],
- "dry_run": false
+ "missing": []
 }
