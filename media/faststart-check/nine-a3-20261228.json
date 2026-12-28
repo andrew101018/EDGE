@@ -1,0 +1,13 @@
+{
+ "release": "nine-a3-20261228",
+ "asset": "reel.3.mp4",
+ "bytes": 3176278,
+ "sha256": "060ae8515e3246cba76c1a486be6746be2832aca2457f45db91f8a11223ae297",
+ "atoms": [
+  "ftyp",
+  "free",
+  "mdat",
+  "moov"
+ ],
+ "verdict": "NOT_FASTSTART"
+}
