@@ -88,10 +88,15 @@ ODDS_HINT = re.compile(r"(فرص|فرصة|احتمال|بنسبة|مراهنا|o
 def clean(value, field, limit=None):
     raw = " ".join(str(value).split())
     for m in NUM_PAIR.finditer(raw):
-        if ODDS_HINT.search(raw[max(0, m.start() - 40):m.start()]):
+        sides = (m.group(1), m.group(3))
+        # A three-digit side beside a short one is the odds shape (150-1). Years and
+        # season spans are four digits or two, so they stay quiet.
+        if 3 in (len(sides[0]), len(sides[1])) and not ODDS_HINT.search(
+            raw[max(0, m.start() - 40):m.start()]
+        ):
             WARNINGS.append(
-                "%s: odds written as a pair (%s) — write words instead, e.g. بفرص 150 إلى 1"
-                % (field, m.group(0))
+                "%s: large pair (%s) with no odds wording — left as written; if it is odds, "
+                "say so in the sentence or write it with إلى" % (field, m.group(0))
             )
     text = no_pair_in_prose(raw, field)
     if "<" in text or ">" in text:
@@ -106,16 +111,31 @@ PROSE_SKIP = ("table cell", "table head")
 
 
 def no_pair_in_prose(raw, field):
-    """No Arabic sentence carries a hyphenated pair: 4-3 becomes 4 مقابل 3.
+    """Odds read as words; a score stays a score.
 
-    A Latin pair inside an Arabic line is laid out as one left-to-right block, so
-    the reader meets the second number first. Two numbers separated by a word keep
-    their order and each stays next to what it belongs to. Scoreboard cells keep
-    the pair, because there the columns carry the meaning.
+    Changed on main's word, 28 December 2026. This used to rewrite every hyphenated
+    pair as «4 مقابل 3», which is right for odds and wrong for a result: in Arabic
+    sports writing a scoreline is «4-3», and «مقابل» reads like a translation of
+    "versus". It also defeated score_run(), which wraps a pair in a bdi run so it
+    keeps its left-to-right order inside an Arabic paragraph: by the time score_run
+    saw the text there was no pair left to wrap.
+
+    So the pair is kept and the wrapper does the bidi work, except where the
+    sentence is about odds: a pair within 40 characters of فرص، احتمال، نسبة،
+    مراهنا or odds is written «150 إلى 1». A pair carrying a three- or four-digit
+    side and no odds wording is left exactly as written and warned about, because
+    that is a shape where the author should say which one it is.
     """
     if field in PROSE_SKIP:
         return raw
-    return SCORE_PAIR.sub(lambda m: "%s مقابل %s" % (m.group(1), m.group(3)), raw)
+
+    def sub(m):
+        before = raw[max(0, m.start() - 40):m.start()]
+        if ODDS_HINT.search(before):
+            return "%s إلى %s" % (m.group(1), m.group(3))
+        return m.group(0)
+
+    return NUM_PAIR.sub(sub, raw)
 
 
 def validate(slug, data):
