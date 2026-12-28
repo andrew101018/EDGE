@@ -9,6 +9,10 @@ on:
       caption:
         description: caption (use \n for new lines)
         required: true
+      container_id:
+        description: "Optional: an existing IG container id to finish instead of uploading again. Use this to retry a container the poll gave up on; it publishes that container rather than making a second one."
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -23,6 +27,7 @@ jobs:
       IG_ID: "17841433464530081"
       REL: ${{ inputs.release_tag }}
       CAPTION: ${{ inputs.caption }}
+      CONTAINER_IN: ${{ inputs.container_id }}
     steps:
       - name: Download asset
         run: |
@@ -87,39 +92,69 @@ jobs:
               u = G + path + "?" + urllib.parse.urlencode(p)
               return call(u, method="GET")
 
-          def wait(cid, tries, delay):
-              for _ in range(tries):
-                  s = get("/" + str(cid), {"fields": "status_code,status"})
-                  if s.get("status_code") == "FINISHED":
-                      return True
-                  if s.get("status_code") == "ERROR":
-                      return False
-                  time.sleep(delay)
-              return False
+          TERMINAL = ("FINISHED", "ERROR", "EXPIRED", "PUBLISHED")
 
+          # A CONTAINER THAT NEVER REACHES A TERMINAL STATE IS A FAILED PUBLISH (Main, 28 Dec 09:45).
+          # 25 Dec and 27 Dec both reported a green run while the container was still IN_PROGRESS and no
+          # media_publish call was ever made. Poll to a terminal status with a bounded deadline, print
+          # every poll with its elapsed time, and hand the LAST STATUS back so the caller can fail loudly.
+          def wait(cid, tries, delay):
+              last = None
+              t0 = time.time()
+              for i in range(tries):
+                  s = get("/" + str(cid), {"fields": "status_code,status"})
+                  last = s.get("status_code")
+                  print("POLL %d elapsed=%ds container=%s status=%s" % (i + 1, int(time.time() - t0), cid, last))
+                  if last in TERMINAL:
+                      return last
+                  time.sleep(delay)
+              return last
+
+          # THE media_publish RESPONSE IS THE ONLY THING THAT COUNTS AS PUBLISHED. No id back from
+          # media_publish means nothing was published, whatever the container said.
           def publish(cid):
               for _ in range(4):
                   p = post("/" + ig + "/media_publish", {"creation_id": str(cid)})
                   if p.get("id"):
+                      print("MEDIA_PUBLISH_ID=" + str(p["id"]))
                       return p["id"]
+                  print("media_publish returned no id:", safe(json.dumps(p)))
                   time.sleep(15)
-              return None
+              raise SystemExit("MEDIA_PUBLISH_RETURNED_NO_ID container=" + str(cid))
 
           mid = None
           route = None
 
+          reuse = os.environ.get("CONTAINER_IN", "").strip()
+
+          # RETRY FINISHES THE JOB, IT DOES NOT REPEAT IT (Main, 28 Dec 09:47). A container the poll gave
+          # up on is named in the failure message, and a re-dispatch with container_id set publishes that
+          # same container. Uploading again would leave two containers for one reel.
           # attempt 1: push-upload, one shot, tight poll, about five minutes total
           try:
-              r = post("/" + ig + "/media", {"media_type": "REELS", "upload_type": "resumable",
-                                             "caption": cap, "is_ai_generated": "true"})
-              cid, uri = r["id"], r["uri"]
-              call(uri, method="POST", headers={"Authorization": "OAuth " + tok, "offset": "0",
-                                                "file_size": str(size)}, body=data)
-              if wait(cid, 30, 10):
+              if reuse:
+                  print("RETRY of existing container " + reuse)
+                  st = wait(reuse, 40, 10)
+                  if st != "FINISHED":
+                      raise SystemExit("RETRY_CONTAINER_NOT_FINISHED status=%s container=%s" % (st, reuse))
+                  mid = publish(reuse)
+                  route = "retry-existing-container"
+              else:
+                  r = post("/" + ig + "/media", {"media_type": "REELS", "upload_type": "resumable",
+                                                 "caption": cap, "is_ai_generated": "true"})
+                  cid, uri = r["id"], r["uri"]
+                  call(uri, method="POST", headers={"Authorization": "OAuth " + tok, "offset": "0",
+                                                    "file_size": str(size)}, body=data)
+                  st = wait(cid, 30, 10)
+                  if st != "FINISHED":
+                      print("CONTAINER_ID=" + str(cid))
+                      raise SystemExit("PUSH_UPLOAD_CONTAINER_NOT_FINISHED status=%s container=%s "
+                                       "re-dispatch with container_id=%s to finish this one instead of uploading again"
+                                       % (st, cid, cid))
                   mid = publish(cid)
                   route = "push-upload"
-              else:
-                  print("push-upload container did not finish within five minutes")
+          except SystemExit:
+              raise
           except Exception as e:
               print("push-upload raised:", str(e)[:200])
 
@@ -139,14 +174,22 @@ jobs:
                                              "caption": cap, "is_ai_generated": "true"})
               cid = r.get("id")
               assert cid, "no container id on the video_url route"
-              assert wait(cid, 40, 10), "video_url container never reached FINISHED"
+              st = wait(cid, 40, 10)
+              if st != "FINISHED":
+                  print("CONTAINER_ID=" + str(cid))
+                  raise SystemExit("VIDEO_URL_CONTAINER_NOT_FINISHED status=%s container=%s" % (st, cid))
               mid = publish(cid)
               route = "video_url"
 
-          assert mid, "both routes failed; nothing published"
-          info = get("/" + str(mid), {"fields": "permalink,media_product_type"})
+          if not mid:
+              raise SystemExit("NO_MEDIA_ID both routes failed; nothing was published")
+          info = get("/" + str(mid), {"fields": "permalink,media_product_type,media_type"})
+          permalink = info.get("permalink")
           print("ROUTE=" + str(route))
           print("media_id=" + str(mid))
-          print("PERMALINK=" + str(info.get("permalink")))
-          print("ok=" + str(bool(mid)))
+          print("PERMALINK=" + str(permalink))
+          # ASSERT AGAINST THE PROFILE. A green run is not evidence; the media answering on the account is.
+          if not permalink:
+              raise SystemExit("PUBLISHED_BUT_NO_PERMALINK media_id=" + str(mid))
+          print("PUBLISHED media_id=%s permalink=%s" % (mid, permalink))
           PY
