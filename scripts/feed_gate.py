@@ -7,6 +7,16 @@ nothing to fetch: no match is live and none starts soon. A fire that calls the A
 spends the quota it is trying to protect (see FEEDS.md). So each chain reads its own committed feed first
 and exits in seconds when nothing is live or starting soon.
 
+Two layers, and the gate opens when either one says so (main's rule, 28 December 2026):
+
+  * the time rule: a feed whose own last update is older than two hours opens the gate by itself.
+    Silence in the schedule is not evidence that there is nothing to fetch -- it is the moment the
+    table most needs checking -- and a content-only gate deadlocks on a feed that lost its live
+    fixture, which is what left the strip 58 minutes stale on 26 December.
+  * the content rule, as the second layer: a match live or starting within the window opens the gate.
+
+The gate closes only when the feed is fresh AND no match is near. Both, not one of them.
+
 Fail-open on purpose: a missing or unparseable feed lets the run proceed, because a broken gate must never
 silence a feed.
 
@@ -20,6 +30,8 @@ from datetime import datetime, timedelta, timezone
 
 BEFORE = timedelta(minutes=180)   # a match that started up to three hours ago can still be on
 AFTER = timedelta(minutes=50)     # the chains start this long before kickoff
+TIME_RULE = timedelta(hours=2)    # a feed older than this opens the gate on its own
+ALARM_AFTER = timedelta(hours=3)  # past this the night report carries an alarm, not a footnote
 
 
 def _parse_kickoff(value):
@@ -43,6 +55,42 @@ def _matches(data, league_key=None):
     return []
 
 
+def _feed_time(data):
+    """The feed's own last-update time: generated_at, else updated_at, else the newest per-league stamp."""
+    if not isinstance(data, dict):
+        return None
+    for key in ('generated_at', 'updated_at'):
+        t = _parse_kickoff(data.get(key))
+        if t:
+            return t
+    stamps = []
+    for lg in data.get('leagues') or []:
+        t = _parse_kickoff((lg or {}).get('updated_at'))
+        if t:
+            stamps.append(t)
+    return max(stamps) if stamps else None
+
+
+def feed_age(path, now=None):
+    """Age of the feed's own last update, or None when it carries no readable timestamp."""
+    now = now or datetime.now(timezone.utc)
+    try:
+        with open(path, encoding='utf-8') as f:
+            data = json.load(f)
+    except Exception:
+        return None
+    t = _feed_time(data)
+    return None if t is None else now - t
+
+
+def alarm_state(path, now=None):
+    """(alarm, age) for the night report: True when the feed is older than three hours."""
+    age = feed_age(path, now)
+    if age is None:
+        return False, None
+    return age > ALARM_AFTER, age
+
+
 def should_run(path, league_key=None, now=None):
     """True when the committed feed shows a match live, or starting within the window."""
     now = now or datetime.now(timezone.utc)
@@ -60,6 +108,14 @@ def should_run(path, league_key=None, now=None):
     except Exception as ex:
         print('gate: cannot read %s (%s); letting the run proceed' % (path, str(ex)[:80]), flush=True)
         return True
+    age = None
+    ft = _feed_time(data)
+    if ft is not None:
+        age = now - ft
+        if age > TIME_RULE:
+            print('gate: %s last updated %d minutes ago, past the two-hour rule; running'
+                  % (os.path.basename(path), int(age.total_seconds() // 60)), flush=True)
+            return True
     ms = _matches(data, league_key)
     if not ms:
         print('gate: %s holds no matches; letting the run proceed' % path, flush=True)
@@ -119,6 +175,7 @@ def main():
     path = None
     league = None
     heartbeat = False
+    alarm = False
     args = sys.argv[1:]
     i = 0
     while i < len(args):
@@ -128,6 +185,8 @@ def main():
             league = args[i + 1]; i += 2
         elif args[i] == '--heartbeat':
             heartbeat = True; i += 1
+        elif args[i] == '--alarm':
+            alarm = True; i += 1
         else:
             print('gate: unknown argument %s' % args[i]); return 3
     if not path:
@@ -135,11 +194,20 @@ def main():
     if heartbeat:
         print(heartbeat_wait(path, league))
         return 0
+    if alarm:
+        on, age = alarm_state(path)
+        mins = int(age.total_seconds() // 60) if age is not None else None
+        if on:
+            print('ALARM feed %s is %d minutes old (past three hours)' % (os.path.basename(path), mins))
+        else:
+            print('ok feed %s is %s' % (os.path.basename(path), ('%d minutes old' % mins) if mins is not None else 'unreadable'))
+        return 0
     if should_run(path, league):
         print('gate: window open for %s; running' % os.path.basename(path))
         return 0
-    print('gate: nothing live or starting soon in %s; skipping this fire without calling the API'
-          % os.path.basename(path))
+    print('gate: %s is fresh (%s) and nothing is live or starting soon; skipping this fire without '
+          'calling the API' % (os.path.basename(path),
+                               ('%d min old' % int(age.total_seconds() // 60)) if age is not None else 'no stamp'))
     return 3
 
 
