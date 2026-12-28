@@ -1,8 +1,24 @@
 {
- "reviewed": "2026-12-28",
+ "reviewed": "2026-12-29",
  "channel": "https://www.youtube.com/channel/UCNLMhxo5HLbXt8lMdA3RBtg",
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
+  {
+   "id": "FDB9B_IGxiA",
+   "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "HijQr0y37Ho",
+   "title": "الأهلي ساب نقطتين والاتحاد جاي من كسب | مين هيكمّل؟",
+   "topics": [
+    "egy"
+   ],
+   "state": "seen"
+  },
   {
    "id": "gVs73yXGXU0",
    "title": "كان بيخطط لمطبخ، والدنمارك كسبت يورو ١٩٩٢ وهي مش في البطولة",
@@ -242,6 +258,31 @@
   }
  ],
  "shorts": [
+  {
+   "id": "NoRcKsakMYo",
+   "title": "مصر 0-1 الجزائر: هدف واحد خرج بيه المونديال",
+   "topics": [
+    "nt"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "sn5BZWTBdt4",
+   "title": "بيراميدز 1-0 الزمالك: الجزاء حسم القمة، والفارق عشرة",
+   "topics": [
+    "egy"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "vUZe50-leNY",
+   "title": "الأهلي 12: أكبر رقم في تاريخ دوري أبطال أفريقيا",
+   "topics": [
+    "ucl",
+    "egy"
+   ],
+   "state": "seen"
+  },
   {
    "id": "4txf2UlS7y4",
    "title": "أكبر لاعب في تاريخ كأس العالم حارس مصري — لعب في الخمسة والأربعين",
