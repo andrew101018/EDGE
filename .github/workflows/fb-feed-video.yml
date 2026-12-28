@@ -39,6 +39,27 @@ jobs:
           curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o feed.mp4 "$ASSET_API"
           stat -c 'size=%s' feed.mp4
           sha256sum feed.mp4
+          python3 - <<'PY'
+          import os, struct, sys
+          p = "feed.mp4"
+          size = os.path.getsize(p); order = []
+          with open(p, "rb") as f:
+              off = 0
+              while off < size:
+                  f.seek(off); h = f.read(8)
+                  if len(h) < 8: break
+                  n = struct.unpack(">I", h[:4])[0]; t = h[4:8].decode("latin1")
+                  if n == 1: n = struct.unpack(">Q", f.read(8))[0]
+                  elif n == 0: n = size - off
+                  if n < 8: break
+                  order.append(t); off += n
+          print("ATOM ORDER", " ".join(order))
+          if "moov" not in order or "mdat" not in order:
+              sys.exit("FASTSTART_UNKNOWN no moov or no mdat in " + p)
+          if order.index("moov") > order.index("mdat"):
+              sys.exit("NOT_FASTSTART moov is after mdat in " + p + " - re-mux with -movflags +faststart before this goes anywhere")
+          print("FASTSTART OK " + p)
+          PY
       - name: Publish to the page feed
         run: |
           set -e
