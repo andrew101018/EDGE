@@ -10,7 +10,12 @@ on:
     inputs:
       rows:
         description: "CSV rows to append. ONE line, rows separated by the literal characters \\n. Every row needs exactly 11 comma-separated fields."
-        required: true
+        required: false
+        default: ""
+      rows_path:
+        description: "Preferred: repo path of a file holding the rows, one row per line. Used instead of rows when set, so no separator has to survive a shell."
+        required: false
+        default: ""
       dry_run:
         description: "true to validate only, no commit"
         required: false
@@ -26,13 +31,24 @@ jobs:
       - name: Validate and append
         env:
           ROWS: ${{ inputs.rows }}
+          ROWS_PATH: ${{ inputs.rows_path }}
           DRY: ${{ inputs.dry_run }}
         run: |
           python3 - <<'PY'
           import datetime, json, os, sys
           import csv, io
-          raw = os.environ["ROWS"]
-          lines = [l.strip() for l in raw.replace("\\n", "\n").split("\n") if l.strip()]
+          path = os.environ.get("ROWS_PATH", "").strip()
+          if path:
+              # A FILE HAS NO QUOTING PROBLEM (Main, 28 Dec 09:35). A row block committed to the
+              # repo cannot lose a backslash to a shell or collapse into one line in a dispatch field.
+              if not os.path.isfile(path):
+                  sys.exit("rows_path is not in the repo: " + path)
+              with open(path, encoding="utf-8") as f:
+                  lines = [l.rstrip("\n") for l in f if l.strip()]
+              print("rows from file:", path)
+          else:
+              raw = os.environ["ROWS"]
+              lines = [l.strip() for l in raw.replace("\\n", "\n").split("\n") if l.strip()]
 
           HEADER = ["date", "published_cairo", "platform", "post_ref", "match_or_topic",
                     "mark", "reading", "age_minutes", "observed_at", "source", "notes"]
