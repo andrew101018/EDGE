@@ -1,10 +1,10 @@
 {
- "release": "ahly-1917-captions",
- "asset": "film_ahly_ar-c2aa9d82.srt",
- "video_id": "7wzEJMr6HDs",
+ "release": "film-captions-20261228",
+ "asset": "yt_20261228.srt",
+ "video_id": "HijQr0y37Ho",
  "language": "ar",
- "srt_bytes": 13252,
- "srt_cues": 113,
- "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
- "caption_id": "AUieDaZ7W7yifTu-_JJjOXQdVIJefHAUbUjws-C1TZRJiSJ74zELonIxOVIQxAAt5tePPoNoUlqE8MrH"
+ "srt_bytes": 2364,
+ "srt_cues": 18,
+ "granted_scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
+ "caption_id": "AUieDaZPZseHePzBIpQhQhMEp8v0bAIxBVwe3COMpX982t8b09s8NpbZfBZm2vTV-EM"
 }
