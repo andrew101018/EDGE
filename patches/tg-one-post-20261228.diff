@@ -1,0 +1,114 @@
+diff --git a/runner.py b/runner.py
+index 56fdabb..19887ad 100644
+--- a/runner.py
++++ b/runner.py
+@@ -31,6 +31,13 @@ FRESH_HOURS = 8
+ ESPN_PAUSED = True
+ KOOORA_PAUSED = True
+ 
++# ===== Telegram channel publishing (Main, 2026-12-28 21:47) =====
++# Andrew's channel gets ONE post a day: the daily film with its link. That post is
++# dispatched by the film lane (tg-post.yml), not by this bot. Everything this bot
++# would post to the channel is off; the bot keeps running for its owner status
++# reports, its live data and site/data.json.
++TG_CHANNEL_PAUSED = True
++
+ TSDB_CACHE_FILE = "site/tsdb-cache.json"
+ 
+ 
+@@ -288,6 +295,9 @@ def site_btn():
+     return {"inline_keyboard": [[{"text": "🌐 الكورة بتبدأ من هنا", "url": SITE}]]}
+ 
+ def send_tg(text, buttons=True, src_url=None):
++    if TG_CHANNEL_PAUSED:
++        print("\u23ed\ufe0f telegram: channel publishing paused (one post a day, the film)")
++        return False
+     try:
+         payload = {"chat_id": TG_CHANNEL, "text": tg_html(text), "parse_mode": "HTML"}
+         if buttons:
+@@ -309,6 +319,9 @@ def send_tg(text, buttons=True, src_url=None):
+         return False
+ 
+ def send_tg_photo(text, img, buttons=True):
++    if TG_CHANNEL_PAUSED:
++        print("\u23ed\ufe0f telegram: channel publishing paused (one post a day, the film)")
++        return False
+     if not img:
+         return send_tg(text, buttons)
+     try:
+@@ -443,6 +456,9 @@ def fb_check():
+         return False
+ 
+ def send_poll(question, options):
++    if TG_CHANNEL_PAUSED:
++        print("\u23ed\ufe0f telegram: channel publishing paused (one post a day, the film)")
++        return False
+     try:
+         r = requests.post(f"https://api.telegram.org/bot{TG_TOKEN}/sendPoll",
+             json={"chat_id": TG_CHANNEL, "question": question, "options": [{"text": o} for o in options]}, timeout=15)
+@@ -1224,10 +1240,14 @@ def main():
+             continue
+         content = rewrite["text"]
+         img = (item.get("img") or "").strip()
+-        if send_tg(format_news(content, item), src_url=safe_source_url(item.get("url", ""))):
+-            print("✅ نُشر:", title[:40])
+-            if fb_ok:
+-                send_fb(content + "\n\n⚽ Edge Football\n🌐 https://andrew101018.github.io/EDGE/", img or None)
++        tg_ok = send_tg(format_news(content, item), src_url=safe_source_url(item.get("url", "")))
++        if tg_ok or TG_CHANNEL_PAUSED:
++            if tg_ok:
++                print("✅ نُشر:", title[:40])
++                if fb_ok:
++                    send_fb(content + "\n\n⚽ Edge Football\n🌐 https://andrew101018.github.io/EDGE/", img or None)
++            else:
++                print("🗞️ الموقع فقط (تيليجرام مقفول):", title[:40])
+             posted.add(item["hash"])
+             recent_titles.append(item["nt"])
+             openers.append(content.splitlines()[0][:80])
+@@ -1282,6 +1302,11 @@ def main():
+     sent = 0
+     for eid, full, short in found:
+         if sent >= 4: break
++        if TG_CHANNEL_PAUSED:
++            # Channel paused: the site still gets the result line, nothing is sent.
++            reported.add(eid)
++            state.setdefault("daily_results", []).append({"d": today, "t": short})
++            continue
+         if send_tg(full):
+             print("✅ نُشرت نتيجة")
+             reported.add(eid)
+@@ -1291,7 +1316,7 @@ def main():
+     report.append(f"🏁 نتائج: {sent}")
+     state["reported_matches"] = list(reported)[-500:]
+ 
+-    if FORCE or 17 <= now.hour <= 21:
++    if not TG_CHANNEL_PAUSED and (FORCE or 17 <= now.hour <= 21):
+         previews, previewed = collect_previews(state, now)
+         p_sent = 0
+         for eid, slug, home, away, dt in previews:
+@@ -1302,14 +1327,14 @@ def main():
+                 time.sleep(4)
+         state["previewed"] = list(previewed)[-300:]
+ 
+-    if FORCE or (8 <= now.hour <= 12):
++    if not TG_CHANNEL_PAUSED and (FORCE or (8 <= now.hour <= 12)):
+         if FORCE or state.get("last_schedule_date") != today:
+             sched = build_schedule(today)
+             if sched and send_tg(sched):
+                 print("✅ نُشرت نشرة المواعيد")
+                 if not FORCE: state["last_schedule_date"] = today
+ 
+-    if FORCE or (21 <= now.hour <= 23):
++    if not TG_CHANNEL_PAUSED and (FORCE or (21 <= now.hour <= 23)):
+         if FORCE or state.get("last_digest_date") != today:
+             digest = build_digest(state, today)
+             if digest and send_tg(digest):
+@@ -1318,7 +1343,7 @@ def main():
+                 if not FORCE: state["last_digest_date"] = today
+ 
+     last_eng = state.get("last_engagement", 0)
+-    if FORCE or (10 <= now.hour <= 23 and time.time() - last_eng >= 2 * 3600):
++    if not TG_CHANNEL_PAUSED and (FORCE or (10 <= now.hour <= 23 and time.time() - last_eng >= 2 * 3600)):
+         post_engagement(state)
+         if not FORCE: state["last_engagement"] = time.time()
+ 
