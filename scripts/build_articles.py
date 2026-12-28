@@ -348,6 +348,30 @@ def render_blocks(blocks):
     return "\n".join(out)
 
 
+REDIRECT_TARGET = re.compile(r"^[a-z0-9-]+$")
+
+
+def render_redirect(slug, target):
+    """A page that moved keeps its old URL alive: meta refresh, noindex, canonical
+    on the new page. The source file stays, because the builder deletes any page
+    whose source is gone; a redirect page with no source survives only until the
+    next build that touches articles-src."""
+    url = SITE + "/articles/" + target + ".html"
+    return (
+        '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>المقال اتنقل | Edge Football</title>'
+        '<meta name="robots" content="noindex">'
+        '<link rel="canonical" href="%s">'
+        '<meta http-equiv="refresh" content="0; url=%s.html">'
+        "<style>body{background:#0b0d10;color:#f4f1ea;font-family:'Segoe UI',Tahoma,sans-serif;"
+        'direction:rtl;text-align:center;padding:60px 18px}a{color:#ff8a1f;font-weight:bold}</style>'
+        '</head><body><p>المقال ده اتنقل لصفحة تانية.</p>'
+        '<p><a href="%s.html">اضغط هنا لو ما اتنقلتش لوحدك</a></p></body></html>\n'
+        % (url, target, target)
+    )
+
+
 def render_page(slug, data):
     title = clean(data["title"], "title")
     description = clean(data["description"], "description")
@@ -525,6 +549,9 @@ def build_index_page():
         slug = os.path.splitext(os.path.basename(path))[0]
         if slug == "index":
             continue
+        with open(path, encoding="utf-8") as f:
+            if 'http-equiv="refresh"' in f.read():
+                continue
         meta = article_meta(path)
         if not meta:
             WARNINGS.append("articles/%s.html: could not read title/date for the archive" % slug)
@@ -656,6 +683,7 @@ h1{font-size:1.5em;margin:0 0 4px;}
 def main():
     os.makedirs(OUT_DIR, exist_ok=True)
     built = []
+    redirects = []
     for path in sorted(glob.glob(os.path.join(SRC_DIR, "*.json"))):
         slug = os.path.splitext(os.path.basename(path))[0]
         name = os.path.basename(path)
@@ -670,6 +698,16 @@ def main():
             continue
         if not isinstance(data, dict):
             PROBLEMS.append("%s: top level must be an object" % name)
+            continue
+        target = str(data.get("redirect") or "").strip()
+        if target:
+            if not REDIRECT_TARGET.match(target):
+                PROBLEMS.append("%s: redirect must be the slug of the page it points at, got %r" % (name, target))
+                continue
+            if target == slug:
+                PROBLEMS.append("%s: redirect points at itself" % name)
+                continue
+            redirects.append((slug, target))
             continue
         valid = validate(slug, data)
         if valid:
@@ -696,7 +734,21 @@ def main():
         else:
             print("unchanged articles/%s.html" % slug)
 
-    keep = set(slug for slug, _ in built)
+    for slug, target in redirects:
+        out = os.path.join(OUT_DIR, slug + ".html")
+        text = render_redirect(slug, target)
+        old = ""
+        if os.path.exists(out):
+            with open(out, encoding="utf-8") as f:
+                old = f.read()
+        if old != text:
+            with open(out, "w", encoding="utf-8") as f:
+                f.write(text)
+            print("wrote articles/%s.html (redirect to %s)" % (slug, target))
+        else:
+            print("unchanged articles/%s.html (redirect to %s)" % (slug, target))
+
+    keep = set(slug for slug, _ in built) | set(slug for slug, _ in redirects)
     for path in glob.glob(os.path.join(OUT_DIR, "*.html")):
         with open(path, encoding="utf-8") as f:
             match = MARKER_RE.search(f.read())
