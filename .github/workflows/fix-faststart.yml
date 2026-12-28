@@ -1,0 +1,141 @@
+name: Check an asset for faststart, and fix it into its own -fs release
+
+# WHY (Main, 28 Dec 16:10): nine pieces were pinned from the browser, and the browser is what produced
+# A1 and C7 with moov after mdat. Checking them one at a time on a laptop needs the bytes, and the bytes
+# only exist inside a release. So the check and the repair both run here, next to the file, and the
+# repaired copy goes into its own release named <tag>-fs so the original is never touched.
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "release name or tag holding the asset"
+        required: true
+      asset_name:
+        description: "exact asset filename inside that release"
+        required: true
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REL: ${{ inputs.release_tag }}
+      ASSET: ${{ inputs.asset_name }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download, read the atom order, and repair if it is not faststart
+        run: |
+          set -e
+          URL=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\" or .tag_name==\"$REL\") | .assets[] | select(.name==\"$ASSET\") | .url" | head -n1)
+          if [ -z "$URL" ]; then
+            echo "ASSET_NOT_FOUND $ASSET on $REL. Assets this token can see:"
+            gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\" or .tag_name==\"$REL\") | .assets[] | \"  - \\(.name)\""
+            exit 1
+          fi
+          echo "ASSET_NAMED $ASSET on $REL"
+          curl -sSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/octet-stream" -o src.mp4 "$URL"
+          stat -c 'size=%s' src.mp4
+          sha256sum src.mp4
+          python3 - <<'PY'
+          import hashlib, json, os, struct, sys
+          p = "src.mp4"
+          size = os.path.getsize(p)
+          order = []
+          with open(p, "rb") as f:
+              off = 0
+              while off < size:
+                  f.seek(off)
+                  h = f.read(8)
+                  if len(h) < 8:
+                      break
+                  n = struct.unpack(">I", h[:4])[0]
+                  t = h[4:8].decode("latin1")
+                  if n == 1:
+                      n = struct.unpack(">Q", f.read(8))[0]
+                  elif n == 0:
+                      n = size - off
+                  if n < 8:
+                      break
+                  order.append(t)
+                  off += n
+          h = hashlib.sha256()
+          with open(p, "rb") as fh:
+              for chunk in iter(lambda: fh.read(1 << 20), b""):
+                  h.update(chunk)
+          verdict = "OK"
+          if "moov" not in order or "mdat" not in order:
+              verdict = "UNKNOWN"
+          elif order.index("moov") > order.index("mdat"):
+              verdict = "NOT_FASTSTART"
+          print("ATOM ORDER", " ".join(order))
+          print("VERDICT", verdict)
+          os.makedirs("media/faststart-check", exist_ok=True)
+          rel = os.environ["REL"].replace("/", "_")
+          json.dump({"release": os.environ["REL"], "asset": os.environ["ASSET"], "bytes": size,
+                     "sha256": h.hexdigest(), "atoms": order, "verdict": verdict},
+                    open("media/faststart-check/%s.json" % rel, "w"), indent=1)
+          if verdict == "UNKNOWN":
+              sys.exit("FASTSTART_UNKNOWN no moov or no mdat in " + p)
+          if verdict == "OK":
+              print("NOTHING_TO_DO already faststart")
+          PY
+          if grep -q '"verdict": "OK"' "media/faststart-check/${REL}.json"; then
+            echo "RESULT OK $REL/$ASSET needs no repair"
+            exit 0
+          fi
+          # Repair, verify, and publish the repaired copy into its own release. The original release is
+          # never written to: a superseded take beside the right one is the coin flip of 25 December.
+          ffmpeg -y -v error -i src.mp4 -c copy -movflags +faststart fixed.mp4
+          python3 - <<'PY'
+          import os, struct, sys
+          p = "fixed.mp4"
+          size = os.path.getsize(p); order = []
+          with open(p, "rb") as f:
+              off = 0
+              while off < size:
+                  f.seek(off); h = f.read(8)
+                  if len(h) < 8: break
+                  n = struct.unpack(">I", h[:4])[0]; t = h[4:8].decode("latin1")
+                  if n == 1: n = struct.unpack(">Q", f.read(8))[0]
+                  elif n == 0: n = size - off
+                  if n < 8: break
+                  order.append(t); off += n
+          print("FIXED ATOM ORDER", " ".join(order))
+          if "moov" not in order or order.index("moov") > order.index("mdat"):
+              sys.exit("REPAIR_FAILED the re-mux did not put moov first")
+          print("REPAIR OK", size, "bytes")
+          PY
+          sha256sum fixed.mp4
+          OUT="${REL}-fs"
+          OUTASSET="$(basename "$ASSET" .mp4)_faststart.mp4"
+          if gh release view "$OUT" >/dev/null 2>&1; then
+            echo "RELEASE_EXISTS $OUT - adding the asset to it"
+            gh release upload "$OUT" "fixed.mp4#$OUTASSET" --clobber
+          else
+            gh release create "$OUT" "fixed.mp4#$OUTASSET" --title "$OUT" --notes "faststart repair of $REL/$ASSET; original untouched"
+          fi
+          NAMES=$(gh release view "$OUT" --json assets --jq '.assets[].name')
+          echo "ASSETS IN $OUT:"; printf '%s\n' "$NAMES" | sed 's/^/  - /'
+          if ! printf '%s\n' "$NAMES" | grep -Fxq "$OUTASSET"; then
+            echo "ASSET_NAME_MISMATCH asked for $OUTASSET on $OUT, the release holds the names above"
+            exit 1
+          fi
+          echo "REPAIRED $REL/$ASSET -> $OUT/$OUTASSET"
+      - name: Record the verdict in the repo
+        if: always()
+        run: |
+          set -e
+          git config user.email "bot@users.noreply.github.com"
+          git config user.name "EDGE bot"
+          git add media/faststart-check
+          if git diff --cached --quiet; then echo "nothing changed to record"; exit 0; fi
+          git commit -m "fix-faststart: $REL / $ASSET"
+          pushed=0
+          for i in 1 2 3 4 5; do
+            git pull --rebase --autostash origin main >/dev/null 2>&1 || true
+            if git push origin HEAD:main; then echo pushed; pushed=1; break; fi
+            sleep 3
+          done
+          if [ "$pushed" != "1" ]; then echo "PUSH_FAILED the verdict was not published"; exit 1; fi
