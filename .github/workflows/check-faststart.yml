@@ -13,8 +13,10 @@ on:
       asset_name:
         description: "exact asset filename inside that release"
         required: true
+# contents: write, not read: the releases API hides DRAFT releases from a read-only token, and
+# today's film sits in a draft. A read token answered ASSET_NOT_FOUND for an asset that exists.
 permissions:
-  contents: read
+  contents: write
 jobs:
   check:
     runs-on: ubuntu-latest
