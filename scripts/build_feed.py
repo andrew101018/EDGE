@@ -25,6 +25,21 @@ MAX_NEWS = 20
 DESC_LEN = 220
 
 
+# A moved page keeps its old URL alive with a meta refresh and a noindex. It is not
+# an item: it carries no date and no article, and listing it would send a reader to a
+# page that leaves again immediately. Such pages are skipped here and in the search
+# index; build_sitemap.py already drops any page that says noindex.
+REDIRECT = re.compile(r'http-equiv=["\']refresh["\']|name=["\']robots["\'][^>]*noindex', re.I)
+
+
+def is_redirect(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return bool(REDIRECT.search(f.read()))
+    except OSError:
+        return False
+
+
 def git_datetime(path):
     try:
         out = subprocess.run(
@@ -85,6 +100,8 @@ def main():
 
     # Static articles (permalinks on the site itself).
     for path in sorted(glob.glob("articles/*.html")):
+        if is_redirect(path):
+            continue
         title = article_title(path)
         if not title:
             continue

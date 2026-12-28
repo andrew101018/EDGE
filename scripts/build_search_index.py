@@ -33,6 +33,11 @@ def text(value):
     return re.sub(r"\s+", " ", value).strip()
 
 
+# A moved page (meta refresh + noindex) is not a search result: sending someone
+# there from the site's own search just bounces them. Same rule as build_feed.py.
+REDIRECT = re.compile(r'http-equiv=["\']refresh["\']|name=["\']robots["\'][^>]*noindex', re.I)
+
+
 def read(path):
     with open(path, encoding="utf-8") as f:
         return f.read()
@@ -68,6 +73,8 @@ def build():
         if slug == "index":
             continue
         page = read(path)
+        if REDIRECT.search(page):
+            continue
         t = title_of(page)
         if not t:
             continue
@@ -80,6 +87,8 @@ def build():
         if slug == "index":
             continue
         page = read(path)
+        if REDIRECT.search(page):
+            continue
         t = title_of(page)
         if not t:
             continue
@@ -91,6 +100,8 @@ def build():
         if slug == "index":
             continue
         page = read(path)
+        if REDIRECT.search(page):
+            continue
         t = title_of(page)
         if not t:
             continue
@@ -100,6 +111,8 @@ def build():
     for path in sorted(glob.glob(os.path.join(ROOT, "store", "p", "*.html"))):
         slug = os.path.splitext(os.path.basename(path))[0]
         page = read(path)
+        if REDIRECT.search(page):
+            continue
         t = title_of(page)
         if not t:
             continue
