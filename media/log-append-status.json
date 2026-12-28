@@ -1,34 +1,8 @@
 {
  "ok": true,
- "checked_at": "2026-12-28T21:09:19.107747+00:00",
- "rows": 11,
+ "checked_at": "2026-12-28T22:02:07.477338+00:00",
+ "rows": 2,
  "bad": [],
- "repaired": [
-  {
-   "row": 7,
-   "fields_before": 12,
-   "fixed": "extra commas folded into the notes field"
-  },
-  {
-   "row": 8,
-   "fields_before": 12,
-   "fixed": "extra commas folded into the notes field"
-  },
-  {
-   "row": 9,
-   "fields_before": 12,
-   "fixed": "extra commas folded into the notes field"
-  },
-  {
-   "row": 10,
-   "fields_before": 12,
-   "fixed": "extra commas folded into the notes field"
-  },
-  {
-   "row": 11,
-   "fields_before": 12,
-   "fixed": "extra commas folded into the notes field"
-  }
- ],
+ "repaired": [],
  "dry_run": false
 }
