@@ -25,15 +25,15 @@ index d3dc1f2..df04915 100644
          if: ${{ inputs.mode == 'scopes' }}
          run: |
 diff --git a/docs/yt-caption-result.json b/docs/yt-caption-result.json
-index e136f36..da8c36f 100644
+index 02f0bd6..f95f98b 100644
 --- a/docs/yt-caption-result.json
 +++ b/docs/yt-caption-result.json
 @@ -6,5 +6,6 @@
-  "srt_bytes": 13252,
-  "srt_cues": 113,
-  "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
-- "caption_id": "AUieDaZ7W7yifTu-_JJjOXQdVIJefHAUbUjws-C1TZRJiSJ74zELonIxOVIQxAAt5tePPoNoUlqE8MrH"
-+ "caption_id": "AUieDaZ7W7yifTu-_JJjOXQdVIJefHAUbUjws-C1TZRJiSJ74zELonIxOVIQxAAt5tePPoNoUlqE8MrH",
+  "srt_bytes": 2364,
+  "srt_cues": 18,
+  "granted_scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
+- "caption_id": "AUieDaZPZseHePzBIpQhQhMEp8v0bAIxBVwe3COMpX982t8b09s8NpbZfBZm2vTV-EM"
++ "caption_id": "AUieDaZPZseHePzBIpQhQhMEp8v0bAIxBVwe3COMpX982t8b09s8NpbZfBZm2vTV-EM",
 + "note": "28 Dec 22:26 Cairo: this run attached the 28 Dec film's own SRT to HijQr0y37Ho. The earlier 1917 SRT (asset film_ahly_ar-c2aa9d82.srt, release ahly-1917-captions) was attached to 7wzEJMr6HDs, the video it belongs to - it is NOT an Ahly-Ittihad caption and must never be put on HijQr0y37Ho. Verified on the watch page at 22:28: two ar tracks, the second named 'Arabic - yt_20261228.srt'."
  }
 diff --git a/docs/yt-scope-map.md b/docs/yt-scope-map.md
