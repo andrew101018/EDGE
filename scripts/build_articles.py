@@ -158,8 +158,28 @@ INTERNAL_MARKS = [
 # "the first", "twice". They are not made fatal here, because 39 blocks in the
 # 30 existing pieces carry one and a true «الهدف الوحيد» is not a defect. Every
 # one is printed in the build log so it is checked rather than trusted.
+# The claim is the meaning, not the wording: anything that says no one else did it needs
+# its proof named. «أول ماتش» was passing the old list while «أول فريق» was caught, and
+# that is the same claim in two shapes. «الشوط الأول» and «أول ربع ساعة» are not claims
+# at all, so they are excluded: a check that fires on ordinary prose teaches people to
+# ignore it.
 ABSOLUTE_CLAIM = re.compile(
-    r"(الوحيد في|الوحيد اللي|الوحيد من|الوحيدة في|الأول والوحيد|أول فريق|أول وآخر|لحد دلوقت|لسه الوحيد)"
+    r"(الوحيد في|الوحيد اللي|الوحيد من|الوحيدة في|الوحيدة اللي|الأول والوحيد"
+    r"|أول وآخر|لسه الوحيد"
+    r"|أول\s+(?:فريق|نادي|منتخب|لاعب|مدرب|بطولة|لقب|كأس|ماتش|مرة|نهائي|هداف|حارس"
+    r"|مصري|عربي|أفريقي|عالمي|دوري|أول مرة في تاريخ)"
+    r"|آخر\s+(?:فريق|نادي|منتخب|لاعب|مدرب|مرة|لقب|بطولة|ماتش)"
+    r"|مفيش\s+(?:نادي|فريق|منتخب|لاعب|حد|أي\s+حد)"
+    r"|لحد\s+(?:دلوقتي|النهاردة|الآن)"
+    r"|ما\s+(?:حصلش|اتعملش|حصل)\s+قبل\s+كده)"
+)
+
+# Ordinary prose that contains a first/last word without making a claim about history.
+NOT_A_CLAIM = re.compile(
+    r"(?:الشوط|الوقت|الربع|النص|التلت|الدقيقة|الدقايق|الجزء|الفصل|الصف|السطر|الهدف|الأسبوع|الجولة)"
+    r"\s+(?:الأول|الأخير)"
+    r"|أول\s+(?:ربع|نص|تلت|دقيقة|دقايق|دقيقتين|خمس|عشر|تلات|أربع|شوط|وقت|جزء)"
+    r"|آخر\s+(?:دقيقة|دقايق|دقيقتين|خمس|عشر|تلات|أربع|ربع|نص|شوط|وقت|جزء)"
 )
 
 
@@ -233,6 +253,8 @@ def validate(slug, data):
             if isinstance(block.get(field), str):
                 check_internal_marks(slug, "block %d.%s" % (i, field), block[field], problems)
                 for m in ABSOLUTE_CLAIM.finditer(block[field]):
+                    if NOT_A_CLAIM.fullmatch(m.group(1)) or NOT_A_CLAIM.match(m.group(1)):
+                        continue
                     claim = m.group(1)
                     sentence = sentence_at(block[field], m.start(), m.end())
                     # From 7 January 2027 an absolute claim needs its proof named on the block.
