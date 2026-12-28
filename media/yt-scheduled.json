@@ -2,13 +2,6 @@
  "written_at": "2026-12-28T12:03:59Z",
  "read_at": "2026-12-28T12:03:59Z",
  "source": "videos.list part=status,snippet; publishAt is what the video reports, publishAtCairo is that value +02:00",
- "scheduled": [
-  {
-   "id": "FDB9B_IGxiA",
-   "publishAt": "2026-12-28T19:00:00Z",
-   "publishAtCairo": "2026-12-28T21:00:00+02:00",
-   "privacyStatus": "private",
-   "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟"
-  }
- ]
+ "scheduled": [],
+ "alarms": []
 }
