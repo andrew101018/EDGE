@@ -123,7 +123,17 @@ jobs:
           else
             gh release create "$OUT" "fixed.mp4#$OUTASSET" --title "$OUT" --notes "faststart repair of $REL/$ASSET; original untouched"
           fi
-          NAMES=$(gh release view "$OUT" --json assets --jq '.assets[].name')
+          # The readback retries: gh release view right after gh release create returns an empty asset
+          # list for a second or two, which made all eight repairs of 28 Dec report ASSET_NAME_MISMATCH
+          # on releases that did hold the asset. A guard that cries wolf gets ignored, which is worse
+          # than no guard.
+          NAMES=""
+          for i in 1 2 3 4 5 6; do
+            NAMES=$(gh release view "$OUT" --json assets --jq '.assets[].name' || true)
+            if printf '%s\n' "$NAMES" | grep -Fxq "$OUTASSET"; then break; fi
+            echo "readback attempt $i did not see $OUTASSET yet, waiting"
+            sleep 5
+          done
           echo "ASSETS IN $OUT:"; printf '%s\n' "$NAMES" | sed 's/^/  - /'
           if ! printf '%s\n' "$NAMES" | grep -Fxq "$OUTASSET"; then
             echo "ASSET_NAME_MISMATCH asked for $OUTASSET on $OUT, the release holds the names above"
