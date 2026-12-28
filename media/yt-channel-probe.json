@@ -1,6 +1,6 @@
 {
- "checked_at": "2026-12-25T15:18:36Z",
- "scope": "https://www.googleapis.com/auth/youtube",
+ "checked_at": "2026-12-28T06:18:32Z",
+ "scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
  "channel_id": "UCNLMhxo5HLbXt8lMdA3RBtg",
  "channel_title": "EDGE - ايدج",
  "uploads_playlist": "UUNLMhxo5HLbXt8lMdA3RBtg"
