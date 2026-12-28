@@ -350,6 +350,25 @@ line keeps it and adds the comparison the door cannot make alone. Where two door
 same job, both get the rule in the same change — that is `one-door-rules.md`, and it is
 the line's standing instruction to whoever lands this.
 
+## The build that ships has to be the build we can read
+
+On 28 December the assets question ended somewhere nobody expected. The hook bank, the
+stills library and the motion templates are all read by `scripts/build_film.py` and
+`render.py`, and each one is provable the same way: delete the file, run the build, and
+it stops naming the missing path. And none of that matters, because no workflow in the
+repo runs `scripts/build_film.py` at all, and `yt-upload-film.yml` uploads «from a draft
+release asset» — the film arrives as a file that was made somewhere else. The program
+that actually produced the films is not in version control. On the day the two were
+compared, the repo's build was 10,100 bytes with `resolve_hook()` calling
+`assets.load_hooks()`, while the lane's `/workspace/edge-daily/build.py` was 13,308
+bytes with no `resolve_hook`, no `assets` import and no hook, stills or motion lookup at
+all: a fork, diverged before the wiring landed, with every change of that day on the far
+side. So every guarantee we had tested — the asset exists, the asset is licensed, the
+asset is read — was a guarantee about a program that does not produce the output, and
+any change made on that machine was invisible to review. The fix is not an architecture
+preference: put one build in the repo, give it a workflow that runs it, and make the
+thing that makes the film the thing we can read.
+
 ## The bench
 
 Tools being tried sit beside the line, never inside a gate. `bench/README.md` holds the
