@@ -1,12 +1,12 @@
 {
- "read_at": "2026-12-28T18:34:49Z",
+ "read_at": "2026-12-28T21:57:37Z",
  "playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
- "count": 5,
+ "count": 6,
  "videos": [
   {
-   "id": "sn5BZWTBdt4",
-   "title": "بيراميدز 1-0 الزمالك: الجزاء حسم القمة، والفارق عشرة",
-   "publishedAt": "2026-12-28T18:33:24Z",
+   "id": "FDB9B_IGxiA",
+   "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟",
+   "publishedAt": "2026-12-28T19:00:11Z",
    "privacyStatus": "public",
    "publishAt": null,
    "embeddable": true,
@@ -15,8 +15,17 @@
   {
    "id": "NoRcKsakMYo",
    "title": "مصر 0-1 الجزائر: هدف واحد خرج بيه المونديال",
-   "publishedAt": "2026-12-28T18:29:19Z",
-   "privacyStatus": "private",
+   "publishedAt": "2026-12-28T18:37:49Z",
+   "privacyStatus": "public",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
+  {
+   "id": "sn5BZWTBdt4",
+   "title": "بيراميدز 1-0 الزمالك: الجزاء حسم القمة، والفارق عشرة",
+   "publishedAt": "2026-12-28T18:33:24Z",
+   "privacyStatus": "public",
    "publishAt": null,
    "embeddable": true,
    "publicStatsViewable": true
