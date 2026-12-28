@@ -87,6 +87,27 @@ if r:
     fails.append('no stamp')
 os.unlink(nostamp.name)
 
+# --- the command line, not just the library: the closed path crashed on 28 December 2026
+#     because the message it printed read a variable that only exists inside should_run.
+import subprocess
+GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'feed_gate.py')
+for name, age, want_code in (('cli: fresh feed, nothing near -> exit 3', 10, 3),
+                             ('cli: feed past two hours -> exit 0', 150, 0)):
+    path = feed(age, [m(240)])
+    r = subprocess.run([sys.executable, GATE, '--file', path], capture_output=True, text=True)
+    ok = r.returncode == want_code and 'Traceback' not in r.stderr
+    print('%-58s exit=%-3s want=%-3s %s' % (name, r.returncode, want_code, 'ok' if ok else 'FAIL'))
+    if not ok:
+        fails.append(name)
+        print(r.stderr[-300:])
+    os.unlink(path)
+
+r = subprocess.run([sys.executable, GATE, '--file', '/nonexistent-feed.json', '--alarm'], capture_output=True, text=True)
+ok = r.returncode == 0 and 'Traceback' not in r.stderr
+print('%-58s exit=%-3s want=%-3s %s' % ('cli: --alarm on a missing feed', r.returncode, 0, 'ok' if ok else 'FAIL'))
+if not ok:
+    fails.append('cli alarm')
+
 print()
 if fails:
     print('FAILED: %d case(s): %s' % (len(fails), ', '.join(fails)))

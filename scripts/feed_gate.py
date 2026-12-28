@@ -205,6 +205,7 @@ def main():
     if should_run(path, league):
         print('gate: window open for %s; running' % os.path.basename(path))
         return 0
+    age = feed_age(path)
     print('gate: %s is fresh (%s) and nothing is live or starting soon; skipping this fire without '
           'calling the API' % (os.path.basename(path),
                                ('%d min old' % int(age.total_seconds() // 60)) if age is not None else 'no stamp'))
