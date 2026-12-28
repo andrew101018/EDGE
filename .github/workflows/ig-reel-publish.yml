@@ -40,9 +40,26 @@ jobs:
           echo "::add-mask::$FB_PAGE_TOKEN"
           # A RELEASE IS MATCHED BY NAME OR BY TAG (Main, 28 Dec 09:35). A dispatch that passes the tag of
           # a release whose name differs used to find nothing and die on a bare test -n.
-          ASSET_API=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\" or .tag_name==\"$REL\") | .assets[] | select(.name|test(\"reel\\\\.mp4$\")) | .url" | head -n1)
+          # THE NAME IS A PREFERENCE, NOT THE IDENTITY (Main, 28 Dec 15:00). Seven of the nine releases
+          # hold reel.2.mp4 / reel.3.mp4 because the browser suffixes a repeated filename, so a lookup
+          # that insists on "reel.mp4" fails on a release that is perfectly good. Order:
+          #   1. the asset literally named reel.mp4, if there is one;
+          #   2. else the only .mp4 in the release, named out loud so the difference is on the record;
+          #   3. else FAIL LOUDLY and print every asset name found. A silent miss cost two hours today.
+          ASSETS=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq ".[] | select(.name==\"$REL\" or .tag_name==\"$REL\") | .assets[] | \"\(.name)\t\(.url)\"" || true)
+          ASSET_API=$(printf '%s\n' "$ASSETS" | awk -F'\t' '$1=="reel.mp4"{print $2; exit}')
           if [ -z "$ASSET_API" ]; then
-            echo "NO_REEL_ASSET for $REL. Releases this token can see (name <TAB> tag):"
+            MP4S=$(printf '%s\n' "$ASSETS" | awk -F'\t' '$1 ~ /\.mp4$/{print}')
+            N=$(printf '%s\n' "$MP4S" | grep -c . || true)
+            if [ "$N" -eq 1 ]; then
+              ASSET_API=$(printf '%s\n' "$MP4S" | awk -F'\t' '{print $2}')
+              echo "ASSET_NAME_NOT_REEL using the only mp4: $(printf '%s\n' "$MP4S" | awk -F'\t' '{print $1}')"
+            fi
+          fi
+          if [ -z "$ASSET_API" ]; then
+            echo "NO_USABLE_MP4 for $REL. Assets found (name):"
+            printf '%s\n' "$ASSETS" | awk -F'\t' '{print "  - " $1}'
+            echo "Releases this token can see (name <TAB> tag):"
             gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | "\(.name)\t\(.tag_name)"' | head -20 || true
             exit 1
           fi
