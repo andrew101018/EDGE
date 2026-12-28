@@ -1,0 +1,14 @@
+{
+ "release": "film8-2026-12-28",
+ "asset": "video.mp4",
+ "bytes": 60159190,
+ "sha256": "559428fee048d05a7f23eaa89d2b0e25af8d1bcd20958e1b602bb9724eacfc42",
+ "atoms": [
+  "ftyp",
+  "moov",
+  "free",
+  "mdat"
+ ],
+ "verdict": "OK",
+ "checked_at": "2026-12-28T13:47:02Z"
+}
