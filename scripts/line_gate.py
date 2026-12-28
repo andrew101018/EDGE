@@ -35,6 +35,9 @@ import wave
 LEGS = ("youtube", "telegram", "instagram", "facebook", "threads", "tiktok")
 SKIP_MIN = 12                      # a skip reason shorter than this is not a reason
 BEAT_CHAR_MAX = 300                # the voice Space truncates past this, silently
+BASE_CHAR_MAX = 185                # what the voice reads, harakat removed (28 Dec 2026)
+TYPED_ENGINE_MAX = 200             # the string as typed, marks included: 200+ invents words
+FRAGMENT_OPENERS = ("ملعب", "استاد", "نسخه", "ضد", "امام", "وفي", "ومن")
 TITLE_MAX = 60
 RATE_TOLERANCE = 0.20              # one beat's pace against the piece's own pace
 MASTER_TOLERANCE = 0.60            # master vs sum of the build's own marks
@@ -46,6 +49,8 @@ FACT_MAX_AGE_H = 36                # a news fact older than this is not today's
 CLICKBAIT = ("مفاجأة", "صادم", "كارثة", "فضيحة", "مروع", "لا تتوقع")
 PERSONAL = ("andygamall", "github.com/andrew101018")
 STORE = "andrew101018.github.io/EDGE/store"
+
+HARAKAT = re.compile("[\u064B-\u0652\u0670\u06D6-\u06ED]")
 
 ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩"
 EXTENDED_INDIC = "۰۱۲۳۴۵۶۷۸۹"
@@ -76,6 +81,35 @@ def western(s):
 
 def has_eastern(s):
     return any(c in ARABIC_INDIC or c in EXTENDED_INDIC for c in str(s))
+
+
+def base_chars(s):
+    """Characters the voice reads: the line with harakat removed, spaces included.
+
+    185 needs no split; 188 is the working maximum that renders clean; 200 and over is
+    where the voice invents words that are not in the line (measured 28 Dec 2026).
+    """
+    return len(HARAKAT.sub("", str(s)))
+
+
+def continuation_shape(text):
+    """A part after a split must start a sentence with a subject, not a fragment.
+
+    The fault this exists for: a 161-character part that ended on «ألفين وتمانية،
+    اليابان.» and then invented about twenty seconds of speech; the fragment belonged at
+    the front of the next part. A mechanical splitter that counts characters only
+    reproduces it, and the log looks correct.
+    """
+    words = norm_text(text).split()
+    if not words:
+        return False, "empty"
+    if re.match(r"^\d", words[0]):
+        return False, "starts with the number %r" % words[0]
+    if words[0] in FRAGMENT_OPENERS:
+        return False, "starts with the fragment %r" % words[0]
+    if base_chars(text) < 20:
+        return False, "too short to carry a subject"
+    return True, ""
 
 
 def numbers(s):
@@ -357,10 +391,33 @@ def g07_budget(j):
     if not lo <= total <= hi:
         p.append("narration is %d chars, target %d-%d" % (total, lo, hi))
     for b in j.beats():
-        n = len(b.get("line", ""))
-        if n > BEAT_CHAR_MAX:
-            p.append("beat %s line is %d chars (max %d, the voice truncates silently)"
-                     % (b.get("id"), n, BEAT_CHAR_MAX))
+        line = b.get("line", "")
+        bid = b.get("id")
+        base = base_chars(line)
+        if base > BASE_CHAR_MAX:
+            p.append("beat %s line is %d base characters (writing max %d: 188 typed renders "
+                     "clean, 200 typed invents words)" % (bid, base, BASE_CHAR_MAX))
+        if len(line) > BEAT_CHAR_MAX:
+            p.append("beat %s line is %d typed chars (max %d, the voice truncates silently)"
+                     % (bid, len(line), BEAT_CHAR_MAX))
+        parts = b.get("parts") or []
+        if len(line) > TYPED_ENGINE_MAX and not parts:
+            p.append("beat %s is %d typed chars with no declared split (engine max %d; "
+                     "declare the parts so the boundary can be checked)"
+                     % (bid, len(line), TYPED_ENGINE_MAX))
+        prev = None
+        for i, part in enumerate(parts, 1):
+            if len(part) > TYPED_ENGINE_MAX:
+                p.append("beat %s part %d is %d typed chars (engine max %d)"
+                         % (bid, i, len(part), TYPED_ENGINE_MAX))
+            if i > 1:
+                if prev is not None and not prev.rstrip().endswith((".", "!", "?", "…", ":", "؛")):
+                    p.append("beat %s part %d does not end a sentence, so part %d starts mid-thought"
+                             % (bid, i - 1, i))
+                ok, why = continuation_shape(part)
+                if not ok:
+                    p.append("beat %s part %d starts a fragment: %s" % (bid, i, why))
+            prev = part
     return p
 
 
@@ -858,6 +915,18 @@ def _mutations():
                                                  "اللي بيتكرر " + "جدا " * 80),
                                                (("piece", "beats", 3, "caption"),
                                                  "اللي بيتكرر " + "جدا " * 80)])),
+        ("G07", "a 200-base-character line", m([(("piece", "beats", 0, "line"), "كلمة " * 40),
+                                               (("piece", "beats", 0, "caption"), "كلمة " * 40),
+                                               (("piece", "target", "narration_chars"), [0, 10000])])),
+        ("G07", "typed over 200 with no split", m([(("piece", "beats", 0, "line"), "كلمة " * 45),
+                                                  (("piece", "beats", 0, "caption"), "كلمة " * 45),
+                                                  (("piece", "target", "narration_chars"), [0, 10000])])),
+        ("G07", "a split that starts on a fragment",
+         m([(("piece", "beats", 0, "parts"),
+             ["الجملة الأولى كاملة ولها فاعل وتنتهي هنا.", "1990، ملعب أوليمبيكو"]),
+            (("piece", "beats", 0, "line"), "الجملة الأولى كاملة ولها فاعل وتنتهي هنا. 1990، ملعب أوليمبيكو"),
+            (("piece", "beats", 0, "caption"), "الجملة الأولى كاملة ولها فاعل وتنتهي هنا. 1990، ملعب أوليمبيكو"),
+            (("piece", "target", "narration_chars"), [0, 10000])])),
         ("G08", "one beat's audio out of pace", m([(("piece", "beats", 2, "audio_duration_s"), 9.5)])),
         ("G09", "master longer than its marks", m([(("durations", "master_s"), 999.0)])),
         ("G10", "asset with no licence", m([(("assets", 1, "licence"), "")])),
@@ -878,11 +947,11 @@ def selftest(verbose=True):
     failed_clean = [r["code"] for r in clean if not r["ok"]]
     fired = {code: [] for code, _, _, _ in GATES}
     rows = []
-    for code, label, fn in _mutations():
+    for idx, (code, label, fn) in enumerate(_mutations(), 1):
         d = copy.deepcopy({k: read_json(os.path.join(base, k + ".json"), {})
                            for k in ("piece", "facts", "assets", "durations", "publish")})
         fn(d)
-        bad = os.path.join(tmp, "m-" + code)
+        bad = os.path.join(tmp, "m-%02d-%s" % (idx, code))
         shutil.copytree(base, bad)
         for k, v in d.items():
             with open(os.path.join(bad, k + ".json"), "w", encoding="utf-8") as fh:
