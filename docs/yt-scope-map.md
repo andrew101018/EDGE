@@ -1,13 +1,20 @@
 # YouTube token: what each call we make needs
 
 Written 23 December 2026 after the FPL captions upload failed at the insert step.
-The token in `secrets.YOUTUBE_TOKEN` holds exactly one scope:
+**CORRECTED 28 December 2026 22:23 Cairo, after a live captions insert succeeded.**
+
+The token in `secrets.YOUTUBE_TOKEN` now carries both scopes:
 
     https://www.googleapis.com/auth/youtube
+    https://www.googleapis.com/auth/youtube.force-ssl
 
-Evidence: the refresh-token exchange's own `scope` field (recorded in
-`media/yt-channel-probe.json`), `tokeninfo` in `docs/yt-scopes.txt`, and a live
-`captions.list` call that returns 403 `insufficientPermissions`.
+Evidence, read the same minute: the refresh-token exchange's own `scope` field, printed by the
+dispatch itself (`granted_scope=` in `docs/yt-caption-result.json`, commit `1884099`), and a
+`captions.insert` that returned a `caption_id` instead of a 403. The 23 Dec 403 it replaces was
+recorded on 19 December, before the re-authorisation of 26 December.
+
+**The 23 Dec version of this file said captions = NO. That was true then and is wrong now.** Any
+run that reads a stale copy of it will skip a captions step that would have worked.
 
 Scope requirements below are from Google's YouTube Data API reference, checked 23 Dec 2026.
 
@@ -19,15 +26,21 @@ Scope requirements below are from Google's YouTube Data API reference, checked 2
 | `videos.list` (status, snippet, statistics) | any read/write scope | yes | every probe |
 | `thumbnails.set` | youtube, youtube.upload, youtube.force-ssl, youtubepartner | yes | yt-upload-film.yml:422, yt-upload-draft.yml:380 |
 | `playlists.insert`, `playlistItems.insert` | youtube, youtube.force-ssl, youtubepartner | yes | yt-playlists.yml |
-| `captions.insert` | youtube.force-ssl, youtubepartner | **NO** | yt-captions.yml, yt-upload.yml mode=captions |
-| `captions.list` (read back) | youtube.force-ssl, youtubepartner | **NO** | yt-captions.yml read-back, yt-upload.yml scope probe |
-| `captions.download` | youtube.force-ssl, youtubepartner | **NO** | not used yet |
-| `commentThreads.insert`, `comments.insert` (replying to comments) | youtube.force-ssl only | **NO** | not used yet |
+| `captions.insert` | youtube.force-ssl, youtubepartner | **YES** (28 Dec) | yt-captions.yml, yt-upload.yml mode=captions, scripts/yt_caption_attach.py |
+| `captions.list` (read back) | youtube.force-ssl, youtubepartner | **YES** (28 Dec) | yt-captions.yml read-back, yt-upload.yml scope probe |
+| `captions.download` | youtube.force-ssl, youtubepartner | **YES** (28 Dec, same scope) | not used yet |
+| `commentThreads.insert`, `comments.insert` (replying to comments) | youtube.force-ssl only | **YES** (28 Dec, same scope) | not used yet |
 | YouTube Analytics API (`reports.query`) | yt-analytics.readonly (different API) | **NO** | not used; view counts come from `videos.list` statistics instead |
 
 ## The two that will bite
 
-**Captions.** Plain `/youtube` is not enough for any of the three captions methods.
+**Captions - FIXED 28 Dec.** Until 26 December plain `/youtube` was the only scope, which is not
+enough for any of the three captions methods. The token now carries `youtube.force-ssl` as well, and
+a real insert on `HijQr0y37Ho` returned a `caption_id` (28 Dec 22:26). The wiring that attaches
+captions automatically after every upload is `scripts/yt_caption_attach.py`; the one-line step that
+calls it lives in `yt-upload.yml` and has to be added by a token that may write workflow files.
+
+Historical note, kept because it is why the check exists:
 The insert is the one people notice, but the read-back fails too, so a workflow that
 only checks the insert scope still dies one step later. That is exactly what happened
 on 23 Dec: `yt-upload.yml` counted `/youtube` as captions-capable, wrote
@@ -40,9 +53,9 @@ a 400-unit insert call that cannot succeed.
 else. No lane replies to YouTube comments today, so nothing is broken, but the day one
 does, it needs the same re-authorisation as captions.
 
-## What re-authorisation would take
+## What re-authorisation took (done 26 December 2026)
 
-One OAuth consent with `https://www.googleapis.com/auth/youtube.force-ssl` added (it
-implies the plain `youtube` permissions, so it can replace the current scope rather
-than sit beside it), then the refresh token in `secrets.YOUTUBE_TOKEN` replaced. Not
-worth asking Andrew for over captions alone.
+One OAuth consent with `https://www.googleapis.com/auth/youtube.force-ssl` added (it implies the
+plain `youtube` permissions, but the token carries both), then the refresh token in
+`secrets.YOUTUBE_TOKEN` replaced. Verified live on 28 December: `granted_scope` printed both
+scopes and a captions insert succeeded.
