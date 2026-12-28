@@ -104,17 +104,29 @@ jobs:
           # 25 Dec and 27 Dec both reported a green run while the container was still IN_PROGRESS and no
           # media_publish call was ever made. Poll to a terminal status with a bounded deadline, print
           # every poll with its elapsed time, and hand the LAST STATUS back so the caller can fail loudly.
-          def wait(cid, tries, delay):
+          # THE DEADLINE IS SIX HUNDRED SECONDS, NOT A COUNT OF TRIES (Main, 28 Dec 14:26).
+          # 28 Dec: the container was created, Instagram was still processing at 135 s, and the run
+          # gave up and reported a failure that was really "not finished yet". Backoff 5/10/20/30 s,
+          # 600 s total. IN_PROGRESS at the deadline is NOT a failure: it exits 78 with the container
+          # id so the CONTAINER_IN route can finish it. Only ERROR and EXPIRED fail the publish.
+          def wait(cid, tries=None, delay=None):
               last = None
               t0 = time.time()
-              for i in range(tries):
+              backoff = [5, 10, 20, 30]
+              i = 0
+              while True:
                   s = get("/" + str(cid), {"fields": "status_code,status"})
                   last = s.get("status_code")
-                  print("POLL %d elapsed=%ds container=%s status=%s" % (i + 1, int(time.time() - t0), cid, last))
+                  el = int(time.time() - t0)
+                  print("POLL %d elapsed=%ds container=%s status=%s" % (i + 1, el, cid, last))
                   if last in TERMINAL:
                       return last
-                  time.sleep(delay)
-              return last
+                  if el >= 600:
+                      print("CONTAINER_STILL_PROCESSING container=%s elapsed=%ds status=%s" % (cid, el, last))
+                      raise SystemExit(78)
+                  time.sleep(backoff[min(i, len(backoff) - 1)])
+                  i += 1
+
 
           # THE media_publish RESPONSE IS THE ONLY THING THAT COUNTS AS PUBLISHED. No id back from
           # media_publish means nothing was published, whatever the container said.
