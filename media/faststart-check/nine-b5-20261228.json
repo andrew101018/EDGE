@@ -1,0 +1,13 @@
+{
+ "release": "nine-b5-20261228",
+ "asset": "reel.mp4",
+ "bytes": 2602391,
+ "sha256": "d16198cccd71a31f9071bab3d518f5efe15ef357b12e8bac8b10866e251cc205",
+ "atoms": [
+  "ftyp",
+  "free",
+  "mdat",
+  "moov"
+ ],
+ "verdict": "NOT_FASTSTART"
+}
