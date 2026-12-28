@@ -65,3 +65,24 @@ Two routes work, and both were used on 27 December:
 Either way, read the change back off origin afterwards: byte count and sha256 against the
 file you meant to write, not a green run. A green run with a discarded commit is the exact
 shape this document exists to catch.
+
+## An upload of a name already staged lands as a second copy
+
+28 December 2026. Pushing `docs/video-line.md` a second time inside one browser session
+staged it as `video-line (2).md`, then `(3)`, then `(4)` on the following attempts. The
+upload tool reported the plain name; the page held the suffixed one. A new tab did not
+clear it. Only a fresh browser session did, because the suffix comes from that session's
+staging directory and not from the page.
+
+The failure shape is the one this document exists to catch: the commit lands, the run
+looks green, and the repository holds `docs/video-line (2).md` beside a `docs/video-line.md`
+that never changed. The real file stays stale and a second copy begins to drift.
+
+So it is a step, not a hazard:
+
+1. Before committing, read the staged filename off the page and confirm it is exactly the
+   path you meant. The `Remove <name>` line is that check, not decoration.
+2. If the name carries ` (2)` or higher, remove it, release the lease, take a new one, and
+   upload again. Do not commit the suffixed file and do not rename it afterwards.
+3. A re-upload of the same path therefore costs a new lease. Budget for it rather than
+   discovering it mid-push.
