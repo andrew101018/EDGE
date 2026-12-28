@@ -33,5 +33,43 @@ jobs:
           set -e
           test -f "$SRC"
           stat -c 'size=%s' "$SRC"
+          sha256sum "$SRC"
+          # FASTSTART BEFORE THE UPLOAD (Main, 28 Dec 15:24). This is the film path: a master whose
+          # moov sits after mdat plays in a player and stalls the platforms, which is exactly what
+          # cost two hours on the A1 reel. An mp4 that fails here is not uploaded at all.
+          case "$SRC" in
+            *.mp4|*.MP4)
+              python3 - "$SRC" <<'PY'
+          import os, struct, sys
+          p = sys.argv[1]
+          size = os.path.getsize(p); order = []
+          with open(p, "rb") as f:
+              off = 0
+              while off < size:
+                  f.seek(off); h = f.read(8)
+                  if len(h) < 8: break
+                  n = struct.unpack(">I", h[:4])[0]; t = h[4:8].decode("latin1")
+                  if n == 1: n = struct.unpack(">Q", f.read(8))[0]
+                  elif n == 0: n = size - off
+                  if n < 8: break
+                  order.append(t); off += n
+          print("ATOM ORDER", " ".join(order))
+          if "moov" not in order or "mdat" not in order:
+              sys.exit("FASTSTART_UNKNOWN no moov or no mdat in " + p)
+          if order.index("moov") > order.index("mdat"):
+              sys.exit("NOT_FASTSTART moov is after mdat in " + p + " - re-mux with -movflags +faststart")
+          print("FASTSTART OK " + p)
+          PY
+              ;;
+            *) echo "NOT_AN_MP4 no faststart check for $SRC" ;;
+          esac
           gh release create "$TAG" "$SRC#$ASSET" --title "$TAG" --notes "asset from $SRC"
-          gh release view "$TAG" --json tagName,assets --jq '.tagName, (.assets[]|.name)'
+          # READ THE NAME BACK (Main, 28 Dec 15:31). The label after # is what names the asset, and a
+          # release whose asset is called something else is a release the dispatch lanes cannot find.
+          NAMES=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          echo "ASSETS CREATED:"; printf '%s\n' "$NAMES" | sed 's/^/  - /'
+          if ! printf '%s\n' "$NAMES" | grep -Fxq "$ASSET"; then
+            echo "ASSET_NAME_MISMATCH asked for $ASSET on $TAG, the release holds the names above"
+            exit 1
+          fi
+          echo "ASSET_NAMED $ASSET on $TAG"
