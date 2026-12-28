@@ -99,6 +99,9 @@ def clean(value, field, limit=None):
                 "say so in the sentence or write it with إلى" % (field, m.group(0))
             )
     text = no_pair_in_prose(raw, field)
+    for pattern, why in INTERNAL_MARKS:
+        if pattern.search(text):
+            WARNINGS.append("%s: %s may hold %s" % (field, field, why))
     if "<" in text or ">" in text:
         WARNINGS.append("%s: contains < or > — escaped as text, plain text only is better" % field)
     if limit and len(text) > limit:
@@ -136,6 +139,35 @@ def no_pair_in_prose(raw, field):
         return m.group(0)
 
     return NUM_PAIR.sub(sub, raw)
+
+
+# 28 December 2026, main's rule: a draft must never reach a reader with its own
+# review marks still in it. «... في الدقيقة 117؟ لا: مولامبا سجل ...» was written
+# into a live piece on this day; the fact was right and the sentence was a note to
+# self. These are errors, not warnings: the build stops and names the line.
+# A colon after a number is NOT in this list: «2005: يوفنتوس» is the house shape for
+# a dated heading, and «كسبتها 6-0: هدفين لكيمبس» is prose. The artifact those two
+# share is the «لا:» that follows a question mark, and that is what gets caught.
+INTERNAL_MARKS = [
+    (re.compile(r"؟\s*(لا|لأ)\s*[:،]"), "a question mark followed by «لا:» — a review note, not prose"),
+    (re.compile(r"(?<![.\n])\s(لا|لأ)\s*:\s"), "«لا:» in the middle of a sentence — a review note"),
+    (re.compile(r"\([^)]*(صح|تأكد|تأكّد|مصدر)[^)]*\)"), "a parenthetical holding a review word (صح / تأكد / مصدر)"),
+]
+
+# Absolute claims are where a wrong sentence does the most damage: "the only",
+# "the first", "twice". They are not made fatal here, because 39 blocks in the
+# 30 existing pieces carry one and a true «الهدف الوحيد» is not a defect. Every
+# one is printed in the build log so it is checked rather than trusted.
+ABSOLUTE_CLAIM = re.compile(
+    r"(الوحيد في|الوحيد اللي|الوحيد من|الوحيدة في|الأول والوحيد|أول فريق|أول وآخر|لحد دلوقت|لسه الوحيد)"
+)
+
+
+def check_internal_marks(slug, where, text, problems):
+    for pattern, why in INTERNAL_MARKS:
+        m = pattern.search(text)
+        if m:
+            problems.append("%s: %s has %s — «%s»" % (slug, where, why, text[max(0, m.start() - 30):m.start() + 40]))
 
 
 def validate(slug, data):
@@ -182,6 +214,18 @@ def validate(slug, data):
             problems.append("%s: block %d has none of h/p/list/quote/table" % (slug, i))
         if "h" in block and not [k for k in ("p", "list", "table") if k in block]:
             problems.append("%s: block %d has a heading but no p, list or table under it" % (slug, i))
+        for field in ("h", "p", "quote"):
+            if isinstance(block.get(field), str):
+                check_internal_marks(slug, "block %d.%s" % (i, field), block[field], problems)
+                for m in ABSOLUTE_CLAIM.finditer(block[field]):
+                    WARNINGS.append(
+                        "%s: block %d.%s makes an absolute claim (%s) — check it against a source before publishing"
+                        % (slug, i, field, m.group(1))
+                    )
+        if isinstance(block.get("list"), list):
+            for item in block["list"]:
+                if isinstance(item, str):
+                    check_internal_marks(slug, "block %d.list" % i, item, problems)
         if "table" in block:
             table = block["table"]
             if not isinstance(table, dict) or not table.get("head") or not table.get("rows"):
