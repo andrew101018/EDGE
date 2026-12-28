@@ -413,3 +413,26 @@ its parts, run the gates, and know whether the piece may ship. If that is not tr
 line is not finished.
 
 
+
+## A film's score is read from a second source, not from the feed the page reads
+
+Set by main on 28 December 2026, after the site lane measured the feed: `leagues-tsdb.json`
+refreshes about every fifteen minutes, so a goal can sit wrong on the round page for a
+quarter of an hour after it is scored.
+
+That is acceptable for the page. The page labels it honestly — a fixture whose kickoff has
+passed without a source score reads «بدأت أو خلصت، النتيجة لسه متحدثتش», and the live label
+has a twenty-minute guard — so the reader is told what the page knows, not what it hopes.
+
+It is not acceptable for a film. A film is spoken, uploaded and archived: a score that is
+fifteen minutes stale is not a stale label, it is a wrong fact in a voice, on a platform,
+in a file nobody re-reads.
+
+**The rule.** No score, scorer or minute in a film comes from `leagues-tsdb.json` or
+`pl-tsdb.json`. The facts stage reads the competition's own page or a second outlet
+(`scripts/fetch_film_data.py` already reads ESPN and TheSportsDB side by side), and the job
+records which source each fact came from, next to the quote and the time G02 already asks
+for. A fact that exists only in the site's own feed files is not a film fact yet.
+
+The same rule applies to anything else the site's feeds carry: tables, standings and
+scorers in a film are read from the source, never from the copy the page is rendering.
