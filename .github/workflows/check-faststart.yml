@@ -26,6 +26,9 @@ jobs:
       REL: ${{ inputs.release_tag }}
       ASSET: ${{ inputs.asset_name }}
     steps:
+      # Without a checkout the record step dies with "fatal: not in a git directory" and the
+      # verdict is lost even though the check itself ran (run 52307507641, 28 Dec 15:45).
+      - uses: actions/checkout@v4
       - name: Download the asset and read its atom order
         run: |
           set -e
