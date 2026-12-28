@@ -246,12 +246,41 @@ Render cost per line, measured 27 Dec 2026 on twenty controlled lines. A line co
 Two consequences:
 
 - **The writing rule stands.** The daily six-segment film keeps 130–140 character lines;
-  long blocks (37+ lines) keep 150–200. Nothing in this document promises a date saving
+  long blocks (37+ lines) keep 150–185. Nothing in this document promises a date saving
   from line length, because the measurement does not support one.
 - **A render session is reclaimed at about 60 minutes, so a run is twelve lines and never
   sixteen.** Twelve long lines is 45 minutes with fifteen minutes of slack; a reclaim
   costs the line in flight plus about six minutes of bootstrap. Portugal's 127 lines is
   eleven runs, not eight.
+
+#### A line is 185 base characters or less
+
+**Base characters means the characters the voice reads, marks excluded.** Tashkeel adds
+about a third again to the typed string, so a limit counted on the typed string is a limit
+no real Arabic line can meet.
+
+Measured on 28 December 2026: **185 base characters or fewer needs no split; 188 is the
+working maximum that renders clean; 200 and over is where the voice invents words that are
+not in the line.** Two line sets in a row arrived at 198 to 265, which doubled the part
+count and put a join in every line.
+
+This is a requirement on whoever writes the lines, not a workaround on the render side.
+185 base characters is about 246 typed with tashkeel, inside G07's 300-character cap on
+the typed string.
+
+#### An episode renders inside 2.25 hours
+
+A three-hour working window minus that day's film leaves **2.25 hours** for series work.
+Cost is dominated by a fixed charge per part, so the number of lines decides whether an
+episode fits; writing style does not.
+
+An episode that will not fit is **two days on the calendar, not a squeezed launch.** The
+UCL pilot renders at 2.3 hours and sits right on the line, which is how the limit was
+found.
+
+At the measured fit, 2.25 hours is about **34 lines of 185 base characters** (118 s fixed
+plus 0.63 s per character is 234.6 s a line; 8,100 s of render). That is the ceiling a
+writer can plan against without doing the arithmetic.
 
 ## Overrides
 
@@ -337,4 +366,5 @@ see — not one good demo.
 **Acceptance.** A lane that has never seen this repo can take the example job, replace
 its parts, run the gates, and know whether the piece may ship. If that is not true, the
 line is not finished.
+
 
