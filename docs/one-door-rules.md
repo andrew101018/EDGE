@@ -86,3 +86,25 @@ So it is a step, not a hazard:
    upload again. Do not commit the suffixed file and do not rename it afterwards.
 3. A re-upload of the same path therefore costs a new lease. Budget for it rather than
    discovering it mid-push.
+
+## Arabic-Indic digits are counted with python, never with a grep character class
+
+28 December 2026. Checking the store pages for Arabic-Indic digits after a build,
+`grep -o '[٠-٩]'` reported 23,160 matches on `store/index.html`, a file that has none. Under
+the C locale grep reads that bracket as a byte range, and ordinary Arabic UTF-8 bytes fall
+inside it, so prose matches as if it were a digit. The tell was that the same command
+reported the same 7,363 matches on every product page: a real digit count moves with the
+content, a byte-range artefact does not.
+
+Read as a regression it would have been reported as one, on a fix that was in fact intact.
+Re-counted with python's unicode range the answer was 0 in the tree and 0 on the served
+pages, at a HEAD another lane had already pushed on top of.
+
+So it is a step:
+
+1. Count Arabic-Indic digits with python, over the decoded text:
+   `sum(1 for c in text if '\u0660' <= c <= '\u0669')`, and the extended range
+   `\u06f0`-`\u06f9` too if Persian digits are in scope. Never with `grep -o '[٠-٩]'`,
+   `sed`, `tr` or any other tool that decides characters one byte at a time.
+2. Treat a count that is identical across pages with different content as a broken check,
+   not as a finding. Re-measure before reporting a regression.
