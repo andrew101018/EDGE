@@ -76,6 +76,7 @@ def title_block(d, kicker, headline):
 
 
 def footer(d, note):
+    brand.check_footer(note)  # an internal note must never reach a viewer (Main, 28 Dec 14:22)
     brand.bottom_bar(d, W, H)
     d.text((W - 64, H - 78), note, font=brand.font(34), fill=brand.SUB, anchor='ra', **brand.RTL)
 
@@ -130,7 +131,7 @@ def card_flags(rows):
         d.text((W - 64, y), name, font=brand.font(50), fill=brand.TEXT, anchor='ra', **brand.RTL)
         d.text((W - 64, y + 58), f"{team} · {status}", font=brand.font(34), fill=brand.RED if 'خروج' in status else brand.GOLD, anchor='ra', **brand.RTL)
         y += 130
-    footer(d, 'edgefootball · العلامات لحظة بناء الكارت')
+    footer(d, 'edgefootball · الإصابات والموقوفين قبل القفل')
     img.save(os.path.join(OUT, 'gw16-4-flags.png'))
 
 
