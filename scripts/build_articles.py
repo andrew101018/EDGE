@@ -217,11 +217,22 @@ def validate(slug, data):
         for field in ("h", "p", "quote"):
             if isinstance(block.get(field), str):
                 check_internal_marks(slug, "block %d.%s" % (i, field), block[field], problems)
-                for m in ABSOLUTE_CLAIM.finditer(block[field]):
-                    WARNINGS.append(
-                        "%s: block %d.%s makes an absolute claim (%s) — check it against a source before publishing"
-                        % (slug, i, field, m.group(1))
-                    )
+                claims = [m.group(1) for m in ABSOLUTE_CLAIM.finditer(block[field])]
+                for claim in claims:
+                    # From 7 January 2027 an absolute claim needs its proof named on the block.
+                    # Pieces published before that keep the warning: main's call on 28 December
+                    # was that rewriting 39 live blocks to satisfy a new rule costs more than it
+                    # buys, while a new piece should never be born without the check.
+                    if str(data.get("date") or "") >= "2027-01-07" and not block.get("checked"):
+                        problems.append(
+                            "%s: block %d.%s makes an absolute claim (%s) and the block has no 'checked' "
+                            "field naming what proves it" % (slug, i, field, claim)
+                        )
+                    else:
+                        WARNINGS.append(
+                            "%s: block %d.%s makes an absolute claim (%s) — check it against a source"
+                            % (slug, i, field, claim)
+                        )
         if isinstance(block.get("list"), list):
             for item in block["list"]:
                 if isinstance(item, str):
