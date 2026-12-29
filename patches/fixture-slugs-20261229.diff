@@ -1,0 +1,29 @@
+diff --git a/site/data.json b/site/data.json
+index 0979842..3c3dcdc 100644
+--- a/site/data.json
++++ b/site/data.json
+@@ -2739,6 +2739,24 @@
+      "slug": "egy.1"
+     }
+    ]
++  },
++  {
++   "league": "الدوري البرتغالي",
++   "slug": "por.1",
++   "big": true,
++   "items": []
++  },
++  {
++   "league": "الدوري البلجيكي",
++   "slug": "bel.1",
++   "big": true,
++   "items": []
++  },
++  {
++   "league": "الدوري الاسكتلندي",
++   "slug": "sco.1",
++   "big": true,
++   "items": []
+   }
+  ],
+  "tables": {
