@@ -6,38 +6,34 @@
 #
 # Columns: scope<TAB>club<TAB>latin_or_note<TAB>reason<TAB>date_checked
 #
-# --- Seeded lineups, 29 Dec 2026: nothing unresolved, all 44 names sourced (see the two blocks).
+# --- Built so far: Tottenham Hotspur (28 of 31), Brighton & Hove Albion (30), Hull City (11 of
+# --- the XI), Leeds United (11 of the XI). Gaps inside those clubs are listed below.
 #
-# --- Tottenham Hotspur squad block is built (see names-ar.tsv). Names still missing there:
-club	Tottenham Hotspur	Luca Gunter	Kooora prints no Arabic for him; PL squad lists him No.46	2026-12-29
-club	Tottenham Hotspur	Callum Olusesi	Kooora prints no Arabic for him; PL squad lists him No.52	2026-12-29
-club	Tottenham Hotspur	Luca Williams-Barnett	Kooora prints his name in Latin only, so no Arabic spelling sourced	2026-12-29
-# --- Not yet built (scope, not a sourcing failure): the remaining 17 Premier League clubs and
-# --- Real Madrid, Barcelona, Bayern Munich, Inter, Milan, Juventus, PSG. Those rows do not exist
-# --- yet; they are listed so the gap is visible rather than silently missing.
-# --- Order agreed with Main 29 Dec: the whole Premier League first, then Al Ahly and Zamalek if
-# --- they are not already covered by Arabic sheets, then the seven European clubs last.
-club	Arsenal	-	block not built yet	2026-12-29
-club	Aston Villa	-	block not built yet	2026-12-29
-club	Bournemouth	-	block not built yet	2026-12-29
-club	Brentford	-	block not built yet	2026-12-29
-club	Burnley	-	block not built yet	2026-12-29
-club	Chelsea	-	block not built yet	2026-12-29
-club	Crystal Palace	-	block not built yet	2026-12-29
-club	Everton	-	block not built yet	2026-12-29
-club	Fulham	-	block not built yet	2026-12-29
-club	Liverpool	-	block not built yet	2026-12-29
-club	Manchester City	-	block not built yet	2026-12-29
-club	Manchester United	-	block not built yet	2026-12-29
-club	Newcastle United	-	block not built yet	2026-12-29
-club	Nottingham Forest	-	block not built yet	2026-12-29
-club	Sunderland	-	block not built yet	2026-12-29
-club	West Ham United	-	block not built yet	2026-12-29
-club	Wolverhampton Wanderers	-	block not built yet	2026-12-29
-club	Real Madrid	-	block not built yet	2026-12-29
-club	Barcelona	-	block not built yet	2026-12-29
-club	Bayern Munich	-	block not built yet	2026-12-29
-club	Inter Milan	-	block not built yet	2026-12-29
-club	AC Milan	-	block not built yet	2026-12-29
-club	Juventus	-	block not built yet	2026-12-29
-club	Paris Saint-Germain	-	block not built yet	2026-12-29
+# --- Queue: the 16 Premier League clubs not built yet, ordered by their next fixture
+# --- (from site/data.json, read 29-12-2026 21:07). The league in this world is:
+# --- Arsenal, Aston Villa, Bournemouth, Brentford, Brighton, Chelsea, Coventry City, Crystal
+# --- Palace, Everton, Fulham, Hull City, Ipswich Town, Leeds, Liverpool, Man City, Man Utd,
+# --- Newcastle, Nott'm Forest, Sunderland, Tottenham.
+club	Everton	-	block not built yet, next fixture 29-12 22:15 Everton v Man City	2026-12-29
+club	Manchester City	-	block not built yet, next fixture 29-12 22:15 Everton v Man City	2026-12-29
+club	Coventry City	-	block not built yet, next fixture 30-12 21:30 Coventry City v Brentford	2026-12-29
+club	Brentford	-	block not built yet, next fixture 30-12 21:30 Coventry City v Brentford	2026-12-29
+club	Crystal Palace	-	block not built yet, next fixture 30-12 21:30 Crystal Palace v Bournemouth	2026-12-29
+club	Bournemouth	-	block not built yet, next fixture 30-12 21:30 Crystal Palace v Bournemouth	2026-12-29
+club	Fulham	-	block not built yet, next fixture 30-12 21:30 Fulham v Arsenal	2026-12-29
+club	Arsenal	-	block not built yet, next fixture 30-12 21:30 Fulham v Arsenal	2026-12-29
+club	Manchester United	-	block not built yet, next fixture 30-12 21:30 Man Utd v Sunderland	2026-12-29
+club	Sunderland	-	block not built yet, next fixture 30-12 21:30 Man Utd v Sunderland	2026-12-29
+club	Newcastle United	-	block not built yet, next fixture 30-12 21:30 Newcastle v Nott'm Forest	2026-12-29
+club	Nottingham Forest	-	block not built yet, next fixture 30-12 21:30 Newcastle v Nott'm Forest	2026-12-29
+club	Aston Villa	-	block not built yet, next fixture 30-12 22:15 Aston Villa v Liverpool	2026-12-29
+club	Liverpool	-	block not built yet, next fixture 30-12 22:15 Aston Villa v Liverpool	2026-12-29
+club	Ipswich Town	-	block not built yet, next fixture 30-12 22:15 Ipswich Town v Chelsea	2026-12-29
+club	Chelsea	-	block not built yet, next fixture 30-12 22:15 Ipswich Town v Chelsea	2026-12-29
+club	Tottenham Hotspur	Luca Gunter	Kooora prints no Arabic; PL squad lists him No.46	2026-12-29
+club	Tottenham Hotspur	Callum Olusesi	Kooora prints no Arabic; PL squad lists him No.52	2026-12-29
+club	Tottenham Hotspur	Luca Williams-Barnett	Kooora prints his name in Latin only, no Arabic sourced	2026-12-29
+club	Hull City	-	squad block not built; only the 29-12 XI (11) is in the file	2026-12-29
+club	Leeds United	-	squad block not built; only the 29-12 XI (11) is in the file	2026-12-29
+# --- European sides (last, after the Premier League): Real Madrid, Barcelona, Bayern Munich,
+# --- Inter Milan, AC Milan, Juventus, Paris Saint-Germain. None built yet.
