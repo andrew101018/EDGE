@@ -1,0 +1,57 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,created_time",
+  "http": 200,
+  "checked_at": "2026-12-29T14:38:49Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230106672526208",
+        "message": "تشكيل سيراميكا كليوباترا | الدوري المصري الممتاز — الجولة 13\n5:00 م بتوقيت القاهرة\nتشكيل طلائع الجيش لسه\n#إيدج #الدوري_المصري",
+        "created_time": "2026-12-29T14:30:17+0000"
+      },
+      {
+        "id": "412961341902191_122230103600526208",
+        "message": "فانتازي البريميرليج | الجولة 18\nالقفل الثلاثاء 29 ديسمبر، 8:00 م بتوقيت القاهرة\n#إيدج #البريميرليج #فانتازي\nhttps://youtu.be/r2LmPqux-ck",
+        "created_time": "2026-12-29T14:04:58+0000"
+      },
+      {
+        "id": "412961341902191_122230071656526208",
+        "message": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟  الفيلم 8:46 عن أرض النادي اللي بقت أغلى من الفريق نفسه.  https://youtu.be/FDB9B_IGxiA  #إيدج",
+        "created_time": "2026-12-29T07:06:29+0000"
+      },
+      {
+        "id": "412961341902191_122230028390526208",
+        "message": "الدوري المصري — الجولة 13: القناة 0-0 بتروجت\nتعادل سلبي في استاد هيئة قناة السويس، وهدف ألغي لصالح بتروجت\n#إيدج #الدوري_المصري",
+        "created_time": "2026-12-28T20:18:14+0000"
+      },
+      {
+        "id": "412961341902191_122230027724526208",
+        "message": "الدوري المصري — الجولة 13: الأهلي 3-0 الاتحاد السكندري\nثلاثية نظيفة في ستاد السلام\n#إيدج #الدوري_المصري #الأهلي",
+        "created_time": "2026-12-28T20:06:08+0000"
+      },
+      {
+        "id": "412961341902191_122230023536526208",
+        "message": "الأهلي خرج بتعادل، والاتحاد داخل بفوز. الفيلم ده عن الفرق بين فريق ضيّع نقطتين وفريق خد تلاتة، وعن الحاجة الوحيدة اللي بتحسم ماتش زي ده في أول تلاتين دقيقة.\nhttps://youtu.be/HijQr0y37Ho\n#إيدج",
+        "created_time": "2026-12-28T18:53:26+0000"
+      },
+      {
+        "id": "412961341902191_122230023392526208",
+        "message": "الأهلي — التشكيل\nالدوري المصري — الجولة 13\nبحسب إعلان النادي\nتشكيل الاتحاد السكندري لم يُعلن حتى وقت النشر\n#إيدج #الدوري_المصري",
+        "created_time": "2026-12-28T18:52:25+0000"
+      },
+      {
+        "id": "412961341902191_122230022444526208",
+        "message": "مصر 0-1 الجزائر في ماتش أم درمان الفاصل، 18 نوفمبر 2009. هدف واحد بعّد مصر عن مونديال 2010.\n#إيدج #المنتخب_المصري",
+        "created_time": "2026-12-28T18:39:37+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVG5hdkYwRkVWTWxJNk1LeHlzdzk1TUZApNTJMOWlZAVFBtRGFVUDRPNDVzZA09aSHd1VWt0cy00NWJHeHV4VGliSU9jX2RnT2EwaFVYd3ZAtakpWWHYxUFM4Y0gwYTl6Nk1lTGhtRmFKUlpRamdYVmRxNG1iV2FpbVZAzS2pYMWh2OGQ1QkcwektBNkFBWWdMTF9iQnY2SUdwTzBSODY4NkYzTEk5U0UzN0VyNzEwOXY3cllIdWFpdk5GN0h0WFZAMWHFWVW5jeHp0Sk9kcG56eXFnVlpOZA09pQ2tQdldtcGp2bldYT1hSTTVNN3E4NC00ZAWZAYRm5JX3pRTDV1NkpMTUJUS2dKU2d3cU91YkZAUb3ZAyR2dXRUI1d1JWcG9UR1ZAna1lpQ1lEblZAkRURWdHBXWnhVTjg3RExfN0MwTXAwUUVQdWFtSjQ5eWptRm9nRzdnUFQzUDU3RjVWM2llWHkxbGxhZAEEtNGlnMGF1ZA1YxV3ZAsOS1HYmZAOM3BNM1p3TUZAOTmN0UFU2ZAnY2OE80dDNWdDBaZA2lMTXVvX3FKdTZAkblM4UXp3VW1YVVhRYWZAlR185SVZAmc1BtbVNBcmtWUlNjM1NUd1pIY3VPaWNEeWZAONVFVRFktRUZAiY09PTGhXLVEwOHVrTU5BcEJMajdrdkZAGdHlqeW16VWdnOTdaVTdKU0pHQVhNNlNOZAkk0Y2JZAUGgtczVvN0k5SE5YbUx0N3hORTFJUDJrbU5BS29RajY4bmRvd29Ia0JXNmdqVXkwMFBqYXdhLQZDZD",
+        "after": "QVFIVEUzWmxERTdIV1JaZAkJvLW4wb2VkUHREX3FISk5uWjZAyQ2pUTVN4UVNPeWwyMHBubnBOWWROUHJqOWZAPRUJxbGkxczIwMGRPZA3QwVUZAOZAXVFTE9oWGt6ZAzJnTTZAvVHFadmQ1aXB0c3k0TkZAJR2FPQnpOdjRTMGVILTNZAb0pSalctU05ncjNzM2JMQlZAqSXBFSzJCd05oTGQwVHJUcWRYVERFcUF6OHlDUTdRcE5Gb2s3eFFKUFpSYUp2Y3NNcVExOHRiVUJjN0hRRlJaQTdGaS1XVW5tNl9TME9WWlFzeVJZAUkN2akJCMmNzaDlSUnk2OU1Sei1kYzFWR2IzdTBXazgxcU1fRlFpdTRCZAGRubTgtRFQ5aGt4WmlINjhiblppeVE4WGVOYkRveWNXa3AyNkhmNGNjMXRLbmJ0UDRsM05KNG1tcWpBa0FyMzI2RmlrUGE3YjkybXpfdDU3S09odF84S2ZAUUDBOXzlHQ0VaN2VHRm41dmMxTTZAPTXV3SXA4WFNTUUhSVWdNcUhqX2I0M29obnpXdUdOR21lNDdnMXJBOGlPV2o0V3lYM1lla3h1b3dRZATAtd29LR3RRNWFZAZAUVQc20xUU9iSEtQUTN6cXJJd2ZAOTjRSYmJ5RVc4QkFIX0QxVTFpSlZA0dGk0dWJkUUVEUGdpVFI0ZAmlCTW9GMTJaUUZAGdHM0ejhPU25KNlNYcEhRSUNkS0FNQklBZAWJYb01pZATkzSmQ4cnJhUDZAJczRsYndjZAS1EdWk0YkVhQ0FSUwZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time&access_token=EAATDyy2gFm8BTQXu7kVdHNNGrOoxeZB0l2TxMEC40cbd1DOkbO2wuMHnzKZAygx3R167VUjipro5WsPpI76f2O1pta5Rykp5vk8dnMwzhKBoZAyGDs8434iOCZBxxBr0dCk0WKgozTfs2qrZAJSCFkfmYUhBLg6RhAhNZAdHkbiA8NCjW7Iv3dTuhYfLyomHeLbkClYzbm&limit=8&after=QVFIVEUzWmxERTdIV1JaZAkJvLW4wb2VkUHREX3FISk5uWjZAyQ2pUTVN4UVNPeWwyMHBubnBOWWROUHJqOWZAPRUJxbGkxczIwMGRPZA3QwVUZAOZAXVFTE9oWGt6ZAzJnTTZAvVHFadmQ1aXB0c3k0TkZAJR2FPQnpOdjRTMGVILTNZAb0pSalctU05ncjNzM2JMQlZAqSXBFSzJCd05oTGQwVHJUcWRYVERFcUF6OHlDUTdRcE5Gb2s3eFFKUFpSYUp2Y3NNcVExOHRiVUJjN0hRRlJaQTdGaS1XVW5tNl9TME9WWlFzeVJZAUkN2akJCMmNzaDlSUnk2OU1Sei1kYzFWR2IzdTBXazgxcU1fRlFpdTRCZAGRubTgtRFQ5aGt4WmlINjhiblppeVE4WGVOYkRveWNXa3AyNkhmNGNjMXRLbmJ0UDRsM05KNG1tcWpBa0FyMzI2RmlrUGE3YjkybXpfdDU3S09odF84S2ZAUUDBOXzlHQ0VaN2VHRm41dmMxTTZAPTXV3SXA4WFNTUUhSVWdNcUhqX2I0M29obnpXdUdOR21lNDdnMXJBOGlPV2o0V3lYM1lla3h1b3dRZATAtd29LR3RRNWFZAZAUVQc20xUU9iSEtQUTN6cXJJd2ZAOTjRSYmJ5RVc4QkFIX0QxVTFpSlZA0dGk0dWJkUUVEUGdpVFI0ZAmlCTW9GMTJaUUZAGdHM0ejhPU25KNlNYcEhRSUNkS0FNQklBZAWJYb01pZATkzSmQ4cnJhUDZAJczRsYndjZAS1EdWk0YkVhQ0FSUwZDZD"
+    }
+  }
+}
