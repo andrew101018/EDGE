@@ -187,9 +187,16 @@ jobs:
           exit 1
       - name: Heartbeat while a fixture is near
         # GitHub's cron skipped almost every scheduled fire on 13-14 December, so a chain that stops cannot
-        # count on the cron to restart it. This keeps the chain alive in the run-up to a fixture and does
-        # nothing the rest of the time. Turn it off with one commit: delete heartbeat.enabled.
-        if: always() && steps.leagues.outputs.gated == 'true'
+        # count on the cron to restart it. This keeps the chain alive in the run-up to a fixture, and in the
+        # quiet hours it hops for the moment the feed crosses the two-hour rule (feed_gate.py --heartbeat
+        # decides the wait from the feed's own age). Turn it off with one commit: delete heartbeat.enabled.
+        # The step runs on every completed run, not only when the gate closed. On 29 December 2026
+        # the leagues chain published at 09:19:54Z from a run whose gate was open, that run armed no
+        # hop because of the old `gated == 'true'` condition, and the feed then sat for 121 minutes
+        # with nothing to wake it: a chain that only re-arms when it fails to publish still dies
+        # every time it succeeds. feed_gate.py --heartbeat decides the wait from the feed's own age
+        # and returns 0 when there is nothing to wait for, so it is safe to call on every run.
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
