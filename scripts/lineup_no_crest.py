@@ -50,6 +50,10 @@ def team(data, label):
     if not isinstance(data, dict):
         fail(f"{label}: expected a team object")
     name = field(data.get("name"), f"{label}.name", 42)
+    if data.get("pending") is True:
+        # A one-team card is enough to publish (Main, 29 Dec 16:20). The other team's sheet has
+        # not dropped, so the card carries its name and «لسه» - never eleven invented names.
+        return name, None, None
     shape = field(data.get("formation"), f"{label}.formation", 11)
     if not re.fullmatch(r"[1-6](?:-[1-6]){1,4}", shape):
         fail(f"{label}: formation must look like 4-2-3-1")
@@ -73,6 +77,9 @@ def render(spec, font_path):
         fail("Pillow with RAQM is required for readable Arabic")
     home = team(spec.get("home"), "home")
     away = team(spec.get("away"), "away")
+    pending = [t for t in (home, away) if t[1] is None]
+    if len(pending) == 2:
+        fail("at least one team needs a confirmed XI")
     comp = field(spec.get("competition"), "competition", 72)
     ko = field(spec.get("kickoff"), "kickoff", 28)
     if not re.fullmatch(r"[0-9٠-٩]{1,2}:[0-9٠-٩]{2}\s+[صم]", ko):
@@ -101,24 +108,46 @@ def render(spec, font_path):
     text(W // 2, 188, comp, 34, 960, SOFT)
     d.line((48, 231, 1032, 231), fill=GOLD, width=3)
 
-    for idx, (name, shape, rows) in enumerate((home, away)):
-        # Home is on the right on an Arabic card.
-        left = 554 if idx == 0 else 48
-        right = left + 478
+    if pending:
+        # ONE TEAM ONLY (Main, 29 Dec 16:20): the sheet that dropped goes out on its own card,
+        # and the other team is named with «لسه» instead of being waited for or guessed.
+        name, shape, rows = home if home[1] is not None else away
+        missing = pending[0][0]
+        left, right = 48, 1032
         center = (left + right) // 2
         d.rounded_rectangle((left, 267, right, 1177), radius=22, fill=PANEL)
-        text(center, 329, name, 49, 420, INK, anchor="ms")
-        text(center, 389, shape, 37, 410, GOLD, direction="ltr")
+        text(center, 329, name, 52, 900, INK, anchor="ms")
+        text(center, 392, shape, 37, 410, GOLD, direction="ltr")
         y = 469
         for j, row in enumerate(rows):
             if j:
                 d.line((left + 32, y - 18, right - 32, y - 18), fill=LINE, width=2)
                 y += 11
             for p in row:
-                text(right - 34, y, p, 39, 410, INK, anchor="rs")
-                y += 51
-        if y > 1155:
+                text(right - 34, y, p, 40, 900, INK, anchor="rs")
+                y += 52
+        if y > 1120:
             fail("player rows overflow the panel")
+        text(center, 1136, f"تشكيل {missing} لسه", 32, 900, SOFT)
+    else:
+        for idx, (name, shape, rows) in enumerate((home, away)):
+            # Home is on the right on an Arabic card.
+            left = 554 if idx == 0 else 48
+            right = left + 478
+            center = (left + right) // 2
+            d.rounded_rectangle((left, 267, right, 1177), radius=22, fill=PANEL)
+            text(center, 329, name, 49, 420, INK, anchor="ms")
+            text(center, 389, shape, 37, 410, GOLD, direction="ltr")
+            y = 469
+            for j, row in enumerate(rows):
+                if j:
+                    d.line((left + 32, y - 18, right - 32, y - 18), fill=LINE, width=2)
+                    y += 11
+                for p in row:
+                    text(right - 34, y, p, 39, 410, INK, anchor="rs")
+                    y += 51
+            if y > 1155:
+                fail("player rows overflow the panel")
     text(W // 2, 1245, f"{ko} بتوقيت القاهرة", 42, 890, INK)
     return im
 
