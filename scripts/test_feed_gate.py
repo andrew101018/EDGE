@@ -101,7 +101,11 @@ for name, got, want in (
         ('heartbeat: quiet, feed 100 min old -> 15 min hop', hb(100, 20), 900),
         ('heartbeat: quiet, feed 114 min old -> 1 min hop', hb(114, 20), 60),
         ('heartbeat: quiet, feed already past two hours -> no hop', hb(125, 20), 0),
-        ('heartbeat: run-up to a fixture -> 10 min hop', hb(10, 2), 600)):
+        ('heartbeat: run-up to a fixture -> 10 min hop', hb(10, 2), 600),
+        # the window itself: kickoff 20 minutes away, so the gate is open and the feed is fresh.
+        # Before 29 December 2026 this returned 0 and the chain stopped polling 35 minutes before
+        # kickoff, exactly when the score starts mattering.
+        ('heartbeat: window open, kickoff in 20 min -> 5 min hop', hb(10, 0.333), 300)):
     ok = got == want
     print('%-58s got=%-5s want=%-5s %s' % (name, got, want, 'ok' if ok else 'FAIL'))
     if not ok:

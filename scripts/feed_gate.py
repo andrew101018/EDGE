@@ -150,7 +150,7 @@ def next_kickoff(path, league_key=None, now=None):
 
 
 def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max_wait=600,
-                   now=None, quiet_max_wait=1800):
+                   now=None, quiet_max_wait=1800, window_hop=300):
     """Seconds to sleep before the heartbeat dispatches the next run, or 0 for no heartbeat.
 
     The heartbeat exists because GitHub's cron skipped 98.8 percent of this repo's scheduled fires in
@@ -185,7 +185,13 @@ def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max
     target = k - timedelta(minutes=open_minutes)
     secs = (target - now).total_seconds()
     if secs <= 0:
-        return 0
+        # The window is open and the kickoff is minutes away. Returning 0 here handed the
+        # kickoff back to the cron: on 29 December 2026 the leagues run that opened the 17:00
+        # window published at 14:10:19Z, its three passes ended around 14:25Z, and nothing was
+        # armed to poll between then and the 15:00Z kickoff. A short hop keeps the chain on the
+        # beat through the window, which is the one stretch the standing decision says must never
+        # go stale.
+        return min(window_hop, max_wait)
     return int(min(secs, max_wait))
 
 
