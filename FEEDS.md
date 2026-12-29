@@ -289,3 +289,35 @@ under fifteen minutes old. It measures the age of the thing being protected inst
 repository, it cannot be confused by any other writer, and a missing or unparseable timestamp builds
 rather than skips - a gate whose default on a missing input is to skip is how a page goes quiet for a
 day and nobody notices.
+
+## The chain has to stay alive through the quiet hours. Cron is not a promise.
+
+Set by main on 29 December 2026, after a night that made the difference plain.
+
+`leagues-tsdb.yml` carries `cron: '4-59/30 * * * *'`. On 28 December it fired twelve times, on the
+half hour, from 15:18Z to 21:05Z. Then it fired twice on 29 December, at 03:36Z and 03:57Z, and
+between those two pairs it fired **not at all**: a six-and-a-half-hour hole, then a five-and-a-half-hour
+one. The cron does not apologise and it does not report. A schedule that says "every thirty minutes"
+is a request, not a guarantee.
+
+The feed still sat at 03:36:56Z at 09:15Z — 3h39m old — because the chain had done the right thing
+and then stopped: the gate closed (no fixture near, feed fresh), and the heartbeat returned zero,
+because it was armed for a fixture and nothing else. **The quiet hours are what killed it**, and the
+quiet hours are exactly when it had to stay alive to be there for the first match.
+
+So: a chain must stay alive through the quiet hours on its own. Depending on the cron is a silent
+outage, and a silent outage is the only kind nobody notices until a match is on.
+
+How it stays alive, as of commit `86fb962`:
+
+* `feed_gate.should_run` opens on either layer — the feed's own age past two hours, or a fixture
+  inside the window — and closes only when the feed is fresh **and** nothing is near.
+* `feed_gate.heartbeat_wait` arms itself in the quiet hours too: it returns a hop sized to land when
+  the feed crosses the two-hour rule, capped at **30 minutes** because the job that holds the hop
+  times out at 40. A 60-minute hop looks tidier and dies before it dispatches.
+* `heartbeat.enabled` must exist for any of this to run; `heartbeat.allday` is not needed and should
+  not be added, because the hop is now computed rather than forced to a flat ten minutes.
+
+The test carries the cases both ways: a fresh feed with nothing near closes, a feed past two hours
+opens, and the heartbeat hops 30 minutes at age 10, 10 minutes at age 110, and not at all once the
+feed is already past the rule.
