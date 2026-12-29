@@ -17,8 +17,8 @@ import hashlib
 import os
 import sys
 
-CANONICAL_SHA256 = "91b5c10460a634661da8f5724cd26cad926fa44f9556d986b1f41228707a4a82"
-CANONICAL_BYTES = 15945
+CANONICAL_SHA256 = "57562593e9b42b13c260f078531cadf8ce2a458db1858e299bfc7ee3aad119f4"
+CANONICAL_BYTES = 15999
 HERE = os.path.dirname(os.path.abspath(__file__))
 RULES = os.path.join(HERE, "card-rules.md")
 
