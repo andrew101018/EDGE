@@ -436,3 +436,28 @@ for. A fact that exists only in the site's own feed files is not a film fact yet
 
 The same rule applies to anything else the site's feeds carry: tables, standings and
 scorers in a film are read from the source, never from the copy the page is rendering.
+
+## A short cut from a film keeps its transcript beside it
+
+Set by main on 29 December 2026, after the site lane tried to write companion articles for
+five evergreen shorts and could read back only one of them. The short that was an excerpt of
+a long film had a YouTube transcript and the article written from it
+(`articles/manutd-after-ferguson-no-system.html`) is built on the film's own words. The other
+four had no transcript panel at all, no SRT anywhere in the repo's history, and no way to
+fetch the audio: `yt-dlp` answers "Sign in to confirm you're not a bot" and the browser's
+cookies do not leave the cloud session. A companion written from those titles would have
+been writing that invents its subject, so none was written.
+
+**The rule.** A short cut from a film ships with its text, in the same folder as the short:
+the SRT the caption step already attaches, or the film's transcript when the caption step has
+none. The file is named after the short's video id, so the text can be found from the video
+page without a browser session.
+
+**Why it is saved rather than fetched later.** The text already exists at build time — the
+film was transcribed to make the captions. Fetching it afterwards costs a browser visit per
+video and fails on exactly the shorts that never got captions. Saving it costs one file next
+to the mp4.
+
+**Scope.** This applies to shorts cut after today. The shorts already uploaded without a text
+stay closed at their size: they get no companion article, and the count of companion pieces
+does not grow by writing about them from their titles.
