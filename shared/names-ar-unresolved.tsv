@@ -6,7 +6,8 @@
 #
 # Columns: scope<TAB>club<TAB>latin_or_note<TAB>reason<TAB>date_checked
 #
-# --- Built so far: Tottenham Hotspur (28 of 31), Brighton & Hove Albion (30), Hull City (11 of
+# --- Built so far: Tottenham (28 of 31), Brighton (30), Hull (XI), Leeds (XI), Everton (XI),
+# --- Man City (XI), Liverpool (31), Chelsea (28), Brentford (29), Ipswich Town (28).
 # --- the XI), Leeds United (11 of the XI). Gaps inside those clubs are listed below.
 #
 # --- Queue: the 16 Premier League clubs not built yet, ordered by their next fixture
@@ -17,7 +18,6 @@
 club	Everton	-	block not built yet, next fixture 29-12 22:15 Everton v Man City	2026-12-29
 club	Manchester City	-	block not built yet, next fixture 29-12 22:15 Everton v Man City	2026-12-29
 club	Coventry City	-	block not built yet, next fixture 30-12 21:30 Coventry City v Brentford	2026-12-29
-club	Brentford	-	block not built yet, next fixture 30-12 21:30 Coventry City v Brentford	2026-12-29
 club	Crystal Palace	-	block not built yet, next fixture 30-12 21:30 Crystal Palace v Bournemouth	2026-12-29
 club	Bournemouth	-	block not built yet, next fixture 30-12 21:30 Crystal Palace v Bournemouth	2026-12-29
 club	Fulham	-	block not built yet, next fixture 30-12 21:30 Fulham v Arsenal	2026-12-29
@@ -27,9 +27,6 @@ club	Sunderland	-	block not built yet, next fixture 30-12 21:30 Man Utd v Sunder
 club	Newcastle United	-	block not built yet, next fixture 30-12 21:30 Newcastle v Nott'm Forest	2026-12-29
 club	Nottingham Forest	-	block not built yet, next fixture 30-12 21:30 Newcastle v Nott'm Forest	2026-12-29
 club	Aston Villa	-	block not built yet, next fixture 30-12 22:15 Aston Villa v Liverpool	2026-12-29
-club	Liverpool	-	block not built yet, next fixture 30-12 22:15 Aston Villa v Liverpool	2026-12-29
-club	Ipswich Town	-	block not built yet, next fixture 30-12 22:15 Ipswich Town v Chelsea	2026-12-29
-club	Chelsea	-	block not built yet, next fixture 30-12 22:15 Ipswich Town v Chelsea	2026-12-29
 club	Tottenham Hotspur	Luca Gunter	Kooora prints no Arabic; PL squad lists him No.46	2026-12-29
 club	Tottenham Hotspur	Callum Olusesi	Kooora prints no Arabic; PL squad lists him No.52	2026-12-29
 club	Tottenham Hotspur	Luca Williams-Barnett	Kooora prints his name in Latin only, no Arabic sourced	2026-12-29
