@@ -71,18 +71,43 @@ Sávio	سافينيو
 Dominic Solanke	دومينيك سولانكي
 Omar Marmoush	عمر مرموش
 Wilson Odobert	ويلسون أودوبيرت
-# @@club: Brighton & Hove Albion | league: Premier League | match: Tottenham v Brighton 29-12-2026
-Verbruggen	فيربروجين
-Hadjam	حجام
-Struijk	سترويك
-Vuskovic	فوشكوفيتش
-Kadıoğlu	كاديوغلو
-Chema	شيما
-Gross	غروس
-De Cuyper	دي كويبر
-Hinshelwood	هينشلوود
-Gómez	غوميز
-Kostoulas	كوستولاس
+# @@club: Brighton & Hove Albion | league: Premier League | squad: full 2026/27 list
+#   latin+arabic: YSscores squad pages, English and Arabic, read 29-12-2026
+#     https://www.ysscores.com/en/team/10204/Brighton-&-Hove-Albion-players
+#     https://www.ysscores.com/ar/team/10204/Brighton-&-Hove-Albion-players
+#   Pairing: the two pages list the same 30 players in the same order and the same
+#   shirt numbers, so each row is one page against the other, number by number.
+#   Kooora cross-check: its Brighton page lists only 13 of these 30, so it was not used.
+Kaoru Mitoma	كاورو ميتوما
+Yankuba Minteh	يانكوبا مينتيه
+Georginio Rutter	جورجينيو روتر
+Stefanos Tzimas	ستيفانوس تيماس
+Charalampos Kostoulas	تشارالامبوس كوستولاس
+Ibrahim Osman	إبراهيم عثمان
+Zadok Yohanna	زادوك يوهنا
+Evan Ferguson	إيفان فيرغسون
+Promise David	بروميس ديفيد
+Femi Azeez	فييمي عزيز
+Jack Hinshelwood	جاك هينشلوود
+Yasin Ayari	ياسين عياري
+Matt O'Riley	مات أورايلي
+Diego Gómez	دييغو غوميز
+Pascal Groß	باسكال غروس
+Malick Yalcouyé	مالك يالكوي
+Chema Andrés	شيما أندريس
+Lewis Dunk	لويس دانك
+Mats Wieffer	ماتس ويفر
+Ferdi Kadıoğlu	فيردي كاديوغلو
+Olivier Boscagli	أوليفر بوسكاجلي
+Maxim De Cuyper	ماكسيم دي كويبر
+Pascal Struijk	باسكال سترويك
+Costinha	كوستينيا
+Michael Svoboda	مايكل سفوبودا
+Luka Vuskovic	لوكا فوشكوفيتش
+Jaouen Hadjam	جوين حجام
+Jason Steele	جايسون ستيل
+Bart Verbruggen	بارت فيربروجين
+Tom McGill	توم ماكجيل
 # BLOCK 2 - seeded 29 Dec 2026, second published lineup of the day
 #   latin+arabic: https://www.ysscores.com/ar/lineup/5795590/Hull-City-vs-Leeds-United
 #                 https://www.ysscores.com/en/lineup/5795590/Hull-City-vs-Leeds-United
