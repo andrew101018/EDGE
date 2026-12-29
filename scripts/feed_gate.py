@@ -149,21 +149,32 @@ def next_kickoff(path, league_key=None, now=None):
     return soon
 
 
-def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max_wait=600, now=None):
+def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max_wait=600,
+                   now=None, quiet_max_wait=1800):
     """Seconds to sleep before the heartbeat dispatches the next run, or 0 for no heartbeat.
 
     The heartbeat exists because GitHub's cron skipped 98.8 percent of this repo's scheduled fires in
     the 24 hours to 14 December 2026, so a chain that stops cannot rely on the cron to restart it. It
     only runs in the run-up to a fixture, because a heartbeat that runs all night costs runner minutes
     for nothing.
+
+    But a heartbeat that only arms itself for a fixture hands the quiet hours back to the cron, and on
+    the night of 28 December 2026 the cron fired twice in nine hours: the feed sat at 03:36Z and was
+    still there at 09:15Z, past the two-hour rule that should have reopened the gate. So when no match
+    is near, the heartbeat still arms itself for the moment the feed crosses the two-hour rule -- one
+    hop, capped at half an hour because the job that holds it times out at forty minutes, so the chain
+    reopens its own gate without a person and without polling.
     """
     now = now or datetime.now(timezone.utc)
     lead = int(os.environ.get('EDGE_HEARTBEAT_LEAD') or lead_minutes)
     k = next_kickoff(path, league_key, now)
-    if not k:
-        return 0
-    if (k - now) > timedelta(minutes=lead):
-        return 0
+    if k is None or (k - now) > timedelta(minutes=lead):
+        # quiet hours: no fixture inside the lead window, so the only reason to come back is the
+        # feed's own age crossing the two-hour rule
+        age = feed_age(path, now)
+        if age is None or age >= TIME_RULE:
+            return 0
+        return int(min((TIME_RULE - age).total_seconds(), quiet_max_wait))
     target = k - timedelta(minutes=open_minutes)
     secs = (target - now).total_seconds()
     if secs <= 0:

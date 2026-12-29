@@ -87,13 +87,43 @@ if r:
     fails.append('no stamp')
 os.unlink(nostamp.name)
 
+# --- the heartbeat: it must re-arm itself for the two-hour rule, not only for a fixture.
+#     On the night of 28 December 2026 the cron fired twice in nine hours and the feed sat at
+#     03:36Z until 09:15Z, because the heartbeat only armed for a kickoff and the quiet hours
+#     were left to a scheduler that did not fire.
+def hb(age_minutes, hours_to_match):
+    ms = [{'kickoff': stamp(hours_to_match * 60)}] if hours_to_match is not None else []
+    return feed_gate.heartbeat_wait(feed(age_minutes, ms), now=NOW)
+
+
+for name, got, want in (
+        ('heartbeat: quiet, feed 10 min old -> 30 min hop', hb(10, 20), 1800),
+        ('heartbeat: quiet, feed 110 min old -> 10 min hop', hb(110, 20), 600),
+        ('heartbeat: quiet, feed already past two hours -> no hop', hb(125, 20), 0),
+        ('heartbeat: run-up to a fixture -> 10 min hop', hb(10, 2), 600)):
+    ok = got == want
+    print('%-58s got=%-5s want=%-5s %s' % (name, got, want, 'ok' if ok else 'FAIL'))
+    if not ok:
+        fails.append(name)
+
 # --- the command line, not just the library: the closed path crashed on 28 December 2026
 #     because the message it printed read a variable that only exists inside should_run.
 import subprocess
 GATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'feed_gate.py')
+# the command line reads the real clock, so these cases are stamped against it, not against NOW
+def feed_real(age_minutes, kickoff_minutes=240):
+    real = datetime.now(timezone.utc)
+    data = {'generated_at': (real - timedelta(minutes=age_minutes)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+            'matches': [{'kickoff': (real + timedelta(minutes=kickoff_minutes)).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                         'live': False, 'finished': False, 'hs': None, 'as': None}]}
+    fh = tempfile.NamedTemporaryFile('w', suffix='.json', delete=False, encoding='utf-8')
+    json.dump(data, fh); fh.close()
+    return fh.name
+
+
 for name, age, want_code in (('cli: fresh feed, nothing near -> exit 3', 10, 3),
                              ('cli: feed past two hours -> exit 0', 150, 0)):
-    path = feed(age, [m(240)])
+    path = feed_real(age)
     r = subprocess.run([sys.executable, GATE, '--file', path], capture_output=True, text=True)
     ok = r.returncode == want_code and 'Traceback' not in r.stderr
     print('%-58s exit=%-3s want=%-3s %s' % (name, r.returncode, want_code, 'ok' if ok else 'FAIL'))
