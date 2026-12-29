@@ -1,8 +1,44 @@
 {
- "read_at": "2026-12-29T14:20:25Z",
+ "read_at": "2026-12-29T21:03:43Z",
  "playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
- "count": 3,
+ "count": 6,
  "videos": [
+  {
+   "id": "mGRHhjfbSYM",
+   "title": "الأهلي 3-0 الاتحاد | التلاتة جت بعد الدقيقة 45",
+   "publishedAt": "2026-12-29T18:02:21Z",
+   "privacyStatus": "public",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
+  {
+   "id": "YroNY0RTeEw",
+   "title": "تركيا 1-7 مصر في أمستردام 1928: سبعة لواحد، ولسه بتتحكي",
+   "publishedAt": "2026-12-29T17:15:48Z",
+   "privacyStatus": "public",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
+  {
+   "id": "RICUDPPdQ8Y",
+   "title": "الأهلي 3-0 الاتحاد السكندري: زيزو بهدفين، والفارق بقى سبعة",
+   "publishedAt": "2026-12-29T17:11:15Z",
+   "privacyStatus": "public",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
+  {
+   "id": "r2LmPqux-ck",
+   "title": "قرار الكابتن الليلة: فورمة أعلى… ولا ملعب أسهل؟",
+   "publishedAt": "2026-12-29T14:30:29Z",
+   "privacyStatus": "public",
+   "publishAt": null,
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
   {
    "id": "750dIel8g_I",
    "title": "مصر وكوت ديفوار 0-0: أبو تريكة والركلة اللي خلّت الكأس في مصر",
@@ -18,15 +54,6 @@
    "publishedAt": "2026-12-29T09:05:41Z",
    "privacyStatus": "private",
    "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "r2LmPqux-ck",
-   "title": "قرار الكابتن الليلة: فورمة أعلى… ولا ملعب أسهل؟",
-   "publishedAt": "2026-12-29T08:38:10Z",
-   "privacyStatus": "private",
-   "publishAt": "2026-12-29T14:30:00Z",
    "embeddable": true,
    "publicStatsViewable": true
   }
