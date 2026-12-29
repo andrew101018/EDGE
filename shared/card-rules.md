@@ -1,7 +1,8 @@
 # card-rules.md — the one card file
 
-This is the only card-rules file. It lives at the root of the EDGE repo as `card-rules.md`, and the
-copy the build reads is the copy that gets committed: **one file, one place**. The files it replaces
+This is the only card-rules file. It lives at `shared/card-rules.md` in the EDGE repo, and that path
+is the only one: a copy anywhere else is wrong. The copy the build reads is the copy that gets
+committed - **one file, one place**. The files it replaces
 (`edge_rules/CARD_RULE.md`, `edge_tashkeel/CARDS_RULE.md`) are deleted, 29 Dec 2026. The photograph
 rules below were held separately in `shared/card-rules.md` until the same day; they are merged here
 so no lane can hold one half and believe it holds the whole.
@@ -16,7 +17,7 @@ rule below carries the fault that produced it, because a rule without its reason
 next person who finds it inconvenient.
 
     /downloads/edge_rules/card-rules.md              # the copy the build reads
-    card-rules.md at the root of andrew101018/EDGE   # the canonical copy, same content
+    shared/card-rules.md in andrew101018/EDGE        # the canonical copy, same content
 
 ---
 
