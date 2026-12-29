@@ -4,6 +4,14 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "mGRHhjfbSYM",
+   "title": "الأهلي 3-0 الاتحاد | التلاتة جت بعد الدقيقة 45",
+   "topics": [
+    "egy"
+   ],
+   "state": "seen"
+  },
+  {
    "id": "FDB9B_IGxiA",
    "title": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟",
    "topics": [
@@ -258,6 +266,14 @@
   }
  ],
  "shorts": [
+  {
+   "id": "YroNY0RTeEw",
+   "title": "تركيا 1-7 مصر في أمستردام 1928: سبعة لواحد، ولسه بتتحكي",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
   {
    "id": "RICUDPPdQ8Y",
    "title": "الأهلي 3-0 الاتحاد السكندري: زيزو بهدفين، والفارق بقى سبعة",
