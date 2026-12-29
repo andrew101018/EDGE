@@ -260,6 +260,19 @@ def draw(rows, day, out_dir, title=None, stills_only=False, part=None, parts=1):
     # pair reads as two designs rather than two parts of one post.
     ref = 5 if parts > 1 else n
     row_h, gap, sz = row_geometry(ref)
+    if n < ref:
+        # A short second card used to keep the five-row box and sit centred in the
+        # band, which reads as a card with a hole in it rather than a part of a
+        # pair (Main, 29 Dec). Let the boxes grow toward filling the band, capped
+        # so the pair still reads as one design: same shapes, same formulas,
+        # more room. Five-row cards are untouched.
+        h_fill, gap_fill, _ = row_geometry(n)
+        if h_fill > row_h:
+            row_h = min(h_fill, int(row_h * 1.5))
+            gap = gap_fill
+            sz = dict(lg=max(26, min(42, int(row_h * 0.10))),
+                      tm=max(38, min(76, int(row_h * 0.17))),
+                      club=max(38, min(72, int(row_h * 0.16))))
     block = n * row_h + (n - 1) * gap
     y0 = TOP + max(0, (BOTTOM - TOP - block) // 2)
 

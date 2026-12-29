@@ -167,7 +167,7 @@ def draw_clock(d, W, y, size, fill, hour, minute, suffix, path, side=None):
     that want to assert on it."""
     f = font(path, size)
     side = max(2, int(round(size * 0.07))) if side is None else side
-    suffix_gap = max(4, int(round(size * 0.18)))
+    suffix_gap = max(6, int(round(size * 0.30)))
     base = y + f.getmetrics()[0]
 
     def box(txt):
