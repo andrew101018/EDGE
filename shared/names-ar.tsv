@@ -34,18 +34,43 @@
 #                 https://www.yallakora.com/epl/3033/news/580145/
 #   Note: Yallakora writes غالاجير where YSscores writes غالاغير; both are in use. The
 #         Yallakora form is kept here because it is the fuller Egyptian-outlet rendering.
-# @@club: Tottenham Hotspur | league: Premier League | match: Tottenham v Brighton 29-12-2026
-Kinský	كينسكي
-Robertson	روبرتسون
-van Hecke	فان هيكي
-van de Ven	فان دي فين
-Porro	بورو
-Gray	غراي
-Fernandes	فرنانديز
-Tel	تيل
-Gallagher	غالاجير
-Bergvall	بيرغفال
-Marmoush	مرموش
+# @@club: Tottenham Hotspur | league: Premier League | squad: full 2026/27 first-team list
+#   latin: Premier League official squad page (name + shirt number), 29-12-2026
+#          https://www.premierleague.com/ar/clubs/6/tottenham-hotspur/squad
+#   arabic: Kooora squad page 2026/2027 (name + shirt number), read 29-12-2026
+#          https://www.kooora.com/كرة-القدم/فريق/توتنهام-هوتسبير/قائمة-اللاعبين/22doj4sgsocqpxw45h607udje
+#   Pairing: same shirt number on both pages, one to one. Kooora players marked
+#   "معار لفريق" (loaned out) are excluded because they are not in the PL list;
+#   Kooora agrees with Yallakora on غالاجير, which settles the spelling noted above.
+#   Left out for now: Gunter, Olusesi, Williams-Barnett (Kooora prints no Arabic).
+Antonín Kinsky	أنتونين كينسكي
+Martin Dúbravka	مارتن دوبرافسكا
+Brandon Austin	براندون اوستن
+Andy Robertson	أندرو روبرتسون
+Tosin Adarabioyo	توسين أدارابيويو
+Marcos Senesi	ماركوس سينيسي
+Jan Paul van Hecke	يان باول فان هيك
+Destiny Udogie	ديستيني ودغي
+Pedro Porro	بيدرو بورو
+Ben Davies	بن دافيز
+Micky van de Ven	ميكي فان دي فين
+Xavi Simons	تشافي سيمونز
+Conor Gallagher	كونور جالاجير
+James Maddison	جيمس ماديسون
+Archie Gray	ارشي جراي
+Lucas Bergvall	لوكاس بيرجفال
+Sandro Tonali	ساندرو تونالي
+Mateus Fernandes	ماتيوس فرنانديز
+Mohammed Kudus	محمد قدوس
+Dejan Kulusevski	ديان كولوسيفسكي
+Mykhailo Mudryk	ميخايلو مودريك
+Rodrigo Bentancur	رودريجو بينتانكور
+Richarlison	ريتشارليسون
+Mathys Tel	ماتيس تيل
+Sávio	سافينيو
+Dominic Solanke	دومينيك سولانكي
+Omar Marmoush	عمر مرموش
+Wilson Odobert	ويلسون أودوبيرت
 # @@club: Brighton & Hove Albion | league: Premier League | match: Tottenham v Brighton 29-12-2026
 Verbruggen	فيربروجين
 Hadjam	حجام
