@@ -1,0 +1,23 @@
+{
+  "path": "me/accounts",
+  "fields": "id,name,instagram_business_account",
+  "http": 200,
+  "checked_at": "2026-12-29T13:02:20Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191",
+        "name": "Edge Footballl",
+        "instagram_business_account": {
+          "id": "17841433464530081"
+        }
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVGZA2NV93TV9UUjZAVTVFXaDhYdDZAHcHBoZAlctcFJqLWdJWWw4a1BCeC10QWNGeUlzNkw3QzJiTWhneGVnQWllS3RqSy1CNW5GZAnhYTGlJYUk0T0ZAEa1hn",
+        "after": "QVFIVGZA2NV93TV9UUjZAVTVFXaDhYdDZAHcHBoZAlctcFJqLWdJWWw4a1BCeC10QWNGeUlzNkw3QzJiTWhneGVnQWllS3RqSy1CNW5GZAnhYTGlJYUk0T0ZAEa1hn"
+      }
+    }
+  }
+}
