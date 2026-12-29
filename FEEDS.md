@@ -218,6 +218,12 @@ way in ten minutes. Forced runs therefore get their own concurrency group, which
 If you ever remove that, remove the force lever with it, or a rescue will look like it ran and change
 nothing.
 
+**From the outside that means one thing: a rescue dispatch sets `force` to 1.** A dispatch left at the
+default `force=0` joins the chain's own group, sits `Pending` behind the run in progress, and is
+cancelled by the next hop. On 29 December 2026 the first rescue of the 20:00 Cairo window went in at
+`force=0` and the page said "waiting for another serialized run to finish" while the feed it was meant
+to rescue published on its own two minutes later; the forced run is the one that executes.
+
 ## Two feeds, two shapes, and nothing comparing them (26 December 2026)
 
 The browser and the card tooling read different files about the same matches.
@@ -321,3 +327,9 @@ How it stays alive, as of commit `86fb962`:
 The test carries the cases both ways: a fresh feed with nothing near closes, a feed past two hours
 opens, and the heartbeat hops 30 minutes at age 10, 10 minutes at age 110, and not at all once the
 feed is already past the rule.
+
+Since 29 December 2026 the hop also arms when the window is **already open**. `secs <= 0` used to
+return 0, which handed the fifty minutes before kickoff back to the cron: the leagues run that opened
+the 17:00 window published at 14:10:19Z, its passes ended around 14:25Z, and nothing was armed to poll
+between then and the 15:00Z kickoff. An open window now hops five minutes (`window_hop=300`), and the
+test has a case for it.
