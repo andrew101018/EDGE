@@ -1,44 +1,44 @@
 {
- "checked_at": "2026-12-27T18:40:49Z",
- "video_id": "XpitQIJMjLg",
- "image_url": "https://andrew101018.github.io/EDGE/media/thumb-XpitQIJMjLg-2026-12-29-38f694e7.jpg",
+ "checked_at": "2026-12-29T09:42:31Z",
+ "video_id": "GRFaLsKGVsg",
+ "image_url": "https://andrew101018.github.io/EDGE/media/v4_face-2ec79371.jpg",
  "granted_scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
- "video_title": "الرقابة اللي بتشوف واحد من كل عشرة آلاف",
- "channel_title": "بالمصدر",
- "thumbnail_before": "https://i9.ytimg.com/vi/XpitQIJMjLg/default.jpg?sqp=CIC3xdkG&rs=AOn4CLCrRGfZ4cTwAU1sJR_vJcbhPiXrrw",
- "image_bytes": 55708,
+ "video_title": "رافينيا كان هيتباع… إزاي بقى كابتن بارسا؟",
+ "channel_title": "EDGE - ايدج",
+ "thumbnail_before": "https://i9.ytimg.com/vi/GRFaLsKGVsg/default.jpg?sqp=CPD_zdkG&rs=AOn4CLAAT3khRQXdYFJwwYIJ9pBgrmbzDg",
+ "image_bytes": 232916,
  "image_content_type": "image/jpeg",
  "thumbnail_set_http": 200,
- "thumbnail_set_body": "{\n  \"kind\": \"youtube#thumbnailSetResponse\",\n  \"etag\": \"k0w6zIr8DaxDtRxHbCcADRT9K9w\",\n  \"items\": [\n    {\n      \"default\": {\n        \"url\": \"https://i9.ytimg.com/vi/XpitQIJMjLg/default.jpg?sqp=CIC3xdkG&rs=AOn4CLCrRGfZ4cTwAU1sJR_vJcbhPiXrrw\",\n        \"width\": 120,\n        \"height\": 90\n      },\n      \"medium\": {\n        \"url\": \"https://i9.ytimg.com/vi/XpitQIJMjLg/mqdefault.jpg?sqp=CIC3xdkG&rs=AOn4CLC--vXsncPztiD7WTroDVizm5A-RA\",\n        \"width\": 320,\n        \"height\": 180\n      },\n      \"high\": {\n        \"url\": \"https://i9.ytimg.com/vi/XpitQIJMjLg/hqdefault.jpg?sqp=CIC3xdkG&rs=AOn4CLCMWqAqv-pq0iOS9Y9VtJxMe4Cnbw\",\n        \"width\": 480,\n        \"height\": 360\n      },\n      \"standard\": {\n        \"url\": \"https://i9.ytimg.com/vi/XpitQIJMjLg/sddefault.jpg?sqp=CIC3xdkG&rs=AOn4CLCvf4VKPO5c1NVCHVHe42qY",
- "thumbnail_after": "https://i9.ytimg.com/vi/XpitQIJMjLg/default.jpg?sqp=CIC3xdkG&rs=AOn4CLCrRGfZ4cTwAU1sJR_vJcbhPiXrrw",
+ "thumbnail_set_body": "{\n  \"kind\": \"youtube#thumbnailSetResponse\",\n  \"etag\": \"M3GfW3Ysxvd1S1LkubYVRJhJ8XA\",\n  \"items\": [\n    {\n      \"default\": {\n        \"url\": \"https://i9.ytimg.com/vi/GRFaLsKGVsg/default.jpg?sqp=CPD_zdkG&rs=AOn4CLAAT3khRQXdYFJwwYIJ9pBgrmbzDg\",\n        \"width\": 120,\n        \"height\": 90\n      },\n      \"medium\": {\n        \"url\": \"https://i9.ytimg.com/vi/GRFaLsKGVsg/mqdefault.jpg?sqp=CPD_zdkG&rs=AOn4CLD6ZSPxVnY-EWHUU_Wbwr9l9yaYCQ\",\n        \"width\": 320,\n        \"height\": 180\n      },\n      \"high\": {\n        \"url\": \"https://i9.ytimg.com/vi/GRFaLsKGVsg/hqdefault.jpg?sqp=CPD_zdkG&rs=AOn4CLAu6lL14lC9BePBUmAkcPIfSpTbog\",\n        \"width\": 480,\n        \"height\": 360\n      },\n      \"standard\": {\n        \"url\": \"https://i9.ytimg.com/vi/GRFaLsKGVsg/sddefault.jpg?sqp=CPD_zdkG&rs=AOn4CLAhISv8utq-_hD8cbGOAKWp",
+ "thumbnail_after": "https://i9.ytimg.com/vi/GRFaLsKGVsg/default.jpg?sqp=CPD_zdkG&rs=AOn4CLAAT3khRQXdYFJwwYIJ9pBgrmbzDg",
  "thumbnails_after_all": {
   "default": {
-   "url": "https://i9.ytimg.com/vi/XpitQIJMjLg/default.jpg?sqp=CIC3xdkG&rs=AOn4CLCrRGfZ4cTwAU1sJR_vJcbhPiXrrw",
+   "url": "https://i9.ytimg.com/vi/GRFaLsKGVsg/default.jpg?sqp=CPD_zdkG&rs=AOn4CLAAT3khRQXdYFJwwYIJ9pBgrmbzDg",
    "width": 120,
    "height": 90
   },
   "medium": {
-   "url": "https://i9.ytimg.com/vi/XpitQIJMjLg/mqdefault.jpg?sqp=CIC3xdkG&rs=AOn4CLC--vXsncPztiD7WTroDVizm5A-RA",
+   "url": "https://i9.ytimg.com/vi/GRFaLsKGVsg/mqdefault.jpg?sqp=CPD_zdkG&rs=AOn4CLD6ZSPxVnY-EWHUU_Wbwr9l9yaYCQ",
    "width": 320,
    "height": 180
   },
   "high": {
-   "url": "https://i9.ytimg.com/vi/XpitQIJMjLg/hqdefault.jpg?sqp=CIC3xdkG&rs=AOn4CLCMWqAqv-pq0iOS9Y9VtJxMe4Cnbw",
+   "url": "https://i9.ytimg.com/vi/GRFaLsKGVsg/hqdefault.jpg?sqp=CPD_zdkG&rs=AOn4CLAu6lL14lC9BePBUmAkcPIfSpTbog",
    "width": 480,
    "height": 360
   },
   "standard": {
-   "url": "https://i9.ytimg.com/vi/XpitQIJMjLg/sddefault.jpg?sqp=CIC3xdkG&rs=AOn4CLCvf4VKPO5c1NVCHVHe42qYMMHsdA",
+   "url": "https://i9.ytimg.com/vi/GRFaLsKGVsg/sddefault.jpg?sqp=CPD_zdkG&rs=AOn4CLAhISv8utq-_hD8cbGOAKWpC6p_vQ",
    "width": 640,
    "height": 480
   },
   "maxres": {
-   "url": "https://i9.ytimg.com/vi/XpitQIJMjLg/maxresdefault.jpg?sqp=CIC3xdkG&rs=AOn4CLC3x47ReXCaw3Y5F6DsGIPaw13UkQ",
+   "url": "https://i9.ytimg.com/vi/GRFaLsKGVsg/maxresdefault.jpg?sqp=CPD_zdkG&rs=AOn4CLBONHLNXAzmArpulyHqB4l0hr3MmA",
    "width": 1280,
    "height": 720
   },
   "fhd": {
-   "url": "https://i9.ytimg.com/vi/XpitQIJMjLg/fhddefault.jpg?sqp=CIC3xdkG&rs=AOn4CLCUJLdKn0LBPS6ic3eGIyEF0U0EgQ",
+   "url": "https://i9.ytimg.com/vi/GRFaLsKGVsg/fhddefault.jpg?sqp=CPD_zdkG&rs=AOn4CLDohtuLhpqPMq5n8QxM6LyYnBiNPg",
    "width": 1920,
    "height": 1080
   }
