@@ -6,14 +6,26 @@ picked up automatically when they land on main. lastmod comes from each
 file's last git commit date (truthful modification date), never the run
 date. Run from the repo root:
 
-    python3 scripts/build_sitemap.py
+    python3 scripts/build_sitemap.py           # write sitemap.xml
+    python3 scripts/build_sitemap.py --check   # verify the file on disk, write nothing
+
+Either way the run fails (exit 1) when an indexable page under articles/ or videos/ is
+not in the sitemap, or when the sitemap lists a page in those folders that no longer
+exists. The gate is the point: on 29 December the builder was correct and the workflow
+that runs it was not, so five video pages sat in the repo and not in the sitemap for a
+whole day and nothing complained.
 """
 import glob
 import os
 import re
 import subprocess
+import sys
 
 SITE = "https://andrew101018.github.io/EDGE"
+
+# Folders whose pages must every one appear in the sitemap. A page here that the
+# sitemap does not list is a fault, and so is a listed page that is gone.
+COVERED_DIRS = ("articles", "videos")
 
 
 def lastmod(path):
@@ -63,7 +75,57 @@ def url(loc, priority, mod=None, changefreq=None):
     return "\n".join(lines)
 
 
-def main():
+def page_url(path):
+    """The URL a file is served at: a folder's index.html is the folder's own URL."""
+    folder, base = os.path.split(path)
+    if base == "index.html":
+        return f"{SITE}/{folder}/" if folder else SITE + "/"
+    return f"{SITE}/{path}"
+
+
+def expected_pages():
+    """Every indexable page under COVERED_DIRS, as the URL it is served at."""
+    want = set()
+    for folder in COVERED_DIRS:
+        for path in glob.glob(f"{folder}/**/*.html", recursive=True):
+            if noindex(path):
+                continue
+            want.add(page_url(path))
+    return want
+
+
+def listed_locs(text):
+    return set(re.findall(r"<loc>([^<]+)</loc>", text))
+
+
+def coverage_report(text):
+    """Pages that must be listed and are not, and listed pages that are gone."""
+    want = expected_pages()
+    have = listed_locs(text)
+    missing = sorted(want - have)
+    extra = sorted(
+        loc for loc in have
+        if any(loc.startswith(f"{SITE}/{folder}/") for folder in COVERED_DIRS) and loc not in want
+    )
+    return missing, extra
+
+
+def fail_if_incomplete(text, where):
+    missing, extra = coverage_report(text)
+    if not missing and not extra:
+        print(f"coverage ok: every indexable page in {' and '.join(COVERED_DIRS)} is listed")
+        return 0
+    for loc in missing:
+        print(f"MISSING from sitemap ({where}): {loc}", file=sys.stderr)
+    for loc in extra:
+        print(f"LISTED but no page on disk ({where}): {loc}", file=sys.stderr)
+    print(
+        f"sitemap incomplete: {len(missing)} missing, {len(extra)} stale", file=sys.stderr
+    )
+    return 1
+
+
+def build():
     entries = [url(SITE + "/", "1.0", changefreq="hourly")]
 
     # Other standalone root pages (faq.html, ...) - index.html is the homepage above.
@@ -72,8 +134,12 @@ def main():
             continue
         entries.append(url(f"{SITE}/{path}", "0.6", lastmod(path)))
 
-    for path in sorted(glob.glob("articles/*.html")):
-        entries.append(url(f"{SITE}/{path}", "0.6", lastmod(path)))
+    if os.path.exists("articles/index.html"):
+        entries.append(url(SITE + "/articles/", "0.6", lastmod("articles/index.html")))
+    for path in sorted(glob.glob("articles/**/*.html", recursive=True)):
+        if path == "articles/index.html" or noindex(path):
+            continue
+        entries.append(url(page_url(path), "0.6", lastmod(path)))
 
     if os.path.exists("teams/index.html"):
         entries.append(url(SITE + "/teams/", "0.7", lastmod("teams/index.html")))
@@ -84,10 +150,10 @@ def main():
 
     if os.path.exists("videos/index.html"):
         entries.append(url(SITE + "/videos/", "0.6", lastmod("videos/index.html")))
-    for path in sorted(glob.glob("videos/*.html")):
-        if path.endswith("index.html"):
+    for path in sorted(glob.glob("videos/**/*.html", recursive=True)):
+        if path == "videos/index.html" or noindex(path):
             continue
-        entries.append(url(f"{SITE}/{path}", "0.5", lastmod(path)))
+        entries.append(url(page_url(path), "0.5", lastmod(path)))
 
     if os.path.exists("fpl/index.html"):
         entries.append(url(SITE + "/fpl/", "0.6", lastmod("fpl/index.html")))
@@ -118,11 +184,27 @@ def main():
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
                + "\n".join(entries) + "\n</urlset>\n")
+    return sitemap, len(entries)
 
+
+def main(argv):
+    if "--check" in argv:
+        try:
+            with open("sitemap.xml", encoding="utf-8") as f:
+                text = f.read()
+        except OSError as exc:
+            print(f"cannot read sitemap.xml: {exc}", file=sys.stderr)
+            return 1
+        print(f"checking sitemap.xml ({len(listed_locs(text))} URLs)")
+        return fail_if_incomplete(text, "sitemap.xml on disk")
+
+    sitemap, count = build()
     with open("sitemap.xml", "w", encoding="utf-8") as f:
         f.write(sitemap)
-    print(f"wrote sitemap.xml with {len(entries)} URLs")
+    print(f"wrote sitemap.xml with {count} URLs")
+    with open("sitemap.xml", encoding="utf-8") as f:
+        return fail_if_incomplete(f.read(), "sitemap.xml just written")
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main(sys.argv[1:]))
