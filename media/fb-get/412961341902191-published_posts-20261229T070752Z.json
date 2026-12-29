@@ -1,0 +1,37 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message",
+  "http": 200,
+  "checked_at": "2026-12-29T07:07:52Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230071656526208",
+        "message": "الاستاد أقدم من النادي بـ28 سنة… فليه الأرض اللي تحته مش للبيع؟  الفيلم 8:46 عن أرض النادي اللي بقت أغلى من الفريق نفسه.  https://youtu.be/FDB9B_IGxiA  #إيدج"
+      },
+      {
+        "id": "412961341902191_122230028390526208",
+        "message": "الدوري المصري — الجولة 13: القناة 0-0 بتروجت\nتعادل سلبي في استاد هيئة قناة السويس، وهدف ألغي لصالح بتروجت\n#إيدج #الدوري_المصري"
+      },
+      {
+        "id": "412961341902191_122230027724526208",
+        "message": "الدوري المصري — الجولة 13: الأهلي 3-0 الاتحاد السكندري\nثلاثية نظيفة في ستاد السلام\n#إيدج #الدوري_المصري #الأهلي"
+      },
+      {
+        "id": "412961341902191_122230023536526208",
+        "message": "الأهلي خرج بتعادل، والاتحاد داخل بفوز. الفيلم ده عن الفرق بين فريق ضيّع نقطتين وفريق خد تلاتة، وعن الحاجة الوحيدة اللي بتحسم ماتش زي ده في أول تلاتين دقيقة.\nhttps://youtu.be/HijQr0y37Ho\n#إيدج"
+      },
+      {
+        "id": "412961341902191_122230023392526208",
+        "message": "الأهلي — التشكيل\nالدوري المصري — الجولة 13\nبحسب إعلان النادي\nتشكيل الاتحاد السكندري لم يُعلن حتى وقت النشر\n#إيدج #الدوري_المصري"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVFVMS0tJZAFRYZAzVlQ0JYSXVYZA3FQRE5wRmsybE5jbGd1c1IzaUc1VzdRd2lRNkZAYNTN0WFB1M2xPajJGcU1LWV84dFRfWXRJZAUotSG51eGpXOVJKNWx1YmNqTGc3ZATR0MTUtT1hjMnc4TGVHNDZAaUFdyeFppb2VrNDIzeGNsV1ZAmNkJ0Vml5enBud0ZAzZAy1qLWRZAVU95UUFYN25ybzN2ZAnVqR00td0d0MS1UUlpLYWhxdVYtMzNUcklRUU5xaWMwQ1hhM254Y1JsdEZAlRkM3VE1JQ1ZALSDNHWVdRMktIdXctOWFyRGVsYnBrZAnhyd2RLTnRIaTV6TkYxZAURoYkZAfUlFXN09jeTNmekVwaERKZA0dzNkY1elR4c1pJekhYdDkyQUlsOGtvNW95MzhLelJGcHl5RXdibXZAXTDhCRTJPbFFoTTgwVHNCSkVLd0hVOG9kNXprQ203QnlWeFJlaXp0S1YzOWZAxNnNPekp3U3NMU1hBV0htLU02TVJKU0Fla2NnbFlOQUtDZATFJVjBEMDlvWXkyeEFuQmlwNmduWEx2ZAVBwMHI5bFp2VFpmbm1wRU81ZAGpnVzU0dUJRck5jaWhKMms1NFhLWkFoa3RUNGtZAeHAzWk8xckpRSmRVMmFVQjBucFJSUlZA0RE9FcU84MGNQYW84MHZAnVHdZAZAEpMU3dwck4xc1c4VUlsUzdULTlwMXppQVZAnY3lHQ3M0dmxJS1NSMHdUc2ZA2NmFtNXhRVlJ0RVhXM2M4aHc5a0czUjktMTdZANQZDZD",
+        "after": "QVFIVHc1b0lGc19sWmo0bmgxM0FJR25QMnVfb1VkYUVLbVhhSGlmZAzFHdDh1ODJkaVRWS1hTN0wtOGFodi1GTGpwa3dENXFyd01ScTcxMEhVbHRMVkdaV0IzUUtYbWtOdXRhbzU2N0hOOEFxMDBhRVlRMEk1cmJmS3N5R2x0aDd1RTNmejlnSF9GendjQ1dZAN0ZANYkpacVNSWVN5VHFYdjdja3NDbm40b3RmS3hrSERDQ0tJSUM0ZAExvYm5EZAzNuQmtzb2E3clE0cnVKYzF0Rnd0NDF2MkdMZA2J1QUE4c2hBV0paV0xGX0lmNmstc20xSkxicVJpSVpaQWJHUmFuTFpobVJUMVZAiT05tT1ROSEM1THVlQTFFR050bG1tUTlKbGdYQ1VaenhpWnRCa2xKbTNGaVduYXhnV3NPYVlhYno2ZAVRRUEhtbjUyVGE0dTZAHN1BWM3ZAURW9Td3BTd3ZAZAdjZAMUnZAiQ1drT3dzYmNnSEJJa1ZA4R18yeld5a2w0X1JXUHVybFFqZA0xVVTZAraFVDLW81MWVyWmNHZAlphRExzZAjU5cU5fVHUxQmVSWG1zemt0Y0ppQXVPQmtPcWZA1MzNPRTFSc1Y0Q2tmRDlpVmxjQlFSa0RhU0d3YlJKU3c3YUZA5WkFaN1NBYWlSR0ZAWeUJsRV9ScWZA1SEdFQ0xsU1RlNEZA6c1E4a0tqOXo1aWFNeVNqd1gxZAG0yeGprMWtzYTE1MDNOa19vR0lvWFJYTnZA5RVlsVzVxOHlJaXF0MzNHZAHVzcGdidQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message&access_token=EAATDyy2gFm8BTVnZAzt1Rv2LcA9ZBhcEvpMpO8r0Q2jPyeIuhQ7k5te8LQPCIlS7iWCZBh4Bcxn05pwyZBKgBVkHJFfAsIA0TIWvIxyxRq7zXLKpENrCrsEy5g9AZCK1gbz0qVJhUp7pWyU38hGEVjjnOC4w9Ev1QULRbaKCRM6LmLu6mCXwj4rFHzAXcVXpnehpS&limit=5&after=QVFIVHc1b0lGc19sWmo0bmgxM0FJR25QMnVfb1VkYUVLbVhhSGlmZAzFHdDh1ODJkaVRWS1hTN0wtOGFodi1GTGpwa3dENXFyd01ScTcxMEhVbHRMVkdaV0IzUUtYbWtOdXRhbzU2N0hOOEFxMDBhRVlRMEk1cmJmS3N5R2x0aDd1RTNmejlnSF9GendjQ1dZAN0ZANYkpacVNSWVN5VHFYdjdja3NDbm40b3RmS3hrSERDQ0tJSUM0ZAExvYm5EZAzNuQmtzb2E3clE0cnVKYzF0Rnd0NDF2MkdMZA2J1QUE4c2hBV0paV0xGX0lmNmstc20xSkxicVJpSVpaQWJHUmFuTFpobVJUMVZAiT05tT1ROSEM1THVlQTFFR050bG1tUTlKbGdYQ1VaenhpWnRCa2xKbTNGaVduYXhnV3NPYVlhYno2ZAVRRUEhtbjUyVGE0dTZAHN1BWM3ZAURW9Td3BTd3ZAZAdjZAMUnZAiQ1drT3dzYmNnSEJJa1ZA4R18yeld5a2w0X1JXUHVybFFqZA0xVVTZAraFVDLW81MWVyWmNHZAlphRExzZAjU5cU5fVHUxQmVSWG1zemt0Y0ppQXVPQmtPcWZA1MzNPRTFSc1Y0Q2tmRDlpVmxjQlFSa0RhU0d3YlJKU3c3YUZA5WkFaN1NBYWlSR0ZAWeUJsRV9ScWZA1SEdFQ0xsU1RlNEZA6c1E4a0tqOXo1aWFNeVNqd1gxZAG0yeGprMWtzYTE1MDNOa19vR0lvWFJYTnZA5RVlsVzVxOHlJaXF0MzNHZAHVzcGdidQZDZD"
+    }
+  }
+}
