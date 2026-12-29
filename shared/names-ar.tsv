@@ -135,6 +135,37 @@ Bogle	بوغل
 Okafor	أوكافور
 Longstaff	لونجستاف
 Calvert-Lewin	كالفيرت ليوين
+# BLOCK 3 - seeded 29 Dec 2026, Everton v Man City (tonight's 22:15 kick-off)
+#   latin+arabic: https://www.ysscores.com/ar/lineup/5795588/Everton-FC-vs-Manchester-City
+#                 https://www.ysscores.com/en/lineup/5795588/Everton-FC-vs-Manchester-City
+#   Same pairing rule as blocks 1 and 2: the Arabic and English pages list the XI in the same
+#   order, so each row is one page against the other, player for player. Surnames only, as
+#   YSscores prints them.
+# @@club: Everton | league: Premier League | match: Everton v Man City 29-12-2026
+Pickford	بيكفورد
+Branthwaite	برانثوايت
+Tarkowski	تاركوفسكي
+Mykolenko	ميكولينكو
+O'Brien	أوبراين
+Garner	غارنر
+Armstrong	أرمسترونغ
+Hall	هال
+Alcaraz	ألكاراز
+George	جورج
+Johnson	جونسون
+# @@club: Manchester City | league: Premier League | match: Everton v Man City 29-12-2026
+Rulli	رولي
+Nunes	نونيز
+Guéhi	جيهي
+O'Reilly	أورايلي
+Dias	دياز
+Anderson	أندرسون
+Bouaddi	بوعدي
+Cherki	شرقي
+Doku	دوكو
+Semenyo	سيمنيو
+Haaland	هالاند
+
 # CONSUMPTION NOTE FOR THE PUBLISHING LANE
 #   1. Load once per run: rows = [l.split('\t') for l in open('shared/names-ar.tsv') if l.strip()
 #      and not l.startswith('#')]. Build dict {latin: arabic}, keeping the block whose club
