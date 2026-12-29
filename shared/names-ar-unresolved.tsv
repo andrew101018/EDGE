@@ -1,0 +1,39 @@
+# EDGE Arabic player-name dictionary - unresolved names
+# shared/names-ar-unresolved.tsv   (tab separated, '#' = comment)
+#
+# A row here means: this player has no Arabic spelling we could source, so he is NOT in
+# shared/names-ar.tsv. The card renderer prints his Latin name and the gap is recorded here.
+#
+# Columns: scope<TAB>club<TAB>latin_or_note<TAB>reason<TAB>date_checked
+#
+# --- Seeded lineups, 29 Dec 2026: nothing unresolved, all 44 names sourced (see the two blocks).
+#
+# --- Not yet built (scope, not a sourcing failure): the remaining 17 Premier League clubs and
+# --- Real Madrid, Barcelona, Bayern Munich, Inter, Milan, Juventus, PSG. Those rows do not exist
+# --- yet; they are listed so the gap is visible rather than silently missing.
+# --- Order agreed with Main 29 Dec: the whole Premier League first, then Al Ahly and Zamalek if
+# --- they are not already covered by Arabic sheets, then the seven European clubs last.
+club	Arsenal	-	block not built yet	2026-12-29
+club	Aston Villa	-	block not built yet	2026-12-29
+club	Bournemouth	-	block not built yet	2026-12-29
+club	Brentford	-	block not built yet	2026-12-29
+club	Burnley	-	block not built yet	2026-12-29
+club	Chelsea	-	block not built yet	2026-12-29
+club	Crystal Palace	-	block not built yet	2026-12-29
+club	Everton	-	block not built yet	2026-12-29
+club	Fulham	-	block not built yet	2026-12-29
+club	Liverpool	-	block not built yet	2026-12-29
+club	Manchester City	-	block not built yet	2026-12-29
+club	Manchester United	-	block not built yet	2026-12-29
+club	Newcastle United	-	block not built yet	2026-12-29
+club	Nottingham Forest	-	block not built yet	2026-12-29
+club	Sunderland	-	block not built yet	2026-12-29
+club	West Ham United	-	block not built yet	2026-12-29
+club	Wolverhampton Wanderers	-	block not built yet	2026-12-29
+club	Real Madrid	-	block not built yet	2026-12-29
+club	Barcelona	-	block not built yet	2026-12-29
+club	Bayern Munich	-	block not built yet	2026-12-29
+club	Inter Milan	-	block not built yet	2026-12-29
+club	AC Milan	-	block not built yet	2026-12-29
+club	Juventus	-	block not built yet	2026-12-29
+club	Paris Saint-Germain	-	block not built yet	2026-12-29
