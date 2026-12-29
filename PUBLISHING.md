@@ -33,3 +33,8 @@
 
 ## حذف منشورات فيسبوك
 `2-fb-del.yml` بيرجع 403 `(#200) Page token is required to delete posts on page`. التوكن الحالي بينشر بس ومش بيحذف، ونفس الفجوة بتمنع حذف منشورات إنستجرام وقراءة insights.
+
+## إلغاء جدولة فيديو (29 ديسمبر 2026)
+`yt-unschedule.yml` — dispatch بـ `video_id` و`confirm=yes`. بيبعت الستاتس كله من غير `publishAt`، وبيحتفظ بـ embeddable وpublicStatsViewable وlicense، وبعدها بيقرا لحد ما `publishAt` يختفي.
+متجربش `publishAt=""` من `yt-status-whole.yml` أو `yt-update.yml`: الـ API بيرد HTTP 400 invalidPublishAt (run 52512911469)، والاتنين بيعيدوا إرسال publishAt الحالي فمش بيقدروا يلغوا الجدولة أصلاً.
+التأكيد من صفحة الفيديو في الاستوديو («مستوى العرض: خاص» ومفيش «مجدول»)، مش من run أخضر.
