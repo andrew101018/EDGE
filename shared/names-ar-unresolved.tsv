@@ -8,6 +8,10 @@
 #
 # --- Seeded lineups, 29 Dec 2026: nothing unresolved, all 44 names sourced (see the two blocks).
 #
+# --- Tottenham Hotspur squad block is built (see names-ar.tsv). Names still missing there:
+club	Tottenham Hotspur	Luca Gunter	Kooora prints no Arabic for him; PL squad lists him No.46	2026-12-29
+club	Tottenham Hotspur	Callum Olusesi	Kooora prints no Arabic for him; PL squad lists him No.52	2026-12-29
+club	Tottenham Hotspur	Luca Williams-Barnett	Kooora prints his name in Latin only, so no Arabic spelling sourced	2026-12-29
 # --- Not yet built (scope, not a sourcing failure): the remaining 17 Premier League clubs and
 # --- Real Madrid, Barcelona, Bayern Munich, Inter, Milan, Juventus, PSG. Those rows do not exist
 # --- yet; they are listed so the gap is visible rather than silently missing.
