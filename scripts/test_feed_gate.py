@@ -97,8 +97,9 @@ def hb(age_minutes, hours_to_match):
 
 
 for name, got, want in (
-        ('heartbeat: quiet, feed 10 min old -> 30 min hop', hb(10, 20), 1800),
-        ('heartbeat: quiet, feed 110 min old -> 10 min hop', hb(110, 20), 600),
+        ('heartbeat: quiet, feed 10 min old -> 30 min hop (cap)', hb(10, 20), 1800),
+        ('heartbeat: quiet, feed 100 min old -> 15 min hop', hb(100, 20), 900),
+        ('heartbeat: quiet, feed 114 min old -> 1 min hop', hb(114, 20), 60),
         ('heartbeat: quiet, feed already past two hours -> no hop', hb(125, 20), 0),
         ('heartbeat: run-up to a fixture -> 10 min hop', hb(10, 2), 600)):
     ok = got == want

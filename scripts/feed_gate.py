@@ -169,12 +169,19 @@ def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max
     lead = int(os.environ.get('EDGE_HEARTBEAT_LEAD') or lead_minutes)
     k = next_kickoff(path, league_key, now)
     if k is None or (k - now) > timedelta(minutes=lead):
-        # quiet hours: no fixture inside the lead window, so the only reason to come back is the
-        # feed's own age crossing the two-hour rule
+        # Quiet hours: no fixture inside the lead window, so the only reason to come back is the feed's
+        # own age crossing the two-hour rule. The hop aims five minutes short of the rule, not at it:
+        # on 29 December 2026 the first hop landed at 09:19:54Z against a 07:19:35Z baseline, so the
+        # feed was 2h00m19s old when it was rewritten -- inside the rule by intent and outside it by
+        # arithmetic. A margin turns "the gate opens at two hours" into "the feed is never two hours
+        # old", which is the claim the rule is making.
         age = feed_age(path, now)
         if age is None or age >= TIME_RULE:
             return 0
-        return int(min((TIME_RULE - age).total_seconds(), quiet_max_wait))
+        target = TIME_RULE - timedelta(minutes=5)
+        if age >= target:
+            return 60
+        return int(min(max((target - age).total_seconds(), 60), quiet_max_wait))
     target = k - timedelta(minutes=open_minutes)
     secs = (target - now).total_seconds()
     if secs <= 0:
