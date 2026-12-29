@@ -1,0 +1,98 @@
+# EDGE Arabic player-name dictionary  -  shared/names-ar.tsv
+#
+# WHAT THIS IS
+#   Latin name -> Arabic name, one player per row, tab separated, two columns, no quoting.
+#   Keys are the Latin name exactly as the source printed it. YSscores prints surnames only
+#   ("van de Ven", not "Micky van de Ven"), so a Latin key here may be a surname. A lookup
+#   that misses on the full name should retry on its last token (see the note at the bottom).
+#
+# WHY IT EXISTS
+#   EDGE publishes a confirmed-XI card about an hour before kickoff. Egyptian-league sheets
+#   arrive in Arabic; every other league's sheet is Latin-only. This file is the bridge, so a
+#   card is never blocked and never carries a hand-made transliteration.
+#
+# THE RULE FOR A ROW
+#   The Arabic must be a spelling an Arabic source actually uses for that player. No row is a
+#   transliteration of our own. Where two outlets disagree, the fuller/most-established form
+#   wins and both are named in the block header. A name we could not source is NOT here: it
+#   goes to shared/names-ar-unresolved.tsv so the gap stays visible.
+#
+# HOW TO READ THIS FILE
+#   - Lines starting with '#' are comments. Skip them.
+#   - A line starting with '# @@club:' opens a block. Everything after it, until the next
+#     '# @@club:', belongs to that club.
+#   - Data rows are exactly two tab-separated fields: <latin><TAB><arabic>.
+#   - Duplicate Latin keys are possible (a player listed under two clubs, or the same surname
+#     at two clubs). On a collision prefer the block for the club in the fixture; the Arabic
+#     value should be identical. If it is not, treat it as unresolved and report it.
+# BLOCK 1 - seeded 29 Dec 2026 from the two confirmed lineups EDGE published that day
+#   latin+arabic: https://www.ysscores.com/ar/lineup/5795594/Tottenham-Hotspur-vs-Brighton-Hove-Albion
+#                 https://www.ysscores.com/en/lineup/5795594/Tottenham-Hotspur-vs-Brighton-Hove-Albion
+#   The Arabic page and the English page list the XI in the same order, which is what makes the
+#   pairing exact: position by position, no transliteration and no guesswork.
+#   full-name check + the غ/ج spellings: Yallakora, 29-12-2026 20:24
+#                 https://www.yallakora.com/epl/3033/news/580145/
+#   Note: Yallakora writes غالاجير where YSscores writes غالاغير; both are in use. The
+#         Yallakora form is kept here because it is the fuller Egyptian-outlet rendering.
+# @@club: Tottenham Hotspur | league: Premier League | match: Tottenham v Brighton 29-12-2026
+Kinský	كينسكي
+Robertson	روبرتسون
+van Hecke	فان هيكي
+van de Ven	فان دي فين
+Porro	بورو
+Gray	غراي
+Fernandes	فرنانديز
+Tel	تيل
+Gallagher	غالاجير
+Bergvall	بيرغفال
+Marmoush	مرموش
+# @@club: Brighton & Hove Albion | league: Premier League | match: Tottenham v Brighton 29-12-2026
+Verbruggen	فيربروجين
+Hadjam	حجام
+Struijk	سترويك
+Vuskovic	فوشكوفيتش
+Kadıoğlu	كاديوغلو
+Chema	شيما
+Gross	غروس
+De Cuyper	دي كويبر
+Hinshelwood	هينشلوود
+Gómez	غوميز
+Kostoulas	كوستولاس
+# BLOCK 2 - seeded 29 Dec 2026, second published lineup of the day
+#   latin+arabic: https://www.ysscores.com/ar/lineup/5795590/Hull-City-vs-Leeds-United
+#                 https://www.ysscores.com/en/lineup/5795590/Hull-City-vs-Leeds-United
+# @@club: Hull City | league: Premier League | match: Hull City v Leeds United 29-12-2026
+Tzolakis	تزولاكيس
+Giles	جايلز
+Egan	إيغان
+Ajayi	أجاي
+McNair	ماكنر
+Slater	سلاتر
+Gelhardt	جيلهارت
+Crooks	كروكس
+Thomas	توماس
+Ansah	انساه
+Belloumi	بلومي
+# @@club: Leeds United | league: Premier League | match: Hull City v Leeds United 29-12-2026
+Trafford	ترافورد
+Muharemović	محارموفيتش
+Elvedi	إلفيدي
+Rodon	رودون
+Justin	جاستن
+Tanaka	تاناكا
+Ampadu	أمبادو
+Bogle	بوغل
+Okafor	أوكافور
+Longstaff	لونجستاف
+Calvert-Lewin	كالفيرت ليوين
+# CONSUMPTION NOTE FOR THE PUBLISHING LANE
+#   1. Load once per run: rows = [l.split('\t') for l in open('shared/names-ar.tsv') if l.strip()
+#      and not l.startswith('#')]. Build dict {latin: arabic}, keeping the block whose club
+#      matches the fixture when a key repeats.
+#   2. Look up each sheet name exactly as printed. On a miss, retry the last whitespace token
+#      of the Latin name (surname), then the last two tokens. Case-fold and strip accents first.
+#   3. On a miss after those retries: render the player's LATIN name on the card, unchanged.
+#      Do not transliterate, do not fall back to an older card's spelling, and do not block the
+#      card. Add the missing name to shared/names-ar-unresolved.tsv (club, latin, match, date) in
+#      the same run so the gap is recorded where the next pass will see it.
+#   4. Never edit a row to "fix" a spelling without naming the source that spells it that way.
