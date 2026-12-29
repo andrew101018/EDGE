@@ -166,6 +166,139 @@ Doku	دوكو
 Semenyo	سيمنيو
 Haaland	هالاند
 
+# BLOCK 4 - squads for the 30 Dec Premier League clubs, read 29-12-2026
+#   latin+arabic: YSscores club squad pages, English and Arabic, same order, shirt numbers
+#   cross-checked one against the other; rows whose numbers disagreed were dropped, not guessed.
+#   Kooora was not used as the source here (its squad pages are thin for several clubs).
+# @@club: Liverpool | league: Premier League | squad 2026/27 | next fixture 30-12 22:15 Aston Villa v Liverpool
+#   https://www.ysscores.com/en/team/8650/Liverpool-players
+#   https://www.ysscores.com/ar/team/8650/Liverpool-players
+Cody Gakpo	كودي جاكبو
+Federico Chiesa	فيديريكو كييزا
+Hugo Ekitiké	هوجو إيكيتيكي
+Alexander Isak	ألكسندر إيساك
+Víctor Muñoz	فيكتور مونيوز
+Rio Ngumoha	ريو نغوموها
+Bradley Barcola	برادلي باركولا
+Lewis Koumas	لويس كوماس
+Jayden Danns	جايدن دانز
+Wataru Endo	واتارو إندو
+Alexis Mac Allister	ألكسيس ماك اليستير
+Dominik Szoboszlai	دومينيك سوبوسلاي
+Ryan Gravenberch	ريان جرافنبيرخ
+Florian Wirtz	فلوريان فيرتز
+Trey Nyoni	تري نيوني
+James McConnell	جيمس ماكونيل
+Virgil van Dijk	فيرجيل فان دايك
+Joe Gomez	جو غوميز
+Conor Bradley	كونور برادلي
+Milos Kerkez	ميلوس كيركيز
+Jeremie Frimpong	جيريمي فريمبونغ
+Giovanni Leoni	جيوفاني ليوني
+Jérémy Jacquet	جيريمي جاكيه
+Konstantinos Tsimikas	كونستانتينوس تسيميكاس
+Ronald Araújo	رونالد أراوخو
+Luke Chambers	لوك شامبرز
+Alisson	أليسون بيكر
+Giorgi Mamardashvili	جيورجي مامارداشفيلي
+Freddie Woodman	فريدري ودمان
+Harvey Davies	هارفي ديفيز
+Vítězslav Jaroš	فيتسلاف جاروس
+# @@club: Chelsea | league: Premier League | squad 2026/27 | next fixture 30-12 22:15 Ipswich Town v Chelsea
+#   https://www.ysscores.com/en/team/8455/Chelsea-FC-players
+#   https://www.ysscores.com/ar/team/8455/Chelsea-FC-players
+Pedro Neto	بيدرو نيتو
+João Pedro	جواو بيدرو
+Jamie Gittens	جيمي بينو جيتنز
+Estêvão	إستيفاو
+Geovany Quenda	جيوفاني كويندا
+Emmanuel Emegha	إيمانويل إميغا
+Morgan Rogers	مورغان روجرز
+Danny Welbeck	داني ويلبيك
+Moisés Caicedo	مويسيس كايسيدو
+Cole Palmer	كول بالمر
+Roméo Lavia	روميو لافيا
+Valentín Barco	فالنتين باركو
+Jordan Henderson	جوردان هندرسون
+Mahdi Nicoll-Jazuli	مهدي نيكول جازولي
+Reece James	رييس جيمس
+Levi Colwill	ليفي كولويل
+Malo Gusto	مالو غوستو
+Josh Acheampong	جوش أتشيمبونغ
+Jorrel Hato	جوريل هاتو
+Wesley Fofana	ويسلي فوفانا
+Marco Palestra	ماركو باليسترا
+Aarón Anselmino	آرون أنسيلمينو
+Maxence Lacroix	ماكسينس لكروا
+Pep Chavarría	بيب تشافاريا
+Gabriel Slonina	غابرييل سلونينا
+Teddy Sharman-Lowe	تيدي شارمان لو
+Mike Penders	مايك بندرس
+Emiliano Martínez	إيميليانو مارتينيز
+# @@club: Brentford | league: Premier League | squad 2026/27 | next fixture 30-12 21:30 Coventry City v Brentford
+#   https://www.ysscores.com/en/team/9937/Brentford-players
+#   https://www.ysscores.com/ar/team/9937/Brentford-players
+Kevin Schade	كيفن شايد
+Igor Thiago	إيغور تياغو
+Dango Ouattara	دانغو واتارا
+Kaye Furo	كاى فورو
+Gustavo Nunes	غوستافو نونيس
+Jaidon Anthony	جايدون أنتوني
+Callum Wilson	كالوم ويلسون
+Mathias Jensen	ماثياس ينسن
+Vitaly Janelt	فيتالي جانيلت
+Mikkel Damsgaard	ميكيل دامسغارد
+Yegor Yarmolyuk	يغور يارموليوك
+Fábio Carvalho	فابيو كارفاليو
+Antoni Milambo	أنتوني ميلامبو
+Josh Dasilva	جوش داسيلفا
+Mamadou Sangaré	مامادو سانغاري
+Kristoffer Ajer	كريستوفر آيير
+Rico Henry	ريكو هنري
+Nathan Collins	ناثان كولينز
+Aaron Hickey	آرون هيكي
+Keane Lewis-Potter	كين لويس بوتر
+Sepp van den Berg	سيب فان دن بيرغ
+Michael Kayode	مايكل كايودي
+Jannik Schuster	يانيك شوستر
+Ji-soo Kim	جي سو كيم
+Benjamin Fredrick	بنجامين فريدريك
+El Hadji Malick Diouf	الحاج مالك ضيوف
+Hákon Valdimarsson	هاكون فالديمارسون
+Caoimhín Kelleher	كويمين كيليهر
+Ellery Balcombe	إيليري بالكوم
+# @@club: Ipswich Town | league: Premier League | squad 2026/27 | next fixture 30-12 22:15 Ipswich Town v Chelsea
+#   https://www.ysscores.com/en/team/9902/Ipswich-Town-players
+#   https://www.ysscores.com/ar/team/9902/Ipswich-Town-players
+Jaden Philogene	جادين فيلوجين
+Jack Clarke	جاك كلارك
+Chuba Akpom	تشوبا أكبوم
+Kasey McAteer	كيسي ماكاتير
+Sindre Walle Egeli	سيندري والي إيجيلي
+Emersonn	إيمرسون
+Abdul Fatawu	عبدول فاتاو
+Daizen Maeda	دايزن مايدا
+Zian Flemming	زيان فليمينغ
+Jack Taylor	جاك تايلور
+Azor Matusiwa	أزور ماتوسيوا
+Marcelino Núñez	مارسيلينو نونيز
+Anis Mehmeti	أنيس محمدي
+Florentino	فلورنتينو
+Saša Lukić	ساشا لوكيتش
+Julio Enciso	خوليو إنسيسو
+Exequiel Palacios	إكسيكييل بالاسيوس
+Leif Davis	ليف ديفيس
+Jacob Greaves	جاكوب غريفز
+Dara O'Shea	دارا أوشي
+Cédric Kipré	سيدريك كيبر
+Darnell Furlong	دارنيل فورلونغ
+Issa Diop	عيسى ديوب
+Abdoul Ouattara	عبدول واتارا
+Christian Walton	كريستيان والتون
+Alex Palmer	ألكس بالمر
+David Button	ديفيد باتون
+Kjell Scherpen	كييل شيربن
+
 # CONSUMPTION NOTE FOR THE PUBLISHING LANE
 #   1. Load once per run: rows = [l.split('\t') for l in open('shared/names-ar.tsv') if l.strip()
 #      and not l.startswith('#')]. Build dict {latin: arabic}, keeping the block whose club
