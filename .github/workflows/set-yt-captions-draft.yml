@@ -47,12 +47,19 @@ jobs:
           repo = os.environ["GITHUB_REPOSITORY"]; tag = os.environ["REL"]; name = os.environ["ASSET"]
           H = {"Authorization": "Bearer " + os.environ["GH_TOKEN"].strip(),
                "Accept": "application/vnd.github+json", "User-Agent": "edge-captions"}
-          rels = json.loads(urllib.request.urlopen(urllib.request.Request(
-              "https://api.github.com/repos/%s/releases?per_page=100" % repo, headers=H)).read())
-          rel = [r for r in rels if r.get("tag_name") == tag]
-          if not rel:
+          found = None
+          for page in range(1, 6):
+              u = "https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page)
+              rels = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=H)).read())
+              print("page%d releases=%d drafts=%d" % (page, len(rels), sum(1 for r in rels if r.get("draft"))))
+              for r in rels:
+                  if tag in ((r.get("name") or ""), (r.get("tag_name") or "")):
+                      found = r
+              if found or not rels:
+                  break
+          if not found:
               raise SystemExit("NO_RELEASE %s" % tag)
-          assets = [a for a in rel[0].get("assets", []) if a.get("name") == name]
+          assets = [a for a in found.get("assets", []) if a.get("name") == name]
           if not assets:
               raise SystemExit("NO_ASSET %s on %s" % (name, tag))
           H2 = dict(H); H2["Accept"] = "application/octet-stream"
