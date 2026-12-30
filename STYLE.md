@@ -18,3 +18,5 @@ A page can be entirely correct and still look broken, and the reader blames the 
 ## Digits
 
 Latin digits everywhere. No Arabic sentence carries a hyphenated score pair: in prose write "4 مقابل 3", keep bare pairs for table cells and heads only, and write odds in words.
+
+Any tool that puts a number or a range into Arabic text must wrap every shape that flips, not only the two that were measured: scores (4-3, 10-0, with a hyphen or an en dash), minutes (57-60), seasons (1995-96, 2003/04), dates (10-16 فبراير), clocks (21:30), percentages (68-32%) and ratios. The wrapper is `<bdi dir="ltr" style="white-space:nowrap">`. The rule is checked on the built page, not in the code: `python3 scripts/check_bidi_numbers.py` walks every file in `articles/` and fails on any shape still sitting loose in Arabic prose. A page with a real finding gets fixed in its builder or its source, never in the generated HTML.
