@@ -30,7 +30,12 @@ from datetime import datetime, timedelta, timezone
 
 BEFORE = timedelta(minutes=180)   # a match that started up to three hours ago can still be on
 AFTER = timedelta(minutes=50)     # the chains start this long before kickoff
-TIME_RULE = timedelta(hours=2)    # a feed older than this opens the gate on its own
+# Main's decision of 30 December 2026: the rule is 115 minutes, not 120, and the number is the
+# rule's own name made true. The rule is called "the feed is never two hours old", so the gate has
+# to open before two hours, not at them. It used to open at 120 while the heartbeat aimed at 115,
+# which meant every hop woke five minutes early, found the gate closed, and hopped again: on the
+# morning of 30 December the leagues feed sat at 125 minutes through about 25 green runs.
+TIME_RULE = timedelta(minutes=115)    # a feed older than this opens the gate on its own
 ALARM_AFTER = timedelta(hours=3)  # past this the night report carries an alarm, not a footnote
 
 
@@ -113,7 +118,7 @@ def should_run(path, league_key=None, now=None):
     if ft is not None:
         age = now - ft
         if age > TIME_RULE:
-            print('gate: %s last updated %d minutes ago, past the two-hour rule; running'
+            print('gate: %s last updated %d minutes ago, past the 115-minute rule; running'
                   % (os.path.basename(path), int(age.total_seconds() // 60)), flush=True)
             return True
     ms = _matches(data, league_key)
@@ -170,15 +175,14 @@ def heartbeat_wait(path, league_key=None, lead_minutes=180, open_minutes=50, max
     k = next_kickoff(path, league_key, now)
     if k is None or (k - now) > timedelta(minutes=lead):
         # Quiet hours: no fixture inside the lead window, so the only reason to come back is the feed's
-        # own age crossing the two-hour rule. The hop aims five minutes short of the rule, not at it:
-        # on 29 December 2026 the first hop landed at 09:19:54Z against a 07:19:35Z baseline, so the
-        # feed was 2h00m19s old when it was rewritten -- inside the rule by intent and outside it by
-        # arithmetic. A margin turns "the gate opens at two hours" into "the feed is never two hours
-        # old", which is the claim the rule is making.
+        # own age crossing the rule. The hop aims at the rule itself, because the gate opens at the same
+        # number: aiming five minutes short of it (the 29 December 2026 version) woke the hop before the
+        # gate could open, so the hop re-armed for a minute, and again, while the feed stayed older than
+        # the rule. One number, used by both the gate and the hop, is the only version that cannot drift.
         age = feed_age(path, now)
         if age is None or age >= TIME_RULE:
             return 0
-        target = TIME_RULE - timedelta(minutes=5)
+        target = TIME_RULE
         if age >= target:
             return 60
         return int(min(max((target - age).total_seconds(), 60), quiet_max_wait))

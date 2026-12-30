@@ -54,8 +54,8 @@ check('fresh feed, a match starts in 30 min -> open', feed(10, [m(30)]), True, F
 check('fresh feed, next match is 4 hours away -> closed', feed(10, [m(240)]), False, False)
 
 # --- time layer (main's rule, 28 December 2026) ---
-check('feed 121 min old, nothing near -> open (time rule)', feed(121, [m(240)]), True, False)
-check('feed 119 min old, nothing near -> closed (under the rule)', feed(119, [m(240)]), False, False)
+check('feed 116 min old, nothing near -> open (the 115-minute rule)', feed(116, [m(240)]), True, False)
+check('feed 114 min old, nothing near -> closed (under the rule)', feed(114, [m(240)]), False, False)
 check('feed 130 min old via per-league stamps -> open', feed(130, [m(240)], per_league=True), True, False)
 check('feed 181 min old -> open and the night alarm fires', feed(181, [m(240)]), True, True)
 check('feed 179 min old -> open, no alarm yet', feed(179, [m(240)]), True, False)
@@ -87,7 +87,7 @@ if r:
     fails.append('no stamp')
 os.unlink(nostamp.name)
 
-# --- the heartbeat: it must re-arm itself for the two-hour rule, not only for a fixture.
+# --- the heartbeat: it must re-arm itself for the 115-minute rule, not only for a fixture.
 #     On the night of 28 December 2026 the cron fired twice in nine hours and the feed sat at
 #     03:36Z until 09:15Z, because the heartbeat only armed for a kickoff and the quiet hours
 #     were left to a scheduler that did not fire.
@@ -100,7 +100,7 @@ for name, got, want in (
         ('heartbeat: quiet, feed 10 min old -> 30 min hop (cap)', hb(10, 20), 1800),
         ('heartbeat: quiet, feed 100 min old -> 15 min hop', hb(100, 20), 900),
         ('heartbeat: quiet, feed 114 min old -> 1 min hop', hb(114, 20), 60),
-        ('heartbeat: quiet, feed already past two hours -> no hop', hb(125, 20), 0),
+        ('heartbeat: quiet, feed already past the rule -> no hop', hb(125, 20), 0),
         ('heartbeat: run-up to a fixture -> 10 min hop', hb(10, 2), 600),
         # the window itself: kickoff 20 minutes away, so the gate is open and the feed is fresh.
         # Before 29 December 2026 this returned 0 and the chain stopped polling 35 minutes before
@@ -127,7 +127,7 @@ def feed_real(age_minutes, kickoff_minutes=240):
 
 
 for name, age, want_code in (('cli: fresh feed, nothing near -> exit 3', 10, 3),
-                             ('cli: feed past two hours -> exit 0', 150, 0)):
+                             ('cli: feed past the rule -> exit 0', 150, 0)):
     path = feed_real(age)
     r = subprocess.run([sys.executable, GATE, '--file', path], capture_output=True, text=True)
     ok = r.returncode == want_code and 'Traceback' not in r.stderr
