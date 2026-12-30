@@ -4,6 +4,14 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "REoZDO_yBIM",
+   "title": "المتصدر بيلعب لوحده | فولهام × أرسنال والفرق 3 نقط",
+   "topics": [
+    "epl"
+   ],
+   "state": "seen"
+  },
+  {
    "id": "mGRHhjfbSYM",
    "title": "الأهلي 3-0 الاتحاد | التلاتة جت بعد الدقيقة 45",
    "topics": [
@@ -266,6 +274,22 @@
   }
  ],
  "shorts": [
+  {
+   "id": "lIj5ils7ir8",
+   "title": "الأرجنتين 3-2 مصر: كانت متقدمة بهدفين، وخرجت",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "N2IyV1qZywA",
+   "title": "هال سيتي 0-5 ليدز: تلاتة في الشوط الأول، وستاخ بهدفين",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
   {
    "id": "YroNY0RTeEw",
    "title": "تركيا 1-7 مصر في أمستردام 1928: سبعة لواحد، ولسه بتتحكي",
