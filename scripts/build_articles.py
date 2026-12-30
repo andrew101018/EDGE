@@ -312,7 +312,9 @@ CARD_OPEN = ('<div style="background:#111317;border:1px solid #2b2f36;border-rad
 H3 = '<h3 style="color:#ff8a1f;margin-bottom:6px;font-size:1.05em;">'
 P = '<p style="line-height:1.9;">'
 
-SCORE_RE = re.compile(r'(?<![\d\u2013-])(\d{1,2}\s*-\s*\d{1,2})(?![\d\u2013-])')
+SCORE_RE = re.compile(r'(?<![\d\u2013-])(\d{1,2}\s*[-\u2013]\s*\d{1,2})(?![\d\u2013-])')
+# The separator may be an en dash: a date range in a table cell is written 10–16, and the
+# ASCII-only pattern left it unwrapped until 30 December 2026.
 # A score is two short numbers around one hyphen. 4-4-2 and 2026-12-23 are
 # not scores: the lookarounds refuse a hyphen that is itself inside a longer
 # chain, so a formation is never split into a bdi run and a stray -2.
@@ -325,6 +327,11 @@ SCORE_RE = re.compile(r'(?<![\d\u2013-])(\d{1,2}\s*-\s*\d{1,2})(?![\d\u2013-])')
 SEASON_RE = re.compile(r'(?<![\d\u2013/-])(\d{4}\s*[-\u2013]\s*\d{2,4})(?![\d\u2013/-])')
 
 MINUTE_RE = re.compile(r'(\d+\+\d+)')
+# A kickoff time (21:30) and a percentage (20%) flip as well, and both are ordinary in this
+# site's prose. The clock pattern needs digits on both sides of the colon with no space, so a
+# title such as «أرسنال 2003/04: 38 ماتش» is not read as a time.
+CLOCK_RE = re.compile(r'(?<![\d:])(\d{1,2}:\d{2})(?![\d:])')
+PERCENT_RE = re.compile(r'(\d+(?:[.,]\d+)?\s*%)')
 
 
 def score_run(text):
@@ -338,6 +345,8 @@ def score_run(text):
     """
     text = SEASON_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
     text = SCORE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
+    text = CLOCK_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
+    text = PERCENT_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
     return MINUTE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
 
 
@@ -439,7 +448,7 @@ def render_page(slug, data):
 
     sources = " · ".join(
         '<a href="%s" style="color:#ff8a1f;" rel="noopener">%s</a>'
-        % (esc(s["url"]), esc(" ".join(str(s["name"]).split()))) for s in data["sources"])
+        % (esc(s["url"]), score_run(esc(" ".join(str(s["name"]).split())))) for s in data["sources"])
 
     socials = "".join(
         '<a href="%s" target="_blank" rel="noopener" style="background:#111317;border:1px solid #2b2f36;'
@@ -490,7 +499,7 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
 <main>
 <article>
 <!-- edge:generated from articles-src/%(slug)s.json -->
-    <h1 style="font-size:1.35em;margin-bottom:6px;">%(title)s</h1>
+    <h1 style="font-size:1.35em;margin-bottom:6px;">%(h1)s</h1>
     <p style="opacity:.7;font-size:.85em;margin-bottom:14px;">%(date)s · إيدج</p>
 %(updated)s    <p style="margin-bottom:14px;line-height:1.9;">%(lead)s</p>
 %(blocks)s
@@ -503,7 +512,7 @@ nav a{font-weight:bold;text-decoration:none;display:inline-block;padding:12px 6p
 </html>
 """
     return head % {
-        "title": esc(title), "brand": BRAND, "desc": esc(description), "url": url,
+        "title": esc(title), "h1": score_run(esc(title)), "brand": BRAND, "desc": esc(description), "url": url,
         "image": esc(image), "ld": json.dumps(ld, ensure_ascii=False, indent=2),
         "nav": NAV.format(s=SITE), "socials": socials, "slug": slug,
         "date": esc(ar_date(published)), "updated": updated_line, "lead": score_run(esc(lead)),
@@ -548,6 +557,18 @@ def update_index(built):
 INDEX_PAGE = os.path.join(OUT_DIR, "index.html")
 DATE_RE = re.compile(r">(\d{1,2})\s+([^\s<>]+)\s+(\d{4})\s*·\s*إيدج")
 H1_RE = re.compile(r"<h1[^>]*>(.*?)</h1>", re.S)
+TAGS_RE = re.compile(r"<[^>]+>")
+
+
+def plain(fragment):
+    """The words without the markup, for the places that cannot hold it: alt text, JSON-LD.
+
+    The lead and the h1 of a built page carry the <bdi> runs that keep a score in order. The
+    archive card can hold them because it is HTML, but an alt attribute and a JSON-LD field
+    cannot, and on 30 December 2026 the card escaped them instead, so the articles index
+    showed «&lt;bdi dir=&quot;ltr&quot; …&gt;11-3&lt;/bdi&gt;» to a reader.
+    """
+    return re.sub(r"\s+", " ", TAGS_RE.sub("", fragment)).strip()
 LEAD_RE = re.compile(r'<p style="margin-bottom:14px;line-height:1\.9;">(.*?)</p>', re.S)
 
 
@@ -596,17 +617,17 @@ def build_index_page():
         if os.path.exists(os.path.join(OUT_DIR, og)):
             thumb = ('<img src="%s" alt="%s" loading="lazy" style="width:100%%;max-width:220px;'
                      'border-radius:10px;border:1px solid #2b2f36;display:block;margin-bottom:10px;">'
-                     % (og, esc(entry["title"])))
+                     % (og, esc(plain(entry["title"]))))
         lead = entry["lead"][:170] + ("…" if len(entry["lead"]) > 170 else "")
         cards.append(
             '<article style="background:#111317;border:1px solid #2b2f36;border-radius:12px;'
             'padding:16px;margin-bottom:14px;">' + thumb
             + '<h2 style="font-size:1.1em;margin:0 0 6px;"><a href="%s.html" '
             'style="color:#f4f1ea;text-decoration:none;">%s</a></h2>'
-            % (entry["slug"], esc(entry["title"]))
+            % (entry["slug"], entry["title"])
             + '<p style="opacity:.7;font-size:.8em;margin:0 0 8px;">%s · إيدج</p>'
             % esc(ar_date(entry["date"]))
-            + '<p style="margin:0 0 10px;line-height:1.9;font-size:.92em;">%s</p>' % esc(lead)
+            + '<p style="margin:0 0 10px;line-height:1.9;font-size:.92em;">%s</p>' % lead
             + '<p style="font-size:.85em;margin:0;"><a href="%s.html" style="color:#ff8a1f;">'
             'اقرأ المقال كامل ↗</a></p></article>' % entry["slug"])
 
@@ -629,7 +650,7 @@ def build_index_page():
             "numberOfItems": len(entries),
             "itemListElement": [
                 {"@type": "ListItem", "position": i + 1,
-                 "url": "%s/articles/%s.html" % (SITE, e["slug"]), "name": e["title"]}
+                 "url": "%s/articles/%s.html" % (SITE, e["slug"]), "name": plain(e["title"])}
                 for i, e in enumerate(entries)
             ],
         },

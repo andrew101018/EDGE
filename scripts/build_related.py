@@ -15,6 +15,10 @@ import glob
 import html
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_articles import score_run  # noqa: E402  one wrapper for every page, not a second copy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ART = os.path.join(ROOT, "articles")
@@ -76,7 +80,7 @@ def block(current, others):
         rows.append(
             '  <li style="padding:9px 0;border-bottom:1px solid #2b2f36;">'
             '<a href="%s.html" style="color:#f4f1ea;text-decoration:none;font-weight:700;font-size:.95em;">%s</a>'
-            '<br>%s</li>' % (esc(o["slug"]), esc(o["title"]), meta))
+            '<br>%s</li>' % (esc(o["slug"]), score_run(esc(o["title"])), meta))
     return (START + "\n"
             '<section aria-label="مقالات تانية" style="background:#111317;border:1px solid #2b2f36;'
             'border-radius:12px;padding:14px 16px;margin-top:18px;text-align:right;">\n'
