@@ -316,11 +316,16 @@ outage, and a silent outage is the only kind nobody notices until a match is on.
 
 How it stays alive, as of commit `86fb962`:
 
-* `feed_gate.should_run` opens on either layer — the feed's own age past two hours, or a fixture
+* `feed_gate.should_run` opens on either layer — the feed's own age past **115 minutes**, or a fixture
   inside the window — and closes only when the feed is fresh **and** nothing is near.
 * `feed_gate.heartbeat_wait` arms itself in the quiet hours too: it returns a hop sized to land when
-  the feed crosses the two-hour rule, capped at **30 minutes** because the job that holds the hop
+  the feed crosses the same 115 minutes, capped at **30 minutes** because the job that holds the hop
   times out at 40. A 60-minute hop looks tidier and dies before it dispatches.
+* **The gate's number and the hop's number are one number.** On 30 December 2026 main set both to
+  115. The rule had said 120 while the hop aimed five minutes short of it, so every hop woke early,
+  found the gate shut, and re-armed for a minute: the leagues feed sat at 125 minutes through about
+  twenty-five green runs. A margin in front of a gate that opens later is not a margin, it is a loop.
+  The rule is called "the feed is never two hours old", so the gate opens before two hours.
 * `heartbeat.enabled` must exist for any of this to run; `heartbeat.allday` is not needed and should
   not be added, because the hop is now computed rather than forced to a flat ten minutes.
 
