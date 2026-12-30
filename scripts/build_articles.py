@@ -318,6 +318,12 @@ SCORE_RE = re.compile(r'(?<![\d\u2013-])(\d{1,2}\s*-\s*\d{1,2})(?![\d\u2013-])')
 # chain, so a formation is never split into a bdi run and a stray -2.
 
 
+# A season range is four digits, a hyphen and two more: 1995-96, 2012-13. In an Arabic
+# paragraph the pair swaps and the reader meets «96-1995». The score pattern below cannot catch
+# it, because it asks for one or two digits on each side, and the lookarounds here keep a date
+# such as 2026-12-23 from being split at its first hyphen.
+SEASON_RE = re.compile(r'(?<![\d\u2013/-])(\d{4}\s*[-\u2013]\s*\d{2,4})(?![\d\u2013/-])')
+
 MINUTE_RE = re.compile(r'(\d+\+\d+)')
 
 
@@ -330,6 +336,7 @@ def score_run(text):
     x positions of the four characters - so the reader meets the wrong minute. Both
     patterns are wrapped here, and every body field goes through this function.
     """
+    text = SEASON_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
     text = SCORE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
     return MINUTE_RE.sub(r'<bdi dir="ltr" style="white-space:nowrap">\1</bdi>', text)
 
