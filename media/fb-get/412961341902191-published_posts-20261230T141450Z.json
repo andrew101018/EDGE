@@ -1,0 +1,37 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message",
+  "http": 200,
+  "checked_at": "2026-12-30T14:14:50Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230216970526208",
+        "message": "الدوري البرتغالي — الجولة 16\nبورتو 3-1 ناسيونال\nبنفيكا 3-1 سبورتينج\nسانتا كلارا 4-0 إستريلا\nماريتيمو 0-2 براغا\nجيل فيسنتي 1-1 أروكا\nكاسا بيا 2-2 فاماليكاو\nإستوريل × ألفيركا النهاردة 10:15 م، وماتشين يوم 3 يناير.\n#إيدج #الدوري_البرتغالي"
+      },
+      {
+        "id": "412961341902191_122230216484526208",
+        "message": "الدوري الإنجليزي — الجولة 18\nهال سيتي 0-5 ليدز يونايتد\nتوتنهام 1-1 برايتون\nإيفرتون 0-0 مانشستر سيتي\nباقي الجولة سبعة ماتشات النهاردة.\n#إيدج #البريميرليج"
+      },
+      {
+        "id": "412961341902191_122230134698526208",
+        "message": "الدوري المصري — الجولة 13\nوادي دجلة 1-1 بترول أسيوط\nطلائع الجيش 1-1 سيراميكا كليوباترا\nمودرن سبورت 0-0 المصري\nزد 1-0 سموحة\nتلات تعادلات وفوز واحد لزد. #إيدج #الدوري_المصري"
+      },
+      {
+        "id": "412961341902191_122230130780526208",
+        "message": "تشكيل إيفرتون ومان سيتي\nالدوري الإنجليزي الممتاز — الجولة 18\n10:15 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #إيفرتون #مان_سيتي"
+      },
+      {
+        "id": "412961341902191_122230127090526208",
+        "message": "تشكيل توتنهام أمام برايتون | الدوري الإنجليزي — الجولة 18 || كينسكي في الحراسة، وعمر مرموش أساسي، وروبرتسون في الدفاع. الورقة بحسب إعلان النادي. || #إيدج #البريميرليج #توتنهام"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVFpYaHk5U0ludWViYkZAnNjN4WlFTaW1TRHktNHlGaHBEOWYwQjZAldVVXMXZARYWpoZAnFTdnExOExCVjhxaGtOUGUxYkJZAcEY5cXdtWENIT1ZAaNTZAKS08zN2w4aVlYVUxibXEwUm1PNTBNUWhRREVUVjhDWFVjR0p5dzVEU0NmbTBsVE5udkNfUmp1d3BLSk83TVJzYWk2YkVIRHl1V25zelRWbm1xUzhsTnJ1X05ucVlfRm5hN0xtOGgtY256YUJSdjVZAd28wMlhOWm5KUHJ4RXl0bGZACYk44SE5SZAVZA6WHhJRndXcmdzTElSS1BRclE5ZAm5FblEwNGFKWFFORng5TVZAsXzZAYVFlZAc0JqbG1MaGVSZA0hfcW5UR3hGNzRhNEFaNDlpaV9rcFVZAX3dnc1FXVU1fQW1PX3cwTm1MdVZANZAHBhX2tXcjhZAN0c4cTVhUnZAuWGtrOTJtaldhOV94bHlMUGhybTFwaEFuREREVEtHRW1tSmZAZASTFQdzdIV3dtanlRVG84YjFsWkZA2ZAUY3Y2N6UGJCaVFJeUc1dW1abzdwckRTemo1RmlDcDRaZAnFwRDJLY1g0QXNDMnNLbEwtZAGU2cE91ZAm1zem5TU1d2SnAxWk9Vb1NPWTJXUUplY3RFeVpyZAHpjbzVVSnlhWmRVTW9hbDg4NE0yQjJ6WDlkMDFpeVdST1U0RTlrUWJEUkQ5NVVYOUl4RWVGV0NVbkd4aGd1VFNTQjB4QU04SU9KUGRuR3VNQUxSUVh0LVZAtbDZACOUVsZAgZDZD",
+        "after": "QVFIVFhSZAFpncTZAkX2FrUGJCUDZAabW9rU1R6YVRZAY2puT2FWMjdRYkZA4YlNCTVRzYW5UajlxVG1wSHFub2pXYkJjc05HX1FHdGFKNEUtWXlJd1hKQktaU1owM2d3RU9xalRSS1ZACOEtoSnhWcFF3dTUyNFk5VWNKT21TZA1NrUDF1ejVKd2JnYzNTSWtvVUpLLTVxTmxXZAng3TFlkV3lwNTQ1d2lYX0UxMWNFVGdRejdmQzNaNExuWDBUTG04OTdTNjc2ZAXY5Ui1WMy1aQnZASVFJXSFdHZAFdCUDk5anEyX0NHR0JYWlBfN292NVBmZAGZApOEpjU3A1a3pPUTlwMmRYVVo0cjRSOE5mXzV5Tno3eFJ2Q2pHbTV0ZAEVMS0FWdnZAabzVRSlo2RlZAidjg2OUlEMzBSVjJ3SGgwS1FwUDFsaGhMbHdVNC1sRzdxLXd2a1gxUUlSTk45NENUZAjFOS1JLOW1NVHk2cnJ2N1lmaFhVdjJJVFVwZAE9GQzZA2SGtYV2dSNFRzLUdOT2R3NmdBc2RJdHJVck1qVWtBbnlrQjMtWVd3MnlSXzVWQ0d6dFhmVVNKSnJKc0prWkZAGbmhZAV3JsUjE4VDh2U3QwZAHU3UG1jbktMWXpYSXAzMW1EQ3FEcXZAkdDVaSDBvR1FITWd6d05IemFnLVNMNTBrZAEQ5bV91VmsxcjRiMXQxTXhyZAUVWV19NMUpFOGM2ZAlY5emNjZA1JId1FBRU41T1lyVzRJWE5PNm1HQzQxZAHNFOTJ6UXlySEZAkdF90cQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message&access_token=EAATDyy2gFm8BTeCCYdgi069M3otsv16gsCKSxxlqrAQ4iiOazfL52H0PsVl0G4uPrO948WvP0nch1WfbRIFmBrdWzRvXBKiyC0EnYRWMZAtAnBFhsVlk4yzKxFcIEooWsHvahXlTTPQQbJNu87x5cCMiBIn5nZCfNqodSVx0A4bKoi8fDprPGGqF9BozHdPQHL&limit=5&after=QVFIVFhSZAFpncTZAkX2FrUGJCUDZAabW9rU1R6YVRZAY2puT2FWMjdRYkZA4YlNCTVRzYW5UajlxVG1wSHFub2pXYkJjc05HX1FHdGFKNEUtWXlJd1hKQktaU1owM2d3RU9xalRSS1ZACOEtoSnhWcFF3dTUyNFk5VWNKT21TZA1NrUDF1ejVKd2JnYzNTSWtvVUpLLTVxTmxXZAng3TFlkV3lwNTQ1d2lYX0UxMWNFVGdRejdmQzNaNExuWDBUTG04OTdTNjc2ZAXY5Ui1WMy1aQnZASVFJXSFdHZAFdCUDk5anEyX0NHR0JYWlBfN292NVBmZAGZApOEpjU3A1a3pPUTlwMmRYVVo0cjRSOE5mXzV5Tno3eFJ2Q2pHbTV0ZAEVMS0FWdnZAabzVRSlo2RlZAidjg2OUlEMzBSVjJ3SGgwS1FwUDFsaGhMbHdVNC1sRzdxLXd2a1gxUUlSTk45NENUZAjFOS1JLOW1NVHk2cnJ2N1lmaFhVdjJJVFVwZAE9GQzZA2SGtYV2dSNFRzLUdOT2R3NmdBc2RJdHJVck1qVWtBbnlrQjMtWVd3MnlSXzVWQ0d6dFhmVVNKSnJKc0prWkZAGbmhZAV3JsUjE4VDh2U3QwZAHU3UG1jbktMWXpYSXAzMW1EQ3FEcXZAkdDVaSDBvR1FITWd6d05IemFnLVNMNTBrZAEQ5bV91VmsxcjRiMXQxTXhyZAUVWV19NMUpFOGM2ZAlY5emNjZA1JId1FBRU41T1lyVzRJWE5PNm1HQzQxZAHNFOTJ6UXlySEZAkdF90cQZDZD"
+    }
+  }
+}
