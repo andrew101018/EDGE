@@ -15,6 +15,7 @@ on:
       - 'scripts/build_article_og.py'
       - 'scripts/build_related.py'
       - 'scripts/check_bidi_numbers.py'
+      - '.github/workflows/articles-build.yml'
   workflow_dispatch:
 
 permissions:
