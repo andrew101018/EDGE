@@ -14,6 +14,7 @@ on:
       - 'scripts/fix_article_og.py'
       - 'scripts/build_article_og.py'
       - 'scripts/build_related.py'
+      - 'scripts/check_bidi_numbers.py'
   workflow_dispatch:
 
 permissions:
@@ -43,6 +44,11 @@ jobs:
 
       - name: Build article pages from articles-src
         run: python3 scripts/build_articles.py && python3 scripts/fix_article_og.py && python3 scripts/build_related.py
+
+      - name: Check bidi numbers on the built pages
+        run: |
+          python3 scripts/test_check_bidi_numbers.py
+          python3 scripts/check_bidi_numbers.py
 
       - name: Commit pages and home cards
         run: |
