@@ -203,7 +203,16 @@ jobs:
           python3 - <<'PYLC'
           import os, re, sys, time, urllib.request, urllib.error
           desc = os.environ.get("DESC", "").replace("\\n", "\n")
-          urls = [u.rstrip('.,;') for u in re.findall(r'https?://[^\s"<>)]+', desc)]
+          # URLs are captured WITH their balanced parentheses, then trailing punctuation is trimmed.
+          # The old pattern stopped at ")", so a Wikimedia link like .../File:Raphinha_(2025).png was
+          # checked as .../File:Raphinha_(2025 and read as dead (30 Dec 2026, film 31 upload run #6).
+          _cand = re.findall(r'https?://[^\s"<>]+', desc)
+          urls = []
+          for _u in _cand:
+              _u = _u.rstrip('.,;')
+              while _u.endswith(')') and _u.count('(') < _u.count(')'):
+                  _u = _u[:-1]
+              urls.append(_u)
           seen = []
           for u in urls:
               if u not in seen:
