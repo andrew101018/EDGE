@@ -338,3 +338,24 @@ return 0, which handed the fifty minutes before kickoff back to the cron: the le
 the 17:00 window published at 14:10:19Z, its passes ended around 14:25Z, and nothing was armed to poll
 between then and the 15:00Z kickoff. An open window now hops five minutes (`window_hop=300`), and the
 test has a case for it.
+
+## A force-pushed branch answers a plain fetch with a lie (30 December 2026)
+
+`live` and `live-leagues` are force-pushed on every write, so the branch history is rewritten each
+time. A plain `git fetch` against them is rejected as non-fast-forward, and the local tracking ref
+keeps the copy it already had. Nothing about that is loud: a script that reads the ref afterwards
+gets a file that parses, holds real stamps, and is hours old.
+
+On 30 December a feed check read `pl-tsdb.json` at `13:13:00Z` and reported a feed 216 minutes stale,
+past the 115-minute rule. The real stamp at that moment was `15:19:49Z`; the 13:13 number came from a
+tracking ref two hours behind. The gate was then asked about a file that no longer existed, and it
+answered honestly about the wrong input.
+
+So: read these branches with a forced fetch, every time, without deciding whether it is needed —
+
+    git fetch -f origin refs/heads/live:refs/remotes/origin/live \
+                     refs/heads/live-leagues:refs/remotes/origin/live-leagues
+
+A fresh `git clone -b live` is also a forced read. And write every stamp with the moment it was read,
+on the same line: `pl 15:19:49Z, read 16:50Z`. A stamp without its read time is not a fact; it is a
+picture of the past being quoted as the present.
