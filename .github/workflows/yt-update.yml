@@ -98,6 +98,14 @@ jobs:
               if priv not in ("public", "unlisted", "private"):
                   raise SystemExit("BAD_PRIVACY %r (public, unlisted or private)" % priv)
               want["privacyStatus"] = priv
+          # Main, 30 Dec 10:32: YouTube answers HTTP 400 when a status write carries publishAt
+          # together with privacyStatus "public" (four failed runs, and it is why film29 went out
+          # on the spot instead of scheduled). A scheduled video must be sent as private; YouTube
+          # flips it to public at the scheduled instant itself. Force it here so no caller can
+          # reintroduce the 400.
+          if "publishAt" in want and want.get("privacyStatus", st.get("privacyStatus")) == "public":
+              want["privacyStatus"] = "private"
+              print("publishAt forces privacyStatus private (caller asked for public)")
           if not want:
               raise SystemExit("NOTHING_TO_CHANGE give publish_at and/or privacy")
           st.update(want)
