@@ -1,0 +1,57 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,status_type",
+  "http": 200,
+  "checked_at": "2026-12-30T17:26:05Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230226888526208",
+        "message": "دوري المحترفين المصري — نتائج 30 ديسمبر\nالداخلية 2-1 المنصورة\nبلدية المحلة 0-0 بروكسي\nفاركو 2-1 لافيينا\nكهرباء الإسماعيلية 1-0 السكة الحديد\nالترسانة 1-0 طنطا\nمالية كفر الزيات 3-1 الإسماعيلي\nمسار 1-0 حارس الحدود\nميجا سبورت 0-1 النصر\n#إيدج #دوري_المحترفين",
+        "status_type": "mobile_status_update"
+      },
+      {
+        "id": "412961341902191_122230216970526208",
+        "message": "الدوري البرتغالي — الجولة 16\nبورتو 3-1 ناسيونال\nبنفيكا 3-1 سبورتينج\nسانتا كلارا 4-0 إستريلا\nماريتيمو 0-2 براغا\nجيل فيسنتي 1-1 أروكا\nكاسا بيا 2-2 فاماليكاو\nإستوريل × ألفيركا النهاردة 10:15 م، وماتشين يوم 3 يناير.\n#إيدج #الدوري_البرتغالي",
+        "status_type": "mobile_status_update"
+      },
+      {
+        "id": "412961341902191_122230216484526208",
+        "message": "الدوري الإنجليزي — الجولة 18\nهال سيتي 0-5 ليدز يونايتد\nتوتنهام 1-1 برايتون\nإيفرتون 0-0 مانشستر سيتي\nباقي الجولة سبعة ماتشات النهاردة.\n#إيدج #البريميرليج",
+        "status_type": "mobile_status_update"
+      },
+      {
+        "id": "412961341902191_122230134698526208",
+        "message": "الدوري المصري — الجولة 13\nوادي دجلة 1-1 بترول أسيوط\nطلائع الجيش 1-1 سيراميكا كليوباترا\nمودرن سبورت 0-0 المصري\nزد 1-0 سموحة\nتلات تعادلات وفوز واحد لزد. #إيدج #الدوري_المصري",
+        "status_type": "mobile_status_update"
+      },
+      {
+        "id": "412961341902191_122230130780526208",
+        "message": "تشكيل إيفرتون ومان سيتي\nالدوري الإنجليزي الممتاز — الجولة 18\n10:15 م بتوقيت القاهرة\nبحسب إعلان النادي\n#البريميرليج #إيفرتون #مان_سيتي",
+        "status_type": "added_photos"
+      },
+      {
+        "id": "412961341902191_122230127090526208",
+        "message": "تشكيل توتنهام أمام برايتون | الدوري الإنجليزي — الجولة 18 || كينسكي في الحراسة، وعمر مرموش أساسي، وروبرتسون في الدفاع. الورقة بحسب إعلان النادي. || #إيدج #البريميرليج #توتنهام",
+        "status_type": "added_photos"
+      },
+      {
+        "id": "412961341902191_122230124834526208",
+        "message": "الأهلي 3-0 الاتحاد السكندري | الجولة 13\nالتلاتة جم بعد الدقيقة 45، والأهلي خلص مبارياته في الجولة بثلاثين نقطة والفارق مع القمة سبعة.\n#إيدج #الدوري_المصري #الأهلي\nhttps://youtu.be/mGRHhjfbSYM",
+        "status_type": "mobile_status_update"
+      },
+      {
+        "id": "412961341902191_122230106672526208",
+        "message": "تشكيل سيراميكا كليوباترا | الدوري المصري الممتاز — الجولة 13\n5:00 م بتوقيت القاهرة\nتشكيل طلائع الجيش لسه\n#إيدج #الدوري_المصري",
+        "status_type": "added_photos"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVHowVFZAObXNrRFlPc3R2dnBZAbGpzaDc4dzhrZAE8zNWhPY0djM2g0bjNXYUliT1Eyd21iMDNOVDVnblRhUTA5bHlGanZArNDhZAbUFCUkt4RWl5TnRKQXFFTWRHWW9EWE1PbDFCcDNucmUzc2swYU5WYUlwU2NqUHJDOG9NX1FweGgtRUV5TFRiYzVqZAjNhVzViWGpGTkpEVVExUVFraG9xMEE2WUFnV05WOHh1djhKd3pFZATFaYUYwUzViVnBvT1JNaDc3d1dMTWQ3ZAVA0djNma1JITVF5MHI2Vl9pcnJRUUJwOVdCMHh0bTJ5RDdGbmQzRHZARNGs1MVhPSXd3cXhrYld2WDBhOW9SZAlBWdVFEOU9BcW4wdi1pbTZAlT2w5ZA1R2dXBBVDFzYWwyVWRFajNMYmg4eUtqQUFrYjZA1RmE5S242bXdRa1dwUGFTSnZAwZAHpkTW9qLTJfb1pjbHFRaHBnOTlfa1Rna2JUaEUxTG5mWlh2eE9fMU91VEprZA2lEVFVJdVVXSDU1OW9aUkNVOVB4b2hRQWd4X1gxVG56UTdwUDR5ZAVJBeGpzaVRrdjlqUXp2TFp4TUNXVXdzaFlCNEdlX01ETDFHR0NlNUdwOXRjZAktraUNtZAkZANV2FfMDdBcW5jcXNybVA2X3l0NnRHTl96NjZArUWNEM2l1N0hUdUVXbk1ra0NnaUtTYjluRzlnTllNNHQ1Wk4yNWh5Q1BOeHprdFFTcllvcXF6N1JJOU9SaDl2WVRIcEZAZAeXExV2RZASTFPMwZDZD",
+        "after": "QVFIVEpLTExmQUxyekZATd3F4ZA1luWlJNVXBTNkkzQ3kwdWxKUGphMmk3cEtGYlRoT1FIUW05Y1BzUzBxOEFjZAnZAPRjYtMTJVWlBEWmdKaEh5cEVmZAzctVnh4MjNZAMjk1SzlYYk16bXhNRlc4VHEzSjM5T21aZAEt6VC1sa1BOdXZAkeXZAuTnRReEJsOTFSeG5TX3FVSTNsTmVvVHR2SV9vdUx1OG1Uay1aYjNRd09HREJxY2J3UDFtQUtuVlUtamJ3a0RhVHRFUjNyVHBVM3N4bHJ6VHRJQzA2QnhxSDBERkRBcmlHamNWZAUg4OE9NWkNqS29lcE5LVDg2OFd0dWs1Q0M2SDE5ZAVAyRW1aMVY0Q3AyZAGtmaGxXSHZAHblNTclhLWS1EYklCaEo0M2xtQWFmRGhlbVMwMXYwYWQyQkdHRkltclo1U3A0bkphMFZAvVmpKaWdTU1ZATdHNoSklaRHFXVkhUdVlrVnFNbkppc0k1bjFkV1U5Y2VXNG01ODNFR3Y1enduUER5bzZAZAck5Fc1ZAYcG9ENzhOZA01NUDVwUThBZAkUxYmNfSjBuNFZAWQTQtS1FhczR1MXJKd3haX1ROazJQbTkzMDJiSGhQY1RacTRaZAkxMRHJQZAmQwMGRVbkFNNGJvMzVqTWJxVXg2VkxYcjRTZAVhtR29BYmozYmRFb2FwSWxVZA3dVemROcC1tQXVrMS1HTmRyUGRMOVVEV0xPT2NfS0QteDFJc0dVWnA2WGQwc2xoU3R1MUsxTHZAXS3Boc1JYNDY0cAZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,status_type&access_token=EAATDyy2gFm8BTeHnYW7oneGE2wEa7eZBpnlZBTIKn4ODeoHxWx8nGTrzghyfB9ighnuYz7506QMTDGdTEBY3sh4Wrw48N9j1WXZAZARyZCFsp9ZBVAH0jqujZBRFZCajxSk6QuDOfhEuNUvjwjy4VQ6TJY6zsxHdLZB0iKTKHYyFylqRFyf2GB02EPh4VWJ1snhLwelwGpHZAZB&limit=8&after=QVFIVEpLTExmQUxyekZATd3F4ZA1luWlJNVXBTNkkzQ3kwdWxKUGphMmk3cEtGYlRoT1FIUW05Y1BzUzBxOEFjZAnZAPRjYtMTJVWlBEWmdKaEh5cEVmZAzctVnh4MjNZAMjk1SzlYYk16bXhNRlc4VHEzSjM5T21aZAEt6VC1sa1BOdXZAkeXZAuTnRReEJsOTFSeG5TX3FVSTNsTmVvVHR2SV9vdUx1OG1Uay1aYjNRd09HREJxY2J3UDFtQUtuVlUtamJ3a0RhVHRFUjNyVHBVM3N4bHJ6VHRJQzA2QnhxSDBERkRBcmlHamNWZAUg4OE9NWkNqS29lcE5LVDg2OFd0dWs1Q0M2SDE5ZAVAyRW1aMVY0Q3AyZAGtmaGxXSHZAHblNTclhLWS1EYklCaEo0M2xtQWFmRGhlbVMwMXYwYWQyQkdHRkltclo1U3A0bkphMFZAvVmpKaWdTU1ZATdHNoSklaRHFXVkhUdVlrVnFNbkppc0k1bjFkV1U5Y2VXNG01ODNFR3Y1enduUER5bzZAZAck5Fc1ZAYcG9ENzhOZA01NUDVwUThBZAkUxYmNfSjBuNFZAWQTQtS1FhczR1MXJKd3haX1ROazJQbTkzMDJiSGhQY1RacTRaZAkxMRHJQZAmQwMGRVbkFNNGJvMzVqTWJxVXg2VkxYcjRTZAVhtR29BYmozYmRFb2FwSWxVZA3dVemROcC1tQXVrMS1HTmRyUGRMOVVEV0xPT2NfS0QteDFJc0dVWnA2WGQwc2xoU3R1MUsxTHZAXS3Boc1JYNDY0cAZDZD"
+    }
+  }
+}
