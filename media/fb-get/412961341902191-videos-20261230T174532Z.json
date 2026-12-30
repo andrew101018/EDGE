@@ -1,0 +1,47 @@
+{
+  "path": "412961341902191/videos",
+  "fields": "id,description,length,created_time",
+  "http": 200,
+  "checked_at": "2026-12-30T17:45:32Z",
+  "data": {
+    "data": [
+      {
+        "id": "1178620731590593",
+        "description": "الأرجنتين 3-2 مصر. مصر كانت متقدمة بهدفين في دور الـ16، وروميرو وميسي وإنزو فيرنانديز قلبوها في آخر عشر دقايق.\n#إيدج #المنتخب_المصري #كأس_العالم",
+        "length": 11.21,
+        "created_time": "2026-12-30T17:43:18+0000"
+      },
+      {
+        "id": "1818832679225634",
+        "description": "مصر 0-1 الجزائر في ماتش أم درمان الفاصل، 18 نوفمبر 2009. هدف واحد بعّد مصر عن مونديال 2010.\n#إيدج #المنتخب_المصري",
+        "length": 20.37,
+        "created_time": "2026-12-28T18:39:08+0000"
+      },
+      {
+        "id": "2292701451588661",
+        "description": "الأهلي كسب دوري أبطال أفريقيا للمرة 12، بفوزه 1-0 بمجموع الماتشين على الترجي في النهائي.\n#إيدج #الأهلي",
+        "length": 17.16,
+        "created_time": "2026-12-28T18:17:37+0000"
+      },
+      {
+        "id": "1684595529810884",
+        "description": "بيراميدز 1-0 الزمالك في قمة الجولة 13. هدف ماهر من ركلة جزاء، وركلة جزاء أضاعها الدباغ، وهدفين اتلغوا تسلل. الفارق مع الأهلي بقى عشرة نقاط.\n#إيدج #الدوري_المصري",
+        "length": 13.433,
+        "created_time": "2026-12-28T17:05:56+0000"
+      },
+      {
+        "id": "2281265282770674",
+        "description": "الحضري لعب المونديال في الخمسة والأربعين\n#إيدج",
+        "length": 21.63,
+        "created_time": "2026-12-28T12:07:59+0000"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVF9EYkd3UDNMSDVYd0lZAcjR5LTBOYUt5RncwWDNFMHpHczNrOUVrRHdlbUp4QnRXTUNONDVGU19ERkJHdno3Y2M4MXFzUERmaGhoS2VscWM3WXBlM3ZAn",
+        "after": "QVFIVFZA6MWdHUFIzNW1HSU9mcWIzbmRMY091NU9XZA2UyN19aZAm1qcVBkcXE1MWdKcDFLMHJGV2NOa0w3LXZAvclFKVkQwQ2dZATE1RcGR1SnRGMWZApeUxYejd3"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/videos?fields=id,description,length,created_time&access_token=EAATDyy2gFm8BTejDSh3hWaKxmdoNEEhEg1pGRZCKcVs7qvlGHPK84A9DqZBSSCGlirArnWP4ZCQEZCwY39Duv3gMC74V9ZAtvMJm9DPSj6VxAD7JDHzjCXuHe189e5jgXES2TKN93yZAFWk8Q7X4M6vZCJHohaeFZAxwKZCGfU2qMnfZAOr5SiLr3ZAQZATmx9VjZBb5oBrNr&limit=5&after=QVFIVFZA6MWdHUFIzNW1HSU9mcWIzbmRMY091NU9XZA2UyN19aZAm1qcVBkcXE1MWdKcDFLMHJGV2NOa0w3LXZAvclFKVkQwQ2dZATE1RcGR1SnRGMWZApeUxYejd3"
+    }
+  }
+}
