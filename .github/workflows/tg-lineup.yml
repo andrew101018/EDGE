@@ -31,6 +31,8 @@ jobs:
         run: |
           set -e
           API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+          PREV=true
+          if [ "$(printf '%s' "$POST_TEXT" | grep -o http | wc -l)" -le 1 ]; then PREV=false; fi
           if [ -n "$PHOTO_URL" ]; then
             code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/sendPhoto" \
               --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
@@ -40,7 +42,7 @@ jobs:
             code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
               --data-urlencode "text=$(printf '%b' "$POST_TEXT")" \
-              -d "disable_web_page_preview=true")
+              -d "disable_web_page_preview=${PREV}")
           fi
           echo "http=$code"
           MID=$(python3 -c "import json;r=json.load(open('/tmp/r.json'));print((r.get('result') or {}).get('message_id') or '')")
