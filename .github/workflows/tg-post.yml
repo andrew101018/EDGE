@@ -28,7 +28,7 @@ jobs:
           data = urllib.parse.urlencode({
               "chat_id": os.environ["TELEGRAM_CHANNEL_ID"],
               "text": text,
-              "disable_web_page_preview": "true",
+              "disable_web_page_preview": "false" if text.count("http") <= 1 else "true",
           }).encode()
           url = "https://api.telegram.org/bot" + os.environ["TELEGRAM_BOT_TOKEN"] + "/sendMessage"
           try:
