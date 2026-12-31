@@ -1,16 +1,8 @@
 {
- "checked_at": "2026-12-31T18:09:49Z",
- "scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
- "video_id": "SMh-oxQFyKE",
- "status": {
-  "uploadStatus": "processed",
-  "privacyStatus": "public",
-  "license": "youtube",
-  "embeddable": true,
-  "publicStatsViewable": true,
-  "madeForKids": false,
-  "selfDeclaredMadeForKids": false
- },
- "title": "2026 في كورة القدم: البطولة كبرت، والكورة ضعفت؟",
- "description": "كأس العالم 2026 كبرت أكتر من أي نسخة قبلها، والسؤال اللي الكل سأله: الكورة جواها ضعفت؟\n\nاللي حصل العكس. البطولة كبرت، والمعدل زاد، والماتشات ما بقتش أسهل — بقت بتتحسم في الآخر.\n\nمصر كانت متقدمة 2-0 على الأرجنتين في دور الـ16، وخرجت 3-2. تلات أهداف في 13 دقيقة: روميرو 79، ميسي 84، فرنانديز 90+2.\n\nالمصادر (كل رقم في الفيلم مأخوذ من الصفحات دي، ومقروء يوم 31 ديسمبر 2026):\n— 104 ماتش، 39 يوم، 308 هدف، متوسط 2.96 مقابل 2.84 تاريخيًا، 6,810,966 حاضر في 16 ملعب بنسبة 99.7٪، والنهائي بين إسبانيا والأرجنتين بمتوسط جمهور مجمّع 62.8 مليون على Fox و Telemundo في السوق الأمريكي:\nhttps://inside.fifa.com/tournament-organisation/fifa-world-cup-2026-by-the-numbers\n— 48 فريق بدل 32:\nhttps://en.wikipedia.org/wiki/2026_FIFA_World_Cup\n— نتيجة الأرجنتين 3-2 مصر وأزمنة الأهداف (روميرو 79، ميسي 84، فرنانديز 90+2 — إبراهيم 15، زيكو 67):\nhttps://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/argentina-egypt-match-report-highlights\n— مصر كانت متقدمة 2-0 وفاضل 11 دقيقة:\nhttps://www.reuters.com/sports/soccer/argentina-stage-stunning-late-comeback-see-off-egypt-2026-07-07/\n\nالصور (ويكيميديا كومنز):\n— مهرجان جمهور كأس العالم 2026 في فانكوفر — Northwest — CC BY 4.0 — https://commons.wikimedia.org/wiki/File:2026_FIFA_World_Cup_at_Vancouver_Fan_Festival.jpg\n— ملعب كأس العالم 2026 — CC0 — https://commons.wikimedia.org/wiki/File:Belgium_v_Iran,_2026_FIFA_World_Cup,_Match_43.jpg\n— مدرجات ماتش سويسرا × البوسنة — CC0 — https://commons.wikimedia.org/wiki/File:2026_FIFA_World_Cup_Match_26,_Switzerland_v_Bosnia_and_Herzegovina.jpg\n\nEDGE — تحليل كورة كل يوم."
+ "checked_at": "2026-12-31T19:32:07Z",
+ "scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
+ "video_id": "GRFaLsKGVsg",
+ "status": {},
+ "title": null,
+ "description": null
 }
