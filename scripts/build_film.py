@@ -300,16 +300,27 @@ def part(beat, i, workdir, mod=R, ep=None, total_beats=None):
     return out, d
 
 
-def hold_eps(fps=None):
-    """The stillness limit for a held card, tied to the frame rate that produced the noise floor.
+HOLD_LIMITS = {24: 0.5, 25: 0.5, 30: 1.0}   # card-rules.md: the stillness limit, per frame rate
 
-    card-rules.md: 1.0 at 30 fps, 0.5 at 25. The same still opening measured 0.034 at 25 fps and 0.59
-    at 30 fps - seventeen times the noise for the same picture - while a card that really pushes read
-    15.7. A limit that stays put when the scale moves is arbitrary, so the number follows the rate
-    instead of being a constant that is right for one of them.
+
+def hold_eps(fps=None):
+    """The stillness limit for a held card, read from the table in card-rules.md.
+
+    The limit is an encoder noise floor measured per frame rate: the same still opening read 0.034 at
+    25 fps and 0.59 at 30 fps, seventeen times the noise for the same picture, while a card that
+    really pushes read 15.7. A rate the table does not carry is refused rather than approximated -
+    the nearest row would be a guess dressed as a measurement, and 24 fps (the film lanes' rate) is
+    in the table precisely so nobody has to guess it.
     """
-    rate = FPS if fps is None else fps
-    return 1.0 if rate >= 30 else 0.5
+    rate = float(FPS if fps is None else fps)
+    # exact rows only: 23.976 is not 24, and rounding it to the 24 row would be the nearest-number
+    # guess this table exists to stop.
+    key = next((k for k in HOLD_LIMITS if abs(k - rate) < 1e-6), None)
+    if key is None:
+        raise SystemExit("fps not measured: the film is %.3f fps and card-rules.md carries limits for %s. "
+                         "Measure the noise floor on a still card at that rate, add the row, and rebuild."
+                         % (rate, ", ".join(str(k) for k in sorted(HOLD_LIMITS))))
+    return HOLD_LIMITS[key]
 
 
 HOLD_EPS = hold_eps()   # mean abs difference of 0-255 between the first and last frame of a held card

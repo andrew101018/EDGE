@@ -28,14 +28,21 @@ separate title card. The stillness is the choice, not an oversight. (Corrected 2
 first read «open on movement», which contradicted Andrew's own instruction — «الافتتاحية صورة واحدة
 ممسوكة، العنوان جوّاها، بتثبت مش بتدفع». His instruction wins.)
 
-**The stillness has a number, and the number belongs to the frame rate.** The first and last frame of
-the opening card must differ by no more than **1.0** out of 255 at **30 fps**, and no more than
-**0.5** at **25 fps**. The limit is not a taste, it is the encoder's noise floor measured on a card
-that does not move: the same still card read **0.034 at 25 fps** and **0.59 at 30 fps**, seventeen
-times higher for the same picture, while a card that really pushes read **15.7**. A limit that stays
-put when the measurement scale moves is arbitrary, not strict — so a film at 25 fps takes 0.5
-automatically and a film at 30 fps takes 1.0. Numbers measured on 31 December 2026 on the year film
-(`SMh-oxQFyKE`).
+**The stillness has a number, and the number belongs to the frame rate.** The first and last frame
+of the opening card must differ by no more than the limit for the film's frame rate:
+
+| fps | limit |
+| --- | --- |
+| 24 | 0.5 |
+| 25 | 0.5 |
+| 30 | 1.0 |
+
+**A rate that is not in this table fails the build** with `fps not measured`, and it does not take
+the nearest row. The limit is an encoder noise floor, and a floor is measured per rate, not
+interpolated: the same still opening read **0.034 at 25 fps** and **0.59 at 30 fps** - seventeen
+times the noise for the same picture - while a card that really pushes read **15.7**. A new rate is a
+new measurement before it is a new row. Numbers measured on 31 December 2026 on the year film
+(`SMh-oxQFyKE`); the 24 fps row is the same floor as 25 until the film lanes measure their own.
 
 **A real photograph at least every ten cards.** Measure the longest run of cards with no photograph
 behind them. Five is acceptable at the top of an episode where no archive exists; ten is a slideshow.
