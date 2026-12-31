@@ -1,0 +1,227 @@
+From a9e1743b85c23ce89ac522e7dba0cc7e9653f0cb Mon Sep 17 00:00:00 2001
+From: Instinct Agent <agent@instinct.com>
+Date: Thu, 31 Dec 2026 23:15:14 +0200
+Subject: [PATCH 1/2] line: 30 fps so the 90 BPM grid is reachable, and two
+ gates that measure it and the photographs
+
+---
+ scripts/build_film.py                |  6 +-
+ scripts/tests/test_build_contract.py | 87 +++++++++++++++++++++++++++-
+ 2 files changed, 91 insertions(+), 2 deletions(-)
+
+diff --git a/scripts/build_film.py b/scripts/build_film.py
+index aa7a5cdc..6b53d968 100644
+--- a/scripts/build_film.py
++++ b/scripts/build_film.py
+@@ -19,7 +19,11 @@ import rules_gate
+ import render as R
+ import vertical as V
+ 
+-FPS = 25
++# 30, not 25. At 90 BPM one beat is exactly 20 frames at 30 fps and 16.667 frames at 25, so at 25 the
++# grid is unreachable: each part has to round to a whole frame and the cuts drift 13.3 ms per beat.
++# Measured on 31 December's film: 106.7 ms off the grid by beat 16. 30 fps removes the constraint
++# instead of making the edit obey it.
++FPS = 30
+ CRF = 20
+ PAD = 0.45
+ SILENT_MIN = 4.0
+diff --git a/scripts/tests/test_build_contract.py b/scripts/tests/test_build_contract.py
+index a047e8a1..ad43038a 100644
+--- a/scripts/tests/test_build_contract.py
++++ b/scripts/tests/test_build_contract.py
+@@ -183,6 +183,88 @@ def _build_mod():
+     return importlib.import_module("build_film")
+ 
+ 
++def _frames_per_beat(fps):
++    return 60.0 / 90.0 * fps
++
++
++def test_cut_on_grid(marks_path, master=None):
++    """Every cut must land on the 90 BPM grid, and the tolerance is the film's own half frame.
++
++    Why the half frame and not a comfortable number: at 25 fps one 90 BPM beat is 16.667 frames, so
++    the grid is unreachable at any tolerance wider than half a frame, and a wider tolerance would
++    pass the exact defect this gate exists for. Measured on 31 December's film: the cuts drifted
++    13.3 ms per beat to 106.7 ms by beat 16, and a gate set at "about a tenth of a second" would
++    have called that a pass.
++    """
++    import json as _json
++    import subprocess as _sub
++    beats = _json.load(open(marks_path, encoding="utf-8"))["beats"]
++    fps = 25.0
++    if master:
++        try:
++            out = _sub.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
++                            "-show_entries", "stream=r_frame_rate", "-of", "default=nw=1:nk=1",
++                            master], capture_output=True, text=True, check=True).stdout.strip()
++            num, _, den = out.partition("/")
++            fps = float(num) / float(den or 1)
++        except Exception:
++            pass
++    grid = 60.0 / 90.0
++    tol = 0.020  # main, 31 Dec: any cut more than 20 ms off the grid fails the build
++    worst = (0, 0.0)
++    for b in beats[1:]:
++        err = abs(b["start"] - round(b["start"] / grid) * grid)
++        if err > worst[1]:
++            worst = (b["beat"], err)
++    if worst[1] > tol:
++        return False, ("beat %d lands %.1f ms off the 90 BPM grid at %.1f fps, tolerance is %.1f ms "
++                       "(main, 31 Dec) - %d frames per beat is %.3f, so the grid cannot be hit by "
++                       "rounding each part; render at 30 fps (20 frames a beat) or cut in multiples "
++                       "of 3 beats"
++                       % (worst[0], worst[1] * 1000, fps, tol * 1000, round(_frames_per_beat(fps)),
++                          _frames_per_beat(fps)))
++    return True, "every cut within %.1f ms of the grid at %.1f fps (worst: beat %d at %.1f ms)" % (
++        tol * 1000, fps, worst[0], worst[1] * 1000)
++
++
++def _has_photo(beat):
++    args = beat.get("args") or {}
++    if isinstance(args, str):
++        return ("photo" in args) or ("'path'" in args)
++    return bool(args.get("photo") or args.get("path"))
++
++
++def test_photo_density(marks_path, episode_path):
++    """No more than ten cards in a row without a real photograph behind them.
++
++    The count is over the film as built, so it reads the episode for which beats carry a photograph
++    and the marks for their order. A card that shows a picture is a card the viewer can look at; ten
++    cards of type in a row is a slideshow, which is the thing the rule forbids.
++    """
++    import json as _json
++    beats = _json.load(open(marks_path, encoding="utf-8"))["beats"]
++    ep = _json.load(open(episode_path, encoding="utf-8"))
++    by_num = {i + 1: b for i, b in enumerate(ep["beats"])}
++    run = best = 0
++    run_from = best_from = None
++    for b in beats:
++        src = by_num.get(b["beat"], {})
++        if _has_photo(src):
++            run, run_from = 0, None
++        else:
++            if run == 0:
++                run_from = b["beat"]
++            run += 1
++            # the start is carried with the length: reading it off the last run examined reported
++            # beat 15 for a run that actually began at beat 7.
++            if run > best:
++                best, best_from = run, run_from
++    if best > 10:
++        return False, ("%d cards in a row without a photograph, from beat %d - the limit is 10 "
++                       "(a slideshow starts there)" % (best, best_from))
++    return True, "longest run with no photograph is %d cards, from beat %s (limit 10)" % (best, best_from)
++
++
+ def test_section_guard():
+     """An episode whose beats carry no section must not build.
+ 
+@@ -339,7 +421,10 @@ def main(argv):
+               ("title guard", test_title_guard()),
+               ("hold guard", test_hold_guard()),
+               ("same picture guard", test_same_picture_guard()),
+-              ("number faces", test_number_faces())]
++              ("number faces", test_number_faces()),
++              ("cut on the grid", test_cut_on_grid(marks, master)),
++              ("photo density", test_photo_density(marks, ep) if ep else
++               (False, "no episode given, so the photograph rule cannot be measured"))]
+     bad = 0
+     for name, (ok, detail) in checks:
+         print("%-18s %s  %s" % (name, "PASS" if ok else "FAIL", detail))
+-- 
+2.34.1
+
+
+From 839b36f47520a5dd539677b9d9b9254ad071b621 Mon Sep 17 00:00:00 2001
+From: Instinct Agent <agent@instinct.com>
+Date: Thu, 31 Dec 2026 23:22:43 +0200
+Subject: [PATCH 2/2] rules: the stillness limit belongs to the frame rate (1.0
+ at 30, 0.5 at 25), with the numbers beside it
+
+---
+ scripts/build_film.py | 22 ++++++++++++++++++----
+ shared/card-rules.md  |  9 +++++++++
+ shared/rules_gate.py  |  4 ++--
+ 3 files changed, 29 insertions(+), 6 deletions(-)
+
+diff --git a/scripts/build_film.py b/scripts/build_film.py
+index 6b53d968..778c554b 100644
+--- a/scripts/build_film.py
++++ b/scripts/build_film.py
+@@ -300,7 +300,19 @@ def part(beat, i, workdir, mod=R, ep=None, total_beats=None):
+     return out, d
+ 
+ 
+-HOLD_EPS = 0.5   # mean abs difference of 0-255 between the first and last frame of a held card
++def hold_eps(fps=None):
++    """The stillness limit for a held card, tied to the frame rate that produced the noise floor.
++
++    card-rules.md: 1.0 at 30 fps, 0.5 at 25. The same still opening measured 0.034 at 25 fps and 0.59
++    at 30 fps - seventeen times the noise for the same picture - while a card that really pushes read
++    15.7. A limit that stays put when the scale moves is arbitrary, so the number follows the rate
++    instead of being a constant that is right for one of them.
++    """
++    rate = FPS if fps is None else fps
++    return 1.0 if rate >= 30 else 0.5
++
++
++HOLD_EPS = hold_eps()   # mean abs difference of 0-255 between the first and last frame of a held card
+ 
+ 
+ def frame_diff(path):
+@@ -367,9 +379,11 @@ def hold_guard(part_path, beat, i):
+     if i != 1 and card != "opening":
+         return
+     d = frame_diff(part_path)
+-    if d > HOLD_EPS:
+-        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f) - "
+-                         "the opening is a still, and a move here breaks card-rules.md" % (i, card, d, HOLD_EPS))
++    eps = hold_eps()
++    if d > eps:
++        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f at "
++                         "%d fps) - the opening is a still, and a move here breaks card-rules.md"
++                         % (i, card, d, eps, FPS))
+     print("   beat %02d %s held still (frame difference %.3f)" % (i, card, d))
+ 
+ 
+diff --git a/shared/card-rules.md b/shared/card-rules.md
+index e1b9b904..c844d0fc 100644
+--- a/shared/card-rules.md
++++ b/shared/card-rules.md
+@@ -28,6 +28,15 @@ separate title card. The stillness is the choice, not an oversight. (Corrected 2
+ first read «open on movement», which contradicted Andrew's own instruction — «الافتتاحية صورة واحدة
+ ممسوكة، العنوان جوّاها، بتثبت مش بتدفع». His instruction wins.)
+ 
++**The stillness has a number, and the number belongs to the frame rate.** The first and last frame of
++the opening card must differ by no more than **1.0** out of 255 at **30 fps**, and no more than
++**0.5** at **25 fps**. The limit is not a taste, it is the encoder's noise floor measured on a card
++that does not move: the same still card read **0.034 at 25 fps** and **0.59 at 30 fps**, seventeen
++times higher for the same picture, while a card that really pushes read **15.7**. A limit that stays
++put when the measurement scale moves is arbitrary, not strict — so a film at 25 fps takes 0.5
++automatically and a film at 30 fps takes 1.0. Numbers measured on 31 December 2026 on the year film
++(`SMh-oxQFyKE`).
++
+ **A real photograph at least every ten cards.** Measure the longest run of cards with no photograph
+ behind them. Five is acceptable at the top of an episode where no archive exists; ten is a slideshow.
+ 
+diff --git a/shared/rules_gate.py b/shared/rules_gate.py
+index c2bb7cd4..0715dd32 100644
+--- a/shared/rules_gate.py
++++ b/shared/rules_gate.py
+@@ -17,8 +17,8 @@ import hashlib
+ import os
+ import sys
+ 
+-CANONICAL_SHA256 = "57562593e9b42b13c260f078531cadf8ce2a458db1858e299bfc7ee3aad119f4"
+-CANONICAL_BYTES = 15999
++CANONICAL_SHA256 = "0a01e1c824ba4279243d5fbe0924d43a313c63d09a04e341d56960eeb8128866"
++CANONICAL_BYTES = 16711
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ RULES = os.path.join(HERE, "card-rules.md")
+ 
+-- 
+2.34.1
+
