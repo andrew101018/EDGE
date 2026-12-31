@@ -1,0 +1,141 @@
+# Merge state (daily film guards -> the wired build)
+
+**REBASED ONTO origin/main (31 Dec, 08:11).** `git fetch` moved main by 1021 commits; the branch is
+now `d430cb26` directly on `origin/main` (0 behind, 1 ahead). Main had changed only
+`scripts/build_film.py` since the fork point (+58 lines: `check_pairing` and `assert_faststart`), and
+render/vertical/preflight were untouched, so the resolution was: this branch's file, plus main's
+`check_pairing` (called before and after the build), `assert_faststart` (called after the concat and
+again after the loudness pass, because that pass rewrites the file).
+
+**Defect found in the merge:** `assert_faststart` was defined after the `if __name__ == "__main__"`
+block, so the build called it before it existed - `NameError: name 'assert_faststart' is not defined`
+on the first merged run. The entry point is now the last thing in the file.
+
+**Measured on the merged code, from scratch:** 82.75 s, 13,407,618 bytes, duration gate 82.72 vs
+82.67, **-16.0 LUFS**, `ATOM ORDER ftyp moov free mdat` / `FASTSTART OK` before and after the
+loudness pass, `PAIRING_SKIPPED` before and after the build (the daily episode has no
+photo_slots.json). **8 of 8 tests, exit 0.** The numbers did not move from yesterday's branch build.
+
+**REBASE FIRST (30 Dec, 23:07).** `git fetch origin main` shows this clone was cut from an **old
+main**: origin/main is **958 commits ahead**, and main's `scripts/build_film.py` carries
+`check_pairing` (line 183) and `assert_faststart` (line 264, from `d35a98ac`) that this branch's
+version does not have. **A branch built on an old main is a second copy of the repo, not a merge.**
+The commit below is therefore **not mergeable as it stands** - the site lane's `git am` failed on
+exactly this.
+
+Plan for the morning, in order:
+1. `git fetch origin main && git rebase origin/main`. Conflicts in `build_film.py` are expected.
+2. Resolve `build_film.py` **from main's file, not from this branch's**: keep `check_pairing` and
+   `assert_faststart` and their call sites, then add on top - constants (`PUSH` 0.06, `GRID` 0.6667,
+   `LEAD`/`TRAIL` 0.30, `HOLD_EPS` 0.5, `REFRAME_MIN` 0.5, `TITLE_MAX_CARDS` 2,
+   `TITLE_MAX_SECONDS` 15), helpers (`snap_up`, `load_points`, `points_for`, `bar_label`,
+   `beat_seconds`, `frames_of`, `frame_diff`, `first_frame`, `section_guard`, `title_guard`,
+   `hold_guard`, `same_picture_guard`, `loudnorm_two_pass`, `loudness_target`), the `part()` changes
+   (points timing, bar, push), the `build()` changes (`only`/`work`/`reuse`, identity file, gates,
+   marks with bar and crop), and the `_main()` CLI (`--work`, `--vertical`, `--beats`). Never "take
+   both sides" of a conflict - that leaves undefined names, which is what stopped the push.
+3. Rebuild from scratch on the merged code and **re-measure**: 82.75 s / -16.0 LUFS / 8-of-8 are
+   numbers for this branch's file, not for the merged one.
+4. One clean patch, then hand it to the site lane.
+
+**Commit `51cff08c`** (now `a2a7381d`) - local only. This lane has no GitHub credentials (`gh` not logged in, no token
+in the environment, no credential file), so the commit has not been pushed to `andrew101018/EDGE`.
+A patch of it is attached to the report to main: `merge-51cff08c.patch`.
+
+Updated: 30 Dec 2026, 19:50 EET.
+
+## Landed in the working tree (NOT committed)
+
+- `scripts/render.py` — **replaced with the fork's renderer** (has `opening`, `photo_bg`, `_guard_credit`,
+  `_box`/`check_layout`, `set_bar`/`_topbar`). Caption accent moved to the leading (right) edge.
+- `scripts/vertical.py` — **replaced with the fork's**, plus `set_bar`/`_topbar` at measured vertical
+  coordinates: count right-aligned at (1010, 86), rule 96..984 at y=124 (mark box ends at 108),
+  label at (890, 86). Caption accent moved to the right edge.
+- `scripts/loudness.py` — NEW (copied from the fork). LONG_FILM -16, SHORT_REEL -14, TOLERANCE 1.0.
+- `scripts/build_film.py` — guards ported:
+  - `points.tsv` per clip dir, `LEAD`/`TRAIL` 0.30, **no fallback: a missing row fails the build**;
+  - durations snap up to the 90 BPM grid (0.6667);
+  - work dir identity from `episode.txt` (slug|beats|kind);
+  - reuse check: audio ±0.05 s **and** frames ±1; **a part with no sidecar is rebuilt, not reused**;
+  - duration gate before the master is written;
+  - two-pass loudnorm with a gate that **fails closed** at ±1 LU;
+  - `still()` adapter: `still_id` resolves through the stills index, `args.photo`+`licence` pass through.
+- `shared/rules_gate.py`, `scripts/tests/test_build_contract.py` — present, uncommitted.
+- `scripts/render.py` imports `assets` no more; `build_film.py` still calls `assets.motion()` and
+  `assets.load_stills()` (harmless, kept for the stills index path).
+
+## Proven in this run (19:51)
+
+- `preflight.check_episode` now delegates to `B.still` instead of keeping its own copy of the draw
+  logic (the copy passed `lines_type` straight to a card and resolved photos by an older rule):
+  **10 beats drawn clean** on `episode_20261230A.json`.
+- The wired build ran a real range: `--beats 1-3` drew and encoded three parts with the rules gate,
+  preflight, points timing (`7.33 s = 11 beats`, `5.33 s = 8`, `13.33 s = 20`) and wrote a sidecar per
+  part. Frame pulled from `sp01.mp4`: bar "1/10" top right, rule, mark, the opening question over the
+  Emirates photograph, caption band with the accent on the right.
+- The episode must run with **absolute paths** (photos, voice30): `assets.motion()` needs the repo's
+  `assets/` tree, so the build runs from `/workspace/edge-check`, not from the fork's directory.
+
+## Guards added after the 30 December measurement (19:55)
+
+- `hold_guard`: beat 1 (or any `opening` card) must be held still. Measured as the **mean absolute
+  difference between the clip's first and last frame** in 0-255 grey, not a hash: two encodes of one
+  still never hash equal (compression noise). The wired build measures **0.038**; the published film's
+  pushed opening measured **15.7**. `HOLD_EPS = 0.5` sits between them. Fails the build.
+- `reframe_guard`: each card must open on a frame that differs from the previous card's opening frame.
+  `REFRAME_MIN = 4.0` (published film's closest pair 7.1; the failure case in card-rules.md was 1.19).
+  Measured on tonight's episode through the wired build: **29.3** and **22.1**. Fails the build.
+- `title_guard`: one heading may not run more than **2 cards or 15 s** (main's numbers, 30 Dec). It
+  reads the beat's `section` first, then the card's `args.title`. Fires as a SystemExit.
+  **Gap found:** tonight's episode carries no per-beat `section`, so the 22.7 s "آخر نص ساعة" run has
+  no field to measure. `bar_label()` now takes the beat's `section`, so an episode that records its
+  segments is both drawn and checked; `episode_20261230A.json` needs its sections added (7-9 =
+  "آخر نص ساعة") before it can be judged by this rule.
+
+## Every gate shown refusing its own case (30 Dec, 22:51)
+
+| gate | case it was given | result |
+|---|---|---|
+| `section_guard` | `episode_20261230A.json` (no `section` on any beat) | **exit 1** - "10 of 10 beats carry no section (first: beat 1)" |
+| `reframe_guard` | a two-beat episode with the same card twice | **exit 1** - "beat 02 opens on the previous card's framing: difference 0.01, floor 4.00" |
+| `hold_guard` | the published film's opening (first 7.36 s of `master_20261230.mp4`) | **refused** - frame difference 29.33 against a 0.50 limit |
+| `title_guard` | 3 consecutive beats sharing `section: "آخر نص ساعة"` | **SystemExit** - "runs on 3 cards (7,8,9) for 31.3s, limit 2 cards and 15s" |
+| `rules_gate` | the pinned canonical file | passes at 15999 bytes / 57562593… |
+
+`hold_guard` measures 29.33 where the docs lane's review measured 15.7 on the same opening: different
+metrics (mean absolute difference over the beat versus theirs), same verdict. Both far above the floor.
+
+**Consequence:** `episode_20261230A.json` no longer builds - it has no sections. Rebuilding it for the
+comparison needs the sections written into the episode first (7-9 = "آخر نص ساعة"), and with them the
+title guard refuses it too, which is the correct verdict on that script.
+
+## Test suite: 8 tests, exit 0 (30 Dec, 22:52)
+
+`python3 scripts/tests/test_build_contract.py <master> <marks.json> <episode.json>` ->
+no black / every beat marked / crop decided / bar present / section guard / title guard /
+hold guard / reframe guard: **8 PASS, exit 0**.
+
+**A defect the test caught in the guard itself:** with `REFRAME_MIN = 4.0`, two cards of the same
+template carrying different text measured **1.06** and were refused - a good film failing a test.
+The floor is now **0.5**, between "the same picture" (0.01) and "a different picture" (1.06+).
+This measure reads the whole frame, so it catches *the same picture twice* and **cannot** judge
+*the same framing* - that needs the photo's crop/scale, not a frame difference.
+
+## Next steps
+
+1. Full wired build of `/workspace/edge-daily/episode_20261230A.json` (both renderers) into a work dir:
+   `python3 scripts/build_film.py episode.json out/master.mp4 --work DIR` (run from the episode's dir so
+   `photos/` and `voice30/` resolve). Expect preflight to draw all 10 beats first.
+2. Run `scripts/tests/test_build_contract.py out/master_YYYYMMDD.mp4 out/master_YYYYMMDD.json episode.json`
+   — four tests must pass.
+3. Compare the rebuilt film against the shipped master (`8c8f5d36…`, 83.42 s) and the vertical
+   (`f6faaec8…`) and report any difference rather than silently accepting it.
+4. Commit everything in one commit, tests included (main's point 3), then send main the commit hash,
+   the before/after and the test output.
+
+## Known risks
+
+- `preflight.py` imports `render`; the swapped renderer changes card signatures for photos
+  (`photo=`/`licence=`/`credit=` instead of `path=`). `still()` maps them; check `preflight.py` too.
+- The vertical cut has no hooks/entrance frames in the repo build; the fork's build had them. Not
+  ported yet.

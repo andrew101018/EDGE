@@ -101,3 +101,35 @@ These three block publishing and are not worked around silently. Each one has th
 3. **GitHub web upload page fails at commit.** Any file staged on /upload/<branch>/<dir> and committed returns HTTP 400, including a 344-byte PNG. Text commits through the file editor on the same session work fine, so the session itself is authenticated and healthy; it is the multipart upload path that fails.
 
 Consequence: until one of these is fixed there is no route that puts a video at a public URL, so Instagram reels can only be posted when the browser upload works, and it does not. The test to run next is whether a different browser config delivers file bytes correctly, then re-test the release-asset form on it.
+
+## The dialect is a condition, not a style (29 December 2026)
+
+A daily script is written in Egyptian dialect. A long script - a Rafinha narration, a profile, anything
+that is not the daily film - drifts into MSA without anyone noticing, because MSA is what a written
+sports paragraph looks like by default. The drift is invisible in the text and unmistakable in the
+voice: MSA words read in an Egyptian accent come out neither one nor the other, which is what the
+Rafinha narration sounded like on 29 December and what nobody caught for a month because the daily
+film was fine.
+
+So the dialect is checked **before** the voice, never after. Read the first three beats aloud; if they
+sound like a news bulletin ("أعلن النادي", "يُعدّ", "شهدت الجولة"), the script is MSA and the voice is
+wasted. A scan for the markers (أعلن، يُعدّ، شهدت، أسفرت، تمكن، من جانبه، يذكر أن، الجدير بالذكر) is
+cheap and belongs next to the numbers check. Dialect markers in the other direction: قعد، بقى، إمبارح،
+مفيش، برّه، جوّه، جاب، خلصوا، هيلحقهم، بيتلعبوا.
+
+And the other half: the script the voice was given must be compared to the script in the episode,
+word by word, before publishing. On 29 December one word differed in beat 5 - the caption said
+«بثلاثين» and the voice lane recorded «بتلاتين» - same number, different form, caught only by the
+comparison.
+
+## Loudness: two targets, one file (29 December 2026)
+
+- **Long film -16 LUFS** (the daily film, documentaries).
+- **Short reel -14 LUFS.**
+- Tolerance +/-1 LU, true peak -1.5 dBFS. Both numbers live in `edge-daily/loudness.py`; `build.py`
+  reads `LONG_FILM` from there and normalises the PCM mix before the single AAC encode.
+
+Measured with `ebur128` on the finished file, never on the filter that produced it. The 29 December
+film was born at -19.5 LUFS because the mix was peak-normalised and nothing else; the same file also
+read as "11 dead-air gaps" in the old gate, because the bed sat below -30 dB - one defect wearing the
+costume of two.
