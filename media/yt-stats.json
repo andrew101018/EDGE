@@ -1,58 +1,15 @@
 {
- "checked_at": "2026-12-29T23:56:57+02:00",
- "count": 3,
+ "checked_at": "2026-12-31T13:26:51+02:00",
+ "count": 1,
  "missing": [],
  "written": [
   {
-   "id": "RICUDPPdQ8Y",
-   "mark": "2h",
-   "viewCount": 182,
-   "age_minutes": 285
-  },
-  {
-   "id": "YroNY0RTeEw",
-   "mark": "2h",
-   "viewCount": 60,
-   "age_minutes": 176
-  },
-  {
-   "id": "r2LmPqux-ck",
-   "mark": "2h",
-   "viewCount": 2,
-   "age_minutes": 445
+   "id": "SkSUoKIiQt4",
+   "mark": "published",
+   "viewCount": 56,
+   "age_minutes": 120
   }
  ],
- "skipped": [
-  {
-   "id": "RICUDPPdQ8Y",
-   "mark": "published",
-   "why": "already answered"
-  },
-  {
-   "id": "RICUDPPdQ8Y",
-   "mark": "published",
-   "why": "already answered"
-  },
-  {
-   "id": "YroNY0RTeEw",
-   "mark": "scheduled",
-   "why": "already answered"
-  },
-  {
-   "id": "YroNY0RTeEw",
-   "mark": "scheduled",
-   "why": "already answered"
-  },
-  {
-   "id": "r2LmPqux-ck",
-   "mark": "published",
-   "why": "already answered"
-  },
-  {
-   "id": "r2LmPqux-ck",
-   "mark": "published",
-   "why": "already answered"
-  }
- ],
+ "skipped": [],
  "dry_run": false
 }
