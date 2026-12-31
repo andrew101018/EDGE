@@ -201,7 +201,16 @@ def test_section_guard():
 def test_title_guard():
     """One heading on three cards must be refused, and two cards must be accepted."""
     B = _build_mod()
-    def ep(n, secs_audio="/workspace/edge-daily/voice30/A01.wav"):
+    # the audio is made here, not borrowed from a lane's working directory: a test that only runs on
+    # one machine proves nothing about the code.
+    d = tempfile.mkdtemp(prefix="title-guard-")
+    secs_audio = os.path.join(d, "A01.wav")
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=300:duration=6",
+                    "-c:a", "pcm_s16le", secs_audio], check=True)
+    with open(os.path.join(d, "points.tsv"), "w", encoding="utf-8") as f:
+        f.write("id\tspeech_start_ms\tspeech_end_ms\tspeech_s\n")
+        f.write("A01\t200\t6200\t6.0\n")
+    def ep(n):
         return {"slug": "t", "kind": "preview",
                 "beats": [{"card": "pattern", "section": "آخر نص ساعة", "audio": secs_audio,
                            "args": {"title": "x%d" % i}} for i in range(1, n + 1)]}
@@ -260,6 +269,62 @@ def test_same_picture_guard():
     return True, "identical refused (%s), different accepted" % msg[:80]
 
 
+def test_number_faces():
+    """A punctuated number must be printed in a face that has the punctuation.
+
+    On 31 December the big number on a stat card was drawn in Kufi, which has no hyphen and no full
+    stop: "2-0" came out as "2" + a notdef box + "0", "62.8" the same, and eight of eight tests
+    passed while it was in the master. The Arabic faces are not expected to carry Latin punctuation -
+    that is why numstr routes a punctuated number to a Latin face. What this checks is the route:
+    every punctuation a card can print must be drawable by the face the card ends up using.
+    """
+    import os, sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, root)
+    sys.path.insert(0, os.path.join(os.path.dirname(root), "assets", "tools"))
+    import render as R
+    samples = {"hyphen": "2-0", "full stop": "62.8", "percent": "99.7%", "colon": "1:24",
+               "digits": "0123456789", "comma": "6,810,966", "slash": "1/16"}
+    bad = []
+    # the Latin face must draw every sample: it is the face the route sends punctuation to
+    for label, text in samples.items():
+        miss = R.missing_glyphs(text, R.F_LAT)
+        if miss:
+            bad.append(("F_LAT", label, miss))
+    # and the route itself must be right: punctuated -> Latin face, plain digits -> the Arabic face
+    for text in ("2-0", "62.8", "99.7%", "1:24", "6,810,966", "1/16"):
+        chosen = R.F_LAT if any(ch in text for ch in "-:/.,%") else R.F_B
+        miss = R.missing_glyphs(text, chosen)
+        if miss:
+            bad.append(("route for %r" % text, chosen.split("/")[-1], miss))
+    for text in ("104", "308"):
+        miss = R.missing_glyphs(text, R.F_B)
+        if miss:
+            bad.append(("plain digits on the Arabic face", text, miss))
+    # and the card itself: whatever face stat() picks for the number must be able to draw it. This is
+    # the check that would have caught the 31 December defect, where the route existed and the card
+    # simply did not take it.
+    drawn = []
+    orig = R.num
+    def spy(d, xy, text, font, fill, anchor="mm"):
+        miss = R.missing_glyphs(str(text), getattr(font, "path", None))
+        if miss:
+            drawn.append((str(text), miss))
+        return orig(d, xy, text, font, fill, anchor)
+    R.num = spy
+    try:
+        for value in ("2-0", "62.8", "99.7%", "104"):
+            R.CARDS["stat"](number=value, label="عنوان", context="سياق", caption="سطر.")
+    finally:
+        R.num = orig
+    if drawn:
+        bad.append(("stat card draws a number its face cannot print", drawn[:3]))
+    if bad:
+        return False, "%d face/glyph pairs cannot draw what a card prints: %s" % (len(bad), bad[:4])
+    return True, ("Latin face draws all %d samples, the numstr route lands correctly, plain digits on Kufi, "
+                  "and the stat card draws 2-0 / 62.8 / 99.7%% / 104 in faces that have those glyphs" % len(samples))
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -273,7 +338,8 @@ def main(argv):
               ("section guard", test_section_guard()),
               ("title guard", test_title_guard()),
               ("hold guard", test_hold_guard()),
-              ("same picture guard", test_same_picture_guard())]
+              ("same picture guard", test_same_picture_guard()),
+              ("number faces", test_number_faces())]
     bad = 0
     for name, (ok, detail) in checks:
         print("%-18s %s  %s" % (name, "PASS" if ok else "FAIL", detail))
