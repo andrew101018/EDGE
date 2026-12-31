@@ -21,6 +21,14 @@ on:
         description: "optional: a directory of the release's files, checked as one list before anything is uploaded"
         required: false
         default: ""
+      expect_duration:
+        description: "optional: the film's own duration in seconds. Given, a master that disagrees fails the job"
+        required: false
+        default: ""
+      expect_sha256:
+        description: "optional: the film's own sha256. Given, a master that disagrees fails the job"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -53,14 +61,29 @@ jobs:
           KIND: ${{ inputs.kind }}
           ASSETS_DIR: ${{ inputs.assets_dir }}
           SRC: ${{ inputs.path }}
+          EXPECT_DURATION: ${{ inputs.expect_duration }}
+          EXPECT_SHA: ${{ inputs.expect_sha256 }}
         run: |
           set -e
+          # THE FILM'S IDENTITY (Main, 31 Dec 21:39). A release name has no authority over what is inside it:
+          # edge-daily-20261231 held an eleven-minute film while that evening's film was 103 seconds, and every
+          # asset was present and usable. So when the caller knows the film, the master is compared to it and a
+          # mismatch fails the job - not a warning. When the caller does not, the job passes but says so out loud,
+          # because "passed" and "not checked" are different facts and the log has to tell them apart.
+          ID=""
+          if [ -n "$EXPECT_DURATION" ]; then ID="$ID --expect-duration $EXPECT_DURATION"; fi
+          if [ -n "$EXPECT_SHA" ]; then ID="$ID --expect-sha256 $EXPECT_SHA"; fi
+          if [ -z "$ID" ]; then
+            echo "IDENTITY_NOT_CHECKED no expect_duration and no expect_sha256 given: the assets are checked and the film's identity is not"
+          else
+            echo "IDENTITY_CHECKED$ID"
+          fi
           if [ -n "$ASSETS_DIR" ]; then
-            python3 scripts/release_gate.py "$ASSETS_DIR" --kind "$KIND" --fix-faststart
+            python3 scripts/release_gate.py "$ASSETS_DIR" --kind "$KIND" --fix-faststart $ID
           else
             D=$(mktemp -d)
             cp "$SRC" "$D/"
-            python3 scripts/release_gate.py "$D" --kind reel --fix-faststart
+            python3 scripts/release_gate.py "$D" --kind reel --fix-faststart $ID
             cp "$D/$(basename "$SRC")" "$SRC"
           fi
       - name: Create release with the file as its only asset
