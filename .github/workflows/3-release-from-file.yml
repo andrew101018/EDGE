@@ -13,6 +13,14 @@ on:
         description: "asset filename inside the release"
         required: true
         default: "1-reel.mp4"
+      kind:
+        description: "what this release is: daily (master, 720p, srt, card), film, or reel (one file)"
+        required: true
+        default: "reel"
+      assets_dir:
+        description: "optional: a directory of the release's files, checked as one list before anything is uploaded"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -28,6 +36,25 @@ jobs:
       ASSET: ${{ inputs.asset_name }}
     steps:
       - uses: actions/checkout@v4
+      - name: Release gate - the list, each asset usable, before the upload
+        # A release is not "the mp4". On 31 December a release went out with the master and the 720p and
+        # no subtitles, and a master that YouTube had accepted was refused by Facebook for sitting moov
+        # after mdat. Both are the same failure: the gate checked the files it was told about, one at a
+        # time. This step checks the list, and a failure here stops the job before anything is uploaded.
+        env:
+          KIND: ${{ inputs.kind }}
+          ASSETS_DIR: ${{ inputs.assets_dir }}
+          SRC: ${{ inputs.path }}
+        run: |
+          set -e
+          if [ -n "$ASSETS_DIR" ]; then
+            python3 scripts/release_gate.py "$ASSETS_DIR" --kind "$KIND" --fix-faststart
+          else
+            D=$(mktemp -d)
+            cp "$SRC" "$D/"
+            python3 scripts/release_gate.py "$D" --kind reel --fix-faststart
+            cp "$D/$(basename "$SRC")" "$SRC"
+          fi
       - name: Create release with the file as its only asset
         run: |
           set -e
@@ -37,9 +64,8 @@ jobs:
           # FASTSTART BEFORE THE UPLOAD (Main, 28 Dec 15:24). This is the film path: a master whose
           # moov sits after mdat plays in a player and stalls the platforms, which is exactly what
           # cost two hours on the A1 reel. An mp4 that fails here is not uploaded at all.
-          case "$SRC" in
-            *.mp4|*.MP4)
-              python3 - "$SRC" <<'PY'
+          check_faststart() {
+            python3 - "$1" <<'PY'
           import os, struct, sys
           p = sys.argv[1]
           size = os.path.getsize(p); order = []
@@ -57,9 +83,22 @@ jobs:
           if "moov" not in order or "mdat" not in order:
               sys.exit("FASTSTART_UNKNOWN no moov or no mdat in " + p)
           if order.index("moov") > order.index("mdat"):
-              sys.exit("NOT_FASTSTART moov is after mdat in " + p + " - re-mux with -movflags +faststart")
+              sys.exit("NOT_FASTSTART moov is after mdat in " + p)
           print("FASTSTART OK " + p)
           PY
+          }
+          case "$SRC" in
+            *.mp4|*.MP4)
+              if ! check_faststart "$SRC"; then
+                # REMUX BEFORE THE UPLOAD (Main, 31 Dec 20:17). On 31 December a master that YouTube
+                # and Instagram had accepted was refused by Facebook with NOT_FASTSTART, and it was
+                # fixed by hand. The same repair belongs here, as a copy, before anything is uploaded.
+                echo "NOT_FASTSTART $SRC - remuxing before the upload"
+                ffmpeg -y -v error -i "$SRC" -c copy -movflags +faststart "$SRC.fs.mp4"
+                mv "$SRC.fs.mp4" "$SRC"
+                check_faststart "$SRC" || { echo "REMUX_FAILED $SRC"; exit 1; }
+                echo "FASTSTART OK AFTER REMUX $SRC"
+              fi
               ;;
             *) echo "NOT_AN_MP4 no faststart check for $SRC" ;;
           esac
