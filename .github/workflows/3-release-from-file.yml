@@ -36,6 +36,14 @@ jobs:
       ASSET: ${{ inputs.asset_name }}
     steps:
       - uses: actions/checkout@v4
+      - name: ffmpeg for the gate and the remux
+        # The gate probes every video with ffprobe and remuxes a master whose moov sits after mdat.
+        # Neither binary is on the runner image: the first CI run of this gate died on FileNotFoundError.
+        run: |
+          if ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffprobe -version | head -1
       - name: Release gate - the list, each asset usable, before the upload
         # A release is not "the mp4". On 31 December a release went out with the master and the 720p and
         # no subtitles, and a master that YouTube had accepted was refused by Facebook for sitting moov
