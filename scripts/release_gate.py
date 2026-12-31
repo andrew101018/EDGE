@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import struct
 import subprocess
 import sys
@@ -69,6 +70,8 @@ def atom_order(path):
 
 
 def probe(path, entries):
+    if shutil.which("ffprobe") is None:
+        sys.exit("RELEASE GATE: ffprobe is not installed, so no video or image can be checked")
     out = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", entries,
                           "-of", "default=nw=1:nk=1", path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     return out.stdout.decode().strip().splitlines()
