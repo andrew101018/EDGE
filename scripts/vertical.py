@@ -21,7 +21,7 @@ import math
 from PIL import Image, ImageDraw, ImageFilter
 
 import render as R
-from render import bare, check_layout, _box, _BOXES
+from render import bare, check_layout, _box, _BOXES, guard_credit
 
 VW, VH = 1080, 1920
 BG, PANEL, ORANGE, WHITE, GREY, DIM, LINE = R.BG, R.PANEL, R.ORANGE, R.WHITE, R.GREY, R.DIM, R.LINE
@@ -61,7 +61,7 @@ def base(caption=None, photo=None, credit=None, licence=None):
         if a > 0:
             d.rectangle([0, i, VW, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
     if photo:
-        _guard_credit(photo, licence, credit)   # the same licence rule as the wide cut, not a second one
+        guard_credit(photo, licence, credit)   # the same licence rule as the wide cut, not a second one
         im = photo_bg(im, photo)
         d = ImageDraw.Draw(im)
     _BOXES.clear()
@@ -186,7 +186,7 @@ def stat(number, label, context, caption=None, scale=1.0, title_alpha=1.0, photo
         mix = tuple(int(BG[i] + (ORANGE[i] - BG[i]) * max(0.0, min(1.0, title_alpha))) for i in range(3))
         ar(d0, (VW // 2, 250), label, F(F_B, 60), mix)
     d = ImageDraw.Draw(im)
-    num(d, (VW // 2, 830), str(number), F(F_XB, max(20, int(360 * scale))), WHITE)
+    numstr(d, (VW // 2, 830), str(number), max(20, int(360 * scale)), WHITE)
     rule(im, 1010, 110)
     if context:
         f = F(F_M, 52)
@@ -373,27 +373,10 @@ def diagram(kind, title=None, note=None, caption=None, photo=None, credit=None, 
 
 
 
-def _guard_credit(path, licence, credit):
-    """The licence decides whether the credit is drawn, in both directions. Same rule as the wide cut."""
-    lic = (licence or "").strip().upper()
-    if not lic:
-        raise SystemExit("photo %s: no licence recorded, and an unrecorded licence is not a licence" % path)
-    if "-SA" in lic or " SA " in lic or lic.endswith("SA"):
-        raise SystemExit("photo %s: %s is share-alike, and these films do not use share-alike" % (path, licence))
-    needs = lic.startswith("CC BY") or lic.startswith("CC-BY")
-    free = lic.startswith("CC0") or "PUBLIC DOMAIN" in lic or lic in ("PD", "PD-OLD")
-    if needs and not credit:
-        raise SystemExit("photo %s: %s requires attribution and the card carries no credit" % (path, licence))
-    if free and credit:
-        raise SystemExit("photo %s: %s needs no credit and nothing is written on the image for it" % (path, licence))
-    if not (needs or free):
-        raise SystemExit("photo %s: licence %r is not one this film may use" % (path, licence))
-
-
 def photo(path, licence=None, label=None, credit=None, caption=None):
     """A photograph carrying a beat on its own, in portrait."""
-    _guard_credit(path, licence, credit)
-    im = base(caption, photo=path, credit=credit)
+    guard_credit(path, licence, credit)
+    im = base(caption, photo=path, credit=credit, licence=licence)
     if label:
         d = ImageDraw.Draw(im)
         ar(d, (VW - MARGIN, 300), label, F(F_B, 44), WHITE, anchor="rm")
@@ -403,7 +386,7 @@ def photo(path, licence=None, label=None, credit=None, caption=None):
 def opening(question, sub=None, photo=None, credit=None, caption=None, licence=None):
     """The first frame in portrait: the question over a real photograph."""
     if photo:
-        _guard_credit(photo, licence, credit)
+        guard_credit(photo, licence, credit)
     im = base(caption, photo=photo, credit=credit, licence=licence)
     d = ImageDraw.Draw(im)
     f = F(F_XB, 92)

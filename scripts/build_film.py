@@ -8,7 +8,7 @@ episode.json:
  "beats": [{"card": "stat", "args": {...}, "caption": "ما يقوله الصوت",
             "audio": "/path/A01.wav", "min_dur": 4.0}, ...]}
 """
-import hashlib, json, os, re, subprocess, sys, tempfile
+import hashlib, json, math, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_ROOT, "shared"))
@@ -50,20 +50,31 @@ def load_points(path=None):
 
     Clips carry ~200 ms of digital silence at each end. Timing a beat from the file's duration times
     the silence, and the film drifts by the sum of it (measured 130 ms per beat on 29 December).
+    A missing file or a row that cannot be read stops the build: a beat timed from its own length is
+    a plausible number, and a plausible number is worse than a missing one because nobody looks at it.
     """
     p = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "points.tsv")
+    if not os.path.exists(p):
+        raise SystemExit("points: %s does not exist - every beat would be timed from its file's "
+                         "length and carry the silence at both ends; refusing to build" % p)
     out = {}
-    try:
-        with open(p, encoding="utf-8") as f:
-            head = f.readline().rstrip("\n").split("\t")
-            for line in f:
-                row = dict(zip(head, line.rstrip("\n").split("\t")))
-                if row.get("id"):
-                    out[row["id"]] = {"start": float(row["speech_start_ms"]) / 1000.0,
-                                      "end": float(row["speech_end_ms"]) / 1000.0,
-                                      "speech": float(row["speech_s"])}
-    except (OSError, KeyError, ValueError):
-        return {}
+    with open(p, encoding="utf-8") as f:
+        head = f.readline().rstrip("\n").split("\t")
+        for n, line in enumerate(f, start=2):
+            if not line.strip():
+                continue
+            row = dict(zip(head, line.rstrip("\n").split("\t")))
+            if not row.get("id"):
+                continue
+            try:
+                out[row["id"]] = {"start": float(row["speech_start_ms"]) / 1000.0,
+                                  "end": float(row["speech_end_ms"]) / 1000.0,
+                                  "speech": float(row["speech_s"])}
+            except (KeyError, ValueError):
+                raise SystemExit("points: %s line %d is not a usable row (%r)"
+                                 % (p, n, line.rstrip("\n")[:120]))
+    if not out:
+        raise SystemExit("points: %s carries no rows" % p)
     return out
 
 
@@ -86,9 +97,16 @@ def bar_label(ep, beat=None):
 def beat_seconds(beat):
     """How long this beat is, from its own audio and the voice lane's points. One owner for the number."""
     audio = beat.get("audio")
-    if audio and os.path.exists(audio):
-        pts = points_for(audio).get(os.path.splitext(os.path.basename(audio))[0].upper())
-        d = (pts["speech"] + LEAD + TRAIL) if pts else (dur_of(audio) + PAD)
+    if audio:
+        if not os.path.exists(audio):
+            raise SystemExit("beat audio %s does not exist" % audio)
+        key = os.path.splitext(os.path.basename(audio))[0].upper()
+        pts = points_for(audio).get(key)
+        if not pts:
+            raise SystemExit("beat %s has no row in %s - timing it from the file's length would carry "
+                             "the silence at both ends; refusing to build"
+                             % (key, os.path.join(os.path.dirname(audio), "points.tsv")))
+        d = pts["speech"] + LEAD + TRAIL
     else:
         d = SILENT_MIN
     d = max(d, float(beat.get("min_dur") or 0))
@@ -434,6 +452,24 @@ def check_pairing(film_dir, when):
         raise SystemExit("pairing check failed %s - the slot table and the map disagree, do not build" % when)
 
 
+def duration_gate(master, parts, tolerance=0.25):
+    """The master against its own parts, both measured from the files.
+
+    A cut master, a part that never made it into the concat, or a part of the wrong length all show
+    up here as a difference in seconds. Both sides are read with ffprobe: nothing on either side is
+    computed by the code that produced the other.
+    """
+    got = dur_of(master)
+    want = sum(dur_of(p) for p in parts)
+    if abs(got - want) > tolerance:
+        if os.path.exists(master):
+            os.remove(master)
+        raise SystemExit("duration gate: the master is %.2fs but its %d parts are %.2fs (tolerance "
+                         "%.2fs) - refusing to keep the master" % (got, len(parts), want, tolerance))
+    print("duration gate: master %.2fs = %d parts %.2fs (files, tolerance %.2fs)"
+          % (got, len(parts), want, tolerance))
+
+
 def build(ep, master, mod=R, only=None, work=None, reuse=False):
     """Assemble the film, or a range of its beats, into a work directory that outlives one call.
 
@@ -510,14 +546,10 @@ def build(ep, master, mod=R, only=None, work=None, reuse=False):
         print("range built into %s (no concat)" % work)
         return {"work": work, "beats": [m["beat"] for m in marks]}
 
-    # the gate that would have stopped 29 December before it touched the master: the sum of the parts
-    # must be the length this episode says it is.
-    want_total = sum(beat_seconds(b)[0] for b in ep["beats"])
-    if abs(total - want_total) > 0.5:
-        raise SystemExit("assembled %.2fs but this episode is %.2fs (tolerance 0.5s) - refusing to write "
-                         "the master" % (total, want_total))
-    print("duration gate: assembled %.2fs, episode %.2fs" % (total, want_total))
-
+    # the gate that would have stopped 29 December before it touched the master. It compares the
+    # master, measured, against the parts, measured - files on both sides. Comparing the assembled
+    # total with sum(beat_seconds()) compares one function with itself: it can only prove the loop
+    # ran, never that the film is the length the episode says.
     lst = os.path.join(work, "list.txt")
     with open(lst, "w") as f:
         for p in parts:
@@ -525,11 +557,33 @@ def build(ep, master, mod=R, only=None, work=None, reuse=False):
     sh(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
         "-c", "copy", "-movflags", "+faststart", master])
     assert_faststart(master)
-    loudnorm_two_pass(master, loudness_target(ep))
+    duration_gate(master, parts)
+    try:
+        loudnorm_two_pass(master, loudness_target(ep))
+    except SystemExit:
+        if os.path.exists(master):
+            os.remove(master)
+        raise
     assert_faststart(master)   # the loudness pass rewrites the file: the atom order is checked again
     info = {"master": master, "seconds": round(dur_of(master), 2), "size": os.path.getsize(master),
             "beats": marks, "slug": ep.get("slug"), "kind": ep.get("kind")}
     json.dump(info, open(os.path.splitext(master)[0] + ".json", "w"), ensure_ascii=False, indent=1)
+    # the contract tests are part of the build, not a thing someone remembers to run: a master that
+    # fails one is deleted here, because a written master is a published film the moment nobody looks.
+    test = os.path.join(_ROOT, "scripts", "tests", "test_build_contract.py")
+    if os.path.exists(test):
+        ep_copy = os.path.join(work, "episode.json")
+        json.dump(ep, open(ep_copy, "w", encoding="utf-8"), ensure_ascii=False)
+        r = subprocess.run([sys.executable, test, master, os.path.splitext(master)[0] + ".json", ep_copy],
+                           stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+        out = r.stdout.decode("utf-8", "replace").strip()
+        print(out)
+        if r.returncode != 0:
+            for f in (master, os.path.splitext(master)[0] + ".json"):
+                if os.path.exists(f):
+                    os.remove(f)
+            raise SystemExit("build contract: %s failed a contract test - the master was deleted, not "
+                             "shipped:\n%s" % (master, out))
     return info
 
 
@@ -550,9 +604,14 @@ def loudnorm_two_pass(path, target):
     blob = probe.stderr.decode("utf-8", "replace")
     m = re.search(r"\{[^{}]*input_i[^{}]*\}", blob, re.S)
     if not m:
-        print("   loudness: could not measure, leaving the mix as it is")
-        return
+        raise SystemExit("loudness: %s did not measure - a film whose loudness is unknown does not ship "
+                         "(leaving the mix as it is would print a number nobody checked)" % path)
     meas = json.loads(m.group(0))
+    vals = [meas.get(k) for k in ("input_i", "input_tp", "input_lra", "input_thresh", "target_offset")]
+    if any(v is None or not math.isfinite(float(v)) for v in vals):
+        raise SystemExit("loudness: %s measures %r - a silent or unreadable track has no integrated "
+                         "loudness, and a film whose loudness is unknown does not ship"
+                         % (path, meas.get("input_i")))
     af = ("loudnorm=I=%d:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:"
           "measured_thresh=%s:offset=%s" % (target, meas["input_i"], meas["input_tp"],
                                             meas["input_lra"], meas["input_thresh"],

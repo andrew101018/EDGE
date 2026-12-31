@@ -313,7 +313,9 @@ def stat(number, label, context, caption=None, scale=1.0, title_alpha=1.0, photo
         mix = tuple(int(BG[i] + (ORANGE[i] - BG[i]) * max(0.0, min(1.0, title_alpha))) for i in range(3))
         ar(d0, (W // 2, 200), label, F(F_B, 50), mix)
     d = ImageDraw.Draw(im)
-    num(d, (W // 2, 400), str(number), F(F_XB, max(20, int(250 * scale))), WHITE)
+    # a scoreline or a decimal in the big number: Kufi has no '-' and no '.', and the frame showed
+    # a notdef box where the punctuation should be. numstr already routes those to a Latin face.
+    numstr(d, (W // 2, 400), str(number), max(20, int(250 * scale)), WHITE)
     d.rectangle([W // 2 - 90, 552, W // 2 + 90, 558], fill=ORANGE)
     if context:
         ar(d, (W // 2, 640), context, F(F_M, 42), WHITE)
@@ -603,6 +605,16 @@ def opening(question, sub=None, photo=None, credit=None, caption=None, licence=N
     if sub:
         ar(d, (W // 2, y + 80), sub, F(F_M, 54), WHITE)
     return im
+
+
+def guard_credit(path, licence, credit):
+    """The one licence rule. Imported by the vertical cut and, when it has a licence field, the card.
+
+    A copy of this function lost a clause inside a week (vertical.py's copy dropped "PD, CC0 or CC BY
+    only" from its refusal message): two copies of a rule are two rules, and the weaker one is the one
+    that runs where nobody is looking.
+    """
+    return _guard_credit(path, licence, credit)
 
 
 def _guard_credit(path, licence, credit):

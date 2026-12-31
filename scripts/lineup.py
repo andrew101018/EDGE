@@ -376,9 +376,42 @@ def check_shape(team, rows):
           % (name, team.get("formation"), outfield))
 
 
+
+def licence_report(d, strict=False):
+    """Which player photos carry a licence, and which do not. A report today, a gate when the field exists.
+
+    The card drew any URL it was given with no licence question at all: the rule lived in a comment at
+    the top of this file and in render._guard_credit, and nowhere in the path a card takes. The payload
+    has no licence field yet, so refusing here would stop every lineup card on a working day. Instead
+    every photo is listed with what it says, and --strict-licence turns the same list into a refusal
+    the day the field is filled in.
+    """
+    missing, ok = [], []
+    for team_key in ("home", "away"):
+        team = d.get(team_key) or {}
+        for row in team.get("rows") or []:
+            for p in row or []:
+                if not isinstance(p, dict) or not p.get("img"):
+                    continue
+                lic = (p.get("licence") or "").strip()
+                if lic:
+                    ok.append((p.get("name", "?"), lic, p.get("credit") or ""))
+                else:
+                    missing.append((p.get("name", "?"), p["img"]))
+    for name, lic, credit in ok:
+        print("licence: %s -> %s%s" % (name, lic, (" (credit: %s)" % credit) if credit else ""))
+    for name, img in missing:
+        print("licence: %s -> NO LICENCE RECORDED (%s)" % (name, img))
+    if strict and missing:
+        raise SystemExit("licence: %d player photo(s) carry no licence (%s) - refusing to draw the card"
+                         % (len(missing), ", ".join(n for n, _ in missing)))
+    return ok, missing
+
 def main():
-    src, out = sys.argv[1], os.path.abspath(sys.argv[2])
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    src, out = args[0], os.path.abspath(args[1])
     d = western_digits(json.load(open(src, encoding="utf-8")))
+    licence_report(d, strict="--strict-licence" in sys.argv)
 
     sides = [t for t in (d["home"], d["away"]) if t.get("formation") and t.get("rows")]
     solo = len(sides) == 1
