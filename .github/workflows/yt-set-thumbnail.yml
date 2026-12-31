@@ -1,8 +1,13 @@
 name: Set a custom thumbnail on a published video, and prove it landed
 
 # Sets a thumbnail on an ALREADY published video through the official Data API, then reads the
-# image back from i.ytimg.com and compares the bytes. The API answering 200 is not the proof; the
-# CDN comparison is. No other field on the video is touched.
+# image back from i.ytimg.com and compares it pixel by pixel with the file it uploaded. The API
+# answering 200 is not the proof; the CDN comparison is. No other field on the video is touched.
+#
+# The CDN never serves back the exact bytes that were uploaded: YouTube transcodes the image, so a
+# PNG comes back as a JPEG with a different sha256. Measured on 31 December 2026 for aAZZr4qtGZE:
+# source 24,884 bytes PNG, maxresdefault 28,480 bytes JPEG, mean absolute difference 1.02 on a 64x36
+# grid, against 56.59 for a different card. So the proof is the picture, not the byte count.
 #
 # Same secrets as yt-upload-film: YOUTUBE_TOKEN (refresh token, or a JSON blob with client_id,
 # client_secret and refresh_token). thumbnails.set needs youtube.force-ssl or youtube.upload, the
@@ -196,11 +201,17 @@ jobs:
         run: |
           set -e
           python3 - <<'PY'
-          import hashlib, os, time, urllib.request, urllib.error
+          import hashlib, os, subprocess, time, urllib.request, urllib.error
           vid = os.environ["VID"]
-          local = hashlib.sha256(open(os.path.join("dl", os.environ["ASSET"]), "rb").read()).hexdigest()
-          want = local
-          print("local sha256=%s" % local)
+          local = os.path.join("dl", os.environ["ASSET"])
+          print("local sha256=%s" % hashlib.sha256(open(local, "rb").read()).hexdigest())
+
+          def pixels(path, tmp):
+              subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path, "-vf", "scale=64:36",
+                              "-f", "rawvideo", "-pix_fmt", "rgb24", tmp], check=True)
+              return open(tmp, "rb").read()
+
+          want = pixels(local, "/tmp/want.raw")
           sizes = ["maxresdefault.jpg", "hqdefault.jpg"]
           deadline = time.time() + 10 * 60
           attempt = 0
@@ -216,13 +227,21 @@ jobs:
                   except urllib.error.HTTPError as e:
                       seen.append("%s http %s" % (name, e.code))
                       continue
-                  got = hashlib.sha256(data).hexdigest()
-                  if got == want:
-                      print("MATCH %s after %d attempts, %d bytes" % (name, attempt, len(data)))
-                      print("attempts=%d size=%s elapsed=%ds" % (attempt, name, attempt * 30))
-                      open("cdn-proof.txt", "w").write("attempts=%d matched=%s bytes=%d\n" % (attempt, name, len(data)))
+                  open("/tmp/cdn.jpg", "wb").write(data)
+                  got = pixels("/tmp/cdn.jpg", "/tmp/got.raw")
+                  mad = sum(abs(x - y) for x, y in zip(want, got)) / float(len(want))
+                  print("attempt %d %s: %d bytes, sha256 %s, mean abs difference %.2f"
+                        % (attempt, name, len(data), hashlib.sha256(data).hexdigest()[:16], mad))
+                  # 8 sits far from both ends: 1.02 for the same card after transcoding, 56.59 for a
+                  # different card. The sha256 is printed for the record but never compared: the CDN
+                  # serves a re-encoded JPEG, so equal bytes are not what a correct run looks like.
+                  if mad <= 8.0:
+                      print("MATCH %s after %d attempts, mean abs difference %.2f" % (name, attempt, mad))
+                      open("cdn-proof.txt", "w").write(
+                          "attempts=%d matched=%s mad=%.2f bytes=%d sha256=%s\n"
+                          % (attempt, name, mad, len(data), hashlib.sha256(data).hexdigest()))
                       raise SystemExit(0)
-                  seen.append("%s %s %d bytes" % (name, got[:12], len(data)))
+                  seen.append("%s mad %.2f %d bytes" % (name, mad, len(data)))
               print("attempt %d: no match yet (%s)" % (attempt, "; ".join(seen[-2:])))
               time.sleep(30)
           raise SystemExit("CDN_NEVER_MATCHED after %d attempts: %s" % (attempt, "; ".join(seen[-4:])))
@@ -240,6 +259,6 @@ jobs:
             if [ -f cdn-proof.txt ]; then
               echo "- CDN proof: $(cat cdn-proof.txt)"
             else
-              echo "- CDN proof: **none — the run did not confirm the bytes at the CDN**"
+              echo "- CDN proof: **none — the run did not confirm the picture at the CDN**"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
