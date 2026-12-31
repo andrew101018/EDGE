@@ -66,7 +66,17 @@ jobs:
           gh release create "$TAG" "$SRC#$ASSET" --title "$TAG" --notes "asset from $SRC"
           # READ THE NAME BACK (Main, 28 Dec 15:31). The label after # is what names the asset, and a
           # release whose asset is called something else is a release the dispatch lanes cannot find.
-          NAMES=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+          # RETRY THE READ, NOT THE CREATE (Main, 31 Dec 11:38). gh release view can list an empty
+          # asset set for a second or two right after create, and this guard has cried wolf on runs
+          # that were fine. Five reads two seconds apart, then the verdict stands: the retry covers
+          # GitHub's delay in showing the asset, never an asset that is not there.
+          NAMES=""
+          for i in 1 2 3 4 5; do
+            NAMES=$(gh release view "$TAG" --json assets --jq '.assets[].name')
+            if printf '%s\n' "$NAMES" | grep -Fxq "$ASSET"; then break; fi
+            echo "read $i/5: $ASSET not listed yet, retrying in 2s"
+            sleep 2
+          done
           echo "ASSETS CREATED:"; printf '%s\n' "$NAMES" | sed 's/^/  - /'
           if ! printf '%s\n' "$NAMES" | grep -Fxq "$ASSET"; then
             echo "ASSET_NAME_MISMATCH asked for $ASSET on $TAG, the release holds the names above"
