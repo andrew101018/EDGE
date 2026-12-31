@@ -164,3 +164,89 @@ The first patch offered (from the film lane, `a2a7381d`) was refused: it had bee
 older `main` that did not yet carry `check_pairing` and `assert_faststart`, so `build_film.py`
 conflicted in three hunks. It was aborted, nothing was resolved by hand, and the lane re-cut the
 patch on top of current `main`.
+
+## A gate measured by the thing it measures is not a gate (31 Dec, review)
+
+The duration gate compared `sum(beat_seconds())` with `sum(beat_seconds())`: both sides came out of the
+same function, so it could only prove the loop ran. It is now `duration_gate(master, parts)`:
+`dur_of(master)` against `sum(dur_of(part))` - ffprobe on both sides, nothing computed by the code that
+produced the other side. Tolerance 0.25 s, and the master is deleted when it fails.
+
+Shown refusing: a master cut to 5.10 s against 8.00 s of parts (`duration gate: the master is 5.10s but
+its 2 parts are 8.00s`), and a master against one part instead of two. Shown accepting with the check
+removed: the same 5.10 s file passed and stayed on disk.
+
+Audit of the rest of `build_film.py` for the same pattern:
+
+| comparison | sides | verdict |
+|---|---|---|
+| `duration_gate` | `dur_of(master)` vs `sum(dur_of(part))` | independent (files) |
+| reuse check | `dur_of(existing)` vs `beat_seconds(b)` | independent (file vs computed) |
+| reuse frames | `frames_of(existing)` vs `round(want*FPS)` | independent (file vs computed) |
+| `loudnorm_two_pass` | measured `I` from the written file vs `loudness.TOLERANCE` | independent |
+| `hold_guard` / `same_picture_guard` | frame differences from the encoded parts vs a floor | independent |
+| `title_guard` | `sum(beat_seconds())` vs `TITLE_MAX_SECONDS` | independent (computed vs constant) |
+| `points.tsv` timing | `pts["speech"]` from the file vs nothing | now refuses when the row is absent |
+
+Rule: if both sides of a check are produced by the same function, the check is a print statement with a
+raise attached. Find the file or the constant that makes one side independent.
+
+Also fixed in the same review: `points.tsv` missing or a missing row now raises instead of timing the
+beat as `dur_of(audio) + PAD` (a plausible number is worse than a missing one); an unmeasurable or
+silent track (`input_i = -inf`) now raises instead of leaving the mix as it was; and `build()` runs
+`scripts/tests/test_build_contract.py` and deletes the master and its json when a test fails.
+
+## Two copies of a rule are two rules (31 Dec)
+
+`_guard_credit` existed in `render.py` and again in `vertical.py`. The copy had already lost a clause:
+its refusal said "is not one this film may use" where the original said "(PD, CC0 or CC BY only)". A
+week, one copy, one constraint gone, nobody noticed - because nothing compares the two.
+
+Rule: a check that decides what may be published lives in one function, and every surface imports it.
+If a second copy is unavoidable, a test compares the copies; otherwise the copy is the one that runs.
+
+Done here: `render.guard_credit` is the single entry point, `vertical.py` imports it and its copy is
+deleted. Two defects fell out of doing it:
+
+1. `vertical.photo()` never passed `licence` to `base()`, and `base()` is the one that checks - so every
+   licensed photo on the vertical cut was refused with "no licence recorded". The vertical could not
+   draw a licensed photograph at all. Now forwarded: CC BY + credit accepted, CC BY without a credit
+   refused, CC0 with a credit refused, share-alike refused, no licence refused.
+2. `scripts/lineup.py` had no licence check in any form - `licence` appeared only in a comment. A CC BY
+   photo was fetched over http and inlined into the card with no question (`lineup.marker()` returns
+   the data URI). It now reports every player photo's licence and has `--strict-licence`, which refuses.
+   The payload has no licence field yet, so the refusal is off until the field is filled in: a gate that
+   stops every lineup card on a working day is not a licence fix, it is an outage.
+
+The field the card needs: `licence` and `credit` per player, taken from `assets/stills/index.json`
+(`licence`, `author`, `licence_url`, `page`, `cleared_by`), resolved by `still` reference rather than a
+bare URL. `assets.load_stills()` already refuses any index entry with no licence.
+
+## A check that refuses the right thing and accepts the wrong one (31 Dec)
+
+The vertical cut's licence guard ran twice: once in `photo()` with the licence, once inside `base()`
+without it, because `photo()` never passed `licence` on. The result was not a missing check. It was a
+check that refused every licensed photograph ("no licence recorded") and accepted the one thing it
+should have refused - a card whose licence nobody had recorded at all, since that path never carried
+the field either.
+
+A gate that fails open is the usual worry. This one failed in both directions at once, and it looked
+like a strict gate from the outside: every honest photo bounced, so nobody got as far as the dishonest
+one. When a gate refuses something that is plainly correct, the gate is broken - not the input.
+
+Shown after the fix, on the same file: no licence refused, share-alike refused, CC BY without a credit
+refused, CC BY with a credit accepted, CC0 without a credit accepted, CC0 with a credit refused.
+
+## Gaps found after the merge (31 Dec)
+
+- **`photo_run()` did not survive the merge.** The rule "no more than three consecutive cards without
+  a photograph" was in the older build and is **not in the merged `build_film.py`** - the film that
+  ships is checked by `preflight` and by the four guards, and nothing counts the photo run. Today's
+  floor is main's "one photograph every ten cards", which is looser than the rule that was lost. This
+  is a **gap, not a choice**: the next change to the build adds `photo_run()` back, refusing above
+  three consecutive cards, with the number printed beside motion, grid and bed.
+- **The thumbnail's strongest material is the Egypt match, not the goal count.** For a year review the
+  cover says 308 goals in 104 matches: readable at 320x180, and no tension in it. The film's actual
+  hook is "Egypt 2-0 up on Argentina, and out" - it was not used on 31 December because the cover must
+  promise what the film delivers, and the film's argument is the tournament's size, not one match.
+  **It is the first candidate for the second cover** once the cover test has a baseline.
