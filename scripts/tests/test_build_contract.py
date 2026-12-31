@@ -183,6 +183,88 @@ def _build_mod():
     return importlib.import_module("build_film")
 
 
+def _frames_per_beat(fps):
+    return 60.0 / 90.0 * fps
+
+
+def test_cut_on_grid(marks_path, master=None):
+    """Every cut must land on the 90 BPM grid, and the tolerance is the film's own half frame.
+
+    Why the half frame and not a comfortable number: at 25 fps one 90 BPM beat is 16.667 frames, so
+    the grid is unreachable at any tolerance wider than half a frame, and a wider tolerance would
+    pass the exact defect this gate exists for. Measured on 31 December's film: the cuts drifted
+    13.3 ms per beat to 106.7 ms by beat 16, and a gate set at "about a tenth of a second" would
+    have called that a pass.
+    """
+    import json as _json
+    import subprocess as _sub
+    beats = _json.load(open(marks_path, encoding="utf-8"))["beats"]
+    fps = 25.0
+    if master:
+        try:
+            out = _sub.run(["ffprobe", "-v", "error", "-select_streams", "v:0",
+                            "-show_entries", "stream=r_frame_rate", "-of", "default=nw=1:nk=1",
+                            master], capture_output=True, text=True, check=True).stdout.strip()
+            num, _, den = out.partition("/")
+            fps = float(num) / float(den or 1)
+        except Exception:
+            pass
+    grid = 60.0 / 90.0
+    tol = 0.020  # main, 31 Dec: any cut more than 20 ms off the grid fails the build
+    worst = (0, 0.0)
+    for b in beats[1:]:
+        err = abs(b["start"] - round(b["start"] / grid) * grid)
+        if err > worst[1]:
+            worst = (b["beat"], err)
+    if worst[1] > tol:
+        return False, ("beat %d lands %.1f ms off the 90 BPM grid at %.1f fps, tolerance is %.1f ms "
+                       "(main, 31 Dec) - %d frames per beat is %.3f, so the grid cannot be hit by "
+                       "rounding each part; render at 30 fps (20 frames a beat) or cut in multiples "
+                       "of 3 beats"
+                       % (worst[0], worst[1] * 1000, fps, tol * 1000, round(_frames_per_beat(fps)),
+                          _frames_per_beat(fps)))
+    return True, "every cut within %.1f ms of the grid at %.1f fps (worst: beat %d at %.1f ms)" % (
+        tol * 1000, fps, worst[0], worst[1] * 1000)
+
+
+def _has_photo(beat):
+    args = beat.get("args") or {}
+    if isinstance(args, str):
+        return ("photo" in args) or ("'path'" in args)
+    return bool(args.get("photo") or args.get("path"))
+
+
+def test_photo_density(marks_path, episode_path):
+    """No more than ten cards in a row without a real photograph behind them.
+
+    The count is over the film as built, so it reads the episode for which beats carry a photograph
+    and the marks for their order. A card that shows a picture is a card the viewer can look at; ten
+    cards of type in a row is a slideshow, which is the thing the rule forbids.
+    """
+    import json as _json
+    beats = _json.load(open(marks_path, encoding="utf-8"))["beats"]
+    ep = _json.load(open(episode_path, encoding="utf-8"))
+    by_num = {i + 1: b for i, b in enumerate(ep["beats"])}
+    run = best = 0
+    run_from = best_from = None
+    for b in beats:
+        src = by_num.get(b["beat"], {})
+        if _has_photo(src):
+            run, run_from = 0, None
+        else:
+            if run == 0:
+                run_from = b["beat"]
+            run += 1
+            # the start is carried with the length: reading it off the last run examined reported
+            # beat 15 for a run that actually began at beat 7.
+            if run > best:
+                best, best_from = run, run_from
+    if best > 10:
+        return False, ("%d cards in a row without a photograph, from beat %d - the limit is 10 "
+                       "(a slideshow starts there)" % (best, best_from))
+    return True, "longest run with no photograph is %d cards, from beat %s (limit 10)" % (best, best_from)
+
+
 def test_section_guard():
     """An episode whose beats carry no section must not build.
 
@@ -339,7 +421,10 @@ def main(argv):
               ("title guard", test_title_guard()),
               ("hold guard", test_hold_guard()),
               ("same picture guard", test_same_picture_guard()),
-              ("number faces", test_number_faces())]
+              ("number faces", test_number_faces()),
+              ("cut on the grid", test_cut_on_grid(marks, master)),
+              ("photo density", test_photo_density(marks, ep) if ep else
+               (False, "no episode given, so the photograph rule cannot be measured"))]
     bad = 0
     for name, (ok, detail) in checks:
         print("%-18s %s  %s" % (name, "PASS" if ok else "FAIL", detail))

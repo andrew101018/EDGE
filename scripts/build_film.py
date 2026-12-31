@@ -19,7 +19,11 @@ import rules_gate
 import render as R
 import vertical as V
 
-FPS = 25
+# 30, not 25. At 90 BPM one beat is exactly 20 frames at 30 fps and 16.667 frames at 25, so at 25 the
+# grid is unreachable: each part has to round to a whole frame and the cuts drift 13.3 ms per beat.
+# Measured on 31 December's film: 106.7 ms off the grid by beat 16. 30 fps removes the constraint
+# instead of making the edit obey it.
+FPS = 30
 CRF = 20
 PAD = 0.45
 SILENT_MIN = 4.0
@@ -296,7 +300,19 @@ def part(beat, i, workdir, mod=R, ep=None, total_beats=None):
     return out, d
 
 
-HOLD_EPS = 0.5   # mean abs difference of 0-255 between the first and last frame of a held card
+def hold_eps(fps=None):
+    """The stillness limit for a held card, tied to the frame rate that produced the noise floor.
+
+    card-rules.md: 1.0 at 30 fps, 0.5 at 25. The same still opening measured 0.034 at 25 fps and 0.59
+    at 30 fps - seventeen times the noise for the same picture - while a card that really pushes read
+    15.7. A limit that stays put when the scale moves is arbitrary, so the number follows the rate
+    instead of being a constant that is right for one of them.
+    """
+    rate = FPS if fps is None else fps
+    return 1.0 if rate >= 30 else 0.5
+
+
+HOLD_EPS = hold_eps()   # mean abs difference of 0-255 between the first and last frame of a held card
 
 
 def frame_diff(path):
@@ -363,9 +379,11 @@ def hold_guard(part_path, beat, i):
     if i != 1 and card != "opening":
         return
     d = frame_diff(part_path)
-    if d > HOLD_EPS:
-        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f) - "
-                         "the opening is a still, and a move here breaks card-rules.md" % (i, card, d, HOLD_EPS))
+    eps = hold_eps()
+    if d > eps:
+        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f at "
+                         "%d fps) - the opening is a still, and a move here breaks card-rules.md"
+                         % (i, card, d, eps, FPS))
     print("   beat %02d %s held still (frame difference %.3f)" % (i, card, d))
 
 
