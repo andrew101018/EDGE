@@ -72,16 +72,11 @@ def check_episode(path):
         if fn is None:
             bad.append((i, b.get("card"), ["no such card"], ""))
             continue
-        args = dict(b.get("args") or {})
-        if b.get("caption"):
-            args["caption"] = b["caption"]      # the caption lives on the beat, not in args; without this
-        try:                                     # the caption is never drawn and the check is vacuous
-            B.guard_digits(b, i)
-            if b.get("card") == "photo" and not (b.get("photo") or b.get("still_id")):
-                raise SystemExit("بيت صورة من غير still_id ولا photo — الحلقة لازم تسمّي صورتها")
-            if b.get("photo") or b.get("still_id"):
-                args["path"], args["credit"] = B.resolve_photo(b, ep)
-            fn(**args).save(os.path.join(work, "%02d.png" % i))
+        # one path, not two: the preflight draws through the same still() the build uses. A copy of
+        # that logic here drifts - it kept passing lines_type straight to a card that never takes it,
+        # and it resolved photos by an older rule than the build's.
+        try:
+            B.still(b, os.path.join(work, "%02d.png" % i), R, i, ep)
         except SystemExit as e:
             bad.append((i, b.get("card"), ["see message"], str(e)))
         except TypeError as e:

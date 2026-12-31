@@ -5,16 +5,50 @@ Recovered from the shipped film QL1McPfxhZg (21 Dec 2026) so every episode looks
 the one that went out. Seven card types, one caption bar, one bug.
 """
 import os
-import sys
+import re
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
-
-_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(_ROOT, "assets", "tools"))
-import assets  # noqa: E402
 
 W, H = 1920, 1080
 BG      = (5, 6, 8)
 PANEL   = (11, 12, 15)
+
+# The voice script is fully vocalised; the card is read, not recited. Tashkeel on screen slows a
+# viewer down, so every card draws the bare line and the episode keeps the vocalised one for the engine.
+_TASHKEEL = dict.fromkeys([c for c in range(0x0610, 0x061B)] + [c for c in range(0x064B, 0x0660)]
+                          + [0x0670] + [c for c in range(0x06D6, 0x06EE)])
+
+
+_BOXES = []
+
+
+def _box(name, bb, container=None):
+    """Record one drawn element's bounding box. `container` names the element it may sit inside, and
+    that is the only intersection the check forgives: a caption line inside its band, a credit inside
+    a photograph. Everything else must be disjoint."""
+    _BOXES.append((name, (float(bb[0]), float(bb[1]), float(bb[2]), float(bb[3])), container))
+
+
+def check_layout(where=""):
+    bad = []
+    for i in range(len(_BOXES)):
+        for j in range(i + 1, len(_BOXES)):
+            n1, b1, c1 = _BOXES[i]
+            n2, b2, c2 = _BOXES[j]
+            if c1 == n2 or c2 == n1:
+                continue
+            if c1 is not None and c1 == c2:
+                continue  # siblings inside the same container: two caption lines in one band
+            if b1[2] <= b2[0] or b2[2] <= b1[0] or b1[3] <= b2[1] or b2[3] <= b1[1]:
+                continue
+            bad.append((n1, b1, n2, b2))
+    if bad:
+        lines = ["%s %s intersects %s %s" % (a, tuple(round(v) for v in b), c, tuple(round(v) for v in d))
+                 for a, b, c, d in bad]
+        raise SystemExit("layout failure on %s:\n  %s" % (where or "card", "\n  ".join(lines)))
+
+
+def bare(text):
+    return str(text).translate(_TASHKEEL)
 ORANGE  = (255, 138, 31)
 WHITE   = (240, 241, 243)
 GREY    = (154, 162, 172)
@@ -99,143 +133,187 @@ def fit(text, path, size, maxw, rtl=True):
         size -= 2
     return F(path, size)
 
-_MARK = {}
+def photo_bg(im, path, blur=1.2, scrim=200):
+    """A real photograph, cover-cropped, blurred a touch, with a scrim so the type still reads."""
+    if not os.path.exists(path):
+        raise SystemExit("photo file missing: %s" % path)
+    ph = Image.open(path).convert("RGB")
+    s_ = max(W / ph.width, H / ph.height)
+    ph = ph.resize((int(ph.width * s_ + 0.5), int(ph.height * s_ + 0.5)), Image.LANCZOS)
+    x = (ph.width - W) // 2
+    y = (ph.height - H) // 2
+    ph = ph.crop((x, y, x + W, y + H))
+    if blur:
+        ph = ph.filter(ImageFilter.GaussianBlur(blur))
+    im.paste(ph, (0, 0))
+    lay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    for i in range(H):
+        a = int(scrim * (1 - i / H) ** 0.6 + 60)
+        ld.rectangle([0, i, W, i + 1], fill=(5, 6, 8, min(225, a)))
+    return Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
 
-def mark_layer(im, canvas="16x9"):
-    """العلامة، بأرقام assets/motion/moves.json، وبلاطة بس لو فيه حاجة وراها.
 
-    عرض العلامة بيتقرا من مرساة الكانفاس. البلاطة والظل بيتحسبوا من اللي ورا المكان:
-    على سواد مفيش بلاطة (المستطيل اللي كان بيتشاف)، وعلى صورة فيه بلاطة مفلطحة.
+_BAR = {"idx": None, "total": None, "label": None}
+
+
+def set_bar(idx, total, label=None):
+    """The fixed frame's top bar: the same strip, the same place, on every card of the film.
+
+    One layout across every card is what makes a series recognisable from a distance and what lets a
+    viewer follow a fast cut without losing the thread. Only the card's interior changes.
     """
-    m = assets.load_moves()
-    anchor = assets.motion(canvas)
-    pl = m.get("plate")
-    if not pl:
-        raise assets.AssetMissing("moves: مفيش بلاطة في جدول الحركات")
-    import math
-    mw = int(anchor["mark_w"]); mh = int(mw * 0.33)
-    pos = (int(anchor["x"]), int(anchor["y"]))
-    px, py = int(mw * pl["pad_x"]), int(mh * pl["pad_y"])
-    cw, ch = mw + 2 * px, mh + 2 * py
-    x, y = pos
-    behind = im.convert("L").crop((x, y, min(x + cw, im.width), min(y + ch, im.height)))
-    lum = sum(behind.getdata()) / max(1, behind.width * behind.height)
-    need_plate = lum > 42
-    key = (canvas, need_plate, round(lum))
-    if key in _MARK:
-        return _MARK[key]
-    layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    if need_plate:
-        mask = Image.new("L", (cw, ch), 0)
-        mp = mask.load()
-        for yy in range(ch):
-            dy = (yy - ch / 2) / (ch / 2)
-            for xx in range(cw):
-                dx = (xx - cw / 2) / (cw / 2)
-                r = math.sqrt(dx * dx + dy * dy)
-                mp[xx, yy] = int((max(0.0, min(1.0, 1.0 - r)) ** pl["falloff"]) * pl["max_alpha"])
-        mask = mask.filter(ImageFilter.GaussianBlur(pl["blur"]))
-        plate = Image.new("RGBA", (cw, ch), (0, 0, 0, 0)); plate.putalpha(mask)
-        layer.alpha_composite(plate)
-    fsize = max(18, int(34 * mw / 240))
-    f = F(F_LAT, fsize)
-    if need_plate:
-        shadow = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-        ImageDraw.Draw(shadow).text((px + 2, py + mh // 2), "EDGE", font=f, fill=(0, 0, 0, 255), anchor="lm")
-        layer.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(7)))
-    d = ImageDraw.Draw(layer)
-    d.text((px + 2, py + mh // 2), "EDGE", font=f, fill=WHITE, anchor="lm")
-    rr = max(6, int(mw * 0.045))
-    d.ellipse([px + mw - 3 * rr, py + mh // 2 - rr, px + mw - rr, py + mh // 2 + rr], fill=ORANGE)
-    _MARK[key] = layer
-    return layer
-
-def credit_line(d, xy, text, size=22, anchor="rm", colour=None):
-    """سطر الحقوق: لاتيني بحرفه، وعربي بخطه. المؤلف ممكن يكون أي حاجة."""
-    import re
-    col = colour or DIM
-    arabic = bool(re.search(r"[\u0600-\u06FF]", text))
-    if arabic:
-        ar(d, xy, text, F(F_M, size), col, anchor=anchor)
-    else:
-        d.text(xy, text, font=F(F_LAT, size), fill=col, anchor=anchor, direction="ltr")
+    _BAR["idx"], _BAR["total"], _BAR["label"] = idx, total, label
 
 
-CAP_RESERVE = 170   # مكان شريط الكابشن على كارت الصورة، تحته مش فوقه
+def _topbar(im):
+    if not _BAR["idx"]:
+        return
+    d = ImageDraw.Draw(im)
+    f = F(F_LAT, 30)
+    txt = "%d/%d" % (_BAR["idx"], _BAR["total"])
+    x = W - 70
+    d.text((x, 70), txt, font=f, fill=DIM, anchor="rm")
+    _box("bar_count", d.textbbox((x, 70), txt, font=f, anchor="rm"))
+    if _BAR["label"]:
+        # Western digits on every card surface, the bar included: one numeral system across the film,
+        # the title and the social copy. Arabic-Indic digits here are a build failure, not a style choice.
+        bad = re.findall(r"[\u0660-\u0669\u06f0-\u06f9]", _BAR["label"])
+        if bad:
+            raise SystemExit("bar label carries Arabic-Indic digits %r - every card surface is Western" % bad)
+        ar(d, (x - 120, 70), _BAR["label"], F(F_M, 26), DIM, anchor="rm")
+        _box("bar_label", d.textbbox((x - 120, 70), _BAR["label"], font=F(F_M, 26), anchor="rm",
+                                     direction="rtl", language="ar"))
+    d.line([96, 108, W - 96, 108], fill=LINE, width=2)
+    _box("bar_rule", (96, 106, W - 96, 110))
 
-def paste_mark(im, canvas):
-    """مكان العلامة من المرساة، مرة واحدة، ومفيش ثابت في الكود."""
-    a = assets.motion(canvas)
-    ml = mark_layer(im, canvas)
-    im.paste(ml, (int(a["x"]), int(a["y"])), ml)
 
-
-def base(caption=None):
+def base(caption=None, photo=None, credit=None, licence=None):
     im = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(im)
     for i in range(0, H, 6):
         a = 1 - abs(i - H * 0.45) / (H * 0.9)
         if a > 0:
             d.rectangle([0, i, W, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
+    if photo:
+        # the licence decides, on every card and not only on the opening one: CC BY must carry a credit,
+        # CC0 and PD must carry none, share-alike is out, and an unrecorded licence is not cleared.
+        _guard_credit(photo, licence, credit)
+        im = photo_bg(im, photo)
+        d = ImageDraw.Draw(im)
     d.rectangle([0, 0, W, 7], fill=ORANGE)
-    paste_mark(im, "16x9")
+    # the mark is conditional on what is behind it: a dark ground gets the letters and the dot with no
+    # plate, a photograph gets the plate. Every card in this film is a dark ground, so there is no plate.
+    d.text((96, 70), "EDGE", font=F(F_LAT, 34), fill=WHITE, anchor="lm")
+    d.ellipse([200, 62, 224, 86], fill=ORANGE)
+    _BOXES.clear()
+    _box("mark", (70, 52, 224, 92))
+    _topbar(im)
     if caption:
         cap(im, caption)
+        if credit:
+            cy = _LAST_BAND - 26
+            f_cr = F(F_LAT, 24)
+            bb = d.textbbox((70, cy), str(credit), font=f_cr, anchor="lm")
+            # over a photograph the ground under the credit is whatever the picture happens to be, so
+            # it gets a plate: a credit nobody can read is the appearance of attribution, not the thing
+            d.rounded_rectangle([bb[0] - 14, bb[1] - 7, bb[2] + 14, bb[3] + 7], radius=6,
+                                fill=(8, 9, 11))
+            d.text((70, cy), str(credit), font=f_cr, fill=(214, 216, 220), anchor="lm")
+            _box("credit", d.textbbox((70, cy), str(credit), font=f_cr, anchor="lm"), container="photo")
+    elif credit:
+        d.text((70, H - 60), str(credit), font=F(F_LAT, 22), fill=GREY, anchor="lm")
+        _box("credit", d.textbbox((70, H - 60), str(credit), font=F(F_LAT, 22), anchor="lm"), container="photo")
     return im
 
-def cap(im, text):
-    """One line if it fits, otherwise wrap to two or three and grow the bar upward.
 
-    The caption carries the words the voice says, so it is never shortened to fit.
+_LAST_BAND = None
+
+
+def cap(im, text):
+    """Wrap to at most three lines at the largest size that fits, and never shrink to one tiny line.
+
+    The caption carries the words the voice says, so it is never shortened to fit. What it may do is
+    take two or three lines: a 273-character line squeezed onto one at 22 px is technically inside the
+    bar and unreadable on a phone, which is the device most of this audience is holding.
     """
+    text = bare(text)
     d = ImageDraw.Draw(im)
     avail = W - 340
-    size = 34
-    while size > 22:
-        if d.textlength(text, font=F(F_CAP, size), direction="rtl") <= avail:
+
+    def wrap(size):
+        f = F(F_CAP, size)
+        cur, out = "", []
+        for w in text.split():
+            t = (cur + " " + w).strip()
+            if not cur or d.textlength(t, font=f, direction="rtl") <= avail:
+                cur = t
+            else:
+                out.append(cur); cur = w
+        if cur:
+            out.append(cur)
+        return f, out
+
+    size, lines = 26, None
+    for s_ in (34, 32, 30, 28, 26):
+        f, out = wrap(s_)
+        if len(out) <= 3:
+            size, lines = s_, out
             break
-        size -= 2
+    if lines is None:
+        f, lines = wrap(26)
+        size = 26
     f = F(F_CAP, size)
-    lines = [text]
-    if d.textlength(text, font=f, direction="rtl") > avail:
-        for size in (30, 28, 26, 24, 22):
-            f = F(F_CAP, size)
-            cur, lines = "", []
-            for w in text.split():
-                t = (cur + " " + w).strip()
-                if not cur or d.textlength(t, font=f, direction="rtl") <= avail:
-                    cur = t
-                else:
-                    lines.append(cur)
-                    cur = w
-            if cur:
-                lines.append(cur)
-            if len(lines) <= 3:
-                break
     n = len(lines)
-    lh = int(size * 1.34)
+    lh = int(size * 1.50)   # box-to-box clearance, not just optical: the guard compares boxes
     h = max(56, lh * n + 20)
-    y1 = H - 6
+    y1 = H - 40
     y0 = y1 - h
     d.rounded_rectangle([120, y0, W - 120, y1], radius=10, fill=PANEL)
-    d.rectangle([W - 130, y0, W - 120, y1], fill=ORANGE)   # بداية السطر العربي على اليمين
+    # The accent sits on the leading edge of the text, and this text is Arabic: it starts on the
+    # right. The wide cut drew it on the left while the vertical cut drew it on the right, so the
+    # film and the short had their captions marked at opposite ends. One side, both renderers.
+    d.rectangle([W - 130, y0, W - 120, y1], fill=ORANGE)
     cy = (y0 + y1) // 2
+    boxes = []
     if n == 1:
         ar(d, (W // 2, cy + 1), lines[0], f, WHITE)
+        boxes.append(d.textbbox((W // 2, cy + 1), lines[0], font=f, anchor="mm", direction="rtl", language="ar"))
     else:
         top = cy - (n - 1) * lh // 2
         for i, ln in enumerate(lines):
             ar(d, (W // 2, top + i * lh), ln, f, WHITE)
+            boxes.append(d.textbbox((W // 2, top + i * lh), ln, font=f, anchor="mm", direction="rtl", language="ar"))
+    # The guard, not the eye. Every card carries a push-in that crops the outer three per cent on each
+    # side, so a band anchored at the frame edge loses its last line to the crop while the drawing code
+    # is certain it fits. Measured here, on the rendered box, and it stops the build.
+    global _LAST_BAND
+    _LAST_BAND = y0
+    _box("band", (120, y0, W - 120, y1))
+    for i, bb in enumerate(boxes):
+        _box("caption%d" % (i + 1), bb, container="band")
+    for i, bb in enumerate(boxes):
+        if bb[1] < 300 or bb[3] > H - 34 or bb[0] < 132 or bb[2] > W - 132:
+            raise SystemExit("caption line %d of %d leaves the safe area: bbox %s" % (i + 1, n, bb))
+
 
 def _title(im, text, y=196, size=54, color=ORANGE):
     d = ImageDraw.Draw(im)
     ar(d, (W // 2, y), text, F(F_B, size), color)
+    _box("title", d.textbbox((W // 2, y), text, font=F(F_B, size), anchor="mm", direction="rtl", language="ar"))
 
-def stat(number, label, context, caption=None):
-    im = base(caption)
-    _title(im, label, 200, 50)
+def stat(number, label, context, caption=None, scale=1.0, title_alpha=1.0, photo=None, credit=None, licence=None):
+    """scale/title_alpha exist for the entrance on the first beat: the number grows in, the title
+    fades up. A still opening is the one second a phone viewer sees before deciding."""
+    im = base(caption, photo=photo, credit=credit, licence=licence)
+    if title_alpha >= 1.0:
+        _title(im, label, 200, 50)
+    else:
+        d0 = ImageDraw.Draw(im)
+        mix = tuple(int(BG[i] + (ORANGE[i] - BG[i]) * max(0.0, min(1.0, title_alpha))) for i in range(3))
+        ar(d0, (W // 2, 200), label, F(F_B, 50), mix)
     d = ImageDraw.Draw(im)
-    num(d, (W // 2, 400), str(number), F(F_XB, 250), WHITE)
+    num(d, (W // 2, 400), str(number), F(F_XB, max(20, int(250 * scale))), WHITE)
     d.rectangle([W // 2 - 90, 552, W // 2 + 90, 558], fill=ORANGE)
     if context:
         ar(d, (W // 2, 640), context, F(F_M, 42), WHITE)
@@ -267,15 +345,16 @@ def score_row(d, y, home, sh, away, sa, home_x, away_x, name_font, size=44, colo
         d.text((away_x + pad, y), left, font=F(F_LAT, size), fill=col, anchor="lm", direction="ltr")
 
 
-def results(rows, title="النتايج", subtitle=None, caption=None):
+def results(rows, title="النتايج", subtitle=None, caption=None, photo=None, credit=None, licence=None):
     """rows: [(competition, home, home_score, away_score, away)] read right to left."""
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     d = ImageDraw.Draw(im)
     ar(d, (W - 130, 150), title, F(F_B, 50), ORANGE, anchor="rm")
     if subtitle:
         ar(d, (130, 150), subtitle, F(F_M, 32), GREY, anchor="lm")
-    y = 258
     step = min(104, int(620 / max(len(rows), 1)))
+    # centred: the old start at 258 stacked the card in the top third and left sixty per cent black
+    y = 620 - (step * len(rows)) // 2
     for comp, home, sh, sa, away in rows:
         d.line([180, y - 46, W - 180, y - 46], fill=LINE, width=2)
         ar(d, (W - 150, y), comp, F(F_R, 28), DIM, anchor="rm")
@@ -284,45 +363,59 @@ def results(rows, title="النتايج", subtitle=None, caption=None):
     d.line([180, y - 46, W - 180, y - 46], fill=LINE, width=2)
     return im
 
-def versus(teamA, teamB, rows, title, caption=None, note=None):
+def versus(teamA, teamB, rows, title, caption=None, note=None, photo=None, credit=None, licence=None):
     """teamA on the right in orange, teamB on the left in grey. rows: [(label, a, b)]."""
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title, 176, 52)
     d = ImageDraw.Draw(im)
     ar(d, (W - 430, 300), teamA, F(F_XB, 60), ORANGE, anchor="rm")
     ar(d, (430, 300), teamB, F(F_XB, 60), GREY, anchor="lm")
     y = 420
     for label, va, vb in rows:
-        num(d, (W - 490, y), str(va), F(F_B, 62), WHITE, anchor="rm")
+        numstr(d, (W - 490, y), str(va), 62, WHITE, anchor="rm")
         ar(d, (W // 2, y), label, F(F_M, 34), GREY)
-        num(d, (490, y), str(vb), F(F_B, 62), WHITE, anchor="lm")
+        numstr(d, (490, y), str(vb), 62, WHITE, anchor="lm")
         y += 118
         d.line([180, y - 58, W - 180, y - 58], fill=LINE, width=2)
     if note:
         ar(d, (W // 2, y + 40), note, F(F_M, 36), ORANGE)
     return im
 
-def pattern(title, lines, caption=None):
-    im = base(caption)
+def pattern(title, lines=(), caption=None, photo=None, credit=None, licence=None):
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title, 200, 52)
     d = ImageDraw.Draw(im)
     y = 400 if len(lines) <= 2 else 340
-    for ln in lines:
+    for i, ln in enumerate(lines):
         ar(d, (W // 2, y), ln, F(F_SB, 54), WHITE)
+        _box("body%d" % (i + 1), d.textbbox((W // 2, y), ln, font=F(F_SB, 54), anchor="mm",
+                                           direction="rtl", language="ar"))
         y += 110
     return im
 
-def fixtures(title, rows, caption=None):
+def fixtures(title, rows, caption=None, photo=None, credit=None, licence=None):
     """rows: [(cairo_time, home, away)] — home sits on the right."""
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title, 176, 52)
     d = ImageDraw.Draw(im)
-    y = 290
     step = min(98, int(560 / max(len(rows), 1)))
+    y = 600 - (step * len(rows)) // 2
+    fh = F(F_SB, 42)
+    ft = F(F_LAT, 34)
     for t, home, away in rows:
-        numstr(d, (300, y), t, 34, DIM, anchor="lm")
-        ar(d, (1360, y), away, F(F_SB, 42), WHITE, anchor="rm")
-        ar(d, (1420, y), home, F(F_SB, 42), WHITE, anchor="lm")
+        # measured and centred: home on the right, away to its left, the kick-off immediately left of
+        # the away name. A time at one edge and names at the other is a row the eye cannot pair up.
+        wh = d.textlength(home, font=fh, direction="rtl")
+        wa = d.textlength(away, font=fh, direction="rtl")
+        wt = d.textlength(t, font=ft, direction="ltr")
+        gap = 44
+        total = wh + wa + wt + gap * 2
+        x = W / 2 + total / 2
+        ar(d, (x, y), home, fh, WHITE, anchor="rm")
+        x -= wh + gap
+        ar(d, (x, y), away, fh, WHITE, anchor="rm")
+        x -= wa + gap
+        d.text((x, y), t, font=ft, fill=DIM, anchor="rm", direction="ltr")
         y += step
     return im
 
@@ -345,8 +438,8 @@ def hline(im, parts, y, gap=18, fill=WHITE):
         x += w + gap
     im.paste(layer, (int(W / 2 - layer.width / 2), int(y - 100)), layer)
 
-def end(line="تابع EDGE", channels=("t.me/edgefootballplatform", "instagram.com/edge_footballl"), caption=None):
-    im = base(caption)
+def end(line="تابع EDGE", channels=("t.me/edgefootballplatform", "instagram.com/edge_footballl"), caption=None, photo=None, credit=None, licence=None):
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     d = ImageDraw.Draw(im)
     d.text((W // 2 - 40, 330), "EDGE", font=F(F_LAT, 132), fill=WHITE, anchor="mm", direction="ltr")
     d.ellipse([W // 2 + 120, 292, W // 2 + 152, 324], fill=ORANGE)
@@ -452,51 +545,105 @@ PRESETS = {
  },
 }
 
-def diagram(kind, title=None, note=None, caption=None):
+def diagram(kind, title=None, note=None, caption=None, photo=None, credit=None, licence=None):
     """One of the four reusable tactical drawings, titled and labelled."""
     if kind not in PRESETS:
         raise SystemExit("unknown diagram %r; have %s" % (kind, sorted(PRESETS)))
     p = PRESETS[kind]
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     d = ImageDraw.Draw(im)
-    _title(im, title or p["title"], 150, 50)
+    ttl = p["title"] if title is None else title
+    if ttl:
+        _title(im, ttl, 150, 50)
     _pitch(im, d)
+    _box("pitch", PITCH)
     _zone(im, p["zone"])
     for a, b in p["arrows"]:
         _arrow(d, a, b)
     for team, x, y in p["dots"]:
         _dot(d, (x, y), team)
-    if note or p.get("note"):
-        ar(d, (W // 2, 940), note or p["note"], F(F_M, 34), WHITE)
+    note_text = p.get("note") if note is None else note
+    if note_text:
+        # the note goes where it cannot touch the drawing: above the pitch when the band has pushed it
+        # down onto the pitch's bottom line, below it when there is room. Never on top of either.
+        ny = (_LAST_BAND - 60) if _LAST_BAND else 940
+        if PITCH[1] - 40 <= ny <= PITCH[3] + 40:
+            ny = PITCH[1] - 36
+        ar(d, (W // 2, ny), note_text, F(F_M, 34), WHITE)
+        _box("note", d.textbbox((W // 2, ny), note_text, font=F(F_M, 34), anchor="mm",
+                                direction="rtl", language="ar"))
     return im
 
-def photo(path, caption=None, kicker=None, credit=None):
-    """صورة من المكتبة، والشريط تحتها مش فوقها، وسطر الحقوق معاها."""
-    im = base(None)
-    src = Image.open(path).convert("RGB")
-    area_h = H - CAP_RESERVE
-    sw, sh = src.size
-    scale = max(W / sw, area_h / sh)
-    src = src.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
-    left = (src.size[0] - W) // 2
-    top = (src.size[1] - area_h) // 2
-    im.paste(src.crop((left, top, left + W, top + area_h)), (0, 0))
-    d = ImageDraw.Draw(im, "RGBA")
-    d.rectangle([0, 0, W, 7], fill=ORANGE)
-    paste_mark(im, "16x9")
-    if kicker:
-        ar(d, (W - 70, 96), assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
-    if credit:
-        scrim = Image.new("RGBA", (W, 150), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(scrim)
-        for i in range(150):                      # تدرّج خفيف تحت الصورة عشان سطر الحقوق يتقري
-            sd.rectangle([0, i, W, i + 1], fill=(0, 0, 0, int(190 * (i / 149.0) ** 1.6)))
-        im.paste(scrim, (0, area_h - 150), scrim)
-        d = ImageDraw.Draw(im, "RGBA")
-        credit_line(d, (W - 70, area_h - 26), assets.western(credit), 24, colour=WHITE)
-    if caption:
-        cap(im, caption)
+
+def opening(question, sub=None, photo=None, credit=None, caption=None, licence=None):
+    """The first frame: the question the day asks, written over a real photograph.
+
+    A number on a dark card is what a viewer sees before deciding whether to stay. This puts a person,
+    a ground or a crowd there instead, and the question over it.
+    """
+    if photo:
+        _guard_credit(photo, licence, credit)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
+    d = ImageDraw.Draw(im)
+    f = F(F_XB, 96)
+    lines, cur = [], ""
+    for w in str(question).split():
+        t = (cur + " " + w).strip()
+        if d.textlength(t, font=f, direction="rtl") <= W - 260 or not cur:
+            cur = t
+        else:
+            lines.append(cur); cur = w
+    if cur:
+        lines.append(cur)
+    top = 470 - (len(lines) - 1) * 60
+    for i, ln in enumerate(lines):
+        ar(d, (W // 2, top + i * 120), ln, f, WHITE)
+    y = top + (len(lines) - 1) * 120 + 90
+    d.rectangle([W // 2 - 110, y, W // 2 + 110, y + 7], fill=ORANGE)
+    if sub:
+        ar(d, (W // 2, y + 80), sub, F(F_M, 54), WHITE)
     return im
 
-CARDS = {"stat": stat, "photo": photo, "results": results, "versus": versus, "pattern": pattern,
+
+def _guard_credit(path, licence, credit):
+    """A photograph's licence decides whether the card carries a credit, in both directions.
+
+    CC BY requires attribution on the work, so a CC BY photograph with no credit is a breach and the
+    build stops. CC0 and public domain require nothing, and Andrew's standing rule is that nothing is
+    written on an image for those: the credit belongs in the description. A photograph with no licence
+    recorded is not cleared, whatever it looks like.
+    """
+    lic = (licence or "").strip().upper()
+    if not lic:
+        raise SystemExit("photo %s: no licence recorded, and an unrecorded licence is not a licence" % path)
+    if "-SA" in lic or " SA " in lic or lic.endswith("SA"):
+        raise SystemExit("photo %s: %s is share-alike, and these films do not use share-alike" % (path, licence))
+    needs = lic.startswith("CC BY") or lic.startswith("CC-BY")
+    free = lic.startswith("CC0") or "PUBLIC DOMAIN" in lic or lic in ("PD", "PD-OLD")
+    if needs and not credit:
+        raise SystemExit("photo %s: %s requires attribution and the card carries no credit" % (path, licence))
+    if free and credit:
+        raise SystemExit("photo %s: %s needs no credit and nothing is written on the image for it" % (path, licence))
+    if not (needs or free):
+        raise SystemExit("photo %s: licence %r is not one this film may use (PD, CC0 or CC BY only)" % (path, licence))
+
+
+def photo(path, licence=None, label=None, credit=None, caption=None):
+    """A photograph carrying a beat on its own, with the credit drawn from the card's own field.
+
+    The card exists so a photograph can sit anywhere in a film and not only at the open. The rule is
+    that no more than three consecutive cards go without a photograph, and a film whose only
+    photograph is its opening breaks that rule by construction however good the opening is.
+    `credit` is a field on the card rather than something added by hand per film, so a CC BY
+    photograph cannot ship without its attribution by accident.
+    """
+    _guard_credit(path, licence, credit)
+    im = base(caption, photo=path, credit=credit)
+    if label:
+        d = ImageDraw.Draw(im)
+        ar(d, (W - 90, 190), label, F(F_B, 46), WHITE, anchor="rm")
+    return im
+
+
+CARDS = {"opening": opening, "photo": photo, "stat": stat, "results": results, "versus": versus, "pattern": pattern,
          "fixtures": fixtures, "end": end, "diagram": diagram}

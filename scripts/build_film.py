@@ -8,11 +8,14 @@ episode.json:
  "beats": [{"card": "stat", "args": {...}, "caption": "ما يقوله الصوت",
             "audio": "/path/A01.wav", "min_dur": 4.0}, ...]}
 """
-import json, os, re, subprocess, sys, tempfile
+import hashlib, json, os, re, subprocess, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(_ROOT, "shared"))
 sys.path.insert(0, os.path.join(_ROOT, "assets", "tools"))
 import assets
+import loudness
+import rules_gate
 import render as R
 import vertical as V
 
@@ -28,6 +31,79 @@ def sh(args):
         sys.stderr.write(" ".join(args)[:400] + "\n" + p.stderr.decode()[-1200:] + "\n")
         raise SystemExit(1)
     return p
+
+
+PUSH = 0.06           # every card moves: 1.00 to 1.06 across the beat, lanczos, centre-cropped (the fork's number, kept)
+GRID = 0.6667          # 90 BPM: one beat of the bed, the unit every card duration snaps to
+LEAD = 0.30            # silence kept before the first word of a beat
+TRAIL = 0.30           # silence kept after the last word
+
+
+def snap_up(d):
+    """Round a beat up to a whole number of 90 BPM beats. Only ever adds held card, never cuts voice."""
+    n = max(1, int(-(-d // GRID)))
+    return round(n * GRID, 3), n
+
+
+def load_points(path=None):
+    """Speech in/out per clip, from the voice lane's own points.tsv, beside the wavs.
+
+    Clips carry ~200 ms of digital silence at each end. Timing a beat from the file's duration times
+    the silence, and the film drifts by the sum of it (measured 130 ms per beat on 29 December).
+    """
+    p = path or os.path.join(os.path.dirname(os.path.abspath(__file__)), "points.tsv")
+    out = {}
+    try:
+        with open(p, encoding="utf-8") as f:
+            head = f.readline().rstrip("\n").split("\t")
+            for line in f:
+                row = dict(zip(head, line.rstrip("\n").split("\t")))
+                if row.get("id"):
+                    out[row["id"]] = {"start": float(row["speech_start_ms"]) / 1000.0,
+                                      "end": float(row["speech_end_ms"]) / 1000.0,
+                                      "speech": float(row["speech_s"])}
+    except (OSError, KeyError, ValueError):
+        return {}
+    return out
+
+
+def points_for(audio):
+    return load_points(os.path.join(os.path.dirname(audio), "points.tsv"))
+
+
+def bar_label(ep, beat=None):
+    """The words beside the card number. Short, and never a digit the card cannot draw.
+
+    Per beat when the beat says its section: the segment a card belongs to is a property of that
+    card, not of the film, and a film-wide label is how "one heading on a quarter of the film" stays
+    invisible to any check.
+    """
+    if beat is not None and beat.get("section"):
+        return beat["section"]
+    return ep.get("bar_label") or ep.get("section") or None
+
+
+def beat_seconds(beat):
+    """How long this beat is, from its own audio and the voice lane's points. One owner for the number."""
+    audio = beat.get("audio")
+    if audio and os.path.exists(audio):
+        pts = points_for(audio).get(os.path.splitext(os.path.basename(audio))[0].upper())
+        d = (pts["speech"] + LEAD + TRAIL) if pts else (dur_of(audio) + PAD)
+    else:
+        d = SILENT_MIN
+    d = max(d, float(beat.get("min_dur") or 0))
+    return snap_up(d)
+
+
+def frames_of(path):
+    """Frame count, read from the file rather than assumed from its duration."""
+    p = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets",
+                        "-show_entries", "stream=nb_read_packets", "-of", "default=nw=1:nk=1", path],
+                       stdout=subprocess.PIPE)
+    try:
+        return int(p.stdout.decode().strip())
+    except ValueError:
+        return None
 
 
 def dur_of(path):
@@ -131,38 +207,195 @@ def guard_digits(beat, i=None):
 
 
 def still(beat, path, mod=R, i=None, ep=None):
+    """Draw one card. Two photo sources, one rule: a photograph must carry its licence and its credit.
+
+    `still_id` resolves through the stills index, which refuses a row with no licence_page. A beat
+    that names `photo` directly (the fork's episodes, and every film since 28 December) carries its
+    licence in the beat, and the renderer's own guard refuses a licence with no credit. Neither path
+    draws a photograph with nothing said about where it came from.
+    """
     guard_digits(beat, i)
     args = dict(beat.get("args") or {})
+    args.pop("lines_type", None)
     args["caption"] = beat.get("caption")
-    if beat.get("card") == "photo" and not (beat.get("photo") or beat.get("still_id")):
+    if beat.get("card") == "photo" and not (beat.get("photo") or beat.get("still_id")
+                                            or (beat.get("args") or {}).get("photo")):
         raise SystemExit("بيت صورة من غير still_id ولا photo — الحلقة لازم تسمّي صورتها")
-    if beat.get("photo") or beat.get("still_id"):
-        args["path"], args["credit"] = resolve_photo(beat, ep)
+    if beat.get("still_id") or (beat.get("photo") and not (beat.get("args") or {}).get("photo")):
+        p, credit = resolve_photo(beat, ep)
+        args["photo"], args["credit"] = p, credit
+    mod.CARDS[beat["card"]](**args)
+    if hasattr(mod, "check_layout"):
+        mod.check_layout("beat %s %s" % (i or "?", beat["card"]))
     mod.CARDS[beat["card"]](**args).save(path)
 
 
-def part(beat, i, workdir, mod=R, ep=None):
+def part(beat, i, workdir, mod=R, ep=None, total_beats=None):
     tag = "v" if mod is not R else "s"
     img = os.path.join(workdir, "%s%02d.png" % (tag, i))
     out = os.path.join(workdir, "%sp%02d.mp4" % (tag, i))
+    # the fixed frame: the same bar, the same place, the same number on every card of the film.
+    # The vertical cut keeps its own layout and carries no bar, so the call is conditional on the
+    # renderer actually having one rather than on a flag somebody has to remember.
+    if hasattr(mod, "set_bar"):
+        mod.set_bar(i, total_beats or len((ep or {}).get("beats") or []), bar_label(ep or {}, beat))
     still(beat, img, mod, i, ep)
     audio = beat.get("audio")
+    pts = points_for(audio).get(os.path.splitext(os.path.basename(audio))[0].upper()) if audio else None
     if audio and os.path.exists(audio):
-        d = dur_of(audio) + PAD
-        a_in = ["-i", audio]
+        if not pts:
+            # no fallback: a film timed from file durations drifts by the silence inside every clip,
+            # and a drifted master that passes the gate is worse than no master at all.
+            raise SystemExit("beat %02d: %s has no row in %s - the voice lane's points are part of the "
+                             "input, and the build does not guess timing"
+                             % (i, os.path.basename(audio), os.path.join(os.path.dirname(audio), "points.tsv")))
+        # cut on the speech, not on the file: the lead and trail inside the clip are deliberate
+        ss = max(0.0, pts["start"] - LEAD)
+        t = pts["speech"] + LEAD + TRAIL
+        a_in = ["-ss", "%.3f" % ss, "-t", "%.3f" % t, "-i", audio]
         a_filter = ["-af", "apad"]
     else:
-        d = SILENT_MIN
         a_in = ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
         a_filter = []
-    d = max(d, float(beat.get("min_dur") or 0))
+    d, beats_n = beat_seconds(beat)
+    print("   beat %02d %-9s %5.2f s = %d beats" % (i, beat["card"], d, beats_n))
+    # the push: every card drifts in, except the opening, which card-rules holds still.
+    vf = []
+    if not (i == 1 or str(beat.get("card")) == "opening"):
+        from PIL import Image as _Im
+        w0, h0 = _Im.open(img).size
+        vf = ["-vf", "scale=w='%d*(1+%.3f*t/%.3f)':h=-1:eval=frame:flags=lanczos,"
+                     "crop=%d:%d:(iw-%d)/2:(ih-%d)/2" % (w0, PUSH, d, w0, h0, w0, h0)]
     cmd = ["ffmpeg", "-y", "-v", "error", "-loop", "1", "-framerate", str(FPS), "-i", img] + a_in
-    cmd += ["-t", "%.3f" % d] + a_filter
+    cmd += ["-t", "%.3f" % d] + a_filter + vf
     cmd += ["-c:v", "libx264", "-preset", "medium", "-crf", str(CRF), "-pix_fmt", "yuv420p",
             "-r", str(FPS), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
             "-movflags", "+faststart", out]
     sh(cmd)
     return out, d
+
+
+HOLD_EPS = 0.5   # mean abs difference of 0-255 between the first and last frame of a held card
+
+
+def frame_diff(path):
+    """Mean absolute difference between a clip's first and last frame, in 0-255 grey levels.
+
+    Not a hash: two encodes of the same still never hash equal - the I-frame and the frames after it
+    differ by compression noise. On the 30 December build the held opening measured 0.038, and the
+    pushed opening on the published film measured 15.7, so the gap between "noise" and "a move" is
+    two orders of magnitude and 0.5 sits in it.
+    """
+    import numpy as np
+    from PIL import Image
+    outs = []
+    for where in ("first", "last"):
+        dst = tempfile.mkstemp(suffix=".png")[1]
+        pre = [] if where == "first" else ["-sseof", "-0.1"]
+        subprocess.run(["ffmpeg", "-v", "error", "-y"] + pre + ["-i", path, "-frames:v", "1", dst],
+                       check=True)
+        outs.append(np.asarray(Image.open(dst).convert("L"), dtype=float))
+        os.unlink(dst)
+    return float(np.abs(outs[0] - outs[1]).mean())
+
+
+# Measured on this metric, 30 December: the same card twice = 0.01, two cards of the same template
+# with different text = 1.06, two different card types = 22-29. The floor sits between "the same
+# picture" and "a different picture", because this measure reads the whole frame and cannot tell
+# content from framing. The docs lane's framing test (1.19 = fail, 7.1 = pass) is a different metric
+# on a different scale; it is not interchangeable with this one.
+REFRAME_MIN = 0.5
+
+
+def first_frame(path):
+    import numpy as np
+    from PIL import Image
+    dst = tempfile.mkstemp(suffix=".png")[1]
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", path, "-frames:v", "1", dst], check=True)
+    a = np.asarray(Image.open(dst).convert("L"), dtype=float)
+    os.unlink(dst)
+    return a
+
+
+def same_picture_guard(prev_path, part_path, i):
+    """Two consecutive cards must not open on the same picture.
+
+    The name is what it measures. This reads the whole frame, so it separates "the same picture"
+    (0.01) from "a different picture" (1.06+); it cannot tell the same framing from a different one,
+    because framing lives in the photograph's crop and scale, not in a frame difference. The docs
+    lane's 1.19 / 7.1 figures are a different measure on a different scale and are not a case for
+    this one. **Framing is not measured here** - when a film is seen with the same framing twice,
+    that is the case to build the framing measure on, and to show refusing it first."""
+    import numpy as np
+    d = float(np.abs(first_frame(prev_path) - first_frame(part_path)).mean())
+    if d < REFRAME_MIN:
+        raise SystemExit("beat %02d opens on the same picture as the card before it: difference %.2f, floor %.2f"
+                         % (i, d, REFRAME_MIN))
+    print("   beat %02d opens on a different picture (difference %.1f)" % (i, d))
+
+
+def hold_guard(part_path, beat, i):
+    """The opening card is held still - `card-rules.md`: "Hold the open. One picture, held still...
+    بتثبت مش بتدفع". A push on card 1 is not a style choice, it is the card contradicting the rule,
+    so this fails the build rather than warning about it."""
+    card = str(beat.get("card") or "")
+    if i != 1 and card != "opening":
+        return
+    d = frame_diff(part_path)
+    if d > HOLD_EPS:
+        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f) - "
+                         "the opening is a still, and a move here breaks card-rules.md" % (i, card, d, HOLD_EPS))
+    print("   beat %02d %s held still (frame difference %.3f)" % (i, card, d))
+
+
+def section_guard(ep):
+    """Every beat names its section. A guard whose input is missing passes for the wrong reason.
+
+    On 30 December the title guard walked an episode with no `section` field at all: it found nothing
+    to measure and let the film through, and the 22.7-second heading it exists to catch sat in the
+    film untouched. A beat without a section is a beat whose heading nobody can check, so the build
+    refuses the episode instead of passing it quietly.
+    """
+    missing = [i for i, b in enumerate(ep.get("beats") or [], 1)
+               if not str(b.get("section") or "").strip()]
+    if missing:
+        raise SystemExit("episode %s: %d of %d beats carry no section (first: beat %s) - the section is "
+                         "what the title guard measures, and a build that cannot measure it is not "
+                         "checking anything" % (ep.get("slug") or "?", len(missing),
+                                                len(ep.get("beats") or []), missing[0]))
+
+
+TITLE_MAX_CARDS = 2    # one title may not carry more than two cards
+TITLE_MAX_SECONDS = 15.0
+
+
+def title_guard(ep):
+    """A title is a label, not a section. One title running across three cards is a script that
+    stopped making points: on 30 December "آخر نص ساعة" sat on cards 7, 8 and 9 for 22.7 seconds -
+    a quarter of the film on one heading. The rhythm defect lives in the script, so the build refuses
+    the script rather than the card."""
+    beats = ep.get("beats") or []
+    run_title, run = None, []
+    def close(title, idxs):
+        if not title or not idxs:
+            return
+        secs = sum(beat_seconds(beats[j - 1])[0] for j in idxs)
+        if len(idxs) > TITLE_MAX_CARDS or secs > TITLE_MAX_SECONDS:
+            raise SystemExit("title %r runs on %d cards (%s) for %.1fs - the limit is %d cards and "
+                             "%.0fs; split the idea, do not stretch the title"
+                             % (title, len(idxs), ",".join(map(str, idxs)), secs,
+                                TITLE_MAX_CARDS, TITLE_MAX_SECONDS))
+    for i, b in enumerate(beats, 1):
+        # the section is the segment marker the bar carries; the card title is its heading. Either
+        # one running across too many cards is the same defect, so the guard reads whichever the
+        # beat has, section first.
+        t = str(b.get("section") or (b.get("args") or {}).get("title") or "").strip()
+        if t and t == run_title:
+            run.append(i)
+        else:
+            close(run_title, run)
+            run_title, run = (t, [i]) if t else (None, [])
+    close(run_title, run)
 
 
 def preflight(ep_path):
@@ -198,16 +431,90 @@ def check_pairing(film_dir, when):
         raise SystemExit("pairing check failed %s - the slot table and the map disagree, do not build" % when)
 
 
-def build(ep, master, mod=R):
+def build(ep, master, mod=R, only=None, work=None, reuse=False):
+    """Assemble the film, or a range of its beats, into a work directory that outlives one call.
+
+    A full build draws every card and encodes every beat, which does not fit inside a single shell
+    call. `only` builds just those beats and leaves their parts in `work`; a later call concatenates.
+    """
     os.makedirs(os.path.dirname(os.path.abspath(master)), exist_ok=True)
-    work = tempfile.mkdtemp(prefix="edgefilm-")
+    work = work or tempfile.mkdtemp(prefix="edgefilm-")
+    os.makedirs(work, exist_ok=True)
+    # the directory says which episode it belongs to. "Newest" is not an identity: on 29 December the
+    # newest directory with eight parts belonged to another film, and nothing in the build noticed.
+    ident = "%s|%d|%s" % (ep.get("slug") or "?", len(ep["beats"]), ep.get("kind") or "?")
+    marker = os.path.join(work, "episode.txt")
+    if os.path.exists(marker):
+        got = open(marker, encoding="utf-8").read().strip()
+        if got != ident:
+            raise SystemExit("work directory %s belongs to %s, this build is %s" % (work, got, ident))
+    else:
+        open(marker, "w", encoding="utf-8").write(ident)
+
+    idxs = list(only) if only else list(range(1, len(ep["beats"]) + 1))
     parts, total, marks = [], 0.0, []
-    for i, b in enumerate(ep["beats"], 1):
-        p, d = part(b, i, work, mod, ep)
+    prev_part = None
+    tag = "v" if mod is not R else "s"
+    for i in idxs:
+        b = ep["beats"][i - 1]
+        existing = os.path.join(work, "%sp%02d.mp4" % (tag, i))
+        side = os.path.join(work, "%sx%02d.json" % (tag, i))
+        if reuse and os.path.exists(existing) and not os.path.exists(side):
+            # a part from before the sidecar existed carries no record of its bar: keeping it would
+            # put "no bar" on a film that has one. Rebuild it.
+            print("beat %02d %-9s part has no sidecar - rebuilding" % (i, b["card"]))
+            reuse_this = False
+        else:
+            reuse_this = reuse and os.path.exists(existing)
+        if reuse_this:
+            # only if it is this beat's part: a part whose length disagrees with its own beat is not
+            # this beat's part, and on 29 December that is exactly what wrote an 88.73s film over a
+            # 110.03s master.
+            p, d = existing, dur_of(existing)
+            want, _ = beat_seconds(b)
+            # the audio decides the beat; the video is cut to whole frames near it.
+            if abs(d - want) > 0.05:
+                raise SystemExit("beat %02d %-9s reused part is %.3fs of audio but this beat is %.3fs - the "
+                                 "work directory %s belongs to another episode"
+                                 % (i, b["card"], d, want, work))
+            nf = frames_of(existing)
+            if nf is not None and abs(nf - round(want * FPS)) > 1:
+                raise SystemExit("beat %02d %-9s reused part has %d frames, this beat is %d frames (+/-1)"
+                                 % (i, b["card"], nf, round(want * FPS)))
+            print("beat %02d %-9s %6.2fs  reused" % (i, b["card"], d))
+        else:
+            p, d = part(b, i, work, mod, ep, len(ep["beats"]))
+            print("beat %02d %-9s %6.2fs  drawn" % (i, b["card"], d))
+        if not reuse_this:
+            hold_guard(p, b, i)
+            if prev_part:
+                same_picture_guard(prev_part, p, i)
+        prev_part = p
         parts.append(p)
-        marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2)})
+        # the bar is drawn at part() time, so its boxes are recorded beside the part: a concat call
+        # that reuses every part never draws anything, and reading _BOXES then would record nothing.
+        if reuse_this and os.path.exists(side):
+            boxes = json.load(open(side, encoding="utf-8"))
+        else:
+            boxes = {name: list(bb) for name, bb, _ in getattr(mod, "_BOXES", [])}
+            json.dump(boxes, open(side, "w"), ensure_ascii=False)
+        marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2),
+                      "crop": "vertical" if mod is not R else "wide",
+                      "crop_defaulted": False,
+                      "bar": {"count": boxes.get("bar_count"), "rule": boxes.get("bar_rule")}})
         total += d
-        print("beat %02d %-9s %6.2fs  total %6.2f" % (i, b["card"], d, total))
+    if only:
+        print("range built into %s (no concat)" % work)
+        return {"work": work, "beats": [m["beat"] for m in marks]}
+
+    # the gate that would have stopped 29 December before it touched the master: the sum of the parts
+    # must be the length this episode says it is.
+    want_total = sum(beat_seconds(b)[0] for b in ep["beats"])
+    if abs(total - want_total) > 0.5:
+        raise SystemExit("assembled %.2fs but this episode is %.2fs (tolerance 0.5s) - refusing to write "
+                         "the master" % (total, want_total))
+    print("duration gate: assembled %.2fs, episode %.2fs" % (total, want_total))
+
     lst = os.path.join(work, "list.txt")
     with open(lst, "w") as f:
         for p in parts:
@@ -215,10 +522,55 @@ def build(ep, master, mod=R):
     sh(["ffmpeg", "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", lst,
         "-c", "copy", "-movflags", "+faststart", master])
     assert_faststart(master)
+    loudnorm_two_pass(master, loudness_target(ep))
+    assert_faststart(master)   # the loudness pass rewrites the file: the atom order is checked again
     info = {"master": master, "seconds": round(dur_of(master), 2), "size": os.path.getsize(master),
-            "beats": marks, "slug": ep.get("slug")}
+            "beats": marks, "slug": ep.get("slug"), "kind": ep.get("kind")}
     json.dump(info, open(os.path.splitext(master)[0] + ".json", "w"), ensure_ascii=False, indent=1)
     return info
+
+
+def loudness_target(ep):
+    """Long films -16, reels -14. The numbers live in one module, never as literals in this file."""
+    return loudness.target(ep.get("kind"))
+
+
+def loudnorm_two_pass(path, target):
+    """Measure, then apply. One pass undershoots: -16.5 for a -16 target and -14.1 for -14 on 30 Dec.
+
+    Runs on the concatenated audio decoded to PCM and re-encoded once, then reads the loudness back
+    off the file that was written - never off the filter that wrote it.
+    """
+    probe = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", path, "-af",
+                            "loudnorm=I=%d:TP=-1.5:LRA=11:print_format=json" % target,
+                            "-f", "null", "-"], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    blob = probe.stderr.decode("utf-8", "replace")
+    m = re.search(r"\{[^{}]*input_i[^{}]*\}", blob, re.S)
+    if not m:
+        print("   loudness: could not measure, leaving the mix as it is")
+        return
+    meas = json.loads(m.group(0))
+    af = ("loudnorm=I=%d:TP=-1.5:LRA=11:measured_I=%s:measured_TP=%s:measured_LRA=%s:"
+          "measured_thresh=%s:offset=%s" % (target, meas["input_i"], meas["input_tp"],
+                                            meas["input_lra"], meas["input_thresh"],
+                                            meas["target_offset"]))
+    tmp = path + ".norm.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", path, "-c:v", "copy", "-af", af,
+                    "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-ac", "2",
+                    "-movflags", "+faststart", tmp], check=True)
+    os.replace(tmp, path)
+    check = subprocess.run(["ffmpeg", "-v", "info", "-i", path, "-af", "ebur128=peak=true",
+                            "-f", "null", "-"], stderr=subprocess.PIPE)
+    log = check.stderr.decode("utf-8", "replace")
+    got = [ln.split(":")[1].strip() for ln in log.splitlines() if ln.strip().startswith("I:")]
+    if not got:
+        raise SystemExit("loudness: %s did not measure - a film whose loudness is unknown does not ship" % path)
+    measured = float(got[-1].split()[0])
+    print("   loudness %.1f LUFS (target %d, tolerance %.1f, two-pass)" % (measured, target, loudness.TOLERANCE))
+    if abs(measured - target) > loudness.TOLERANCE:
+        # the gate fails closed: printing the number and shipping anyway is what 29 December did.
+        raise SystemExit("loudness gate: %s measures %.1f LUFS against a %d target (tolerance %.1f) - "
+                         "the film does not publish" % (path, measured, target, loudness.TOLERANCE))
 
 
 def vertical_path(master):
@@ -240,25 +592,41 @@ def main():
 def _main():
     ep = json.load(open(sys.argv[1], encoding="utf-8"))
     apply_hook(ep)
-    film_dir = ep.get("film_dir") or os.path.dirname(os.path.abspath(sys.argv[1]))
-    check_pairing(film_dir, "before build")
     assets.motion("16x9")
     if "--no-vertical" not in sys.argv:
         assets.motion("9x16")
+    film_dir = ep.get("film_dir") or os.path.dirname(os.path.abspath(sys.argv[1]))
+    check_pairing(film_dir, "before build")
+    rules_gate.check()   # the canonical rules or nothing: the build never draws on a lane copy
+    section_guard(ep)
+    title_guard(ep)
     preflight(sys.argv[1])
     master = sys.argv[2]
-    info = build(ep, master)
+    work = sys.argv[sys.argv.index("--work") + 1] if "--work" in sys.argv else None
+    vertical_only = "--vertical" in sys.argv
+    mod = V if vertical_only else R
+    target = vertical_path(master) if vertical_only else master
+    if "--beats" in sys.argv:
+        a, _, b = sys.argv[sys.argv.index("--beats") + 1].partition("-")
+        rng = list(range(int(a), int(b or a) + 1))
+        if not work:
+            raise SystemExit("--beats needs --work DIR so the parts survive the call")
+        build(ep, target, mod=mod, only=rng, work=work)
+        return
+    info = build(ep, target, mod=mod, work=work, reuse=bool(work))
     check_pairing(film_dir, "after build")
+    if vertical_only:
+        print(json.dumps({"vertical": target, "seconds": info["seconds"], "size": info["size"]},
+                         ensure_ascii=False))
+        return
     print(json.dumps({k: info[k] for k in ("seconds", "size", "master")}, ensure_ascii=False))
     if "--no-vertical" not in sys.argv:
         vpath = vertical_path(master)
-        vinfo = build(ep, vpath, V)
+        vinfo = build(ep, vpath, V, work=work, reuse=bool(work))
         print(json.dumps({"vertical": vpath, "seconds": vinfo["seconds"], "size": vinfo["size"]},
                          ensure_ascii=False))
 
 
-if __name__ == "__main__":
-    main()
 
 
 def assert_faststart(path):
@@ -295,3 +663,7 @@ def assert_faststart(path):
     if order.index("moov") > order.index("mdat"):
         raise SystemExit("NOT_FASTSTART %s: moov is after mdat - re-mux with -movflags +faststart" % path)
     print("FASTSTART OK %s" % path)
+
+
+if __name__ == "__main__":
+    main()

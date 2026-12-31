@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import os
+import re
 """EDGE daily film, vertical cut, 1080x1920.
 
 Not a crop. The wide cards are 1920x1080 with the tables across the full width and the caption band
@@ -16,9 +18,10 @@ is upward, and the same zones, dots and arrows are transposed into the portrait 
 """
 import math
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 import render as R
+from render import bare, check_layout, _box, _BOXES
 
 VW, VH = 1080, 1920
 BG, PANEL, ORANGE, WHITE, GREY, DIM, LINE = R.BG, R.PANEL, R.ORANGE, R.WHITE, R.GREY, R.DIM, R.LINE
@@ -26,20 +29,52 @@ F, ar, num, numstr, fit = R.F, R.ar, R.num, R.numstr, R.fit
 F_XB, F_B, F_SB, F_M, F_R, F_LAT, F_CAP = R.F_XB, R.F_B, R.F_SB, R.F_M, R.F_R, R.F_LAT, R.F_CAP
 
 MARGIN = 64
-CAP_RESERVE_V = 240   # مكان شريط الكابشن على كارت الصورة، تحته مش فوقه
 CAP_TOP, CAP_BOTTOM = 1500, 1812
 BODY_TOP, BODY_BOTTOM = 360, 1440
 
 
-def base(caption=None):
+def photo_bg(im, path, blur=1.2, scrim=200):
+    if not os.path.exists(path):
+        raise SystemExit("photo file missing: %s" % path)
+    ph = Image.open(path).convert("RGB")
+    s_ = max(VW / ph.width, VH / ph.height)
+    ph = ph.resize((int(ph.width * s_ + 0.5), int(ph.height * s_ + 0.5)), Image.LANCZOS)
+    x = (ph.width - VW) // 2
+    y = (ph.height - VH) // 2
+    ph = ph.crop((x, y, x + VW, y + VH))
+    if blur:
+        ph = ph.filter(ImageFilter.GaussianBlur(blur))
+    im.paste(ph, (0, 0))
+    lay = Image.new("RGBA", (VW, VH), (0, 0, 0, 0))
+    ld = ImageDraw.Draw(lay)
+    for i in range(VH):
+        a = int(scrim * (1 - i / VH) ** 0.6 + 60)
+        ld.rectangle([0, i, VW, i + 1], fill=(5, 6, 8, min(225, a)))
+    return Image.alpha_composite(im.convert("RGBA"), lay).convert("RGB")
+
+
+def base(caption=None, photo=None, credit=None, licence=None):
     im = Image.new("RGB", (VW, VH), BG)
     d = ImageDraw.Draw(im)
     for i in range(0, VH, 6):
         a = 1 - abs(i - VH * 0.42) / (VH * 0.95)
         if a > 0:
             d.rectangle([0, i, VW, i + 6], fill=(int(5 + 3 * a), int(6 + 3 * a), int(8 + 4 * a)))
+    if photo:
+        _guard_credit(photo, licence, credit)   # the same licence rule as the wide cut, not a second one
+        im = photo_bg(im, photo)
+        d = ImageDraw.Draw(im)
+    _BOXES.clear()
+    _box("mark", (MARGIN + 22, 76, MARGIN + 176, 108))
     d.rectangle([0, 0, VW, 8], fill=ORANGE)
-    R.paste_mark(im, "9x16")
+    # no plate on a dark ground: the mark is letters and a dot, and the plate is for a photograph
+    d.text((MARGIN + 22, 92), "EDGE", font=F(F_LAT, 34), fill=WHITE, anchor="lm")
+    d.ellipse([MARGIN + 152, 84, MARGIN + 176, 108], fill=ORANGE)
+    _topbar(im)
+    if credit:
+        cy = (CAP_TOP - 46) if caption else (VH - 70)
+        d.text((MARGIN, cy), str(credit), font=F(F_LAT, 24), fill=GREY, anchor="lm")
+        _box("credit", d.textbbox((MARGIN, cy), str(credit), font=F(F_LAT, 24), anchor="lm"), container="photo")
     if caption:
         cap(im, caption)
     return im
@@ -62,8 +97,39 @@ def wrap(d, text, font, width, maxlines=4):
     return lines
 
 
+# --- the fixed frame, vertical -------------------------------------------------------------------
+# Same bar as the wide cut, on this cut's own geometry: 1080 wide, margin 64, the mark's box ends at
+# y=108, so the rule sits at 124 to clear it and the count at 86 to clear the rule.
+_BAR = {"idx": 0, "total": 0, "label": None}
+
+
+def set_bar(idx, total, label=None):
+    _BAR["idx"], _BAR["total"], _BAR["label"] = idx, total, label
+
+
+def _topbar(im):
+    if not _BAR["idx"]:
+        return
+    d = ImageDraw.Draw(im)
+    f = F(F_LAT, 30)
+    txt = "%d/%d" % (_BAR["idx"], _BAR["total"])
+    x = VW - 70
+    d.text((x, 86), txt, font=f, fill=DIM, anchor="rm")
+    _box("bar_count", d.textbbox((x, 86), txt, font=f, anchor="rm"))
+    if _BAR["label"]:
+        bad = re.findall(r"[\u0660-\u0669\u06f0-\u06f9]", _BAR["label"])
+        if bad:
+            raise SystemExit("bar label carries Arabic-Indic digits %r - every card surface is Western" % bad)
+        ar(d, (x - 120, 86), _BAR["label"], F(F_M, 26), DIM, anchor="rm")
+        _box("bar_label", d.textbbox((x - 120, 86), _BAR["label"], font=F(F_M, 26), anchor="rm",
+                                     direction="rtl", language="ar"))
+    d.line([MARGIN + 32, 124, VW - 96, 124], fill=LINE, width=2)
+    _box("bar_rule", (MARGIN + 32, 122, VW - 96, 126))
+
+
 def cap(im, text):
     """The spoken line, at the size a phone reads. Grown upward from the bottom, never shortened."""
+    text = bare(text)
     d = ImageDraw.Draw(im)
     avail = VW - 2 * MARGIN - 44
     size = 46
@@ -76,12 +142,14 @@ def cap(im, text):
             if len(lines) <= 4:
                 break
     n = len(lines)
-    lh = int(size * 1.36)
+    lh = int(size * 1.52)
     h = max(110, lh * n + 40)
-    y1 = CAP_BOTTOM
+    y1 = CAP_BOTTOM - 40
+    global _LAST_BAND
     y0 = max(CAP_TOP, y1 - h)
     d.rounded_rectangle([MARGIN, y0, VW - MARGIN, y1], radius=12, fill=PANEL)
-    d.rectangle([VW - MARGIN - 12, y0, VW - MARGIN, y1], fill=ORANGE)   # بداية السطر العربي على اليمين
+    # leading edge of Arabic text is the right side; same rule as the wide cut
+    d.rectangle([VW - MARGIN - 12, y0, VW - MARGIN, y1], fill=ORANGE)
     cy = (y0 + y1) // 2
     if n == 1:
         ar(d, (VW // 2, cy + 1), lines[0], f, WHITE)
@@ -89,6 +157,14 @@ def cap(im, text):
         top = cy - (n - 1) * lh // 2
         for i, ln in enumerate(lines):
             ar(d, (VW // 2, top + i * lh), ln, f, WHITE)
+    _LAST_BAND = y0
+    _box("band", (MARGIN, y0, VW - MARGIN, y1))
+    for i, ln in enumerate(lines):
+        yy = cy + 1 if n == 1 else top + i * lh
+        _box("caption%d" % (i + 1), d.textbbox((VW // 2, yy), ln, font=f, anchor="mm", direction="rtl", language="ar"), container="band")
+        bb = d.textbbox((VW // 2, yy), ln, font=f, anchor="mm", direction="rtl", language="ar")
+        if bb[3] > VH - 34 or bb[1] < 200:
+            raise SystemExit("vertical caption line %d leaves the safe area: bbox %s" % (i + 1, bb))
 
 
 def _title(im, text, y=250, size=64, color=ORANGE):
@@ -101,11 +177,16 @@ def rule(im, y, half=90):
     d.rectangle([VW // 2 - half, y, VW // 2 + half, y + 7], fill=ORANGE)
 
 
-def stat(number, label, context, caption=None):
-    im = base(caption)
-    _title(im, label, 250, 60)
+def stat(number, label, context, caption=None, scale=1.0, title_alpha=1.0, photo=None, credit=None, licence=None):
+    im = base(caption, photo=photo, credit=credit, licence=licence)
+    if title_alpha >= 1.0:
+        _title(im, label, 250, 60)
+    else:
+        d0 = ImageDraw.Draw(im)
+        mix = tuple(int(BG[i] + (ORANGE[i] - BG[i]) * max(0.0, min(1.0, title_alpha))) for i in range(3))
+        ar(d0, (VW // 2, 250), label, F(F_B, 60), mix)
     d = ImageDraw.Draw(im)
-    num(d, (VW // 2, 830), str(number), F(F_XB, 360), WHITE)
+    num(d, (VW // 2, 830), str(number), F(F_XB, max(20, int(360 * scale))), WHITE)
     rule(im, 1010, 110)
     if context:
         f = F(F_M, 52)
@@ -114,9 +195,9 @@ def stat(number, label, context, caption=None):
     return im
 
 
-def results(rows, title="النتايج", subtitle=None, caption=None):
+def results(rows, title="النتايج", subtitle=None, caption=None, photo=None, credit=None, licence=None):
     """One match per block, not one row per match: the width is 1080, not 1920."""
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     t = ImageDraw.Draw(im)
     ar(t, (VW - MARGIN, 250), title, F(F_B, 56), ORANGE, anchor="rm")
     if subtitle:
@@ -137,9 +218,9 @@ def results(rows, title="النتايج", subtitle=None, caption=None):
     return im
 
 
-def versus(teamA, teamB, rows, title, caption=None, note=None):
+def versus(teamA, teamB, rows, title, caption=None, note=None, photo=None, credit=None, licence=None):
     """Teams stacked, then the numbers: label above, the two values below it."""
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title, 230, 58)
     d = ImageDraw.Draw(im)
     ar(d, (VW - MARGIN, 380), teamA, fit(teamA, F_XB, 66, 470), ORANGE, anchor="rm")
@@ -150,15 +231,15 @@ def versus(teamA, teamB, rows, title, caption=None, note=None):
     for i, (label, va, vb) in enumerate(rows):
         y = 520 + i * step
         ar(d, (VW // 2, y), label, F(F_M, 34), GREY)
-        num(d, (VW - MARGIN - 20, y + 62), str(va), F(F_B, 62), WHITE, anchor="rm")
-        num(d, (MARGIN + 20, y + 62), str(vb), F(F_B, 62), WHITE, anchor="lm")
+        numstr(d, (VW - MARGIN - 20, y + 62), str(va), 62, WHITE, anchor="rm")
+        numstr(d, (MARGIN + 20, y + 62), str(vb), 62, WHITE, anchor="lm")
     if note:
         ar(d, (VW // 2, BODY_BOTTOM - 40), note, F(F_M, 38), ORANGE)
     return im
 
 
-def pattern(title=None, lines=(), caption=None):
-    im = base(caption)
+def pattern(title=None, lines=(), caption=None, photo=None, credit=None, licence=None):
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title or "", 240, 58)
     d = ImageDraw.Draw(im)
     f = F(F_SB, 54)
@@ -173,8 +254,8 @@ def pattern(title=None, lines=(), caption=None):
     return im
 
 
-def fixtures(title=None, rows=(), caption=None):
-    im = base(caption)
+def fixtures(title=None, rows=(), caption=None, photo=None, credit=None, licence=None):
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title or "", 240, 58)
     d = ImageDraw.Draw(im)
     n = max(len(rows), 1)
@@ -193,8 +274,8 @@ def fixtures(title=None, rows=(), caption=None):
 
 
 def end(line="تابع EDGE", channels=("t.me/edgefootballplatform", "instagram.com/edge_footballl"),
-        caption=None):
-    im = base(caption)
+        caption=None, photo=None, credit=None, licence=None):
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     d = ImageDraw.Draw(im)
     d.text((VW // 2, 700), "EDGE", font=F(F_LAT, 210), fill=WHITE, anchor="mm", direction="ltr")
     rule(im, 830, 120)
@@ -271,11 +352,11 @@ def _dot_v(d, xy, team):
     d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], outline=BG, width=3)
 
 
-def diagram(kind, title=None, note=None, caption=None):
+def diagram(kind, title=None, note=None, caption=None, photo=None, credit=None, licence=None):
     if kind not in R.PRESETS:
         raise SystemExit("unknown diagram %r; have %s" % (kind, sorted(R.PRESETS)))
     p = R.PRESETS[kind]
-    im = base(caption)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
     _title(im, title or p["title"], 300, 56)
     d = ImageDraw.Draw(im)
     _pitch_v(d)
@@ -291,33 +372,53 @@ def diagram(kind, title=None, note=None, caption=None):
     return im
 
 
-def photo(path, caption=None, kicker=None, credit=None):
-    """نفس الصورة في الكانفاس الراسي: الصورة فوق، والشريط تحتها، والحقوق معاها."""
-    im = base(None)
-    src = Image.open(path).convert("RGB")
-    area_h = VH - CAP_RESERVE_V
-    sw, sh = src.size
-    scale = max(VW / sw, area_h / sh)
-    src = src.resize((int(sw * scale) + 1, int(sh * scale) + 1), Image.LANCZOS)
-    left = (src.size[0] - VW) // 2
-    top = (src.size[1] - area_h) // 2
-    im.paste(src.crop((left, top, left + VW, top + area_h)), (0, 0))
-    d = ImageDraw.Draw(im, "RGBA")
-    d.rectangle([0, 0, VW, 8], fill=ORANGE)
-    R.paste_mark(im, "9x16")
-    if kicker:
-        ar(d, (VW - MARGIN, 250), R.assets.western(kicker), F(F_B, 40), WHITE, anchor="ra")
-    if credit:
-        scrim = Image.new("RGBA", (VW, 180), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(scrim)
-        for i in range(180):
-            sd.rectangle([0, i, VW, i + 1], fill=(0, 0, 0, int(190 * (i / 179.0) ** 1.6)))
-        im.paste(scrim, (0, area_h - 180), scrim)
-        d = ImageDraw.Draw(im, "RGBA")
-        R.credit_line(d, (VW - MARGIN, area_h - 30), R.assets.western(credit), 26, colour=WHITE)
-    if caption:
-        cap(im, caption)
+
+def _guard_credit(path, licence, credit):
+    """The licence decides whether the credit is drawn, in both directions. Same rule as the wide cut."""
+    lic = (licence or "").strip().upper()
+    if not lic:
+        raise SystemExit("photo %s: no licence recorded, and an unrecorded licence is not a licence" % path)
+    if "-SA" in lic or " SA " in lic or lic.endswith("SA"):
+        raise SystemExit("photo %s: %s is share-alike, and these films do not use share-alike" % (path, licence))
+    needs = lic.startswith("CC BY") or lic.startswith("CC-BY")
+    free = lic.startswith("CC0") or "PUBLIC DOMAIN" in lic or lic in ("PD", "PD-OLD")
+    if needs and not credit:
+        raise SystemExit("photo %s: %s requires attribution and the card carries no credit" % (path, licence))
+    if free and credit:
+        raise SystemExit("photo %s: %s needs no credit and nothing is written on the image for it" % (path, licence))
+    if not (needs or free):
+        raise SystemExit("photo %s: licence %r is not one this film may use" % (path, licence))
+
+
+def photo(path, licence=None, label=None, credit=None, caption=None):
+    """A photograph carrying a beat on its own, in portrait."""
+    _guard_credit(path, licence, credit)
+    im = base(caption, photo=path, credit=credit)
+    if label:
+        d = ImageDraw.Draw(im)
+        ar(d, (VW - MARGIN, 300), label, F(F_B, 44), WHITE, anchor="rm")
     return im
 
-CARDS = {"stat": stat, "photo": photo, "results": results, "versus": versus, "pattern": pattern,
+
+def opening(question, sub=None, photo=None, credit=None, caption=None, licence=None):
+    """The first frame in portrait: the question over a real photograph."""
+    if photo:
+        _guard_credit(photo, licence, credit)
+    im = base(caption, photo=photo, credit=credit, licence=licence)
+    d = ImageDraw.Draw(im)
+    f = F(F_XB, 92)
+    lines = wrap(d, question, f, VW - 2 * MARGIN, 4)
+    top = 620 - (len(lines) - 1) * 58
+    for i, ln in enumerate(lines):
+        ar(d, (VW // 2, top + i * 116), ln, f, WHITE)
+    y = top + (len(lines) - 1) * 116 + 86
+    d.rectangle([VW // 2 - 100, y, VW // 2 + 100, y + 7], fill=ORANGE)
+    if sub:
+        sf = F(F_M, 52)
+        for i, ln in enumerate(wrap(d, sub, sf, VW - 2 * MARGIN, 3)):
+            ar(d, (VW // 2, y + 80 + i * 66), ln, sf, WHITE)
+    return im
+
+
+CARDS = {"opening": opening, "photo": photo, "stat": stat, "results": results, "versus": versus, "pattern": pattern,
          "fixtures": fixtures, "end": end, "diagram": diagram}
