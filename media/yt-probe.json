@@ -1,11 +1,10 @@
 {
- "checked_at": "2026-12-31T08:59:07Z",
- "scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
+ "checked_at": "2026-12-31T18:09:49Z",
+ "scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
  "video_id": "SMh-oxQFyKE",
  "status": {
   "uploadStatus": "processed",
-  "privacyStatus": "private",
-  "publishAt": "2026-12-31T18:00:00Z",
+  "privacyStatus": "public",
   "license": "youtube",
   "embeddable": true,
   "publicStatsViewable": true,
