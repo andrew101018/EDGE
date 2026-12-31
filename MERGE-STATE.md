@@ -139,3 +139,28 @@ This measure reads the whole frame, so it catches *the same picture twice* and *
   (`photo=`/`licence=`/`credit=` instead of `path=`). `still()` maps them; check `preflight.py` too.
 - The vertical cut has no hooks/entrance frames in the repo build; the fork's build had them. Not
   ported yet.
+
+## How this landed on `main` (31 December 2026)
+
+The patch reached `main` through the **web upload door** (github.com/andrew101018/EDGE/upload),
+not through `git push`: the site lane holds no git token, so a real `git push` is impossible from
+there (`could not read Username for 'https://github.com'`). The door commits **one folder at a
+time**, so the single logical change became **three commits**:
+
+- `74dc2122` — `scripts/` (build_film.py, loudness.py, preflight.py, render.py, vertical.py)
+- `c8a4bf0a` — `scripts/tests/` (test_build_contract.py)
+- `232c86b7` — the root (MERGE-STATE.md, video-pipeline-notes.md)
+
+**This split is a known constraint, not an unfinished merge.** Nothing is missing because of it.
+Whoever reads the history tomorrow should not go looking for a fourth commit or a lost file.
+
+Verified after the push on a clean clone of `origin/main` at `232c86b7`: every one of the eight
+files matches the patched copy by sha256, `py_compile` passes on all seven Python files,
+`shared/rules_gate.py` imports and exposes `CANONICAL_SHA256` and `check`, the bidi check reports
+98 pages clean, the sitemap tests pass (6), and every feed-gate case passes. Pages deployed from
+that commit (build #6901, completed successfully).
+
+The first patch offered (from the film lane, `a2a7381d`) was refused: it had been cut from an
+older `main` that did not yet carry `check_pairing` and `assert_faststart`, so `build_film.py`
+conflicted in three hunks. It was aborted, nothing was resolved by hand, and the lane re-cut the
+patch on top of current `main`.
