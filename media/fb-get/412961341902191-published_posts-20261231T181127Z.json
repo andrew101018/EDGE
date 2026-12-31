@@ -1,0 +1,35 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,created_time,permalink_url",
+  "http": 200,
+  "checked_at": "2026-12-31T18:11:27Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230351562526208",
+        "message": "34 ثانية وبس، والكورة في الشبكة. رافينيا سجّل أسرع جول لبرشلونة على ملعبه في الدوري من أول القرن الواحد والعشرين، وبقى كابتن الفريق وأول برازيلي يلبس الشريطة. الفيلم كامل النهاردة 21:00.\n#إيدج #برشلونة #رافينيا",
+        "created_time": "2026-12-31T18:09:33+0000",
+        "permalink_url": "https://www.facebook.com/reel/2154110561886502/"
+      },
+      {
+        "id": "412961341902191_122230347668526208",
+        "message": "فانتازي البريميرليج | الجولة 19\nالقفل الجمعة 1 يناير، 8:30 م بتوقيت القاهرة\nعشر ماتشات على تلات أيام\n#إيدج #البريميرليج #فانتازي\nhttps://youtu.be/Vk4mKCDElh4",
+        "created_time": "2026-12-31T17:20:39+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122230347668526208"
+      },
+      {
+        "id": "412961341902191_122230337888526208",
+        "message": "بيراميدز 1-0 البنك الأهلي\nكأس مصر · دور الـ16 · الهدف: أحمد عبدالقادر من ركلة جزاء في الوقت الإضافي\n#إيدج #كأس_مصر",
+        "created_time": "2026-12-31T15:47:29+0000",
+        "permalink_url": "https://www.facebook.com/122225589824526208/posts/122230337888526208"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVG1yYkZA1Q19oZA1p2ck9QS2wxd1FZAVGNocFVHdW0xRzBzQlpObDFwZAk1vMnBpaU90TVh6MEl6Q1ZAKdFZA2eHB2bzh2dVlMZAmpsdEdHS0c4VExvaXFYcGpFZAFV0MzVOVElITjE3ckRCXzhxV0lZAWDIyaWZAYMDlzNVlnZAXRQak9nMURFSGZALSGxIdXRsZAk5NSDRPWXNqaG82V2lYNllTMVM5Vl9qT1RiU29yQk9rbm1uUVpBMXFvVWhuT0c5OFNiel85UzRoM0FDWU9nZAl80OGZAhY3VoXzZAGM3ZA5QS1FcTFyZAjRIcUlCVV9lbkFWc05RUFRaRHg5MG1yUDZAMa1NIX1FvWkVOMGhrNGh1NmI3YzhrSUJMRFo0cUkyUXcwVERDcHBrS2xlLWoxMVg5X0RtRzNONE1TUFBfN3pYUDBDV0U0a2NsWnhXREJtV09JLWVEME5ha0hNNDJreERsSFdRTVFPNThpdG5iQUtIazMtM3dBVVNUOWM0U0FYcFhnMjVZAdS1qelVidDdrTVFWcHY2QnREZAjFUeGRfSjZANZAlZAqWmM5aVhla2I2QzdkMFA2ZAkdvRlpMYWR2d0NTRkxDOXRKa3A1X2sxVmRxanJwODM2elh6MHlza1A0R0V2U3NXSFhGZAFlzcFl6cDAxa0ozeFVSMmNRTWdRdGJuaW1FeVhTby1zOGR3N3E0MEg5UHR4YXJMMDNuekZAEX0NnUUpCVTJqdUNwTGZAnRi0wS29QeXZAoSzg4UE9VU0JGa3lZATVhWWGVWLVg0QwZDZD",
+        "after": "QVFIVE84dDhyc1hLVmd5YXFpejd5RlVCelctQWZA0ZAXYwX1dqZAktDcXpRQlV3MHQ3aFFtX2NIeFRTR05FYzhDOE9oTmtqRXBmMVFUbVphMHNVZAjIzYUd3WGxlSkhzY2VxSmlYcU9Lck91cXQ2cTFUN2swU1VCdzNPOWk0YWR5eEJxVmhUcXF6RmFOTm1SX05ib2RPdkJQQk92V0RuYWFJbkl3VDhUQmdWdzltVlRUWWdXRlV4QlQyYU9GbkVfSFQ2czZAyR2NBU2gxNldQelNicXNONnlEZAGJyb1VfSEVHek04VTZAlUUo5U0hIU2prUFU4ZAXA4bTNBV0hkUmtLZADFmd3czWTB1U21tdDJYVTVOMXRZAaGZA6dmdFcHFJc1IzdVJaek03SVhiU2RKVGlUeGNCV3BPY2dja2Y1N2xSTFR3NHpicHNmQ19rbGc2TDktN1RkcTI1ZAmhoT2RESEo2X1VkWDRmMXBYNVFaS3RJWG1oaDF5Q0dNcTRYZA043OWlTWm1WeERmdlc4RVNZARlZAHNW1kVGNsbFFZAczJWYUJxSGF3NGh0TUdJUFdnREhRN080N2dFdkFPOVdfOTZAfU0V0aXJVczlDczdoLVlFcHlnU3A0MGdPbS1PX3JKRkZAxd2l0MURhS2lxcm1vU0xCTVVuU2x3VGY2dER1YmExNlJRR2VRVHQ2bGhISXhtbGFBZAHNiZAzlzRy1OT3hfZAjBLWmtyZA1U0WWZAyMk5Oc0xaNVpPblJEbU5jbDR0c091cmVUSUxSM1NBaWpWOQZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,created_time,permalink_url&access_token=EAATDyy2gFm8BTeTaC0KJpIErqFZAINHdPG8DL10O5Ms9b1QEYJIGKd24N2aA6WDmcf9d5zCT6IUTIcVIyt7jqHveuVYxcDGtdfS94rbnFBwZBgZCCJkKpLsAvWpF9rCU5gPrhyrnIn34qYLf78wY2jIeWXuB1MvsmWDchnk41MHKmrK2ZCxV0yLRqEwndwbON4lVVV25&limit=3&after=QVFIVE84dDhyc1hLVmd5YXFpejd5RlVCelctQWZA0ZAXYwX1dqZAktDcXpRQlV3MHQ3aFFtX2NIeFRTR05FYzhDOE9oTmtqRXBmMVFUbVphMHNVZAjIzYUd3WGxlSkhzY2VxSmlYcU9Lck91cXQ2cTFUN2swU1VCdzNPOWk0YWR5eEJxVmhUcXF6RmFOTm1SX05ib2RPdkJQQk92V0RuYWFJbkl3VDhUQmdWdzltVlRUWWdXRlV4QlQyYU9GbkVfSFQ2czZAyR2NBU2gxNldQelNicXNONnlEZAGJyb1VfSEVHek04VTZAlUUo5U0hIU2prUFU4ZAXA4bTNBV0hkUmtLZADFmd3czWTB1U21tdDJYVTVOMXRZAaGZA6dmdFcHFJc1IzdVJaek03SVhiU2RKVGlUeGNCV3BPY2dja2Y1N2xSTFR3NHpicHNmQ19rbGc2TDktN1RkcTI1ZAmhoT2RESEo2X1VkWDRmMXBYNVFaS3RJWG1oaDF5Q0dNcTRYZA043OWlTWm1WeERmdlc4RVNZARlZAHNW1kVGNsbFFZAczJWYUJxSGF3NGh0TUdJUFdnREhRN080N2dFdkFPOVdfOTZAfU0V0aXJVczlDczdoLVlFcHlnU3A0MGdPbS1PX3JKRkZAxd2l0MURhS2lxcm1vU0xCTVVuU2x3VGY2dER1YmExNlJRR2VRVHQ2bGhISXhtbGFBZAHNiZAzlzRy1OT3hfZAjBLWmtyZA1U0WWZAyMk5Oc0xaNVpPblJEbU5jbDR0c091cmVUSUxSM1NBaWpWOQZDZD"
+    }
+  }
+}
