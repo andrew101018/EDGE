@@ -218,10 +218,13 @@ def still(beat, path, mod=R, i=None, ep=None):
     args = dict(beat.get("args") or {})
     args.pop("lines_type", None)
     args["caption"] = beat.get("caption")
+    # the photo card's own parameter is `path`; the guard knew only `photo` and `still_id`, so a
+    # card that named its photograph the way the card takes it was refused as unnamed.
+    _a = beat.get("args") or {}
     if beat.get("card") == "photo" and not (beat.get("photo") or beat.get("still_id")
-                                            or (beat.get("args") or {}).get("photo")):
+                                            or _a.get("photo") or _a.get("path")):
         raise SystemExit("بيت صورة من غير still_id ولا photo — الحلقة لازم تسمّي صورتها")
-    if beat.get("still_id") or (beat.get("photo") and not (beat.get("args") or {}).get("photo")):
+    if beat.get("still_id") or (beat.get("photo") and not _a.get("photo") and not _a.get("path")):
         p, credit = resolve_photo(beat, ep)
         args["photo"], args["credit"] = p, credit
     mod.CARDS[beat["card"]](**args)

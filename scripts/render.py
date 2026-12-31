@@ -638,7 +638,9 @@ def photo(path, licence=None, label=None, credit=None, caption=None):
     photograph cannot ship without its attribution by accident.
     """
     _guard_credit(path, licence, credit)
-    im = base(caption, photo=path, credit=credit)
+    # the licence has to reach base() too: base runs the same guard, and a card that checked the
+    # licence here and then handed base() nothing was refused as unlicensed one line later.
+    im = base(caption, photo=path, credit=credit, licence=licence)
     if label:
         d = ImageDraw.Draw(im)
         ar(d, (W - 90, 190), label, F(F_B, 46), WHITE, anchor="rm")
