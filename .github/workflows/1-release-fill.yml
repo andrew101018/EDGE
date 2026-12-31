@@ -1,0 +1,76 @@
+name: Fill a published release with the assets it is missing
+
+# The release is the copy that survives a dead Google account, so an incomplete release is a hole in the
+# archive, not a cosmetic defect. On 31 December two published daily releases were missing their 720p
+# (and one its card). The master in both is fine, so the missing copy is generated from the master
+# rather than hunted for, and the card comes from the repo at a path the dispatch names.
+#
+# It refuses to invent anything: no master, no 720p. And it finishes by running the gate against the
+# release as the API reports it, so the run's own last line is the proof.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "release tag to fill"
+        required: true
+      card_path:
+        description: "optional: repo path of the approved card image for that day"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+      CARD: ${{ inputs.card_path }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: ffmpeg for the 720p copy
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+          ffmpeg -version | head -1
+      - name: The master, the 720p made from it, the card, then the gate
+        run: |
+          set -e
+          echo "== assets before =="
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -E '^720.*\.mp4$'; then
+            echo "720P_ALREADY_PRESENT nothing to do for the copy"
+          else
+            # master first: the gate accepts video.mp4 or master*.mp4. Never the reel and never a 720.
+            MASTER=$(gh release view "$TAG" --json assets --jq '.assets[].name' \
+              | grep -E '(^video\.mp4$|^master.*\.mp4$)' | head -1)
+            if [ -z "$MASTER" ]; then echo "NO_MASTER no video.mp4 and no master*.mp4 on $TAG"; exit 1; fi
+            echo "master=$MASTER"
+            gh release download "$TAG" --pattern "$MASTER" --output master.mp4
+            stat -c 'master_bytes=%s' master.mp4
+            # -2 keeps the width even for the codec; height 720 is the contract.
+            ffmpeg -y -v error -i master.mp4 -vf scale=-2:720 -c:v libx264 -preset veryfast -crf 23 \
+              -c:a aac -b:a 128k -movflags +faststart 720p.mp4
+            stat -c 'copy_bytes=%s' 720p.mp4
+            if [ "$(stat -c %s 720p.mp4)" -ge "$(stat -c %s master.mp4)" ]; then
+              echo "COPY_NOT_SMALLER the 720p is not smaller than the master"; exit 1
+            fi
+            gh release upload "$TAG" 720p.mp4
+          fi
+          if [ -n "$CARD" ]; then
+            test -f "$CARD" || { echo "CARD_NOT_FOUND $CARD"; exit 1; }
+            if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Ei '(thumb|card).*\.(jpg|jpeg|png)$'; then
+              echo "CARD_ALREADY_PRESENT"
+            else
+              gh release upload "$TAG" "$CARD#thumb.jpg"
+            fi
+          fi
+          echo "== assets after =="
+          gh release view "$TAG" --json assets --jq '.assets[] | "\(.name) \(.size)"'
+          echo "== the gate, read back from the API =="
+          python3 scripts/release_gate.py --from-api "$TAG" --kind daily
