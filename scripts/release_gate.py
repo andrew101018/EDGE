@@ -14,6 +14,7 @@ Exit 0 only when every required asset is present and passes its own check. Exit 
 line per asset saying what is wrong. Nothing here uploads anything: it is the door, not the room.
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -93,6 +94,40 @@ def fix_faststart(path):
         return False
     os.replace(tmp, path)
     return True
+
+
+def dur_of(path):
+    out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of",
+                          "default=nw=1:nk=1", path], stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        return float(out.stdout.decode().strip().splitlines()[0])
+    except (IndexError, ValueError):
+        return 0.0
+
+
+def identity_problems(master, expect):
+    """Is this file the film, or just a file in a release named after the film's day?
+
+    On 31 December the release called edge-daily-20261231 held an eleven-minute film about Raphinha and
+    the film published that evening was a 103-second one. Every asset was present and usable, and the
+    gate would have passed it: it was checking a release, not a film. A release name has no authority
+    over what is inside it, so the master is compared against the film's own record.
+    """
+    problems = []
+    got = dur_of(master)
+    want = expect.get("duration")
+    if want is not None and abs(got - float(want)) > 1.0:
+        problems.append("is %.2fs but the film is %.2fs - this is another film" % (got, float(want)))
+    want_sha = (expect.get("sha256") or "").lower()
+    if want_sha:
+        h = hashlib.sha256()
+        with open(master, "rb") as f:
+            for chunk in iter(lambda: f.read(1 << 20), b""):
+                h.update(chunk)
+        got_sha = h.hexdigest()
+        if got_sha != want_sha:
+            problems.append("sha256 %s.. is not the film's %s.." % (got_sha[:12], want_sha[:12]))
+    return problems
 
 
 def check_video(path):
@@ -208,6 +243,10 @@ def main(argv):
     ap.add_argument("--from-api", metavar="TAG")
     ap.add_argument("--recent", type=int, metavar="N", help="audit the last N published releases")
     ap.add_argument("--prefix", default="", help="with --recent: only tags starting with this")
+    ap.add_argument("--expect-duration", type=float, metavar="SECONDS",
+                    help="the film's own duration: a master that disagrees is a different film")
+    ap.add_argument("--expect-sha256", metavar="HEX",
+                    help="the film's own sha256: a master that disagrees is a different film")
     ap.add_argument("--fix-faststart", action="store_true",
                     help="remux any mp4 whose moov sits after mdat, before checking it")
     a = ap.parse_args(argv)
@@ -256,6 +295,27 @@ def main(argv):
                 else:
                     print("  REMUX FAILED %s" % name)
     rows, missing = audit_dir(a.dir, a.kind)
+    # the film's identity, when the caller knows it: read from the flags, or from <master>.json beside
+    # the master, which is what the build writes.
+    expect = {"duration": a.expect_duration, "sha256": a.expect_sha256}
+    master_row = next((r for r in rows if r[0] == "master" and r[1] != "-"), None)
+    if master_row:
+        sidecar = os.path.join(a.dir, os.path.splitext(master_row[1])[0] + ".json")
+        if os.path.exists(sidecar) and (expect["duration"] is None and not expect["sha256"]):
+            with open(sidecar, encoding="utf-8") as f:
+                rec = json.load(f)
+            expect = {"duration": rec.get("duration"), "sha256": rec.get("sha256")}
+            print("  identity %-34s from %s" % ("", os.path.basename(sidecar)))
+        if expect["duration"] is not None or expect["sha256"]:
+            probs = identity_problems(os.path.join(a.dir, master_row[1]), expect)
+            if probs:
+                idx = rows.index(master_row)
+                rows[idx] = (master_row[0], master_row[1], probs)
+                if "master" not in missing:
+                    missing.append("master")
+            else:
+                print("  identity %-34s matches the film (%s)" % ("",
+                      "%.2fs" % expect["duration"] if expect["duration"] is not None else "sha256"))
     return report(rows, missing, "%s (%s)" % (a.dir, a.kind))
 
 
