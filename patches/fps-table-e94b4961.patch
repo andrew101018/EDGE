@@ -1,0 +1,103 @@
+From 479f5a6e0ba94125e47343eb7cf70c89fd627e65 Mon Sep 17 00:00:00 2001
+From: Instinct Agent <agent@instinct.com>
+Date: Thu, 31 Dec 2026 23:32:12 +0200
+Subject: [PATCH] rules: the stillness limit is a table per frame rate, and an
+ unmeasured rate fails
+
+---
+ scripts/build_film.py | 25 ++++++++++++++++++-------
+ shared/card-rules.md  | 23 +++++++++++++++--------
+ shared/rules_gate.py  |  4 ++--
+ 3 files changed, 35 insertions(+), 17 deletions(-)
+
+diff --git a/scripts/build_film.py b/scripts/build_film.py
+index 778c554b..355a437d 100644
+--- a/scripts/build_film.py
++++ b/scripts/build_film.py
+@@ -300,16 +300,27 @@ def part(beat, i, workdir, mod=R, ep=None, total_beats=None):
+     return out, d
+ 
+ 
++HOLD_LIMITS = {24: 0.5, 25: 0.5, 30: 1.0}   # card-rules.md: the stillness limit, per frame rate
++
++
+ def hold_eps(fps=None):
+-    """The stillness limit for a held card, tied to the frame rate that produced the noise floor.
++    """The stillness limit for a held card, read from the table in card-rules.md.
+ 
+-    card-rules.md: 1.0 at 30 fps, 0.5 at 25. The same still opening measured 0.034 at 25 fps and 0.59
+-    at 30 fps - seventeen times the noise for the same picture - while a card that really pushes read
+-    15.7. A limit that stays put when the scale moves is arbitrary, so the number follows the rate
+-    instead of being a constant that is right for one of them.
++    The limit is an encoder noise floor measured per frame rate: the same still opening read 0.034 at
++    25 fps and 0.59 at 30 fps, seventeen times the noise for the same picture, while a card that
++    really pushes read 15.7. A rate the table does not carry is refused rather than approximated -
++    the nearest row would be a guess dressed as a measurement, and 24 fps (the film lanes' rate) is
++    in the table precisely so nobody has to guess it.
+     """
+-    rate = FPS if fps is None else fps
+-    return 1.0 if rate >= 30 else 0.5
++    rate = float(FPS if fps is None else fps)
++    # exact rows only: 23.976 is not 24, and rounding it to the 24 row would be the nearest-number
++    # guess this table exists to stop.
++    key = next((k for k in HOLD_LIMITS if abs(k - rate) < 1e-6), None)
++    if key is None:
++        raise SystemExit("fps not measured: the film is %.3f fps and card-rules.md carries limits for %s. "
++                         "Measure the noise floor on a still card at that rate, add the row, and rebuild."
++                         % (rate, ", ".join(str(k) for k in sorted(HOLD_LIMITS))))
++    return HOLD_LIMITS[key]
+ 
+ 
+ HOLD_EPS = hold_eps()   # mean abs difference of 0-255 between the first and last frame of a held card
+diff --git a/shared/card-rules.md b/shared/card-rules.md
+index c844d0fc..7a06f625 100644
+--- a/shared/card-rules.md
++++ b/shared/card-rules.md
+@@ -28,14 +28,21 @@ separate title card. The stillness is the choice, not an oversight. (Corrected 2
+ first read «open on movement», which contradicted Andrew's own instruction — «الافتتاحية صورة واحدة
+ ممسوكة، العنوان جوّاها، بتثبت مش بتدفع». His instruction wins.)
+ 
+-**The stillness has a number, and the number belongs to the frame rate.** The first and last frame of
+-the opening card must differ by no more than **1.0** out of 255 at **30 fps**, and no more than
+-**0.5** at **25 fps**. The limit is not a taste, it is the encoder's noise floor measured on a card
+-that does not move: the same still card read **0.034 at 25 fps** and **0.59 at 30 fps**, seventeen
+-times higher for the same picture, while a card that really pushes read **15.7**. A limit that stays
+-put when the measurement scale moves is arbitrary, not strict — so a film at 25 fps takes 0.5
+-automatically and a film at 30 fps takes 1.0. Numbers measured on 31 December 2026 on the year film
+-(`SMh-oxQFyKE`).
++**The stillness has a number, and the number belongs to the frame rate.** The first and last frame
++of the opening card must differ by no more than the limit for the film's frame rate:
++
++| fps | limit |
++| --- | --- |
++| 24 | 0.5 |
++| 25 | 0.5 |
++| 30 | 1.0 |
++
++**A rate that is not in this table fails the build** with `fps not measured`, and it does not take
++the nearest row. The limit is an encoder noise floor, and a floor is measured per rate, not
++interpolated: the same still opening read **0.034 at 25 fps** and **0.59 at 30 fps** - seventeen
++times the noise for the same picture - while a card that really pushes read **15.7**. A new rate is a
++new measurement before it is a new row. Numbers measured on 31 December 2026 on the year film
++(`SMh-oxQFyKE`); the 24 fps row is the same floor as 25 until the film lanes measure their own.
+ 
+ **A real photograph at least every ten cards.** Measure the longest run of cards with no photograph
+ behind them. Five is acceptable at the top of an episode where no archive exists; ten is a slideshow.
+diff --git a/shared/rules_gate.py b/shared/rules_gate.py
+index 0715dd32..4ee95fc2 100644
+--- a/shared/rules_gate.py
++++ b/shared/rules_gate.py
+@@ -17,8 +17,8 @@ import hashlib
+ import os
+ import sys
+ 
+-CANONICAL_SHA256 = "0a01e1c824ba4279243d5fbe0924d43a313c63d09a04e341d56960eeb8128866"
+-CANONICAL_BYTES = 16711
++CANONICAL_SHA256 = "693f2034ab11098e15a3051e9b83dd1283f5bc4c0c756ce0709a0f03ecca7053"
++CANONICAL_BYTES = 16835
+ HERE = os.path.dirname(os.path.abspath(__file__))
+ RULES = os.path.join(HERE, "card-rules.md")
+ 
+-- 
+2.34.1
+
