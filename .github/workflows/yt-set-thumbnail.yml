@@ -1,0 +1,245 @@
+name: Set a custom thumbnail on a published video, and prove it landed
+
+# Sets a thumbnail on an ALREADY published video through the official Data API, then reads the
+# image back from i.ytimg.com and compares the bytes. The API answering 200 is not the proof; the
+# CDN comparison is. No other field on the video is touched.
+#
+# Same secrets as yt-upload-film: YOUTUBE_TOKEN (refresh token, or a JSON blob with client_id,
+# client_secret and refresh_token). thumbnails.set needs youtube.force-ssl or youtube.upload, the
+# same scope yt-upload-film already uses to set a thumbnail at upload time.
+
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: "11-character YouTube video id"
+        required: true
+      thumb_asset:
+        description: "exact asset filename of the thumbnail in the GitHub Release"
+        required: true
+      expected_sha256:
+        description: "lowercase hex sha256 of the thumbnail file; the run refuses anything else"
+        required: true
+      release_tag:
+        description: "optional release tag or name holding the asset; empty searches every release for the newest asset with that name"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  thumbnail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      VID: ${{ inputs.video_id }}
+      ASSET: ${{ inputs.thumb_asset }}
+      EXP_SHA: ${{ inputs.expected_sha256 }}
+      REL: ${{ inputs.release_tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Refuse a video id, an asset name or a hash that is not exactly right
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, re
+          vid = (os.environ.get("VID") or "").strip()
+          asset = (os.environ.get("ASSET") or "").strip()
+          sha = (os.environ.get("EXP_SHA") or "").strip()
+          if not re.fullmatch(r"[A-Za-z0-9_-]{11}", vid):
+              raise SystemExit("BAD_VIDEO_ID %r is not an 11-character video id" % vid)
+          if not asset or "/" in asset or asset in (".", ".."):
+              raise SystemExit("BAD_ASSET_NAME %r" % asset)
+          if not re.fullmatch(r"[0-9a-f]{64}", sha):
+              raise SystemExit("BAD_SHA256 %r is not 64 lowercase hex characters" % sha)
+          print("video_id=%s asset=%s sha256=%s" % (vid, asset, sha))
+          PY
+
+      - name: Download the thumbnail asset
+        run: |
+          set -e
+          mkdir -p dl
+          if [ -n "${REL}" ]; then
+            gh release download "${REL}" --pattern "${ASSET}" --dir dl --clobber
+          else
+            # No tag given: find the newest release (drafts included) that carries an asset with
+            # this exact name, then download from it. Newest wins because the same asset name is
+            # reused across films.
+            TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --paginate \
+                  --jq "[.[] | select((.assets // []) | map(.name) | index(\"${ASSET}\"))] | .[0] | (.tag_name // .name // \"\")")
+            if [ -z "${TAG}" ]; then
+              echo "ASSET_NOT_FOUND ${ASSET} is on no release in this repository"
+              exit 1
+            fi
+            echo "release=${TAG}"
+            gh release download "${TAG}" --pattern "${ASSET}" --dir dl --clobber
+          fi
+          F="dl/${ASSET}"
+          if [ ! -s "$F" ]; then
+            echo "ASSET_MISSING_OR_EMPTY $F"
+            exit 1
+          fi
+          ls -l "$F"
+          sha256sum "$F"
+
+      - name: Pin the bytes
+        run: |
+          set -e
+          F="dl/${ASSET}"
+          GOT=$(sha256sum "$F" | cut -d' ' -f1)
+          if [ "$GOT" != "${EXP_SHA}" ]; then
+            echo "SHA_MISMATCH downloaded=$GOT expected=${EXP_SHA}"
+            exit 1
+          fi
+          echo "sha256 matches the pin: $GOT"
+
+      - name: Check the image is one YouTube will take
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os, struct
+          path = os.path.join("dl", os.environ["ASSET"])
+          data = open(path, "rb").read()
+          size = len(data)
+          w = h = None
+          kind = None
+          if data[:8] == b"\x89PNG\r\n\x1a\n":
+              kind = "png"
+              if data[12:16] != b"IHDR":
+                  raise SystemExit("BAD_PNG no IHDR at offset 12")
+              w, h = struct.unpack(">II", data[16:24])
+          elif data[:2] == b"\xff\xd8":
+              kind = "jpeg"
+              i = 2
+              while i < len(data) - 9:
+                  if data[i] != 0xFF:
+                      i += 1
+                      continue
+                  marker = data[i + 1]
+                  if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7 or marker == 0x01:
+                      i += 2
+                      continue
+                  seg_len = struct.unpack(">H", data[i + 2:i + 4])[0]
+                  if 0xC0 <= marker <= 0xCF and marker not in (0xC4, 0xC8, 0xCC):
+                      h, w = struct.unpack(">HH", data[i + 5:i + 9])
+                      break
+                  i += 2 + seg_len
+          else:
+              raise SystemExit("BAD_FORMAT not PNG or JPEG (first bytes %r)" % data[:8])
+          print("format=%s width=%s height=%s bytes=%d" % (kind, w, h, size))
+          problems = []
+          if not w or not h:
+              problems.append("could not read the dimensions")
+          else:
+              if w < 1280 or h < 720:
+                  problems.append("smaller than 1280x720 (%dx%d)" % (w, h))
+              if abs(w * 9 - h * 16) > 16:
+                  problems.append("not 16:9 (%dx%d)" % (w, h))
+          if size > 2 * 1024 * 1024:
+              problems.append("larger than 2 MB (%d bytes)" % size)
+          if problems:
+              raise SystemExit("IMAGE_REJECTED " + "; ".join(problems))
+          open("dl/.content_type", "w").write("image/" + kind)
+          print("image accepted: %dx%d %s, %d bytes" % (w, h, kind, size))
+          PY
+
+      - name: Set the thumbnail
+        run: |
+          set -e
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse, urllib.error
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          form = urllib.parse.urlencode({
+              "client_id": blob.get("client_id"),
+              "client_secret": blob.get("client_secret"),
+              "refresh_token": blob.get("refresh_token"),
+              "grant_type": "refresh_token",
+          }).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                  "https://oauth2.googleapis.com/token", data=form,
+                  headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              tok = json.loads(r.read().decode())
+          acc = tok["access_token"]
+          print("token scope=%s" % tok.get("scope"))
+          path = os.path.join("dl", os.environ["ASSET"])
+          ctype = open("dl/.content_type").read().strip()
+          body = open(path, "rb").read()
+          url = ("https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId="
+                 + urllib.parse.quote(os.environ["VID"]))
+          req = urllib.request.Request(url, data=body, method="POST",
+                                       headers={"Authorization": "Bearer " + acc,
+                                                "Content-Type": ctype})
+          try:
+              with urllib.request.urlopen(req, timeout=120) as r:
+                  code = r.status
+                  print("HTTP %s %s" % (code, r.read().decode()[:400]))
+          except urllib.error.HTTPError as e:
+              detail = e.read().decode()[:600]
+              print("HTTP %s %s" % (e.code, detail))
+              if e.code in (401, 403):
+                  raise SystemExit("TOKEN_OR_SCOPE %s needs youtube.force-ssl or youtube.upload: %s" % (e.code, detail))
+              if e.code == 404:
+                  raise SystemExit("VIDEO_NOT_FOUND %s is not on this channel" % os.environ["VID"])
+              if e.code == 400:
+                  raise SystemExit("IMAGE_REJECTED_BY_API %s" % detail)
+              raise SystemExit("THUMBNAILS_SET_FAILED %s %s" % (e.code, detail))
+          if code != 200:
+              raise SystemExit("THUMBNAILS_SET_NOT_200 got %s" % code)
+          PY
+
+      - name: Prove it from the CDN
+        run: |
+          set -e
+          python3 - <<'PY'
+          import hashlib, os, time, urllib.request, urllib.error
+          vid = os.environ["VID"]
+          local = hashlib.sha256(open(os.path.join("dl", os.environ["ASSET"]), "rb").read()).hexdigest()
+          want = local
+          print("local sha256=%s" % local)
+          sizes = ["maxresdefault.jpg", "hqdefault.jpg"]
+          deadline = time.time() + 10 * 60
+          attempt = 0
+          seen = []
+          while time.time() < deadline:
+              attempt += 1
+              for name in sizes:
+                  url = "https://i.ytimg.com/vi/%s/%s" % (vid, name)
+                  try:
+                      req = urllib.request.Request(url, headers={"User-Agent": "edge-thumb-check"})
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          data = r.read()
+                  except urllib.error.HTTPError as e:
+                      seen.append("%s http %s" % (name, e.code))
+                      continue
+                  got = hashlib.sha256(data).hexdigest()
+                  if got == want:
+                      print("MATCH %s after %d attempts, %d bytes" % (name, attempt, len(data)))
+                      print("attempts=%d size=%s elapsed=%ds" % (attempt, name, attempt * 30))
+                      open("cdn-proof.txt", "w").write("attempts=%d matched=%s bytes=%d\n" % (attempt, name, len(data)))
+                      raise SystemExit(0)
+                  seen.append("%s %s %d bytes" % (name, got[:12], len(data)))
+              print("attempt %d: no match yet (%s)" % (attempt, "; ".join(seen[-2:])))
+              time.sleep(30)
+          raise SystemExit("CDN_NEVER_MATCHED after %d attempts: %s" % (attempt, "; ".join(seen[-4:])))
+          PY
+
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## Thumbnail set: ${VID}"
+            echo ""
+            echo "- asset: \`${ASSET}\`"
+            echo "- pinned sha256: \`${EXP_SHA}\`"
+            echo "- release: \`${REL:-<newest with that asset>}\`"
+            if [ -f cdn-proof.txt ]; then
+              echo "- CDN proof: $(cat cdn-proof.txt)"
+            else
+              echo "- CDN proof: **none — the run did not confirm the bytes at the CDN**"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
