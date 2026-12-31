@@ -4,6 +4,22 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "1KOvICCEbE4",
+   "title": "رافينيا كان هيتباع… إزاي بقى كابتن بارسا؟",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "SMh-oxQFyKE",
+   "title": "2026 في كورة القدم: البطولة كبرت، والكورة ضعفت؟",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
+  {
    "id": "REoZDO_yBIM",
    "title": "المتصدر بيلعب لوحده | فولهام × أرسنال والفرق 3 نقط",
    "topics": [
@@ -274,6 +290,22 @@
   }
  ],
  "shorts": [
+  {
+   "id": "Vk4mKCDElh4",
+   "title": "فانتازي الجولة 19: هالاند في البيت… وبرايتون أعلى فورمة",
+   "topics": [
+    "epl"
+   ],
+   "state": "seen"
+  },
+  {
+   "id": "8M2FaumXle4",
+   "title": "رافينيا في 34 ثانية: أسرع جول لبرشلونة على ملعبه في الدوري",
+   "topics": [
+    "barca"
+   ],
+   "state": "seen"
+  },
   {
    "id": "SkSUoKIiQt4",
    "title": "أستون فيلا 2-5 ليفربول: كان متقدم بهدفين، ورد بخمسة",
