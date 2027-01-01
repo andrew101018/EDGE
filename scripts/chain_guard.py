@@ -132,6 +132,11 @@ def main(argv=None):
         return 20
 
     if not go:
+        # a guard that prints nothing when it is happy cannot be told apart from a guard that never
+        # ran: the run's log is the only place anyone can see it looked, so it always says so
+        print("%s chain=%s age=%dm next_kickoff=%s action=ok" % (
+            now.strftime("%Y-%m-%dT%H:%M:%SZ"), args.chain, int(age.total_seconds() // 60),
+            near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-"))
         return 0
 
     line = "%s chain=%s age=%dm next_kickoff=%s" % (
