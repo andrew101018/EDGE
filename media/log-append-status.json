@@ -1,8 +1,18 @@
 {
- "ok": true,
- "checked_at": "2027-01-01T16:12:32.701281+00:00",
+ "ok": false,
+ "checked_at": "2027-01-01T17:30:42.149699+00:00",
  "rows": 1,
- "bad": [],
+ "bad": [
+  {
+   "row": 1,
+   "fields": 10,
+   "expected": 11,
+   "missing_columns": [
+    "notes"
+   ],
+   "head": "2027-01-01,19:30,YouTube,Vk4mKCDElh4,فانتازي الجولة 19: هالاند في البيت… وبرايتو"
+  }
+ ],
  "repaired": [],
  "dry_run": false
 }
