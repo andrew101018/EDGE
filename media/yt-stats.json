@@ -1,19 +1,15 @@
 {
- "checked_at": "2027-01-01T11:06:32+02:00",
+ "checked_at": "2027-01-01T12:02:56+02:00",
  "count": 1,
  "missing": [],
- "written": [],
- "skipped": [
+ "written": [
   {
-   "id": "4Jv0OK-lROo",
+   "id": "JRgz_SJfAIY",
    "mark": "2h",
-   "why": "already answered"
-  },
-  {
-   "id": "4Jv0OK-lROo",
-   "mark": "2h",
-   "why": "already answered"
+   "viewCount": 36,
+   "age_minutes": 130
   }
  ],
+ "skipped": [],
  "dry_run": false
 }
