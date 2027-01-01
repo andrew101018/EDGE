@@ -1,0 +1,58 @@
+name: Delete a test release
+# A TEST RELEASE IS THE ONE THING NOBODY COULD CLEAN UP (Main, 1 Jan 22:20). gate-check-20261231 sat
+# on a public repo from 31 December because every delete path we had was a human with gh. That is
+# litter we generate and cannot remove, and the green test run of the film-identity gate would have
+# added another. So the door opens both ways.
+#
+# THE GUARD IS NOT A REVIEW STEP (Main, 1 Jan 22:20). A script that deletes releases on a live repo
+# refuses any tag that is not a test tag. It refuses on the tag's PREFIX, before it looks at the
+# network, and it refuses a tag that is empty or that this list does not name. There is no flag that
+# widens the list: adding a real release to it is an edit to this file, which is a review.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "test release tag to delete. Must start with test- or gate-check- or ig-reel-test-"
+        required: true
+      confirm:
+        description: "type DELETE to confirm. Anything else refuses"
+        required: true
+permissions:
+  contents: write
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Refuse anything that is not a test release
+        run: |
+          set -e
+          TAG="$(printf '%s' "$TAG" | tr -d '[:space:]')"
+          if [ "$CONFIRM" != "DELETE" ]; then
+            echo "::error title=release delete refused::confirm was not DELETE"
+            exit 1
+          fi
+          case "$TAG" in
+            test-*|gate-check-*|ig-reel-test-*) echo "TEST_TAG_OK $TAG" ;;
+            "") echo "::error title=release delete refused::no tag given"; exit 1 ;;
+            *) echo "::error title=release delete refused::$TAG is not a test tag (test-, gate-check-, ig-reel-test-)"; exit 1 ;;
+          esac
+      - name: Delete the release and its tag
+        run: |
+          set -e
+          gh release delete "$TAG" --yes --cleanup-tag
+          echo "DELETED $TAG"
+      - name: Read the list back, not the run
+        run: |
+          set -e
+          gh release list --limit 100 > /tmp/after.txt
+          cat /tmp/after.txt
+          if grep -Fxq "$TAG" /tmp/after.txt; then
+            echo "::error title=release delete failed::$TAG is still listed after the delete"
+            exit 1
+          fi
+          echo "NOT_LISTED $TAG"
