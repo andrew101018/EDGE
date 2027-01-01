@@ -1,4 +1,4 @@
-date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,observed_at,source,notes
+date,published_cairo,platform,post_ref,match_or_topic,mark,reading,age_minutes,observed_at,source,notes,RULE: أي رقم مش متقاس يتكتب «مش متقاس» مش صفر — والرقم الوهمي أسوأ من الفراغ
 2026-12-12,18:37,Telegram,4696,Man City v Chelsea,24h,,,2026-12-13T18:37:00+02:00,https://t.me/s/edgefootballplatform,SKIPPED: the public t.me/s preview text exposes no message ids and the Bot API Message object has no views field; no id-addressable view source 
 2026-12-12,18:37,Telegram,4696,Man City v Chelsea,2h,,,,,"LOST: this value was never printed in the transcript before /downloads was wiped by the sandbox reset at 11:04 on 14 Dec. Not reconstructed, not guessed. "
 2026-12-12,18:39,Threads,Dg2wHQIjYv3,Man City v Chelsea,24h,1,58,2026-12-13T19:37:00+02:00,threads post page,"1 view on the post page (signed in, config-b); 24h mark due 18:39, read 19:37 "
