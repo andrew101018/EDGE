@@ -1,8 +1,16 @@
 {
- "checked_at": "2026-12-31T19:32:07Z",
- "scope": "https://www.googleapis.com/auth/youtube.force-ssl https://www.googleapis.com/auth/youtube",
- "video_id": "GRFaLsKGVsg",
- "status": {},
- "title": null,
- "description": null
+ "checked_at": "2027-01-01T17:24:54Z",
+ "scope": "https://www.googleapis.com/auth/youtube https://www.googleapis.com/auth/youtube.force-ssl",
+ "video_id": "Vk4mKCDElh4",
+ "status": {
+  "uploadStatus": "processed",
+  "privacyStatus": "public",
+  "license": "youtube",
+  "embeddable": true,
+  "publicStatsViewable": true,
+  "madeForKids": false,
+  "selfDeclaredMadeForKids": false
+ },
+ "title": "فانتازي الجولة 19: هالاند في البيت… وبرايتون أعلى فورمة",
+ "description": "فانتازي البريميرليج — الجولة 19.\nقفل التعديلات: الجمعة 1 يناير، 8:30 م بتوقيت القاهرة.\nعشر ماتشات على تلات أيام.\nالجمعة 1 يناير: ليدز × إيفرتون — 10:00 م\nالسبت 2 يناير: برايتون × مانشستر يونايتد — 2:30 م، وأرسنال × إبسويتش وبرينتفورد × كريستال بالاس وليفربول × كوفنتري ونوتينجهام × فولهام وسندرلاند × هال سيتي — 5:00 م، وبورنموث × أستون فيلا — 7:30 م\nالأحد 3 يناير: تشيلسي × نيوكاسل — 4:00 م، ومانشستر سيتي × توتنهام — 6:30 م\nفي الفيديو: أعلى فورمة في الجولة، والعلامات قبل القفل، وقرار الكابتن.\n#إيدج #البريميرليج #فانتازي"
 }
