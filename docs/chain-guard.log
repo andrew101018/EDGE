@@ -1,0 +1,19 @@
+# What the chain guard did. One line per dispatch, plus the days that made it necessary.
+
+## 1 January 2027 - the day this was built
+
+The site was wrong twice in one day. The Premier League feed stopped at 11:22Z and did not write
+again until 18:57Z: two hours and thirty-five minutes of silence in the middle of the afternoon,
+with nothing failed and nothing shouting. Then it stopped again at 19:32Z, and the Leeds v Everton
+match kicked off at 20:00Z with the page showing it as not started; the feed was 48 minutes old
+when a person looked at 20:20Z. Both times the chain looked alive in the run list.
+
+What prevents a repeat: `scripts/chain_watch.py` asks one question per chain every ten minutes -
+is the feed older than 90 minutes, or did the last run fail, with a kickoff inside three hours -
+and dispatches on either. It runs from `matches-refresh.yml`, which the refresh chain dispatches
+every few minutes, because the scheduler cannot be trusted here: no scheduled run fired at all
+between 20:32Z and 22:17Z, and chain-guard's own */10 cron never fired once in seven hours.
+
+The two other faults found the same day are recorded where they belong: the 12-minute job timeout
+that killed every quiet-hours hop is in `pl-tsdb.yml`, and the overwritten `chain_guard.py` is in
+the commit that restored it (`14c38df`).
