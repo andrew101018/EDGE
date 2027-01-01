@@ -1,0 +1,69 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,attachments",
+  "http": 200,
+  "checked_at": "2027-01-01T19:13:39Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230458548526208",
+        "message": "تشكيل ليدز يونايتد وإيفرتون\nالدوري الإنجليزي الممتاز — الجولة 19\nإيلاند رود — الانطلاق 10:00 م بتوقيت القاهرة\nبحسب إعلان النادي\n\n#إيدج #الدوري_الإنجليزي",
+        "attachments": {
+          "data": [
+            {
+              "description": "تشكيل ليدز يونايتد وإيفرتون\nالدوري الإنجليزي الممتاز — الجولة 19\nإيلاند رود — الانطلاق 10:00 م بتوقيت القاهرة\nبحسب إعلان النادي\n\n#إيدج #الدوري_الإنجليزي",
+              "media": {
+                "image": {
+                  "height": 900,
+                  "src": "https://scontent-dfw6-1.xx.fbcdn.net/v/t39.30808-6/981906318_122230458536526208_2988111102422550020_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=109&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=qB9BdDcqTuIQ7kNvwFVpRSj&_nc_oc=AdoYfa0an-tbm9SPGnwp87LbcFbN4QmhYqxcGZXjoWVlrb1jYjcF6lz08wVkLgSZ8P8&_nc_zt=23&_nc_ht=scontent-dfw6-1.xx&edm=APyxFHYEAAAA&_nc_gid=dto4HRSXAwyluwED5vpIIw&_nc_tpa=Q5bMBQLH3qj2PTyP9khlVamGWdCLj0v64WDL3_NzrsBBGnFH9dJjnnxum21u9xYCJlXBWmqZB47psnAYGg&oh=00_AQatZHuTMOqZ7FRiKATjTfoqcmprAoO3fQOBbb4kkQLGIQ&oe=6B3DDF55",
+                  "width": 720
+                }
+              },
+              "target": {
+                "id": "122230458530526208",
+                "url": "https://www.facebook.com/photo.php?fbid=122230458530526208&set=a.122150665202526208&type=3"
+              },
+              "type": "photo",
+              "url": "https://www.facebook.com/photo.php?fbid=122230458530526208&set=a.122150665202526208&type=3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "412961341902191_122230452992526208",
+        "message": "كأس مصر — دور الـ16: الأهلي 2-0 منتخب السويس بتروجت\nالأهلي حسمها في الأشواط الإضافية بهدفين للشحات وبنجديدة بعد تعادل سلبي في الوقت الأصلي\n#إيدج #كأس_مصر"
+      },
+      {
+        "id": "412961341902191_122230434038526208",
+        "message": "تشكيل الأهلي لمواجهة منتخب السويس بتروجت في دور الـ16 من كأس مصر، بحسب إعلان النادي.\nالمباراة 5:00 م بتوقيت القاهرة.",
+        "attachments": {
+          "data": [
+            {
+              "description": "تشكيل الأهلي لمواجهة منتخب السويس بتروجت في دور الـ16 من كأس مصر، بحسب إعلان النادي.\nالمباراة 5:00 م بتوقيت القاهرة.",
+              "media": {
+                "image": {
+                  "height": 900,
+                  "src": "https://scontent-dfw5-2.xx.fbcdn.net/v/t39.30808-6/984175091_122230434026526208_7412687383175470447_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=W9bkfQc3h-QQ7kNvwFi-vna&_nc_oc=AdryD8SvuDiy8dwvCPWyUCx3_2HxqgQjWPujdiyH6h-jQFnQjEmPEgHojzRcE0iz_40&_nc_zt=23&_nc_ht=scontent-dfw5-2.xx&edm=APyxFHYEAAAA&_nc_gid=dto4HRSXAwyluwED5vpIIw&_nc_tpa=Q5bMBQK_P0wmYU6p2pWs6kG_078OY2FrS2AKZ6cebcDlQu86ufVTpfsgaH9hPJ3yDO3rTmt--JVFxdKkcw&oh=00_AQYlS9l4A4sUdeRBPjDgF7WUVTRVUQoWX_rKbLtit4DL0A&oe=6B3DC596",
+                  "width": 720
+                }
+              },
+              "target": {
+                "id": "122230434008526208",
+                "url": "https://www.facebook.com/photo.php?fbid=122230434008526208&set=a.122150665202526208&type=3"
+              },
+              "type": "photo",
+              "url": "https://www.facebook.com/photo.php?fbid=122230434008526208&set=a.122150665202526208&type=3"
+            }
+          ]
+        }
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVEh2X2prYTczaGlQUTgwOGY1Y2hRb2ZAtS1h5NF9sVzVvU3RkYTI1MkhqVkQyMy1PZA2VHU1dRektoazhiNzdRdEN4MkJ4UFcxS3docEFRSFI1U2pfT0ZAta0trekxiZAEY3QUc4NFViU1lkVEpaTl9CenNkWmhVWGpNSGpLemlOSHlFXzVPU1E5c05XdUt4QzJFeWlNTVdveDJEVlNxa1AzUDA2OTNLYV9HNFJuYXNkZAGpSelBGOGI5anZALX3c5QmJxRmlqSkxjVzVXWDlfLUhSSmpZARU55cTNKTnkwUnZAURnhSN1dlVDFUQ2NUaXltcUF6d2N5R1A3a3l3TGNiMHl3T1RHTVBCM0gteHhhc1BHSVc4aF82VFVIYmRyUkhQTFVKRmRrTE9ibldfakNyU3lCd080Q3hwczdya0Y3YlF0eGRtcmVma19meFNoUlJ1bUFMUW8zbEl1UVBKX0hsSlBKSkhFMTBOckdBMEJyVVh5d19tNmkyZAEJzT1Q5bFR0bkdRVGRncURFZAWNsT2ZAXZAFBIR3ZA4ZAmFGNFhHbXJnWTFxd1B5dXFIN1M4c1psdzIxdmdxOTNtOXpUdlF2MVFCcmpCUEF6ZAU9OTTBxWlhpR1RhNExxZAlM0eE92UjhfOUNTWmtPYlQyb2NJOEpPVlV1ekgtY29CODhEaTFvOU85b0RaNnpVaktEVWtTc2l5M2ZAyV0JCSnNDU0Q4TVg5Mmdwc2R1cGZAINk1BTEVCeERjOVN4TDFVMVg1OWQtTHY2ellZAUWpIdwZDZD",
+        "after": "QVFIVFdQMjlkUkpsR3Rrb1Q2Qm9hQlZAHNkFobXE0YnlxNF9oTG1kakdOVGV5Xzlmdjh6MjNCa1AxUEZAYQUZAOTU5mWDF0b2dzeVA5YllfeHBiRHdIbjlYS2k3ZAHVxZAHVJelU2bG9xVGRiLThKbk9rWjhxbjJNTzJLQ2FvUi1rdmlGbXhROGlqNVAwOUdZAeXBYZAFNmQmI3WmhQdkhvRzU1M2lYYWdnVnRlYW41NVA3UHd0Ul9NZAzAyOWJpdDVQaFd2TEYtbm14OGlOMXFVaGxiOVZAmd1ZADaEd6UXZACOE1TbmlXa1V1R215ZAk1NUzU4RmF5NWVaZA0ZAuZA3A0VXhyT2E3d0tndTFleVdneTBKSmx0SjBHLWpudnM3eTlBZAmMtaHE0NkJwWFdhLXRRVGE0bjhxNVRzcVJPX0c1aWppVVN3SVk3MFJMYnQzcHJkSXZAsV0ZAxY1lSTkVrQno5d2NSUHZA4Y1JlbFk4djU3N19OUlJrYm1YUnM1NE1NdlB1VHJMbDlvTzlCSmhOcVlKVTNjUGh0NTNwRWxMQXNJTlFSeFl2Q2JiSDJ4TmlnZAHFNS1ZAXTVY0VmJPZAnhoMUFxTHRFVjZAtU1M4QWM1cnVHNDZATRE1uancyOWlJNEhlVWR4Q2dvVDFZAYXA2T25JU0VrWXVqSVVRVW5VYVo3aVZAyZATBGZAGpWSWR1d1VubVJBSU1xTnpaSUdSNlE4RDBrZAEZAER2RDT3pEZA3ZASN3MxTlY5LUpHTGcwZAko0UFo1N1FQZAXVnYVJxRjNrVHhkXwZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,attachments&access_token=EAATDyy2gFm8BTW0pntJE9c32uFeg0NMqNO00Q7jHv20vdd9C04UE097G2ZBgTAx46RtlnZBwoaDcnZCbD5V8k5zNFHG27JtQSQZCLdwZA8jNDWTFNIBiNbAh5VcNFhBRbZBytlZCKchRXf1kvafb958c3mhMYM9a9XPknuF4q469Qu7bhboZB9pelkpWQposSwxH2q8l&limit=3&after=QVFIVFdQMjlkUkpsR3Rrb1Q2Qm9hQlZAHNkFobXE0YnlxNF9oTG1kakdOVGV5Xzlmdjh6MjNCa1AxUEZAYQUZAOTU5mWDF0b2dzeVA5YllfeHBiRHdIbjlYS2k3ZAHVxZAHVJelU2bG9xVGRiLThKbk9rWjhxbjJNTzJLQ2FvUi1rdmlGbXhROGlqNVAwOUdZAeXBYZAFNmQmI3WmhQdkhvRzU1M2lYYWdnVnRlYW41NVA3UHd0Ul9NZAzAyOWJpdDVQaFd2TEYtbm14OGlOMXFVaGxiOVZAmd1ZADaEd6UXZACOE1TbmlXa1V1R215ZAk1NUzU4RmF5NWVaZA0ZAuZA3A0VXhyT2E3d0tndTFleVdneTBKSmx0SjBHLWpudnM3eTlBZAmMtaHE0NkJwWFdhLXRRVGE0bjhxNVRzcVJPX0c1aWppVVN3SVk3MFJMYnQzcHJkSXZAsV0ZAxY1lSTkVrQno5d2NSUHZA4Y1JlbFk4djU3N19OUlJrYm1YUnM1NE1NdlB1VHJMbDlvTzlCSmhOcVlKVTNjUGh0NTNwRWxMQXNJTlFSeFl2Q2JiSDJ4TmlnZAHFNS1ZAXTVY0VmJPZAnhoMUFxTHRFVjZAtU1M4QWM1cnVHNDZATRE1uancyOWlJNEhlVWR4Q2dvVDFZAYXA2T25JU0VrWXVqSVVRVW5VYVo3aVZAyZATBGZAGpWSWR1d1VubVJBSU1xTnpaSUdSNlE4RDBrZAEZAER2RDT3pEZA3ZASN3MxTlY5LUpHTGcwZAko0UFo1N1FQZAXVnYVJxRjNrVHhkXwZDZD"
+    }
+  }
+}
