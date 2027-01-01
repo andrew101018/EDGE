@@ -9,8 +9,9 @@ name: chain-guard
 # dispatches and writes a line to docs/chain-guard.log. No approval, no waiting for someone to
 # notice.
 on:
-  schedule:
-    - cron: '*/10 * * * *'
+  # No cron here on purpose. GitHub's scheduler starved this repo for hours on 1 January 2027
+  # (no scheduled run at all between 20:32Z and 22:17Z), and a cron that never fires reads as
+  # protection that does not exist. The watch is dispatched by matches-refresh.yml instead.
   workflow_dispatch:
 
 permissions:
