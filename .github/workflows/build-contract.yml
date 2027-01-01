@@ -31,12 +31,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: ffmpeg and ffprobe
+      - name: ffmpeg, ffprobe and the fonts the cards are drawn with
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra fonts-liberation
           ffmpeg -version | head -1
-          ffprobe -version | head -1
+          # the renderer reads these absolute paths; a missing one is a font error, not a mystery
+          for f in /usr/share/fonts/truetype/noto/NotoKufiArabic-Medium.ttf \
+                   /usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf \
+                   /usr/share/fonts/truetype/noto/NotoSansArabic-SemiBold.ttf \
+                   /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf; do
+            if [ -f "$f" ]; then echo "FONT OK $f"; else echo "FONT MISSING $f"; MISSING=1; fi
+          done
+          if [ "${MISSING:-0}" = "1" ]; then echo "the card renderer cannot draw without these"; exit 1; fi
 
       - name: python dependencies
         run: |
