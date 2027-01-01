@@ -51,7 +51,11 @@ jobs:
           run_guard() {
             feed="$1"; chain="$2"; wf="$3"
             [ -s "$feed" ] || { echo "CHAIN_GUARD missing feed $feed for $chain" >> docs/chain-guard.log; return; }
-            out=$(python3 scripts/chain_guard.py --feed "$feed" --chain "$chain" --workflow "$wf" --dispatch 2>&1) || true
+            # the stamp says when the feed was written; the last run's conclusion says whether the
+            # thing that wrote it survived. #1193 wrote a fresh stamp and then died on exit 1, so
+            # both are read and either one can raise the alarm.
+            concl=$(gh run list --workflow "$wf" --limit 1 --json conclusion --jq '.[0].conclusion // "unknown"' 2>/dev/null || echo unknown)
+            out=$(python3 scripts/chain_watch.py --feed "$feed" --chain "$chain" --workflow "$wf" --last-conclusion "$concl" --dispatch 2>&1) || true
             case "$out" in
               *action=dispatched*|*action=dispatch-failed*|*action=no-token*)
                 echo "$out" >> docs/chain-guard.log; ran="yes" ;;
