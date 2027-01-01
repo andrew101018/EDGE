@@ -1,0 +1,94 @@
+--- a/.github/workflows/tg-post.yml
++++ b/.github/workflows/tg-post.yml
+@@ -6,15 +6,32 @@
+       text:
+         description: "Reviewed Arabic news text to post to the Telegram channel. Use ' || ' for line breaks."
+         required: true
++      dry_run:
++        description: "true runs the caption gate and stops before sending"
++        required: false
++        default: "false"
+ 
+-permissions: {}
++permissions:
++  contents: read
+ 
+ jobs:
+   tg-post:
+     runs-on: ubuntu-latest
+     timeout-minutes: 5
+     steps:
++      - uses: actions/checkout@v4
++      - name: Caption gate, before anything is written
++        # Main, 1 Jan 13:03. scripts/caption_gate.py has blocked Arabic-Indic digits since 28 Dec and no
++        # workflow ever called it, so the n18 captions went out on Instagram and TikTok with them on 1 Jan.
++        # The gate is now the first step of every path that carries a caption: a caption that breaks a rule
++        # fails the job before the platform is touched, and the failure names the digits it found.
++        env:
++          POST_TEXT: ${{ inputs.text }}
++        run: |
++          set -e
++          printf '%s' "$POST_TEXT" | python3 scripts/caption_gate.py
+       - name: Send channel message
++        if: ${{ inputs.dry_run != 'true' }}
+         env:
+           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
+@@ -43,4 +60,3 @@
+           if not r.get("ok"):
+               raise SystemExit(1)
+           PY
+-
+--- a/.github/workflows/fb-post.yml
++++ b/.github/workflows/fb-post.yml
+@@ -5,12 +5,27 @@
+       message:
+         description: "Owner-approved Facebook text. Use ' || ' for line breaks. Text only."
+         required: true
++      dry_run:
++        description: "true runs the caption gate and stops before posting"
++        required: false
++        default: "false"
++permissions:
++  contents: read
+ jobs:
+   fb-post:
+     runs-on: ubuntu-latest
+     timeout-minutes: 3
+     steps:
++      - uses: actions/checkout@v4
++      - name: Caption gate, before anything is written
++        # Main, 1 Jan 13:03. One implementation, called from every path that carries a caption.
++        env:
++          MESSAGE: ${{ inputs.message }}
++        run: |
++          set -e
++          printf '%s' "$MESSAGE" | python3 scripts/caption_gate.py
+       - name: Post text to the Page (allowlist output)
++        if: ${{ inputs.dry_run != 'true' }}
+         env:
+           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
+           MESSAGE: ${{ inputs.message }}
+@@ -50,5 +65,3 @@
+               raise SystemExit(1)
+           print("post ok id", d.get("id"))
+           PY
+-
+-
+--- a/.github/workflows/fb-feed-video.yml
++++ b/.github/workflows/fb-feed-video.yml
+@@ -29,6 +29,14 @@
+       CAPTION: ${{ inputs.caption }}
+       SCHEDULE_AT: ${{ inputs.schedule_at }}
+     steps:
++      - uses: actions/checkout@v4
++      - name: Caption gate, before anything is written
++        # Main, 1 Jan 13:03. One implementation, called from every path that carries a caption.
++        env:
++          CAPTION: ${{ inputs.caption }}
++        run: |
++          set -e
++          printf '%s' "$CAPTION" | python3 scripts/caption_gate.py
+       - name: Download asset
+         run: |
+           set -e
