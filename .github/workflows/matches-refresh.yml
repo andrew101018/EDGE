@@ -92,3 +92,32 @@ jobs:
             echo "dispatch attempt $i failed"; sleep $((i * 5))
           done
           exit 1
+
+      - name: Watch the live chains (the scheduler cannot be trusted)
+        # GitHub's scheduler has starved this repo: no scheduled run at all between 20:32Z and
+        # 22:17Z on 1 January 2027, and chain-guard's own */10 cron never fired once in the seven
+        # hours after it was created. A guard that waits for the scheduler is a guard that may
+        # never run, so the check rides here instead, on a workflow that is dispatched every few
+        # minutes by the refresh chain. chain-guard.yml keeps its cron as a second chance.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          mkdir -p /tmp/watch
+          git fetch --depth 1 origin live 2>/dev/null || true
+          git show FETCH_HEAD:pl-tsdb.json > /tmp/watch/pl.json 2>/dev/null || true
+          git fetch --depth 1 origin live-leagues 2>/dev/null || true
+          git show FETCH_HEAD:leagues-tsdb.json > /tmp/watch/leagues.json 2>/dev/null || true
+          for spec in "pl-tsdb:/tmp/watch/pl.json:pl-tsdb.yml" \
+                      "leagues-tsdb:/tmp/watch/leagues.json:leagues-tsdb.yml" \
+                      "seriea-tsdb:/tmp/watch/leagues.json:seriea-tsdb.yml"; do
+            chain=${spec%%:*}
+            rest=${spec#*:}
+            feed=${rest%%:*}
+            wf=${rest##*:}
+            [ -s "$feed" ] || continue
+            concl=$(gh run list --workflow "$wf" --limit 1 --json conclusion --jq '.[0].conclusion // "unknown"' 2>/dev/null || echo unknown)
+            python3 scripts/chain_watch.py --feed "$feed" --chain "$chain" --workflow "$wf" --last-conclusion "$concl" --dispatch || true
+          done
+          exit 0
