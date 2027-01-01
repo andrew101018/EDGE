@@ -87,7 +87,11 @@ def render(spec, font_path):
     if not features.check_feature("raqm"):
         fail("Pillow with RAQM is required for readable Arabic")
     home = team(spec.get("home"), "home")
-    away = team(spec.get("away"), "away")
+    # ONE SIDE WHEN THE OTHER IS LATE (Main, 28 Dec 12:29): a sheet that exists on its own
+    # still goes out, as one panel plus a foot line naming the side that has not announced.
+    # The second eleven never shares a grid with an empty column, which reads as a broken card.
+    away = team(spec.get("away"), "away") if spec.get("away") else None
+    sides = [home] if away is None else [home, away]
     comp = field(spec.get("competition"), "competition", 72)
     ko = field(spec.get("kickoff"), "kickoff", 28)
     note = field(spec.get("note") or "بحسب إعلان النادي", "note", 40)
@@ -128,27 +132,38 @@ def render(spec, font_path):
 
     # Both panels share one row grid, so a position on one side does not knock
     # that side out of line with the other.
-    with_pos = any(pos for _, pl in (home, away) for _, pos in pl)
+    with_pos = any(pos for _, pl in sides for _, pos in pl)
     y0 = 424 if with_pos else 448
     step = 68 if with_pos else 64
 
-    for idx, (name, players) in enumerate((home, away)):
-        # Home is on the right on an Arabic card.
-        left = 554 if idx == 0 else 48
-        right = left + 478
+    for idx, (name, players) in enumerate(sides):
+        # Home is on the right on an Arabic card; a one-sided card is one wide panel.
+        if away is None:
+            left, right = 48, 1032
+        else:
+            left = 554 if idx == 0 else 48
+            right = left + 478
         centre = (left + right) // 2
         d.rounded_rectangle((left, 290, right, 1180), radius=22, fill=PANEL)
         text(centre, 350, name, 49, 420, INK, anchor="mm", ink_centre=True)
         d.line((left + 32, 392, right - 32, 392), fill=LINE, width=2)
         y = y0
         for pname, pos in players:
-            text(right - 34, y, pname, 39, 410, INK, anchor="rs")
+            if away is None:
+                # One wide panel: centre the names on the panel, not on its right edge,
+                # so the card does not read as a two-column card missing a column.
+                text(centre, y, pname, 39, 900, INK, anchor="mm")
+            else:
+                text(right - 34, y, pname, 39, 410, INK, anchor="rs")
             if pos:
                 text(right - 34, y + 26, pos, 22, 410, SOFT, anchor="rs")
             y += step
         if y > 1176:
             fail("player rows overflow the panel")
 
+    if away is None:
+        other = field(spec.get("not_announced"), "not_announced", 42)
+        text(W // 2, 1180, f"تشكيل {other} لم يُعلن حتى وقت النشر", 30, 940, SOFT)
     text(W // 2, 1245, f"{ko} بتوقيت القاهرة", 42, 890, INK)
     return im
 
