@@ -6,15 +6,32 @@ on:
       text:
         description: "Reviewed Arabic news text to post to the Telegram channel. Use ' || ' for line breaks."
         required: true
+      dry_run:
+        description: "true runs the caption gate and stops before sending"
+        required: false
+        default: "false"
 
-permissions: {}
+permissions:
+  contents: read
 
 jobs:
   tg-post:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: actions/checkout@v4
+      - name: Caption gate, before anything is written
+        # Main, 1 Jan 13:03. scripts/caption_gate.py has blocked Arabic-Indic digits since 28 Dec and no
+        # workflow ever called it, so the n18 captions went out on Instagram and TikTok with them on 1 Jan.
+        # The gate is now the first step of every path that carries a caption: a caption that breaks a rule
+        # fails the job before the platform is touched, and the failure names the digits it found.
+        env:
+          POST_TEXT: ${{ inputs.text }}
+        run: |
+          set -e
+          printf '%s' "$POST_TEXT" | python3 scripts/caption_gate.py
       - name: Send channel message
+        if: ${{ inputs.dry_run != 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
@@ -43,3 +60,4 @@ jobs:
           if not r.get("ok"):
               raise SystemExit(1)
           PY
+
