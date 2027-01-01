@@ -116,8 +116,16 @@ def identity_problems(master, expect):
     problems = []
     got = dur_of(master)
     want = expect.get("duration")
-    if want is not None and abs(got - float(want)) > 1.0:
-        problems.append("is %.2fs but the film is %.2fs - this is another film" % (got, float(want)))
+    # THE TOLERANCE IS NOT ZERO, AND IT IS NOT FLAT (Main, 1 Jan 22:16). The same master reads 1:48
+    # on one surface and 1:50 on another, so an exact comparison would refuse every real film and the
+    # gate would be worse than the sleeping one it replaces. A short piece gets one second; a film of
+    # three minutes or more gets three, because the disagreement grows with the container. The sha256
+    # has no tolerance at all: bytes are bytes.
+    if want is not None:
+        tol = 3.0 if float(want) >= 180.0 else 1.0
+        if abs(got - float(want)) > tol:
+            problems.append("is %.2fs but the film is %.2fs (tolerance %.0fs) - this is another film"
+                            % (got, float(want), tol))
     want_sha = (expect.get("sha256") or "").lower()
     if want_sha:
         h = hashlib.sha256()
