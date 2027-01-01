@@ -4,6 +4,14 @@
  "note": "14 videos (full /videos tab) + 44 shorts (full /shorts tab, yt-dlp flat-playlist 25 Nov 2026); short pages carry no publish date (not grounded cheaply) — add when verified · topics: title-grounded tags for library topic filtering (item 32)",
  "videos": [
   {
+   "id": "u7ZrBElue7I",
+   "title": "ألمانيا 2014: سبع جول في بيلو هوريزونتي",
+   "topics": [
+    "misc"
+   ],
+   "state": "seen"
+  },
+  {
    "id": "1KOvICCEbE4",
    "title": "رافينيا كان هيتباع… إزاي بقى كابتن بارسا؟",
    "topics": [
@@ -291,6 +299,14 @@
  ],
  "shorts": [
   {
+   "id": "JRgz_SJfAIY",
+   "title": "نيوكاسل 2-2 فورست: تقدّم بهدفين في الشوط الأول، ورجع فورست في 13 دقيقة",
+   "topics": [
+    "epl"
+   ],
+   "state": "seen"
+  },
+  {
    "id": "4Jv0OK-lROo",
    "title": "فانتازي الجولة 19: هالاند في البيت… وبرايتون أعلى فورمة",
    "topics": [
@@ -304,7 +320,8 @@
    "topics": [
     "epl"
    ],
-   "state": "seen"
+   "state": "unseen",
+   "state_since": "2027-01-01"
   },
   {
    "id": "8M2FaumXle4",
