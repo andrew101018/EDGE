@@ -1,0 +1,69 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,attachments",
+  "http": 200,
+  "checked_at": "2027-01-01T17:54:42Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230452992526208",
+        "message": "كأس مصر — دور الـ16: الأهلي 2-0 منتخب السويس بتروجت\nالأهلي حسمها في الأشواط الإضافية بهدفين للشحات وبنجديدة بعد تعادل سلبي في الوقت الأصلي\n#إيدج #كأس_مصر"
+      },
+      {
+        "id": "412961341902191_122230434038526208",
+        "message": "تشكيل الأهلي لمواجهة منتخب السويس بتروجت في دور الـ16 من كأس مصر، بحسب إعلان النادي.\nالمباراة 5:00 م بتوقيت القاهرة.",
+        "attachments": {
+          "data": [
+            {
+              "description": "تشكيل الأهلي لمواجهة منتخب السويس بتروجت في دور الـ16 من كأس مصر، بحسب إعلان النادي.\nالمباراة 5:00 م بتوقيت القاهرة.",
+              "media": {
+                "image": {
+                  "height": 900,
+                  "src": "https://scontent-yyz1-1.xx.fbcdn.net/v/t39.30808-6/984175091_122230434026526208_7412687383175470447_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=103&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=W9bkfQc3h-QQ7kNvwE5SHlX&_nc_oc=AdqdbD9wt-Jwu8iJsNwBrFl4AJ8tYyujIx_Smv8hijeM88p0CrtxF9YmfWIPTUg9RXc&_nc_zt=23&_nc_ht=scontent-yyz1-1.xx&edm=APyxFHYEAAAA&_nc_gid=ZOJrlHmQxrUiDvmb6saqQA&_nc_tpa=Q5bMBQL-YzKUJ0EhFkYjLQhWC2tOH-SA2HGpVPF6wa6hjJ3GvgvCWparMVDs2eOIMx8O-ASV7PAwGdRiGA&oh=00_AQY0XL7e6nA1qgaB-YSxNHZgHiGcfOxfFDu3rq6UoH_rcA&oe=6B3DC596",
+                  "width": 720
+                }
+              },
+              "target": {
+                "id": "122230434008526208",
+                "url": "https://www.facebook.com/photo.php?fbid=122230434008526208&set=a.122150665202526208&type=3"
+              },
+              "type": "photo",
+              "url": "https://www.facebook.com/photo.php?fbid=122230434008526208&set=a.122150665202526208&type=3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "412961341902191_122230421642526208",
+        "message": "سانت جيمس بارك، 30 ديسمبر: نيوكاسل 2-0 في عشرين دقيقة، وفورست رجعوا 2-2 في الشوط التاني.\nبارنز 10 و20، ديلاب 49، جيبس-وايت 62، وبيرن اتطرد في 90+3.\n#إيدج #نيوكاسل #فورست #الدوري_الإنجليزي",
+        "attachments": {
+          "data": [
+            {
+              "media": {
+                "image": {
+                  "height": 720,
+                  "src": "https://scontent-yyz1-1.xx.fbcdn.net/v/t15.5256-10/981433590_4587451051522253_4790775565820524671_n.jpg?stp=dst-jpg_s720x720_tt6&_nc_cat=102&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=5fad0e&_nc_ohc=Q43FhF0w4qsQ7kNvwHJiWY1&_nc_oc=AdpfN3cw5iw2JWo752M6dAXk63rfAIhoHXLY_oI6JWkBFnv09H0lTaT9SDJmPRFzfMM&_nc_zt=23&_nc_ht=scontent-yyz1-1.xx&edm=APyxFHYEAAAA&_nc_gid=ZOJrlHmQxrUiDvmb6saqQA&_nc_tpa=Q5bMBQK6D09jpIbqt5O1g6-DVu0JsLbngsU34N_FWNjkf5eMcfXZ5E4TV4GawVGUE65zPDRQkKeRsi3drQ&oh=00_AQaV6J2HgvVRGdGJ166k7N6cLhq8juN1VeHmmNkE1Q2C9g&oe=6B3D9F29",
+                  "width": 405
+                },
+                "source": "https://video-yyz1-1.xx.fbcdn.net/o1/v/t2/f2/m366/AQNPOpEDmo7Td3wd8Wz--qP5NDwBBtBAxWuc5JgiGICRTMYlEgaYLjDYNgFVBsvQbRnOGgWQeMHW3jaBopd-4uHUBHWLqRt8dDgQBumpj4933w.mp4?_nc_cat=110&_nc_sid=5e9851&_nc_ht=video-yyz1-1.xx.fbcdn.net&_nc_ohc=ULHHVm-Zm2EQ7kNvwGESLYp&efg=eyJ2ZW5jb2RlX3RhZyI6Inhwdl9wcm9ncmVzc2l2ZS5GQUNFQk9PSy4uQzMuNzIwLmRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHAiLCJ4cHZfYXNzZXRfaWQiOjE3MDQ5NDUxMjE0Mzk3NDAsImFzc2V0X2FnZV9kYXlzIjowLCJ2aV91c2VjYXNlX2lkIjoxMDEyMiwiZHVyYXRpb25fcyI6MTIsInVybGdlbl9zb3VyY2UiOiJ3d3cifQ%3D%3D&ccb=17-1&vs=90ca64b48426baee&_nc_vs=HBksFQIYRWZiX2VwaGVtZXJhbC8wQzJDMDFEQzhFQjU0RDk1ODQ4RTVEQ0ZGRjNEOUUzM19tdF8xX3ZpZGVvX2Rhc2hpbml0Lm1wNBUAAsgBEgAVAhhAZmJfcGVybWFuZW50LzY3MzBCQjU1QUY3ODQxQjc4MTAxMzg1Nzk3NzUzQTkwX2F1ZGlvX2Rhc2hpbml0Lm1wNBUCAsgBEgAoABgAGwOIB3VzZV9vaWwBMRJwcm9ncmVzc2l2ZV9yZWNpcGUBMRJjb3B5X3NhbXBsZV9ncm91cHMBMRUAACb4v5mF76iHBhUCKAJDMywXQCjMzMzMzM0YGWRhc2hfaDI2NC1iYXNpYy1nZW4yXzcyMHARAHUCZZSeAQA&_nc_gid=ZOJrlHmQxrUiDvmb6saqQA&edm=APyxFHYEAAAA&_nc_map=urlgen_bucketless&_nc_zt=28&_nc_tpa=Q5bMBQIPm5dBPHZzikmB1nV6_crMVrXg8LsF0xqFt3QTt766Bp_DvuLjz3iyeqTBFft9UKSGZPne1bLRGg&_nc_enc=VPlpzpvYgqG7z4uTC3S1abV1QhndBNNKYpO4wMKWVk9LZ24Z1KTOm1YUbP5XFwQKCf60v8H821-IBsO_um3_gEOOOQGDFjRiSSiQtfBpiD0e8uqhJwqhm46GjWxrisaf4aqhKHbXigOdWPNn&oh=00_AQZWhSFkrsWzTmNtTGbFUY1Att6DHEkMwrICnoKSjtAmnQ&oe=6B3DBDD6&bitrate=469663&tag=dash_h264-basic-gen2_720p"
+              },
+              "target": {
+                "id": "4448925518770857",
+                "url": "https://www.facebook.com/reel/4448925518770857/"
+              },
+              "type": "video_inline",
+              "url": "https://www.facebook.com/reel/4448925518770857/"
+            }
+          ]
+        }
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVDF3ZATdJWUdXdUNBek44MnFqOVNzMjFyVkRJVDRnRlVaNWNWa0hBcTBtTGV3LTJ0RHVOa2JvcmthZAlZA5U3hxTVBINmFRSXlXUUlvUkdzZAFhuUi0ybzF2SzFmTXNidUZAoUkozcnpYLUV0N0liYnJ3WlcxZA1NERWZAMLXBUazJaZAFlIRFlhTGlDTXZA0UlRWbU1sZAlM1WGdHZAmI3NDdTTWJJOEllZAi1FUDZAoU0haOEhpWXFxUkhnejI3cEt2bHl0VXNCNm9jdWtldU0zNlBtR1BTaVFoQTFCTGNyazR2dmEtTjEyWFpsbndTR0lrYWFtaDF6NDY2VnZAQSjZA2R25OUlJ3TWFhMFdEbHRDNnljZAHF2TUV1b1R1Y3ZAGT0hoMU9IOF9kbm14VDJBOWlFWjhLMjJZAZAWZAuLXRoU3Y0VjZALYndibzZA2dkJXMUtWS0MtWXpvVWRhMktUWG5EWlVkWlIwR1BJVnNWcjM2VUR3eE1BNmM0SGZAmWTVZASHNwY3ZATaC1xc25JQUhJVFFIVEVWb0UwZAHhFZAXhzaTdRQlV6U1B3cmVRVVRJSHJtTjYwSzFhcHgzSElySkpMRzZAmTHc5Xy1UNTBfOEdGc05YSkdjOFRnemtDZAFFXelBiYUs2QlYwYk8zaEdFbkQ0ODUyTjVrbjlzcnNFc1RkNkVHRjdPUnQ2T0h0SG9nTlJkVlU2OUNteXZAaVVVDcnA5NXY1dXFDdWhhQ1lyR2ZAZAQnlFUzJ5UTE4ZAlpfVXRNb19HYUw0SEdJdk50LVQ0dQZDZD",
+        "after": "QVFIVHFvcEMtNmQ0SU5jX1BjZATVMNThUZAlRGbnh1bzEwWWZALNi1wRTEtNHFSTzVHanFnbk90ZA0hwZAmphX0N5Q1UyeVVpX0h1aWhhUEJwZAktuZAXpkdjIzb1VpNXA5aGM5al9aelhoTnZA5cjk1TDVwQ0VUQTBiMUotMHZAIU2xjQXh2eWlEWU9XY2VsVjF6M0JvR2dJOUJ4ZA2VEMnR2cWpPREEyR19NMUNHTXhJaUM1eXdRamRkZA3oxSk1zMU5SQjJnWVRSaXl5RWpINloyeVJDS1BUWjhRdVhLUzNoQkxFeEt5T1RQVDB3ZAWV5b05HRkdmTm01LVV2c0hSRExHVkl3REppaE9veTZALU2hlVFM5NE1kbFcxSGljZAkVROUxTNmJSZAEI5ckJLV2xiX1dVVl9nMzZAqNzJRU0N6bVY3ZA0hBVEtqdUFhdmtUdFR6ZAHR5V0N0WkoteXhYRGFTYW5lNTFGT0dycmVKRG9GTHpwZAFppdUNTaWNqUUtodjdQYjBIU3JmcnJRRXRYSExzM2x5cXBKWi1FQ1kzV2YxaGNCMGk1Vko1eElNbTNmdHc1Y0hLX2xMc1BuNl9CUkU2M1pNWlo3WlJEVXRFWm9neFlJci1WMjcyc2lpNXdrcFJ3bVV3WERJYlg4TWpYY0F5RGYzZAkMtVGRLRnNzM0RnLUVVV1lCOTNPY0M1QnRWbTloaG5lWjlUam1pMlVIcTk5cEI4MTJUckNTdzNlX2FRQmxfVHhkZAWJXb2hvNFNXUXJUbk1sNEVuZA3FZAUgZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,attachments&access_token=EAATDyy2gFm8BTffp92KhR8ZApA2eBPkXKJ618Xj8mIlIr9UGHOnXEkYZAto3a4VGojumyinpTAMalPxoCNlZAy0H2NMJ239PZCRejoVMSCTdgVUKWFfRZC7VWLnJoGa1ec11JcXqXexg1uPes7fTR0qcWguTHWMiouZBElCzeoIqOFNwWVNIsvCZCJbIbzedCQ0Eb4r&limit=3&after=QVFIVHFvcEMtNmQ0SU5jX1BjZATVMNThUZAlRGbnh1bzEwWWZALNi1wRTEtNHFSTzVHanFnbk90ZA0hwZAmphX0N5Q1UyeVVpX0h1aWhhUEJwZAktuZAXpkdjIzb1VpNXA5aGM5al9aelhoTnZA5cjk1TDVwQ0VUQTBiMUotMHZAIU2xjQXh2eWlEWU9XY2VsVjF6M0JvR2dJOUJ4ZA2VEMnR2cWpPREEyR19NMUNHTXhJaUM1eXdRamRkZA3oxSk1zMU5SQjJnWVRSaXl5RWpINloyeVJDS1BUWjhRdVhLUzNoQkxFeEt5T1RQVDB3ZAWV5b05HRkdmTm01LVV2c0hSRExHVkl3REppaE9veTZALU2hlVFM5NE1kbFcxSGljZAkVROUxTNmJSZAEI5ckJLV2xiX1dVVl9nMzZAqNzJRU0N6bVY3ZA0hBVEtqdUFhdmtUdFR6ZAHR5V0N0WkoteXhYRGFTYW5lNTFGT0dycmVKRG9GTHpwZAFppdUNTaWNqUUtodjdQYjBIU3JmcnJRRXRYSExzM2x5cXBKWi1FQ1kzV2YxaGNCMGk1Vko1eElNbTNmdHc1Y0hLX2xMc1BuNl9CUkU2M1pNWlo3WlJEVXRFWm9neFlJci1WMjcyc2lpNXdrcFJ3bVV3WERJYlg4TWpYY0F5RGYzZAkMtVGRLRnNzM0RnLUVVV1lCOTNPY0M1QnRWbTloaG5lWjlUam1pMlVIcTk5cEI4MTJUckNTdzNlX2FRQmxfVHhkZAWJXb2hvNFNXUXJUbk1sNEVuZA3FZAUgZDZD"
+    }
+  }
+}
