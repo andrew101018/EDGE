@@ -1,8 +1,17 @@
 {
- "read_at": "2027-01-01T18:01:29Z",
+ "read_at": "2027-01-01T18:06:00Z",
  "playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
- "count": 12,
+ "count": 4,
  "videos": [
+  {
+   "id": "u7ZrBElue7I",
+   "title": "ألمانيا 2014: سبع جول في بيلو هوريزونتي",
+   "publishedAt": "2026-12-30T11:08:31Z",
+   "privacyStatus": "private",
+   "publishAt": "2027-01-01T19:00:00Z",
+   "embeddable": true,
+   "publicStatsViewable": true
+  },
   {
    "id": "JRgz_SJfAIY",
    "title": "نيوكاسل 2-2 فورست: تقدّم بهدفين في الشوط الأول، ورجع فورست في 13 دقيقة",
@@ -27,87 +36,6 @@
    "publishedAt": "2027-01-01T06:36:07Z",
    "privacyStatus": "public",
    "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "1KOvICCEbE4",
-   "title": "رافينيا كان هيتباع… إزاي بقى كابتن بارسا؟",
-   "publishedAt": "2026-12-31T19:00:08Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "SMh-oxQFyKE",
-   "title": "2026 في كورة القدم: البطولة كبرت، والكورة ضعفت؟",
-   "publishedAt": "2026-12-31T18:00:22Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "Vk4mKCDElh4",
-   "title": "فانتازي الجولة 19: هالاند في البيت… وبرايتون أعلى فورمة",
-   "publishedAt": "2026-12-31T17:12:40Z",
-   "privacyStatus": "private",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "8M2FaumXle4",
-   "title": "رافينيا في 34 ثانية: أسرع جول لبرشلونة على ملعبه في الدوري",
-   "publishedAt": "2026-12-31T16:57:47Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "SkSUoKIiQt4",
-   "title": "أستون فيلا 2-5 ليفربول: كان متقدم بهدفين، ورد بخمسة",
-   "publishedAt": "2026-12-31T09:26:43Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "REoZDO_yBIM",
-   "title": "المتصدر بيلعب لوحده | فولهام × أرسنال والفرق 3 نقط",
-   "publishedAt": "2026-12-30T17:30:36Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "lIj5ils7ir8",
-   "title": "الأرجنتين 3-2 مصر: كانت متقدمة بهدفين، وخرجت",
-   "publishedAt": "2026-12-30T16:51:04Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "N2IyV1qZywA",
-   "title": "هال سيتي 0-5 ليدز: تلاتة في الشوط الأول، وستاخ بهدفين",
-   "publishedAt": "2026-12-30T14:57:23Z",
-   "privacyStatus": "public",
-   "publishAt": null,
-   "embeddable": true,
-   "publicStatsViewable": true
-  },
-  {
-   "id": "u7ZrBElue7I",
-   "title": "ألمانيا 2014: سبع جول في بيلو هوريزونتي",
-   "publishedAt": "2026-12-30T11:08:31Z",
-   "privacyStatus": "private",
-   "publishAt": "2027-01-01T19:00:00Z",
    "embeddable": true,
    "publicStatsViewable": true
   }
