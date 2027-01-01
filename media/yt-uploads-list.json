@@ -1,14 +1,14 @@
 {
- "read_at": "2027-01-01T18:06:00Z",
+ "read_at": "2027-01-01T21:33:47Z",
  "playlist": "UUNLMhxo5HLbXt8lMdA3RBtg",
  "count": 4,
  "videos": [
   {
    "id": "u7ZrBElue7I",
    "title": "ألمانيا 2014: سبع جول في بيلو هوريزونتي",
-   "publishedAt": "2026-12-30T11:08:31Z",
-   "privacyStatus": "private",
-   "publishAt": "2027-01-01T19:00:00Z",
+   "publishedAt": "2027-01-01T19:00:15Z",
+   "privacyStatus": "public",
+   "publishAt": null,
    "embeddable": true,
    "publicStatsViewable": true
   },
