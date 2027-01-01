@@ -29,6 +29,43 @@ def tone(path, seconds=3.0, freq=300):
                     "-c:a", "pcm_s16le", path], check=True)
 
 
+def licence_cases():
+    """The lineup card's licence gate, run the way the card runs it: no flags.
+
+    Three cases, and the two that matter are the refusals: a card with no player photos passes, an
+    image with no licence is refused, and a `still` from the index is accepted with the licence read
+    from the index rather than typed into the payload.
+    """
+    import tempfile
+    base = {"comp": "دوري", "round": "الجولة ١", "ko": "٢٠:٠٠", "away": {}}
+    def payload(player):
+        d = dict(base)
+        d["home"] = {"name": "A", "formation": "4-4-2", "rows": [[player], [], [], [], []]}
+        return d
+    cases = [
+        ("no photos", payload({"name": "P1", "n": 1}), False, "passes"),
+        ("img with no licence", payload({"name": "P1", "n": 1, "img": "http://example.invalid/a.jpg"}),
+         True, "refused"),
+        ("still from the index", payload({"name": "P1", "n": 1, "still": "egypt-1928/egypt-1928-01.jpg"}),
+         False, "passes"),
+    ]
+    bad = 0
+    for label, m, must_refuse, _ in cases:
+        d = tempfile.mkdtemp(prefix="ci-card-")
+        src = os.path.join(d, "m.json")
+        with open(src, "w", encoding="utf-8") as f:
+            json.dump(m, f, ensure_ascii=False)
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "lineup.py"), src,
+                            os.path.join(d, "card.png")], capture_output=True)
+        err = r.stderr.decode()
+        refused = "cannot go on this card" in err
+        ok = refused if must_refuse else not refused
+        print("licence %-22s %s  (%s)" % (label, "PASS" if ok else "FAIL",
+                                          "refused by the licence gate" if refused else "no licence refusal"))
+        bad += 0 if ok else 1
+    return bad
+
+
 def main():
     import build_film as B
     d = tempfile.mkdtemp(prefix="ci-film-")
@@ -52,7 +89,7 @@ def main():
         print("BUILD REFUSED: %s" % e)
         return 1
     print("BUILT %.2fs, %d bytes" % (info.get("seconds", 0), info.get("size", 0)))
-    return 0
+    return 1 if licence_cases() else 0
 
 
 if __name__ == "__main__":
