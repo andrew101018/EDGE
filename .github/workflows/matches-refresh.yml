@@ -118,6 +118,22 @@ jobs:
             wf=${rest##*:}
             [ -s "$feed" ] || continue
             concl=$(gh run list --workflow "$wf" --limit 1 --json conclusion --jq '.[0].conclusion // "unknown"' 2>/dev/null || echo unknown)
-            python3 scripts/chain_watch.py --feed "$feed" --chain "$chain" --workflow "$wf" --last-conclusion "$concl" --dispatch || true
+            out=$(python3 scripts/chain_watch.py --feed "$feed" --chain "$chain" --workflow "$wf" --last-conclusion "$concl" --dispatch 2>&1) || true
+            echo "$out"
+            case "$out" in
+              *action=dispatched*|*action=dispatch-failed*) echo "$out" >> /tmp/watch/dispatched.log ;;
+            esac
           done
+          if [ -s /tmp/watch/dispatched.log ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            cat /tmp/watch/dispatched.log >> docs/chain-guard.log
+            git add docs/chain-guard.log
+            git diff --cached --quiet || git commit -m "chain-guard: a chain was stale or its last run failed, dispatched"
+            for i in 1 2 3; do
+              git fetch origin main && git rebase origin/main || exit 0
+              if git push; then break; fi
+              sleep $((i * 5))
+            done
+          fi
           exit 0
