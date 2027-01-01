@@ -1,0 +1,42 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,created_time,message",
+  "http": 200,
+  "checked_at": "2027-01-01T07:55:48Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230405934526208",
+        "created_time": "2027-01-01T07:09:46+0000",
+        "message": "فانتازي الجولة 19: هالاند في البيت… وبرايتون أعلى فورمة\nقفل التعديلات: الجمعة 1 يناير، 8:30 م بتوقيت القاهرة.\nعشر ماتشات على تلات أيام — أعلى فورمة في الجولة، والعلامات قبل القفل، وقرار الكابتن.\n#إيدج #البريميرليج #فانتازي"
+      },
+      {
+        "id": "412961341902191_122230360724526208",
+        "created_time": "2026-12-31T20:05:40+0000",
+        "message": "كأس البرتغال — دور الـ16\nفيلجيرس 2-0 إستريلا أمادورا\nفيلجيرس أول المتأهلين لربع النهائي ويلاقي سبورتينج\n#إيدج #كأس_البرتغال"
+      },
+      {
+        "id": "412961341902191_122230351562526208",
+        "created_time": "2026-12-31T18:09:33+0000",
+        "message": "34 ثانية وبس، والكورة في الشبكة. رافينيا سجّل أسرع جول لبرشلونة على ملعبه في الدوري من أول القرن الواحد والعشرين، وبقى كابتن الفريق وأول برازيلي يلبس الشريطة. الفيلم كامل النهاردة 21:00.\n#إيدج #برشلونة #رافينيا"
+      },
+      {
+        "id": "412961341902191_122230347668526208",
+        "created_time": "2026-12-31T17:20:39+0000",
+        "message": "فانتازي البريميرليج | الجولة 19\nالقفل الجمعة 1 يناير، 8:30 م بتوقيت القاهرة\nعشر ماتشات على تلات أيام\n#إيدج #البريميرليج #فانتازي\nhttps://youtu.be/Vk4mKCDElh4"
+      },
+      {
+        "id": "412961341902191_122230337888526208",
+        "created_time": "2026-12-31T15:47:29+0000",
+        "message": "بيراميدز 1-0 البنك الأهلي\nكأس مصر · دور الـ16 · الهدف: أحمد عبدالقادر من ركلة جزاء في الوقت الإضافي\n#إيدج #كأس_مصر"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVHRmRnZANUDV5QW1uQ2ZAIOEtyM1VVOHZALSGE5eW03X2JwbGNMNDd3MnFGYndMbFcwcEN3bHd4NVFFN3NCYk1pdktMaVlvcGdLZATlSVTc1YnpyM2pOQW9vWERnVGhZARTNjMkpPT0xUUGdaeVhnU0tGSVRQS3VHNGswWm1vb3VrYmFDdGpaaUM3MHdEVXRBN2x6VUhyemhQeFlkTTBPY1BfTl9QemJSajRYY2VMdXpGSGhieGJ3VGt1cWJOcjFQY0UtNkttRVUzMy1FMjQyMF9kRlpNV25EWnFiRzBCN3B6TU5uWnJCc1l6QlFCYlhyeWZAZAeTM4YWd0NGUtTWE3elQ3cTdtc0tPSmRiWnRCRWljOFM4LXpsVWYtUXU5MWZASWnJ4aWdSNWhyYnh3TTZAXR1I0TFJQeWozckhZAQ3I4S2Ffc3lfa1N1aWlmekxrOXA0ZA3dBUGlJamI0ZAkcxOV8zWTVlSlVlQzNVUzhpTG1FZADRzcjVUUlhRalkxRnpROUVKVEpucnA2VndRQ254NHVaMEdLalRYcVlYanBTaW9Yay1rVXVfX25ldVJYM0pEZAVlPcWJZATmFCdnJQbmozd3BzZAXhDRWNvOU5ZAaUFYd2g5a2xLSTdxRGJ2ZAG04ZAHdUS3BBX2lxa3k1WFRFVmtPLS16MzRBMEtXLVR1bjhnSmRaZADRiSklacHYtVlljeV9aNTlnYzRyVDd0V1lnOUNycG41ZAzV3V0REOFE2NDFGRVpaQnZALSUE4a0ptaG5OREoxZA2xkdGk3dQZDZD",
+        "after": "QVFIVHd4SmdfckhGM0tHR0ZAtcTFvNjZA2WUI5cm1aSGxKZAGhMbTBhZAEZA5Q3NJVkRtNF9vTWR0VDdNYng2VndYSkx3eGgwclhvTWp6em5uR196SjFsRTZAwN0Qwd3ByZA3U3a1J2YkxsaExrZAlFKYmRRR2tjTm51QUxTTnFrQy1qRjczSmQ1MW9QdjNiVnNIUHVpUFdrQXU5S2t2djNYX1RXU3phUFB2R1hZAMmZAEalZAIVDcxVUxLNE1XbVhNSUxobERKZAEI3TGdpTWdOSzhWMk5OdVp0YlVMcDZAIeEd1M3hwTDhGOTluRXZAYeVFsYm9RSkM2TkNneXpPeS1abWVET3h1M1d3YVJlQS1tbkpDdGRMOEJVZAUdYNzV6RUZAsSl9kamU4VGFkMlhUdlIwUnhUZA3lrRDNSMzRmVEtzSEhlRW53ZAHBVeklfdnBlLW9pZA1VtenNVSVRHc3NxcmgyNzNUbWo4WkwxVFRwanpyejdwdDRST2hkSzlwcHphS21tV1AwLWhYOUFCZAjZAOZAFg1UElpR3hOdkVNeHo2WDFld2pZARzhwWnhGZAlB2MDJTdkQ3UUtnMk91bkllUElzeHE2bTRfUGkxRk43Qmp4azNVaU5SYmJVZAGpoRDZAhM1piTTBlY2VpMktmYmFrTzQ1dGZAaUWZAhRGRibFM5ZAVJKd0JwRFByWmZA1WWpqVHlVb3ozNHJoQU94SDRDSkxtQWdYTTBFb3U0S1BDejB0Ny1Ga05FTWI1SUdPNzhKV1RXbTh4TVVteUJQNGh5dVFqbwZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,created_time,message&access_token=EAATDyy2gFm8BTaISNccIGYpCdvFIPrshbEd6lzfywYbnQyjbLuDxsRW3q1zJgw0S4wPTkYnKebNkLwc679FfkmdqXO0bx5jByvBX2Eh2tyYfCwNKo5O79pmmbXOBcL16jfKkTCjQulF4FWTfEXJF0z3LRaPyEhgrit1H4ZA0AZAXOhmWfsHaoygPv1tBkzfYyQ&limit=5&after=QVFIVHd4SmdfckhGM0tHR0ZAtcTFvNjZA2WUI5cm1aSGxKZAGhMbTBhZAEZA5Q3NJVkRtNF9vTWR0VDdNYng2VndYSkx3eGgwclhvTWp6em5uR196SjFsRTZAwN0Qwd3ByZA3U3a1J2YkxsaExrZAlFKYmRRR2tjTm51QUxTTnFrQy1qRjczSmQ1MW9QdjNiVnNIUHVpUFdrQXU5S2t2djNYX1RXU3phUFB2R1hZAMmZAEalZAIVDcxVUxLNE1XbVhNSUxobERKZAEI3TGdpTWdOSzhWMk5OdVp0YlVMcDZAIeEd1M3hwTDhGOTluRXZAYeVFsYm9RSkM2TkNneXpPeS1abWVET3h1M1d3YVJlQS1tbkpDdGRMOEJVZAUdYNzV6RUZAsSl9kamU4VGFkMlhUdlIwUnhUZA3lrRDNSMzRmVEtzSEhlRW53ZAHBVeklfdnBlLW9pZA1VtenNVSVRHc3NxcmgyNzNUbWo4WkwxVFRwanpyejdwdDRST2hkSzlwcHphS21tV1AwLWhYOUFCZAjZAOZAFg1UElpR3hOdkVNeHo2WDFld2pZARzhwWnhGZAlB2MDJTdkQ3UUtnMk91bkllUElzeHE2bTRfUGkxRk43Qmp4azNVaU5SYmJVZAGpoRDZAhM1piTTBlY2VpMktmYmFrTzQ1dGZAaUWZAhRGRibFM5ZAVJKd0JwRFByWmZA1WWpqVHlVb3ozNHJoQU94SDRDSkxtQWdYTTBFb3U0S1BDejB0Ny1Ga05FTWI1SUdPNzhKV1RXbTh4TVVteUJQNGh5dVFqbwZDZD"
+    }
+  }
+}
