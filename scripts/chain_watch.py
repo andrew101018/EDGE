@@ -83,8 +83,14 @@ def stamp_for(feed, chain):
     return parse_stamp(feed.get("generated_at"))
 
 
-def decide(feed, chain, now):
-    """(dispatch?, age, next kickoff within NEAR or None)."""
+def decide(feed, chain, now, last_conclusion=None):
+    """(dispatch?, age, next kickoff within NEAR or None).
+
+    Two different faults reach the same place. The feed can go old while everything runs, or a run
+    can fail and leave a fresh stamp behind it: on 1 January 2027 pl-tsdb #1193 wrote 18:57:42Z and
+    then died on exit code 1, so the stamp looked healthy for the next half hour while the chain
+    was down. The stamp alone cannot see that, which is why the last run's conclusion is read too.
+    """
     stamp = stamp_for(feed, chain)
     if stamp is None:
         return None, None, None
@@ -96,7 +102,9 @@ def decide(feed, chain, now):
     upcoming = [k for k in kickoffs(feed, chain) if k >= now - live_window]
     near = min(upcoming) if upcoming else None
     soon = near is not None and (near - now) <= NEAR
-    return (age > AGE_LIMIT and soon), age, near if soon else None
+    stale = age > AGE_LIMIT and soon
+    broken = soon and last_conclusion in ("failure", "cancelled")
+    return (stale or broken), age, near if soon else None
 
 
 def dispatch(repo, workflow, token):
@@ -117,6 +125,8 @@ def main(argv=None):
     p.add_argument("--workflow", required=True)
     p.add_argument("--dispatch", action="store_true")
     p.add_argument("--now", help="ISO stamp for a test run, defaults to now")
+    p.add_argument("--last-conclusion",
+                   help="conclusion of this chain's last completed run, from gh run list")
     args = p.parse_args(argv)
 
     try:
@@ -126,7 +136,7 @@ def main(argv=None):
         return 20
 
     now = parse_stamp(args.now) if args.now else datetime.datetime.now(datetime.timezone.utc)
-    go, age, near = decide(feed, args.chain, now)
+    go, age, near = decide(feed, args.chain, now, args.last_conclusion)
     if age is None:
         print("CHAIN_GUARD no timestamp for %s in %s" % (args.chain, args.feed), file=sys.stderr)
         return 20
@@ -139,9 +149,10 @@ def main(argv=None):
             near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-"))
         return 0
 
-    line = "%s chain=%s age=%dm next_kickoff=%s" % (
+    reason = "stale" if age > AGE_LIMIT else "last-run-%s" % (args.last_conclusion or "unknown")
+    line = "%s chain=%s age=%dm next_kickoff=%s why=%s" % (
         now.strftime("%Y-%m-%dT%H:%M:%SZ"), args.chain, int(age.total_seconds() // 60),
-        near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-")
+        near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-", reason)
     if args.dispatch:
         token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
         repo = os.environ.get("GITHUB_REPOSITORY")

@@ -81,6 +81,27 @@ class ChainGuardTest(unittest.TestCase):
         self.assertTrue(go)
         self.assertEqual(int(age.total_seconds() // 60), 180)
 
+    def test_a_fresh_feed_with_a_failed_last_run_is_dispatched(self):
+        go, age, _ = cg.decide(pl_feed("2027-01-01T16:55:00Z", "2027-01-01T20:00:00Z"),
+                               "pl-tsdb", NOW, last_conclusion="failure")
+        self.assertTrue(go, "the stamp is five minutes old but the run that wrote it died")
+        self.assertEqual(int(age.total_seconds() // 60), 5)
+
+    def test_a_fresh_feed_with_a_cancelled_last_run_is_dispatched(self):
+        go, _, _ = cg.decide(pl_feed("2027-01-01T16:55:00Z", "2027-01-01T20:00:00Z"),
+                             "pl-tsdb", NOW, last_conclusion="cancelled")
+        self.assertTrue(go)
+
+    def test_a_failed_last_run_with_no_match_close_is_left_alone(self):
+        go, _, _ = cg.decide(pl_feed("2027-01-01T16:55:00Z", "2027-01-03T15:00:00Z"),
+                             "pl-tsdb", NOW, last_conclusion="failure")
+        self.assertFalse(go)
+
+    def test_a_successful_last_run_and_a_fresh_feed_is_left_alone(self):
+        go, _, _ = cg.decide(pl_feed("2027-01-01T16:55:00Z", "2027-01-01T20:00:00Z"),
+                             "pl-tsdb", NOW, last_conclusion="success")
+        self.assertFalse(go)
+
     def test_a_missing_timestamp_is_not_a_dispatch(self):
         go, age, _ = cg.decide({"matches": []}, "pl-tsdb", NOW)
         self.assertIsNone(go)
