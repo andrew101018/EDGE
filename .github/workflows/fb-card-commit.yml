@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       match_json:
-        description: "match JSON (comp, ko, home{name,formation,rows}, away{...})"
+        description: "match JSON (comp, ko, home{name,formation,rows}, away{...}); a player picture is {still: subject/release_asset} from assets/stills/index.json (licence and author read from the index), or {img, licence, credit} with the licence cleared. CC BY and share-alike are refused on a card."
         required: true
       caption:
         description: "Arabic caption (literal \\n becomes a newline)"
