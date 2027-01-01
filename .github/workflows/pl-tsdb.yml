@@ -22,7 +22,12 @@ concurrency:
 jobs:
   pl:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    # 40, not 12: feed_gate.heartbeat_wait caps a quiet-hours hop at 30 minutes, so a job that
+    # gives up at 12 is killed inside the sleep, the next hop is never dispatched, and the run
+    # is recorded as "cancelled" with nothing failed. Measured 1 January 2027 on pl-tsdb #1191:
+    # the job died at 17 minutes inside "Heartbeat while a fixture is near", and the feed sat
+    # at 128 minutes with a kickoff three hours away. leagues-tsdb has always held 40.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - name: Prepare live branch
