@@ -29,6 +29,14 @@ jobs:
       CAPTION: ${{ inputs.caption }}
       SCHEDULE_AT: ${{ inputs.schedule_at }}
     steps:
+      - uses: actions/checkout@v4
+      - name: Caption gate, before anything is written
+        # Main, 1 Jan 13:03. One implementation, called from every path that carries a caption.
+        env:
+          CAPTION: ${{ inputs.caption }}
+        run: |
+          set -e
+          printf '%s' "$CAPTION" | python3 scripts/caption_gate.py
       - name: Download asset
         run: |
           set -e
@@ -136,3 +144,4 @@ jobs:
               exit 1
             fi
           fi
+
