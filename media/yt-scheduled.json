@@ -2,12 +2,6 @@
  "written_at": "2027-01-01T17:27:56Z",
  "read_at": "2027-01-01T17:27:56Z",
  "source": "videos.list part=status,snippet; publishAt is what the video reports, publishAtCairo is that value +02:00",
- "scheduled": [
-  {
-   "id": "u7ZrBElue7I",
-   "publishAt": "2027-01-01T19:00:00Z",
-   "title": "ألمانيا 2014: سبع جول في بيلو هوريزونتي",
-   "recorded_at": "2026-12-30T11:11:01Z"
-  }
- ]
+ "scheduled": [],
+ "alarms": []
 }
