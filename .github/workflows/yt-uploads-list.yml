@@ -86,9 +86,14 @@ jobs:
                                "publishAt": st.get("publishAt"),
                                "embeddable": st.get("embeddable"),
                                "publicStatsViewable": st.get("publicStatsViewable")})
-          rows.sort(key=lambda r: (r.get("publishedAt") or ""), reverse=True)
+          rows.sort(key=lambda r: (r.get("publishAt") or r.get("publishedAt") or ""), reverse=True)
           if since:
-              rows = [r for r in rows if (r.get("publishedAt") or "")[:10] >= since]
+              # a scheduled video carries publishAt in the future and snippet.publishedAt on the day it was
+              # uploaded, so a since filter on publishedAt alone hides a film uploaded yesterday for tonight.
+              # since matches either date: what was uploaded since, and what is going out since.
+              rows = [r for r in rows
+                      if (r.get("publishedAt") or "")[:10] >= since
+                      or (r.get("publishAt") or "")[:10] >= since]
 
           for r in rows:
               print("%s  %-8s %s  %s  %s" % (r["id"], r["privacyStatus"],
