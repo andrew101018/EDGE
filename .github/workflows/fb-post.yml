@@ -5,12 +5,27 @@ on:
       message:
         description: "Owner-approved Facebook text. Use ' || ' for line breaks. Text only."
         required: true
+      dry_run:
+        description: "true runs the caption gate and stops before posting"
+        required: false
+        default: "false"
+permissions:
+  contents: read
 jobs:
   fb-post:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@v4
+      - name: Caption gate, before anything is written
+        # Main, 1 Jan 13:03. One implementation, called from every path that carries a caption.
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -e
+          printf '%s' "$MESSAGE" | python3 scripts/caption_gate.py
       - name: Post text to the Page (allowlist output)
+        if: ${{ inputs.dry_run != 'true' }}
         env:
           FB_PAGE_TOKEN: ${{ secrets.FB_PAGE_TOKEN }}
           MESSAGE: ${{ inputs.message }}
@@ -50,4 +65,5 @@ jobs:
               raise SystemExit(1)
           print("post ok id", d.get("id"))
           PY
+
 
