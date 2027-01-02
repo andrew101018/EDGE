@@ -1,0 +1,45 @@
+name: Revert guard (a name that disappears is not a normal edit)
+
+# 2 January: 58e1177 deleted scripts/build_film.py, and the next upload put it back from a copy made
+# before 00:05 that day. The build lost `crop_record`, the 30 fps line and the frame-rate table, and
+# main went red three minutes later. The diff never showed it - git called a whole-file replacement a
+# modification, and the deleted function sat between hundreds of unchanged lines.
+#
+# So this does not read diffs. For every file the push touches it compares the set of names the tree
+# had before the push against the set it has now, and a name that is gone fails the push. The one
+# exemption is a commit message that says `revert:` or `remove:` - that is the case where losing a
+# name is what was meant.
+#
+# It runs on every push to main, because a stale upload can hit any file, and it is cheap: no ffmpeg,
+# no pip, just git history.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      base:
+        description: "the commit before the push (default: the pushed range's own base)"
+        required: false
+      head:
+        description: "the commit to check (default: this run's commit)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # the comparison needs the version the tree had before the push, not only the tip
+          fetch-depth: 0
+
+      - name: every name the tree had before this push is still there
+        env:
+          BASE: ${{ inputs.base || github.event.before }}
+          TARGET: ${{ inputs.head || github.sha }}
+        run: python3 scripts/revert_guard.py --base "$BASE" --head "$TARGET"
