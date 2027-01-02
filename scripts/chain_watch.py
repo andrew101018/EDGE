@@ -12,6 +12,12 @@ enough to matter? If both are true it dispatches the chain and prints a line for
     python3 scripts/chain_guard.py --feed pl-tsdb.json --chain pl-tsdb --workflow pl-tsdb.yml
     python3 scripts/chain_guard.py ... --dispatch        (does the dispatch through the API)
 
+A dispatch is skipped while a run of that workflow is still pending or in progress. On 2 January
+2027 the guard dispatched pl-tsdb every 20-30 seconds because the feed was old; each dispatch
+cancelled the previous run while it was still pending, so none of them ever reached the step that
+writes the feed. The feed stayed old because the guard kept replacing the run that would have
+refreshed it. An old feed is a reason to look, not a reason to fire again at a run already queued.
+
 Exit codes: 0 nothing to do, 10 dispatched, 20 could not read the feed.
 
 The thresholds are main's, set 1 January 2027: older than 90 minutes, with a kickoff inside the
@@ -83,7 +89,10 @@ def stamp_for(feed, chain):
     return parse_stamp(feed.get("generated_at"))
 
 
-def decide(feed, chain, now, last_conclusion=None):
+BUSY = ("pending", "queued", "requested", "waiting", "in_progress")
+
+
+def decide(feed, chain, now, last_conclusion=None, last_status=None):
     """(dispatch?, age, next kickoff within NEAR or None).
 
     Two different faults reach the same place. The feed can go old while everything runs, or a run
@@ -104,6 +113,10 @@ def decide(feed, chain, now, last_conclusion=None):
     soon = near is not None and (near - now) <= NEAR
     stale = age > AGE_LIMIT and soon
     broken = soon and last_conclusion in ("failure", "cancelled")
+    # a run that is still queued or running is already the answer to a stale feed: dispatching over
+    # it cancels it and leaves the feed exactly as old as before
+    if last_status in BUSY:
+        return False, age, near if soon else None
     return (stale or broken), age, near if soon else None
 
 
@@ -127,6 +140,9 @@ def main(argv=None):
     p.add_argument("--now", help="ISO stamp for a test run, defaults to now")
     p.add_argument("--last-conclusion",
                    help="conclusion of this chain's last completed run, from gh run list")
+    p.add_argument("--last-status",
+                   help="status of this chain's newest run, from gh run list: pending, in_progress, "
+                        "completed. A pending or in-progress run is never dispatched over")
     args = p.parse_args(argv)
 
     try:
@@ -136,20 +152,26 @@ def main(argv=None):
         return 20
 
     now = parse_stamp(args.now) if args.now else datetime.datetime.now(datetime.timezone.utc)
-    go, age, near = decide(feed, args.chain, now, args.last_conclusion)
+    go, age, near = decide(feed, args.chain, now, args.last_conclusion, args.last_status)
     if age is None:
         print("CHAIN_GUARD no timestamp for %s in %s" % (args.chain, args.feed), file=sys.stderr)
         return 20
 
     if not go:
         # a guard that prints nothing when it is happy cannot be told apart from a guard that never
-        # ran: the run's log is the only place anyone can see it looked, so it always says so
-        print("%s chain=%s age=%dm next_kickoff=%s action=ok" % (
+        # ran: the run's log is the only place anyone can see it looked, so it always says so. When
+        # it is standing down for a run that is already in flight it says that too, because an old
+        # feed with nothing dispatched is otherwise indistinguishable from a guard that missed it.
+        action = "in-flight" if args.last_status in BUSY else "ok"
+        print("%s chain=%s age=%dm next_kickoff=%s action=%s" % (
             now.strftime("%Y-%m-%dT%H:%M:%SZ"), args.chain, int(age.total_seconds() // 60),
-            near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-"))
+            near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-", action))
         return 0
 
-    reason = "stale" if age > AGE_LIMIT else "last-run-%s" % (args.last_conclusion or "unknown")
+    if args.last_status in BUSY:
+        reason = "in-flight-%s" % args.last_status
+    else:
+        reason = "stale" if age > AGE_LIMIT else "last-run-%s" % (args.last_conclusion or "unknown")
     line = "%s chain=%s age=%dm next_kickoff=%s why=%s" % (
         now.strftime("%Y-%m-%dT%H:%M:%SZ"), args.chain, int(age.total_seconds() // 60),
         near.strftime("%Y-%m-%dT%H:%M:%SZ") if near else "-", reason)
