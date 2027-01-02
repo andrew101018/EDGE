@@ -164,6 +164,11 @@ jobs:
           if ! python3 scripts/chain_guard.py pl-tsdb.yml; then
             echo "not waking pl-tsdb: its chain has hit its failure limit"; exit 0
           fi
+          # a run that is already queued or running is the wake: dispatching over it cancels it and
+          # leaves the feed exactly as old as before (2 January 2027, pl-tsdb #1276)
+          if python3 scripts/chain_guard.py pl-tsdb.yml --in-flight; then
+            echo "pl-tsdb already has a run in flight; not waking it again"; exit 0
+          fi
           for i in 1 2 3 4 5; do
             if gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false; then echo "woke pl-tsdb"; exit 0; fi
             echo "wake attempt $i failed"; sleep $((i * 8))
@@ -210,6 +215,9 @@ jobs:
           if ! python3 scripts/chain_guard.py leagues-tsdb.yml; then echo "chain has failed three times in a row; not heartbeating"; exit 1; fi
           if python3 scripts/chain_guard.py leagues-tsdb.yml --in-flight; then echo "another run is already in flight; not heartbeating"; exit 0; fi
           sleep "$wait"
+          # the sleep can last half an hour, and anything dispatched while it slept is already the
+          # next hop: dispatching over it cancels it, so the check is repeated on the way out
+          if python3 scripts/chain_guard.py leagues-tsdb.yml --in-flight; then echo "a run was dispatched while this one slept; not dispatching another"; exit 0; fi
           for i in 1 2 3; do
             if gh workflow run leagues-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main; then echo "heartbeat dispatched"; exit 0; fi
             echo "heartbeat dispatch attempt $i failed"; sleep $((i * 5))
