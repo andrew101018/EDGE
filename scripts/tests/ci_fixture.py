@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build one small film through the real build path, so the contract tests run on CI.
 
-The eleven contracts live in `build()`, which runs on the machine that makes films. Nothing public
+The contracts live in `build()`, which runs on the machine that makes films. Nothing public
 proved they pass, so "are they checked?" had no answer better than "on our machine, yes". This script
 is the answer: it makes the smallest episode the build will accept - two beats, two tones with their
 `points.tsv` - builds it through `build_film.build()`, and lets the build's own contract tests decide.
