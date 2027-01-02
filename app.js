@@ -1256,7 +1256,6 @@ async function loadData() {
     if (raw && raw === _lastDataRaw) return;
     _lastDataRaw = raw;
     DATA = JSON.parse(raw);
-    document.getElementById('lastUpdate').textContent = 'آخر تحديث للأخبار: ' + DATA.updated_at + (DATA.matches_updated_at ? ' · المباريات: ' + DATA.matches_updated_at : '');
     MATCHES = DATA.matches || [];
     /* حارس الحداثة: لو خلاصة المباريات أقدم من 30 دقيقة أو غير مقروءة، منعرضش "مباشر" من الخلاصة وحدها - الاستعلام المباشر كل دقيقة يرجّع الحالة الحقيقية */
     let _feedStale = true;
@@ -1264,7 +1263,7 @@ async function loadData() {
     const _pm = _mu.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/);
     if (_pm) { const _hh = (+_pm[4]) % 12 + (_pm[6] === 'PM' ? 12 : 0); _feedStale = (Date.now() - Date.UTC(+_pm[1], +_pm[2] - 1, +_pm[3], _hh - 2, +_pm[5])) > 30 * 60 * 1000; }
     MATCHES.forEach(g => (g.items || []).forEach(m => { const t0 = Date.parse(m.date || ''); if (m.state === 'in' && (_feedStale || (!Number.isNaN(t0) && Date.now() - t0 > 3 * 3600 * 1000))) { m._stale = true; m.state = undefined; if (m.detail !== 'FT') m.detail = ''; } }));
-    if (_feedStale) document.getElementById('lastUpdate').textContent += ' · ⚠️ تحديث المباريات متأخر';
+    if (_feedStale) { const _mu2 = document.getElementById('homeMatchesUpdate'); if (_mu2) _mu2.textContent = '⚠️ تحديث المباريات متأخر'; }
     renderMatches();
     renderLeaders();
     renderTv();
@@ -1348,15 +1347,21 @@ function installApp() {
 // Draft: source-aware cards; legacy news remain readable without inventing provenance.
 function renderEditorialNews(items) {
   const container = document.getElementById('newsContainer');
+  const section = document.getElementById('newsSection');
   container.replaceChildren();
-  if (!items.length) {
-    const empty = document.createElement('div');
-    empty.className = 'card';
-    empty.textContent = 'لا توجد أخبار جديدة حالياً';
-    container.appendChild(empty);
-    return;
-  }
-  items.forEach(raw => {
+  // The date a visitor needs is the date of the story, never "we last ran an import". A story older
+  // than two weeks is not news, and a section whose newest story is a month old reads as an abandoned
+  // site - so the section comes off the page instead of being shown with a stale stamp.
+  const FRESH_DAYS = 14;
+  const ageDays = raw => {
+    const n = (raw && typeof raw === 'object') ? raw : {};
+    const ts = Date.parse(n.published_at || n.date || '');
+    return Number.isNaN(ts) ? Infinity : (Date.now() - ts) / 86400000;
+  };
+  const fresh = (items || []).filter(it => ageDays(it) <= FRESH_DAYS);
+  if (section) section.hidden = !fresh.length;
+  if (!fresh.length) return;
+  fresh.forEach(raw => {
     const n = typeof raw === 'string' ? {t: raw, full: raw} : raw;
     const card = document.createElement('article');
     card.className = 'news-card';
@@ -1381,8 +1386,13 @@ function renderEditorialNews(items) {
     const meta = document.createElement('p');
     meta.className = 'edge-nmeta';
     let date = '';
-    if (n.published_at && !Number.isNaN(Date.parse(n.published_at))) {
-      date = new Intl.DateTimeFormat('ar-EG', {timeZone:'Africa/Cairo', dateStyle:'medium', timeStyle:'short'}).format(new Date(n.published_at));
+    const stamp = n.published_at || n.date || '';
+    if (stamp && !Number.isNaN(Date.parse(stamp))) {
+      // a bare date has no time in it, so it is shown as a date: "١٢:٠٠ ص" would be an invented clock time
+      const bare = /^\d{4}-\d{2}-\d{2}$/.test(String(stamp));
+      date = new Intl.DateTimeFormat('ar-EG', bare
+        ? {timeZone:'Africa/Cairo', dateStyle:'medium'}
+        : {timeZone:'Africa/Cairo', dateStyle:'medium', timeStyle:'short'}).format(new Date(stamp));
     }
     const parts = [];
     parts.push(n.source || 'المصدر غير محفوظ');
