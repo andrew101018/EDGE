@@ -3,7 +3,7 @@
 
 Every articles/<slug>.html page names articles/og-<slug>.jpg as its og:image,
 so a page without that file shares with no picture at all. This renders a card
-for every article page from its og:title, on the shared brand template.
+for every article page from its og:title, on the site palette (black and orange).
 
 Deterministic: the same page always produces the same JPEG, so a run with
 nothing new leaves the working tree untouched. Run from the repo root:
@@ -18,7 +18,9 @@ import sys
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from brand import SUB, TEXT, RTL, font, gradient, bottom_bar, brand_row, wrap  # noqa: E402
+# Site images are black and orange. brand.py stays the palette of the approved prediction, lineup
+# and result cards; this module is the new-surface half of main's 2 January 2027 split.
+from brand_site import SUB, TEXT, RTL, font, gradient, bottom_bar, brand_row, wrap  # noqa: E402
 
 W, H = 1200, 630
 TITLE_RE = re.compile(r'<meta property="og:title" content="([^"]+)"')
