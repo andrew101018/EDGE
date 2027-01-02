@@ -176,12 +176,11 @@ def main():
     print("compared %d changed file(s): head %s, against %s"
           % (len(files), head[:7], " and ".join(v[:7] for v in versions)))
     for path in unreadable:
-        print("UNREAD   %s: the blob is not in this checkout, so nothing was judged (fetch the history "
-              "with `git fetch --unshallow` or checkout with fetch-depth: 0)" % path)
+        print("UNREAD   %s: the blob is not in this checkout, so nothing was judged" % path)
     for path, marker, gone in skipped:
         print("EXEMPT %s: %d name(s) lost, and the commit says %s (%s)"
               % (path, len(gone), marker, ", ".join(gone[:4]) + ("..." if len(gone) > 4 else "")))
-    if not lost:
+    if not lost and not unreadable:
         print("no name was lost without a revert:/remove: in the commit message")
         return 0
     total = 0
@@ -190,6 +189,14 @@ def main():
         print("LOST   %s" % path)
         for name in gone:
             print("         %s" % name)
+    if unreadable:
+        # A check that cannot read the version before the push cannot say the names are still there.
+        # Passing in that state is how a guard becomes decoration, so this fails and says why.
+        print("\n%d file(s) could not be judged: the blob is not in this checkout. A name cannot be "
+              "checked against a version that is not here, and a check that cannot judge must not pass. "
+              "Fetch the history (`fetch-depth: 0`, or `git fetch --unshallow`) and run it again."
+              % len(unreadable))
+        return 1
     print("\n%d name(s) disappeared from %d file(s). If that was meant - a guard retired, a step removed "
           "for good - say so in the commit message with `remove:` or `revert:` and the push passes. If "
           "it was not meant, something was uploaded whole from an older copy: restore the name from the "
