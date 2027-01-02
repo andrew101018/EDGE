@@ -351,3 +351,77 @@ function matchRow(m) {
   const shareTxt = (m.detail === 'FT' && m.hs != null) ? `النتيجة: ${arClub(m.home)} ${m.hs} - ${m.as} ${arClub(m.away)}` : `${arClub(m.home)} × ${arClub(m.away)} — ${statusNote(m)}`;
   return `<div class="live-card"><div class="live-teams"><span class="team-link" data-team="${m.slug}|${m.homeId}|${m.home}">${teamLogo(m.homeLogo)} ${arClub(m.home)} ${hSc}</span>${center}<span class="team-link" data-team="${m.slug}|${m.awayId}|${m.away}">${aSc} ${arClub(m.away)} ${teamLogo(m.awayLogo)}</span></div><div class="live-meta">${meta} ${edgeShareBtn(shareTxt, shareTxt, 'https://andrew101018.github.io/EDGE/')}</div></div>`;
 }
+
+
+/* ===== الفيد الحيّ من برانش live =====
+   main is rewritten by the match chain every ninety seconds, and every one of those commits cancels
+   the Pages build that publishes this page - so the page's own copy can be hours old while the feeds
+   are seconds old. The feeds are read straight from the live branches instead, with a cache-buster.
+   When that read fails the page keeps its bundled copy and says so: a page with old numbers and a
+   warning is better than a page with no numbers, but it must never pass old numbers off as live. */
+var LIVE_FEEDS = {
+  pl: 'https://raw.githubusercontent.com/andrew101018/EDGE/live/pl-tsdb.json',
+  lg: 'https://raw.githubusercontent.com/andrew101018/EDGE/live-leagues/leagues-tsdb.json'
+};
+var LIVE_LEAGUES = {
+  pl: ['الدوري الإنجليزي', 'eng.1'], laliga: ['الدوري الإسباني', 'esp.1'],
+  bundesliga: ['الدوري الألماني', 'ger.1'], ligue1: ['الدوري الفرنسي', 'fra.1'],
+  seriea: ['الدوري الإيطالي', 'ita.1'], ucl: ['دوري أبطال أوروبا', 'ucl'],
+  egypt: ['الدوري المصري', 'egy.1'], eredivisie: ['الدوري الهولندي', 'ned.1'],
+  superlig: ['الدوري التركي', 'tur.1'], mls: ['الدوري الأمريكي', 'usa.1'],
+  ligamx: ['الدوري المكسيكي', 'mex.1']
+};
+
+function liveItem(m) {
+  return {
+    home: m.home, away: m.away, hs: m.hs, as: m.as, date: m.kickoff,
+    state: m.live ? 'in' : (m.finished ? 'post' : 'pre'),
+    detail: m.finished ? 'FT' : (m.live ? 'مباشر' : '')
+  };
+}
+
+async function fetchLiveFeeds() {
+  const bust = '?t=' + Date.now();
+  const one = async function (url) {
+    const r = await fetch(url + bust, { cache: 'no-store' });
+    if (!r.ok) throw new Error('feed ' + r.status);
+    return r.json();
+  };
+  const both = await Promise.all([one(LIVE_FEEDS.pl), one(LIVE_FEEDS.lg)]);
+  const pl = both[0], lg = both[1];
+  const blocks = [];
+  if (pl && pl.matches && pl.matches.length) {
+    const n = LIVE_LEAGUES.pl;
+    blocks.push({ league: n[0], slug: n[1], big: true, items: pl.matches.map(liveItem) });
+  }
+  ((lg && lg.leagues) || []).forEach(function (L) {
+    if (!L.matches || !L.matches.length) return;
+    const n = LIVE_LEAGUES[L.key] || [L.key, L.key];
+    blocks.push({ league: n[0], slug: n[1], big: true, items: L.matches.map(liveItem) });
+  });
+  if (!blocks.length) throw new Error('feeds carried no fixtures');
+  return { blocks: blocks, stamp: (pl && pl.generated_at) || (lg && lg.generated_at) || '' };
+}
+
+async function loadLiveFeeds() {
+  const el = function () { return document.getElementById('homeMatchesUpdate'); };
+  try {
+    const live = await fetchLiveFeeds();
+    MATCHES = live.blocks;
+    if (typeof DATA === 'object' && DATA) DATA.matches = live.blocks;
+    renderMatches();
+    if (typeof renderHomeMatches === 'function') renderHomeMatches();
+    if (typeof renderFeaturedMatch === 'function') renderFeaturedMatch();
+    if (el() && live.stamp) el().textContent = 'تحديث لحظي — آخر قراءة للفيد ' + live.stamp.replace('T', ' ').replace('Z', 'Z');
+  } catch (e) {
+    if (el()) el().textContent = '⚠️ مش لحظي — آخر نسخة محفوظة على الصفحة، والفيد مش مقروء دلوقتي';
+    if (window.console) console.warn('live feeds unreadable:', e && e.message);
+  }
+}
+
+/* after the bundled copy has painted: the page is never empty while the read is in flight */
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function () { setTimeout(loadLiveFeeds, 0); });
+} else {
+  setTimeout(loadLiveFeeds, 0);
+}
