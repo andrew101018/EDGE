@@ -17,3 +17,5 @@ between 20:32Z and 22:17Z, and chain-guard's own */10 cron never fired once in s
 The two other faults found the same day are recorded where they belong: the 12-minute job timeout
 that killed every quiet-hours hop is in `pl-tsdb.yml`, and the overwritten `chain_guard.py` is in
 the commit that restored it (`14c38df`).
+2027-01-02T09:31:30Z chain=pl-tsdb age=108m next_kickoff=2027-01-02T12:30:00Z why=stale action=dispatched workflow=pl-tsdb.yml
+2027-01-02T09:31:32Z chain=seriea-tsdb age=93m next_kickoff=2027-01-02T11:30:00Z why=stale action=dispatched workflow=seriea-tsdb.yml
