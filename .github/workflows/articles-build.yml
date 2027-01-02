@@ -17,6 +17,13 @@ on:
       - 'scripts/check_bidi_numbers.py'
       - '.github/workflows/articles-build.yml'
   workflow_dispatch:
+  schedule:
+    # A DAILY WAKE, because a held article has no other way to appear. An article dated after
+    # today is not built (scripts/build_articles.py holds it), so on the morning of its date
+    # nothing has changed in the repo and the push trigger above fires for nobody: the piece
+    # would sit held until the next article was written. 06:10Z is 08:10 Cairo, just after the
+    # publishing hours open, so today's two pieces go up at the start of the day they belong to.
+    - cron: '10 6 * * *'
 
 permissions:
   contents: write
