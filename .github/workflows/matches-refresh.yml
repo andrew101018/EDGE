@@ -87,7 +87,36 @@ jobs:
           git show FETCH_HEAD:pl-tsdb.json > /tmp/near-pl.json 2>/dev/null || true
           git fetch --depth 1 origin live-leagues 2>/dev/null || true
           git show FETCH_HEAD:leagues-tsdb.json > /tmp/near-leagues.json 2>/dev/null || true
-          near=$(python3 scripts/match_near.py --feeds /tmp/near-pl.json /tmp/near-leagues.json --min-feed-age 210 || echo "no match_near failed")
+          # THE FAIL-OPEN CEILING (Main, 2 January 2027). Failing open keeps the scores live, but
+          # open for ever is an outage in disguise: the hop returns to one run every twenty seconds
+          # and the only trace is a log line nobody reads. Five runs in a row that cannot read the
+          # feeds stops the re-arming; the fifteen-minute cron wakes the chain again when the feeds
+          # return, and the counter resets on the first run that can read them.
+          STATE=docs/chain-feeds-missing.txt
+          missing=0
+          if [ -f "$STATE" ]; then missing=$(tr -dc '0-9' < "$STATE" | head -c 3); fi
+          case "$missing" in ''|*[!0-9]*) missing=0 ;; esac
+          if [ -s /tmp/near-pl.json ] || [ -s /tmp/near-leagues.json ]; then
+            missing=0
+          else
+            missing=$((missing + 1))
+          fi
+          # Clamp so a long outage does not commit the counter every fifteen minutes for ever.
+          if [ "$missing" -gt 6 ]; then missing=6; fi
+          if [ -f "$STATE" ] || [ "$missing" -gt 0 ]; then
+            printf '%s\n' "$missing" > "$STATE"
+            git add "$STATE"
+            if ! git diff --cached --quiet; then
+              git -c user.name=edge-matches -c user.email=edge-matches@users.noreply.github.com \
+                commit -q -m "chain: feeds unreadable for $missing consecutive run(s)" || true
+              for i in 1 2 3; do
+                git fetch -q origin main && git rebase -q origin/main >/dev/null 2>&1 || true
+                if git push -q; then break; fi
+                sleep $((i * 3))
+              done
+            fi
+          fi
+          near=$(python3 scripts/match_near.py --feeds /tmp/near-pl.json /tmp/near-leagues.json --min-feed-age 210 --missing-count "$missing" || echo "no match_near failed")
           echo "match near: $near"
           if [ "${near%% *}" != "yes" ]; then
             echo "not re-arming; the cron picks the next run up"
