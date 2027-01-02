@@ -1,0 +1,49 @@
+{
+  "path": "412961341902191/published_posts",
+  "fields": "id,message,attachments",
+  "http": 200,
+  "checked_at": "2027-01-02T12:05:26Z",
+  "data": {
+    "data": [
+      {
+        "id": "412961341902191_122230528514526208",
+        "message": "تشكيل برايتون × مانشستر يونايتد — الدوري الإنجليزي، الجولة 19الضربة 2:30 م بتوقيت القاهرةبحسب إعلان النادي",
+        "attachments": {
+          "data": [
+            {
+              "description": "تشكيل برايتون × مانشستر يونايتد — الدوري الإنجليزي، الجولة 19الضربة 2:30 م بتوقيت القاهرةبحسب إعلان النادي",
+              "media": {
+                "image": {
+                  "height": 900,
+                  "src": "https://scontent-sea5-1.xx.fbcdn.net/v/t39.30808-6/990309574_122230528502526208_7598245377653588135_n.jpg?stp=dst-jpg_p720x720_tt6&_nc_cat=107&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=127cfc&_nc_ohc=XVD7_hRH0s8Q7kNvwGREwOy&_nc_oc=AdqoEJCBVMhBGEzJMQtxuhp1vB0GAWQ-VGf1GayN2upiQBvOgPZHlmlKDs_TqSsUyC0&_nc_zt=23&_nc_ht=scontent-sea5-1.xx&edm=APyxFHYEAAAA&_nc_gid=RjnixB9utxMSzxpvwDuOtg&_nc_tpa=Q5bMBQJnJZZ991St6Ew3uqYV4pBydOUc6agTvtH6XCjj7qJh9PPJIeCMZi802kV9336nZhcPAgszCgxNcg&oh=00_AQZHifw3ACLWkyRc4kODYBRekkfgESLqppjYiI8_vWkyJQ&oe=6B3ECBF2",
+                  "width": 720
+                }
+              },
+              "target": {
+                "id": "122230528496526208",
+                "url": "https://www.facebook.com/photo.php?fbid=122230528496526208&set=a.122150665202526208&type=3"
+              },
+              "type": "photo",
+              "url": "https://www.facebook.com/photo.php?fbid=122230528496526208&set=a.122150665202526208&type=3"
+            }
+          ]
+        }
+      },
+      {
+        "id": "412961341902191_122230501496526208",
+        "message": "الدوري الإنجليزي — الجولة 19: ليدز يونايتد 3-1 إيفرتون\nليدز حسمها بثلاثية في الشوط الأول، وإيفرتون قلّص في الشوط الثاني\n#إيدج #الدوري_الإنجليزي"
+      },
+      {
+        "id": "412961341902191_122230459232526208",
+        "message": "ألمانيا 2014: سبع جول في بيلو هوريزونتي\nفيلم جديد على EDGE — 16:48\nمن أول البطولة لحد الليلة اللي غيّرت شكل الكورة\nhttps://www.youtube.com/watch?v=u7ZrBElue7I\n#إيدج #كأس_العالم"
+      }
+    ],
+    "paging": {
+      "cursors": {
+        "before": "QVFIVDZAfbFFSbHZA1ZA0xqbXVjd1prY09USXhNaTcxR05TWWZArSWpzcEF6b3VxbG9JaUQzcUdMaURGWmVzOUdUZAlhpNzNleUdlNHpQSlBaVjN0bU5oeDB1YUVJSmlnaldlamQyTV92OG9YZAXlqX3VwcGpqLXZAfOFJ5RXZAsNl9ObEYyMU45Ni0ydWpHeVRkLVdZAalZAwb0FjMnljQ2ZAlakllbU5Cemt4eUhXM0hsOTFUVHh2dEdoN0tlWmJISVl3LXRMek5xZAW9zX3R6UTNEVjhKdGg0N1ZAlM0dSWnl4MERiVVpKNGNyeFRTTy1TM2t2V3ZAKRGVELTM3UEx4Rks0TV9qdHAyZAFpQcUtQblBKYVg2c29UUTR0dlZASWWtDS1NRTUtQZAzU5eGxZAOTFPTXJRRmQ3RnBRN2UxbnRFY0NJeVNPUnhGcTJJMHNYZAE1KTWx2S0s2NmJyWktVbktxd1RyTW9uWGhucUZAfYWlKVTdaOG9oWS03UkNEY1N6UmpmWnNvMU84b3VsQmM5TENaRzBEQTJORmIwREFMY0pDaFpZASnlwa0ZAyUmdSUWlwWHE3UUpiSUJ5OHVkcUpWOG0xR3pzZAVJLbnh5ZAVo1WWZACeWpabWZAHaWl5OVBYcGhvWEN5ZAnd3dmtYdnNnZA2M5UFNheHZAMSFZAueUVrU2NrYW9tU0swUVZAvS1FBVXVBQU9SemJtWU5YaW5sM3gxSjBFbU5PRy1sVlplZAnBLRkZAQS0pCSS05cWVzUWFhdU9GWHpURG9LRjVMMlNMWHR5eQZDZD",
+        "after": "QVFIVEJvR0pNTzlaeUE5d1gwaS1yWU9RUk0xYWVsaWVEUnFqMU1fajhDSTB6NGtKdFZAFdzFCUFhsc3E0TzhmT2pKODhFY25oVzlSUXhxRFBXR0JnZAENZATDVsWkRGd3JCUmJiSmlMdE9tQ1BQYXptcjlFWWtIR2NOSlRoNWtEUERieVg4c3JUY0xsZAWFzbFd4VmJLNWhaZATZAmN2lSbUg3SnN3V3poc0lyUURtYURlZAnVfWldOUUJqTTZAacE1Oay1WMnNqVkctMnV6V2xRaEVLTDVzMURIbmZAXWkZAONk9HZA1hFVXZAXRHlzTnhnbkEzQmRuWEplS3BpaEFpb3EybGRVWTdwX0kyWjBLS19fT2tEUmVfTGhzeUNRNmVTZAVZAzU1VnSVBvR1g1QzBTRjJ1andxYXFOLVJLTlF0RzRwYVVNQ2hDWmwyenJ3eGtHbk16RFVyNjZAITjd6VS14N2wxM0k2WDJ5RUsyNXpkUFRVSmNRd2paQ1NscEpvLVBVeFI2aDRnR0pSYXBuaFh5T3UzWXBZAck8zU0FtWndmV2Y3RVE4OXZATZAG1pd29ZAZAVE5LU1XSXVRWFFndktFbzc0dVg0NldBR0dXZATVCTjFHMjMwTUMxLW1zYTFhMVg4SzlDa1V5aWxGUGdtTGVOSGJYZAG4taE5iTTFhaUdJV083VWZAEY3VMN3lvQXNRUXRpd2lWR2J2UWtjRHdONjZACTXpvRkF4M3FCRGRhSGJ4VHotN19DMlNIM3NGeHozMkg4U1dtbDZAHX2tUNDNFUgZDZD"
+      },
+      "next": "https://graph.facebook.com/v26.0/412961341902191/published_posts?fields=id,message,attachments&access_token=EAATDyy2gFm8BTaMMAv4Ii87Yo2guZAeAkgTUZAETGRdUKMJqZAEfVSQu6YTC5FF0KhYXhpjgfBr5Sm1TEnsWiRTUPhGDANOYn3PSx7GiCE8TzWS61vmmE4q4KHxatC9QpZCsKuPUKZCrLsoe2TJpApMxiKNhkqZAZBU4g6zbLCHxxy2FiD6ZBKVSt1SvLBY8jprP4fKl8IUc&limit=3&after=QVFIVEJvR0pNTzlaeUE5d1gwaS1yWU9RUk0xYWVsaWVEUnFqMU1fajhDSTB6NGtKdFZAFdzFCUFhsc3E0TzhmT2pKODhFY25oVzlSUXhxRFBXR0JnZAENZATDVsWkRGd3JCUmJiSmlMdE9tQ1BQYXptcjlFWWtIR2NOSlRoNWtEUERieVg4c3JUY0xsZAWFzbFd4VmJLNWhaZATZAmN2lSbUg3SnN3V3poc0lyUURtYURlZAnVfWldOUUJqTTZAacE1Oay1WMnNqVkctMnV6V2xRaEVLTDVzMURIbmZAXWkZAONk9HZA1hFVXZAXRHlzTnhnbkEzQmRuWEplS3BpaEFpb3EybGRVWTdwX0kyWjBLS19fT2tEUmVfTGhzeUNRNmVTZAVZAzU1VnSVBvR1g1QzBTRjJ1andxYXFOLVJLTlF0RzRwYVVNQ2hDWmwyenJ3eGtHbk16RFVyNjZAITjd6VS14N2wxM0k2WDJ5RUsyNXpkUFRVSmNRd2paQ1NscEpvLVBVeFI2aDRnR0pSYXBuaFh5T3UzWXBZAck8zU0FtWndmV2Y3RVE4OXZATZAG1pd29ZAZAVE5LU1XSXVRWFFndktFbzc0dVg0NldBR0dXZATVCTjFHMjMwTUMxLW1zYTFhMVg4SzlDa1V5aWxGUGdtTGVOSGJYZAG4taE5iTTFhaUdJV083VWZAEY3VMN3lvQXNRUXRpd2lWR2J2UWtjRHdONjZACTXpvRkF4M3FCRGRhSGJ4VHotN19DMlNIM3NGeHozMkg4U1dtbDZAHX2tUNDNFUgZDZD"
+    }
+  }
+}
