@@ -542,6 +542,10 @@ jobs:
               if st.get("uploadStatus") in ("failed", "rejected", "deleted"):
                   break
 
+          # A thumbnail failure used to print and carry on: a green run with a film that
+          # publishes at 20:00 with no cover. Record the result, then fail the run on it.
+          thumb_ok = None
+          thumb_err = ""
           if thumb:
               try:
                   img = urllib.request.urlopen(thumb, timeout=120).read()
@@ -551,8 +555,12 @@ jobs:
                       data=img, method="POST",
                       headers={"Authorization": "Bearer " + access, "Content-Type": ct})
                   with urllib.request.urlopen(treq, timeout=180) as r:
-                      print("thumbnail_set=%s bytes=%d" % (r.status, len(img)))
+                      tb = r.read().decode("utf-8", "replace")
+                      print("thumbnail_set=%s bytes=%d body=%s" % (r.status, len(img), tb[:200]))
+                  thumb_ok = True
               except Exception as e:
+                  thumb_ok = False
+                  thumb_err = str(e)[:300]
                   print("thumbnail_failed: %s" % e)
 
           if ready and priv == "public" and not pub:
@@ -642,11 +650,15 @@ jobs:
                   rec = {"scheduled": []}
               rec["scheduled"] = [r for r in rec.get("scheduled", []) if r.get("id") != vid]
               rec["scheduled"].append({"id": vid, "publishAt": pub, "title": os.environ.get("TITLE", ""),
+                                       "thumbnail_set": thumb_ok, "thumbnail_error": thumb_err,
                                        "recorded_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
               json.dump(rec, open(rec_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
               print("RECORDED %s %s" % (vid, pub))
           else:
               print("READBACK video_id=%s privacy=%s uploadStatus=%s" % (vid, st2.get("privacyStatus"), st2.get("uploadStatus")))
+          if thumb and not thumb_ok:
+              print("THUMBNAIL_MISSING video_id=%s error=%s" % (vid, thumb_err))
+              raise SystemExit(1)
           print("DONE video_id=%s ready=%s" % (vid, ready))
           PY
       - name: Prune draft releases (report by default)
