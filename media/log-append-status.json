@@ -1,8 +1,14 @@
 {
  "ok": true,
- "checked_at": "2027-01-01T21:32:46.310696+00:00",
- "rows": 3,
+ "checked_at": "2027-01-02T06:08:02.693566+00:00",
+ "rows": 4,
  "bad": [],
- "repaired": [],
+ "repaired": [
+  {
+   "row": 1,
+   "fields_before": 12,
+   "fixed": "extra commas folded into the notes field"
+  }
+ ],
  "dry_run": false
 }
