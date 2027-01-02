@@ -98,8 +98,11 @@ def _beats(path):
     return info, beats
 
 
-def test_every_beat_marked(marks_path, episode=None):
-    """A beat with no mark cannot be cut, cued or cross-posted to a timestamp."""
+def test_beat_marks_contiguous(marks_path, episode=None):
+    """The beat marks in the marks file tile the film: a beat with no mark cannot be cut or cued.
+
+    This is about the beat table, not about the EDGE mark on the picture - that is test_mark_on_frames,
+    and the old name made the two look like one check."""
     try:
         info, beats = _beats(marks_path)
     except Exception as e:
@@ -407,6 +410,164 @@ def test_number_faces():
                   "and the stat card draws 2-0 / 62.8 / 99.7%% / 104 in faces that have those glyphs" % len(samples))
 
 
+def test_caption_band():
+    """The caption band, measured on the drawn boxes: lines do not touch, and lines sit inside it.
+
+    On 28 December four frames were approved by eye and every one of them was a caption that happened
+    to draw on one line. The band in fact drew two lines on every beat, and on two of them the line
+    boxes overlapped by 3 px with five more touching. The other half of the defect is the one a viewer
+    sees first: a line can be inside the frame and still sit on the band's edge or above it, because
+    the safe-area check only knows about the frame. So this test refuses to pass unless the caption it
+    draws actually wraps, requires a positive gap between the boxes, and requires every caption box to
+    be inside the band it names. Then it fires both guards deliberately to prove they are wired.
+    """
+    import os, sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, root)
+    sys.path.insert(0, os.path.join(os.path.dirname(root), "assets", "tools"))
+    import render as R
+    from PIL import Image
+
+    long_caption = ("آخر نص ساعة من الماتش هو اللي بيحسم كل حاجة، والتبديلات بتفرق أكتر من الخطة "
+                    "لأن الدكة الأطول بتكسب الدقايق الأخيرة")
+    R._BOXES.clear()
+    R.cap(Image.new("RGB", (R.W, R.H), (10, 11, 14)), long_caption)
+    caps = [b for (n, b, c) in R._BOXES if n.startswith("caption")]
+    band = [b for (n, b, c) in R._BOXES if n == "band"]
+    if len(caps) < 2:
+        return False, ("the caption drew on %d line(s): the two-line case is the one that failed on "
+                       "28 December and it is the only one this test can judge" % len(caps))
+    if not band:
+        return False, "the caption band recorded no box, so nothing can be checked against it"
+    bb = band[0]
+    outside = [tuple(round(v) for v in b) for b in caps
+               if b[0] < bb[0] - 0.5 or b[1] < bb[1] - 0.5 or b[2] > bb[2] + 0.5 or b[3] > bb[3] + 0.5]
+    if outside:
+        return False, "caption boxes outside the band %s: %s" % (tuple(round(v) for v in bb), outside)
+    caps.sort(key=lambda b: b[1])
+    gaps = [round(caps[i + 1][1] - caps[i][3], 1) for i in range(len(caps) - 1)]
+    floor = getattr(R, "CAPTION_MIN_GAP", 1.0)
+    if min(gaps) < floor:
+        return False, "caption lines touch: %d lines, box-to-box gaps %s px" % (len(caps), gaps)
+    # and both guards have to fire when the case they describe is handed to them: a guard nobody has
+    # seen fire is a guard nobody knows works.
+    fired = []
+    R._BOXES.clear()
+    R._box("band", (120, 900, R.W - 120, 1000))
+    R._box("caption1", (200, 900, 900, 940), container="band")
+    R._box("caption2", (200, 940, 900, 980), container="band")
+    try:
+        R.check_layout("probe touching")
+    except SystemExit as e:
+        fired.append(str(e).splitlines()[-1].strip())
+    R._BOXES.clear()
+    R._box("band", (120, 900, R.W - 120, 1000))
+    R._box("caption1", (200, 870, 900, 910), container="band")
+    try:
+        R.check_layout("probe outside")
+    except SystemExit as e:
+        fired.append(str(e).splitlines()[-1].strip())
+    if len(fired) < 2:
+        return False, ("only %d of the two guards fired: touching boxes and a box outside the band must "
+                       "both be refused (fired: %s)" % (len(fired), fired))
+    return True, ("%d lines, min gap %.1f px, all inside the band; touching refused and outside refused (%s)"
+                  % (len(caps), min(gaps), " | ".join(f[:60] for f in fired)))
+
+
+def test_crop_decision_is_real():
+    """The crop a beat records must come from the renderer's measurement, not from a constant.
+
+    `test_crop_decided` reads `crop_defaulted` and refuses a true value - but the build used to write
+    `"crop_defaulted": False` for every beat, so that test measured a constant. This one makes the
+    renderer do the work: a photograph that covers the frame without being blown up records a real
+    crop, and a photograph that has to be upscaled past the limit records a fallback. Then it asks the
+    build what it would write for that beat, and requires the two answers to differ.
+    """
+    import os, sys, tempfile
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    sys.path.insert(0, root)
+    sys.path.insert(0, os.path.join(os.path.dirname(root), "assets", "tools"))
+    import render as R
+    import build_film as B
+    from PIL import Image
+
+    if not hasattr(B, "crop_record"):
+        return False, ("the build records no crop decision: crop_defaulted is a constant in the marks, "
+                       "so a silent fallback cannot be seen")
+
+    d = tempfile.mkdtemp(prefix="ci-crop-")
+    normal = os.path.join(d, "normal.jpg")
+    tall = os.path.join(d, "tall.jpg")
+    Image.new("RGB", (1600, 1067), (40, 80, 40)).save(normal, "JPEG")
+    Image.new("RGB", (400, 2400), (30, 40, 90)).save(tall, "JPEG")
+
+    out = {}
+    for label, path in (("normal", normal), ("tall", tall)):
+        R._BOXES.clear()
+        R.CARDS["photo"](path=path, label="صورة", licence="CC0")
+        out[label] = B.crop_record(R, {"args": {"path": path}})
+
+    if out["normal"]["crop_defaulted"] is not False:
+        return False, "a photograph that covers the frame was recorded as a defaulted crop: %s" % out["normal"]
+    if out["tall"]["crop_defaulted"] is not True:
+        return False, ("a photograph upscaled %.1fx to cover the frame was recorded as a real crop: %s"
+                       % (R._CROP.get("upscale", 0), out["tall"]))
+    if out["normal"]["crop"] == out["tall"]["crop"]:
+        return False, "both photographs recorded the same crop %r" % out["normal"]["crop"]
+    return True, ("normal 1600x1067 -> %r defaulted=%s; tall 400x2400 -> %r defaulted=%s"
+                  % (out["normal"]["crop"], out["normal"]["crop_defaulted"],
+                     out["tall"]["crop"], out["tall"]["crop_defaulted"]))
+
+
+def test_mark_on_frames(master, marks_path, max_samples=24):
+    """The EDGE mark has to be on the picture, measured on the pixels of the encoded master.
+
+    On 28 December nineteen clips went out with no mark. `test_bar_present` reads boxes out of the
+    marks file, which the build writes whether or not the renderer drew anything - so a film with no
+    watermark could pass every JSON check there is. This test opens the master, cuts the corner where
+    the mark lives on each sampled beat, and requires the white letters and the orange dot to be there.
+    """
+    import tempfile
+    from PIL import Image
+    try:
+        beats = json.load(open(marks_path, encoding="utf-8"))["beats"]
+    except Exception as e:
+        return False, "marks file unreadable (%s)" % e
+    if not beats:
+        return False, "no beats in the marks file"
+    if len(beats) <= max_samples:
+        picked = beats
+    else:
+        step = (len(beats) - 1) / float(max_samples - 1)
+        idx = sorted({int(round(i * step)) for i in range(max_samples)} | {0, len(beats) - 1})
+        picked = [beats[i] for i in idx]
+    d = tempfile.mkdtemp(prefix="ci-mark-")
+    missing = []
+    weakest = None
+    for b in picked:
+        t = float(b["start"]) + min(0.4, max(0.1, float(b["dur"]) / 2.0))
+        png = os.path.join(d, "m%03d.png" % b["beat"])
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", "%.3f" % t, "-i", master,
+                            "-frames:v", "1", "-vf", "crop=170:52:80:44", "-y", png],
+                           capture_output=True)
+        if not os.path.exists(png):
+            missing.append((b["beat"], "frame not extracted"))
+            continue
+        raw = Image.open(png).convert("RGB").tobytes()
+        peak = max(raw)
+        orange = sum(1 for i in range(0, len(raw), 3)
+                     if raw[i] > 200 and 90 < raw[i + 1] < 190 and raw[i + 2] < 80)
+        if peak < 120 or orange < 20:
+            missing.append((b["beat"], "peak %d, orange %d px" % (peak, orange)))
+        if weakest is None or peak < weakest[1]:
+            weakest = (b["beat"], peak, orange)
+    if missing:
+        return False, ("the EDGE mark is not on %d of %d sampled beats (first: beat %s, %s)"
+                       % (len(missing), len(picked), missing[0][0], missing[0][1]))
+    return True, ("mark present on %d of %d beats sampled (weakest beat %s: peak %d, orange %d px)"
+                  % (len(picked), len(beats), weakest[0], weakest[1], weakest[2]))
+
+
 def main(argv):
     if len(argv) < 2:
         print(__doc__)
@@ -414,7 +575,7 @@ def main(argv):
     master, marks = argv[0], argv[1]
     ep = argv[2] if len(argv) > 2 else None
     checks = [("no black", test_no_black(master)),
-              ("every beat marked", test_every_beat_marked(marks, ep)),
+              ("beat marks contiguous", test_beat_marks_contiguous(marks, ep)),
               ("crop decided", test_crop_decided(marks)),
               ("bar present", test_bar_present(marks)),
               ("section guard", test_section_guard()),
@@ -422,7 +583,10 @@ def main(argv):
               ("hold guard", test_hold_guard()),
               ("same picture guard", test_same_picture_guard()),
               ("number faces", test_number_faces()),
+              ("caption band", test_caption_band()),
+              ("crop decision real", test_crop_decision_is_real()),
               ("cut on the grid", test_cut_on_grid(marks, master)),
+              ("mark on frames", test_mark_on_frames(master, marks)),
               ("photo density", test_photo_density(marks, ep) if ep else
                (False, "no episode given, so the photograph rule cannot be measured"))]
     bad = 0
