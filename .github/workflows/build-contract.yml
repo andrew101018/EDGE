@@ -1,6 +1,6 @@
 name: Build contract (the film build's own gates)
 
-# The eleven contracts live inside build_film.build(), so they run on the machine that makes films and
+# The fourteen contracts live inside build_film.build(), so they run on the machine that makes films and
 # nowhere else. That left the honest answer to "are they checked?" as "on our machine, yes" - which is
 # not an answer anyone can check. This job builds the smallest film the build will accept and lets the
 # build's own tests decide, on every push that can change the film.
@@ -61,7 +61,7 @@ jobs:
           ls -l fonts 2>/dev/null | head -5 || echo "no fonts/ directory"
           ls -l assets/fonts 2>/dev/null | head -5 || echo "no assets/fonts directory"
 
-      - name: build one film through the real build path, and run the eleven contracts
+      - name: build one film through the real build path, and run the fourteen contracts
         run: python3 scripts/tests/ci_fixture.py
 
       - name: the chain's pacing tests (a feed refreshed seconds ago must not re-arm the hop)
