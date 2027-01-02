@@ -1,0 +1,68 @@
+name: Build contract (the film build's own gates)
+
+# The eleven contracts live inside build_film.build(), so they run on the machine that makes films and
+# nowhere else. That left the honest answer to "are they checked?" as "on our machine, yes" - which is
+# not an answer anyone can check. This job builds the smallest film the build will accept and lets the
+# build's own tests decide, on every push that can change the film.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build_film.py"
+      - "scripts/crosspost.py"
+      - "scripts/release_gate.py"
+      - "scripts/render.py"
+      - "scripts/vertical.py"
+      - "scripts/loudness.py"
+      - "scripts/preflight.py"
+      - "scripts/tests/**"
+      - "shared/**"
+      - "assets/**"
+      - "fonts/**"
+      - ".github/workflows/build-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg, ffprobe and the fonts the cards are drawn with
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra fonts-liberation
+          ffmpeg -version | head -1
+          # the renderer reads these absolute paths; a missing one is a font error, not a mystery
+          for f in /usr/share/fonts/truetype/noto/NotoKufiArabic-Medium.ttf \
+                   /usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf \
+                   /usr/share/fonts/truetype/noto/NotoSansArabic-SemiBold.ttf \
+                   /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf; do
+            if [ -f "$f" ]; then echo "FONT OK $f"; else echo "FONT MISSING $f"; MISSING=1; fi
+          done
+          if [ "${MISSING:-0}" = "1" ]; then echo "the card renderer cannot draw without these"; exit 1; fi
+
+      - name: python dependencies
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet pillow numpy
+          python3 - <<'PY'
+          from PIL import Image, features
+          print("Pillow", Image.__version__, "raqm:", features.check("raqm"))
+          PY
+
+      - name: fonts the cards draw with
+        run: |
+          ls -l fonts 2>/dev/null | head -5 || echo "no fonts/ directory"
+          ls -l assets/fonts 2>/dev/null | head -5 || echo "no assets/fonts directory"
+
+      - name: the release gate proves itself (one defect per asset, and the cross-post clip)
+        run: python3 scripts/release_gate.py --selftest
+
+      - name: build one film through the real build path, and run the eleven contracts
+        run: python3 scripts/tests/ci_fixture.py
