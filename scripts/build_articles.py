@@ -20,7 +20,8 @@ import json
 import os
 import re
 import sys
-from datetime import date
+from datetime import date, datetime
+from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC_DIR = os.path.join(ROOT, "articles-src")
@@ -384,6 +385,19 @@ def render_blocks(blocks):
                        'padding:6px 14px;opacity:.9;line-height:1.9;">%s</blockquote>'
                        % score_run(esc(clean(block["quote"], "quote"))))
     return "\n".join(out)
+
+
+def today_cairo():
+    """The publishing day, in the timezone the site publishes for.
+
+    The date field is what a reader sees and what orders the home page, /articles/ and the
+    feed, so an article dated 11 January must not exist on 2 January. On 2 January 2027
+    eighteen articles dated 3-11 January were live: the builder wrote every page the moment
+    its JSON was committed and never looked at the date. The queue is right; publishing it
+    early was not. This is the day the build compares against, and it is Cairo's day, not
+    UTC's, because a 20:00 Cairo piece is still today's piece.
+    """
+    return datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()
 
 
 REDIRECT_TARGET = re.compile(r"^[a-z0-9-]+$")
@@ -770,6 +784,23 @@ def main():
         print("\nNothing written. Fix the files above and run again.")
         return 1
 
+    # An article dated after today is held, not published: no page, no card on the home page,
+    # no entry in /articles/, no feed item and no sitemap URL. It is not an error and it is not
+    # dropped -- the next build on or after its date publishes it, and the daily schedule in
+    # .github/workflows/articles-build.yml is what wakes the build when nothing else changes.
+    today = today_cairo()
+    held = []
+    publishable = []
+    for slug, data in built:
+        when = str(data["date"])
+        if when > today:
+            held.append((slug, when))
+            continue
+        publishable.append((slug, data))
+    for slug, when in held:
+        print("held articles/%s.html: dated %s, today is %s" % (slug, when, today))
+    built = publishable
+
     for slug, data in built:
         out = os.path.join(OUT_DIR, slug + ".html")
         text = render_page(slug, data)
@@ -809,14 +840,18 @@ def main():
         og = os.path.join(OUT_DIR, "og-%s.jpg" % slug)
         if os.path.exists(og):
             os.remove(og)
-        print("removed articles/%s.html (no articles-src/%s.json)" % (slug, slug))
+        if slug in dict(held):
+            print("removed articles/%s.html (dated %s, later than today %s)"
+                  % (slug, dict(held)[slug], today))
+        else:
+            print("removed articles/%s.html (no articles-src/%s.json)" % (slug, slug))
 
     update_index(built)
     build_index_page()
 
     for warning in WARNINGS:
         print("WARN:", warning)
-    print("%d article(s) built from articles-src/" % len(built))
+    print("%d article(s) built from articles-src/, %d held for a later date" % (len(built), len(held)))
     return 0
 
 
