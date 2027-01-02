@@ -365,7 +365,15 @@ function renderFreshness() {
     if (newsStamp.innerHTML !== stamp) newsStamp.innerHTML = stamp;
   }
   const _parseMu = s => { const _pm = (s || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}) (AM|PM)$/); if (!_pm) return 0; const _hh = (+_pm[4]) % 12 + (_pm[6] === 'PM' ? 12 : 0); return Date.UTC(+_pm[1], +_pm[2] - 1, +_pm[3], _hh - 2, +_pm[5]); };
-  const _globalTs = _parseMu(DATA.matches_checked_at || '') || _parseMu(DATA.matches_updated_at || '');
+  /* One number on the screen, one source behind it. The strip under the cards reads the live feed
+     branches, so this warning has to read the same feed and not site/data.json. On 2 January 2027
+     site/data.json stopped being committed (the live branches replaced it) and this line kept saying
+     "match updates are late" underneath a strip that was one minute old. When the live read has not
+     answered yet, the old clock is still the best one available, so it stays as the fallback. */
+  const _liveT = window._liveFeedStamp ? Date.parse(window._liveFeedStamp) : NaN;
+  const _globalTs = Number.isNaN(_liveT)
+    ? (_parseMu(DATA.matches_checked_at || '') || _parseMu(DATA.matches_updated_at || ''))
+    : _liveT;
   const _feedStale = !_globalTs || (Date.now() - _globalTs) > 20 * 60 * 1000;
   const _srcMap = DATA.matches_checked_by_source || {};
   const _srcStale = slug => { const t = _parseMu(_srcMap[slug] || '') || _globalTs; return !t || (Date.now() - t) > 20 * 60 * 1000; };
