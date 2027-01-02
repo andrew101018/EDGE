@@ -503,6 +503,26 @@ def duration_gate(master, parts, tolerance=0.25):
           % (got, len(parts), want, tolerance))
 
 
+def crop_record(mod, beat):
+    """The crop this beat actually got, read from the renderer, never typed in here.
+
+    A build that writes `crop_defaulted: false` as a constant cannot answer "did a crop fall back to a
+    default in silence?" - the UCL build answered it twice with a field nobody could audit. So the
+    renderer records what it did with the photograph (`render._CROP`: the photo's size, the frame, the
+    upscale it needed, whether it had to fall back) and this reads it. A photo beat with no recorded
+    decision is defaulted by definition: an unmeasured crop is the defect, not the exception.
+    """
+    args = beat.get("args") or {}
+    is_photo = bool(args.get("photo") or args.get("path"))
+    base = {"crop": "vertical" if mod is not R else "wide", "crop_defaulted": False}
+    if not is_photo:
+        return base
+    d = getattr(mod, "_CROP", None)
+    if not d:
+        return {"crop": "unknown", "crop_defaulted": True}
+    return {"crop": d.get("mode") or "unknown", "crop_defaulted": bool(d.get("defaulted"))}
+
+
 def build(ep, master, mod=R, only=None, work=None, reuse=False):
     """Assemble the film, or a range of its beats, into a work directory that outlives one call.
 
@@ -578,8 +598,8 @@ def build(ep, master, mod=R, only=None, work=None, reuse=False):
             boxes = {name: list(bb) for name, bb, _ in getattr(mod, "_BOXES", [])}
             json.dump(boxes, open(side, "w"), ensure_ascii=False)
         marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2),
-                      "crop": "vertical" if mod is not R else "wide",
-                      "crop_defaulted": False,
+                      "crop": crop_record(mod, b)["crop"],
+                      "crop_defaulted": crop_record(mod, b)["crop_defaulted"],
                       "bar": {"count": boxes.get("bar_count"), "rule": boxes.get("bar_rule")}})
         total += d
     if only:
