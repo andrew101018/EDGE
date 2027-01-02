@@ -15,6 +15,7 @@ on:
       - "scripts/loudness.py"
       - "scripts/preflight.py"
       - "scripts/rejoin_parts.py"
+      - "scripts/match_near.py"
       - "scripts/tests/**"
       - "shared/**"
       - "assets/**"
@@ -62,6 +63,9 @@ jobs:
 
       - name: build one film through the real build path, and run the eleven contracts
         run: python3 scripts/tests/ci_fixture.py
+
+      - name: the chain's pacing tests (a feed refreshed seconds ago must not re-arm the hop)
+        run: python3 scripts/tests/test_match_near.py
 
       - name: the parts join's own tests (a split film is the film, or it is refused)
         # A release asset stops at 25 MiB, so the film arrives in parts. This runs the join's own tests

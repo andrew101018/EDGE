@@ -58,7 +58,7 @@ jobs:
           if [ -z "$ok" ]; then echo "push failed after retries"; exit 1; fi
 
       - name: Dispatch the next refresh when a match is near
-        # The */5 schedule is not a schedule in practice. On 24 Dec 2026 this workflow ran at
+        # The schedule is not a schedule in practice. On 24 Dec 2026 this workflow ran at
         # 01:35, 01:38, 01:48 and then not again until 07:17, so a feed fix sat fifteen minutes
         # with nothing picking it up and the site showed a stale round. GitHub throttles frequent
         # schedules, and a workflow that re-dispatches itself is the shape this repo already uses
@@ -68,14 +68,29 @@ jobs:
         # within two hours (scripts/match_near.py). Outside that window the cron is enough.
         # The failure streak guard is the chains' rule: on failure, dispatch only while the last
         # three completed runs have not all failed.
+        #
+        # THE FEED PACES THE CHAIN (2 January 2027). A run here finishes in about 21 seconds and
+        # re-armed immediately, so during a live match the chain looped every ~20 seconds: 157 runs
+        # between 21:27Z and 02:57Z, median gap 18 seconds, 674 runs in a day against a cron of 288.
+        # A chain should follow the feeds, not its own clock, so the hop now needs the freshest feed
+        # to be at least 210 seconds old before it re-arms - four minutes of live updates is what the
+        # site needs, twenty seconds is waste. If the feeds cannot be read the floor does not apply
+        # and the chain re-arms: failing open keeps the scores live, and a floor that silently stops
+        # the updates would be the worse bug.
+        # match_near.py also prints WHY it said yes (the fixture and the field), so the next window
+        # that behaves oddly explains itself in the log instead of taking four hours to find.
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          near=$(python3 scripts/match_near.py || echo no)
+          git fetch --depth 1 origin live 2>/dev/null || true
+          git show FETCH_HEAD:pl-tsdb.json > /tmp/near-pl.json 2>/dev/null || true
+          git fetch --depth 1 origin live-leagues 2>/dev/null || true
+          git show FETCH_HEAD:leagues-tsdb.json > /tmp/near-leagues.json 2>/dev/null || true
+          near=$(python3 scripts/match_near.py --feeds /tmp/near-pl.json /tmp/near-leagues.json --min-feed-age 210 || echo "no match_near failed")
           echo "match near: $near"
-          if [ "$near" != "yes" ]; then
-            echo "nothing within two hours; the cron picks the next run up"
+          if [ "${near%% *}" != "yes" ]; then
+            echo "not re-arming; the cron picks the next run up"
             exit 0
           fi
           fails=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/matches-refresh.yml/runs?per_page=5" \
