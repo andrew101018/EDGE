@@ -758,19 +758,32 @@ is the same thing done better. The beat-cut short is what the build emits.
 A score has to be a number someone else can recompute, so this is the whole rule:
 
 1. **Candidate windows are beat boundaries.** The build writes `master_<tag>.json` with every beat's start
-   and duration; a window runs from one beat's start to another beat's end, so the short opens on a card and
-   closes on a card, never mid-sentence and never on half a caption. Windows outside 30-60 s are dropped.
-2. **The score is measured loudness.** Mean RMS of the film's own audio in 1-second bins, over each
-   candidate window, read from the same vertical cut the short is taken from. Loudest wins; the runner-up is
-   printed beside it so a near-tie is visible instead of hidden.
-3. **No marks, no claim.** Without `master_<tag>.json` there are no beat boundaries, so it falls back to the
+   and duration; a window runs from one beat's start to another beat's end, so the short opens on a beat and
+   closes on a beat, never mid-sentence and never on half a caption. Windows outside 30-60 s are dropped.
+2. **A window with a photograph beats a window of cards.** The marks say which beats are photographs
+   (`"card": "photo"`), and the first cut of this rule chose four cards in a row: the frames came back with a
+   title at the top, a caption at the bottom, and **the middle of the phone screen empty**. That is the
+   long-film style holding the open, not a short - the short is what carries reach. So windows are ranked in
+   tiers: a window whose **first three seconds carry a photograph** first, then a window with a photograph
+   anywhere, then the rest - and only inside a tier does loudness decide. A film with no photographs has no
+   tiers and falls back to loudness, and the JSON says `"photos_in_film": 0` so the log never implies a
+   photograph was available.
+3. **The score is measured loudness.** Mean RMS of the film's own audio in 1-second bins, over each
+   candidate window, read from the same vertical cut the short is taken from. Loudest wins inside its tier;
+   the runner-up of the same tier is printed beside it so a near-tie is visible instead of hidden.
+4. **No marks, no claim.** Without `master_<tag>.json` there are no beat boundaries, so it falls back to the
    loudest 45 s window and says `"selection": "loudest window (no marks)"`. It never claims to have cut on
    beats it could not read.
 
-Measured on the real film `20270101` (51 beats, 368.7 s, 187 candidate windows): the pick was **start
-128.01 s, 47.37 s, beats 17-23**, score **3539.1** against a runner-up of **3537.0** - a near-tie, which is
-why the runner-up is printed. The first frame of the short is beat 17's card complete with its caption, and
-the last frame is beat 23's card complete with its caption; both were looked at, not inferred.
+Measured on the real film `20270101` (51 beats, 368.7 s, 187 candidate windows, 2 of them photographs):
+
+| rule | window | score | what the frames showed |
+|---|---|---|---|
+| loudness only (first cut) | start 128.01 s, 47.37 s, beats 17-23 | 3539.1 (runner-up 3537.0) | four cards, **middle of the screen empty** |
+| photographs first (now) | start 208.01 s, 34.07 s, beats 29-32 | 3488.0 (runner-up 3485.3) | opens on the Elland Road photograph with its credit, closes on a full stat card |
+
+Both ends were looked at, not inferred. The photograph tier costs 51 points of loudness out of 3539 and buys
+a first three seconds that is a picture instead of a black rectangle.
 
 `--start` and `--seconds` override the choice for the day the measurement and the editor disagree, and the
 JSON records `"chosen by hand"` so the log never confuses a decision with a measurement.

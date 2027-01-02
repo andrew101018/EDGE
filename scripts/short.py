@@ -22,10 +22,16 @@ A score has to be a number someone else can recompute, so this is the whole rule
    and duration. A window runs from one beat's start to another beat's end, so the short begins on a card
    and ends on a card - never mid-sentence, never on half a caption. Windows whose length falls outside
    30-60 s are dropped.
-2. **The score is measured loudness.** For each candidate window, the mean RMS of the film's own audio in
+2. **A window with a photograph beats a window of cards.** The marks say which beats are photographs
+   (`"card": "photo"`), and a 47-second short that is all cards puts half a phone screen of black in front
+   of the viewer - the cards are a long-film style that holds the open, not a short. So windows are ranked
+   in tiers: a window whose **first three seconds carry a photograph** first, then a window with any
+   photograph in it, then the rest - and only inside a tier does loudness decide. A film with no
+   photographs at all has no tiers to rank and falls back to loudness, and the JSON says so.
+3. **The score is measured loudness.** For each candidate window, the mean RMS of the film's own audio in
    1-second bins, read from the same vertical cut the short is taken from. Loudest wins. The runner-up is
    printed next to it, so a near-tie is visible instead of hidden.
-3. **No marks, no claim.** Without `master_<tag>.json` there are no beat boundaries, so the script falls
+4. **No marks, no claim.** Without `master_<tag>.json` there are no beat boundaries, so the script falls
    back to the loudest 45 s window and says `"selection": "loudest window (no marks)"`. It never pretends
    to have cut on beats it could not read.
 
@@ -89,22 +95,41 @@ def choose(master, source, lo=30.0, hi=60.0):
         _, start = crosspost.rms_windows(source, 45.0)
         secs = min(45.0, crosspost.duration(source))
         return dict(start=float(start), seconds=float(secs), beats=[], selection="loudest window (no marks)",
-                    score=score_window(bins, start, secs), runner_up=None, candidates=0)
+                    score=round(score_window(bins, start, secs), 1), runner_up=None, candidates=0)
     cands = windows_from_beats(beats, lo, hi)
     if not cands:
         _, start = crosspost.rms_windows(source, 45.0)
         secs = min(45.0, crosspost.duration(source))
         return dict(start=float(start), seconds=float(secs), beats=[], selection="loudest window (no beats fit)",
-                    score=score_window(bins, start, secs), runner_up=None, candidates=0)
+                    score=round(score_window(bins, start, secs), 1), runner_up=None, candidates=0)
+    photos_in_film = [i for i, b in enumerate(beats) if (b.get("card") or "") == "photo"]
     scored = []
     for i, j, start, secs in cands:
-        scored.append((score_window(bins, start, secs), start, secs, list(range(i + 1, j + 2))))
-    scored.sort(key=lambda t: (-t[0], t[1]))
+        covered = list(range(i, j + 1))
+        pics = [k for k in covered if k in photos_in_film]
+        # tier 0: a photograph inside the first three seconds; tier 1: a photograph anywhere in the
+        # window; tier 2: cards only. Main, 2 Jan: a short that opens on a card loses the viewer before
+        # the first word, and half a phone screen of black is not a short.
+        opens_on_photo = any(beats[k]["start"] < start + 3.0 for k in pics)
+        tier = 0 if opens_on_photo else (1 if pics else 2)
+        scored.append((tier, -score_window(bins, start, secs), start, secs,
+                       [k + 1 for k in covered], len(pics)))
+    scored.sort(key=lambda t: (t[0], t[1], t[2]))
     best = scored[0]
-    return dict(start=round(best[1], 2), seconds=round(best[2], 2), beats=best[3],
-                selection="loudest beats inside %d-%ds, cut on beat boundaries" % (lo, hi),
-                score=round(best[0], 1),
-                runner_up=(round(scored[1][0], 1) if len(scored) > 1 else None),
+    if not photos_in_film:
+        selection = "loudest beats inside %d-%ds, cut on beat boundaries (the film carries no photograph)" % (lo, hi)
+    elif best[0] == 0:
+        selection = "opens on a photograph, loudest such window inside %d-%ds, cut on beat boundaries" % (lo, hi)
+    elif best[0] == 1:
+        selection = "a photograph inside, loudest such window inside %d-%ds, cut on beat boundaries" % (lo, hi)
+    else:
+        selection = "loudest beats inside %d-%ds, cut on beat boundaries (no window with a photograph fits)" % (lo, hi)
+    same_tier = [t for t in scored if t[0] == best[0] and t is not best]
+    return dict(start=round(best[2], 2), seconds=round(best[3], 2), beats=best[4],
+                selection=selection,
+                score=round(-best[1], 1),
+                photos_in_window=best[5], photos_in_film=len(photos_in_film),
+                runner_up=(round(-same_tier[0][1], 1) if same_tier else None),
                 candidates=len(scored))
 
 
@@ -119,6 +144,8 @@ def build(master, vpath, out_dir=None, tag=None):
     info["beats"] = pick["beats"]
     info["score"] = pick["score"]
     info["runner_up"] = pick["runner_up"]
+    info["photos_in_window"] = pick.get("photos_in_window")
+    info["photos_in_film"] = pick.get("photos_in_film")
     return info
 
 
