@@ -634,15 +634,21 @@ function buildEditorialCard(n, opts) {
 }
 function renderEditorialNews(items) {
   const container = document.getElementById('newsContainer');
+  const section = document.getElementById('newsSection');
   container.replaceChildren();
-  if (!items.length) {
-    const empty = document.createElement('div');
-    empty.className = 'card';
-    empty.textContent = 'لا توجد أخبار جديدة حالياً';
-    container.appendChild(empty);
-    return;
-  }
-  items.forEach(raw => {
+  // The date a visitor needs is the date of the story, never "we last ran an import". A story older
+  // than two weeks is not news, and a section whose newest story is a month old reads as an abandoned
+  // site - so the section comes off the page instead of being shown with a stale stamp.
+  const FRESH_DAYS = 14;
+  const ageDays = raw => {
+    const n = (raw && typeof raw === 'object') ? raw : {};
+    const ts = Date.parse(n.published_at || n.date || '');
+    return Number.isNaN(ts) ? Infinity : (Date.now() - ts) / 86400000;
+  };
+  const fresh = (items || []).filter(it => ageDays(it) <= FRESH_DAYS);
+  if (section) section.hidden = !fresh.length;
+  if (!fresh.length) return;
+  fresh.forEach(raw => {
     const n = typeof raw === 'string' ? {t: raw, full: raw} : raw;
     container.appendChild(buildEditorialCard(n, null));
   });
