@@ -400,7 +400,13 @@ async function fetchLiveFeeds() {
     blocks.push({ league: n[0], slug: n[1], big: true, items: L.matches.map(liveItem) });
   });
   if (!blocks.length) throw new Error('feeds carried no fixtures');
-  return { blocks: blocks, stamp: (pl && pl.generated_at) || (lg && lg.generated_at) || '' };
+  return {
+    blocks: blocks,
+    stamps: {
+      pl: (pl && pl.generated_at) || '',
+      lg: (lg && lg.generated_at) || ''
+    }
+  };
 }
 
 /* its own element: the note under the strip is rewritten by other code, and a line that says the
@@ -418,6 +424,36 @@ function liveNote(text) {
   n.textContent = text;
 }
 
+/* Every number on the page has to be the oldest thing it depends on, never the newest thing we would
+   like to show. Two feeds age at different speeds, so one "live" line with one clock is a claim the
+   data cannot support: each feed gets its own time when they differ, and a feed more than five minutes
+   old is named as stale instead of being folded into the fresher number. */
+var LIVE_STALE_MINUTES = 5;
+
+function liveAgo(stamp) {
+  const t = Date.parse(stamp || '');
+  if (Number.isNaN(t)) return null;
+  return Math.floor((Date.now() - t) / 60000);
+}
+
+function liveLine(stamps) {
+  const pl = stamps && stamps.pl, lg = stamps && stamps.lg;
+  const fmt = s => (s || '').replace('T', ' ').replace(/\.\d+/, '').replace('Z', ' UTC');
+  const plAge = liveAgo(pl), lgAge = liveAgo(lg);
+  const stale = a => a !== null && a > LIVE_STALE_MINUTES;
+  if (pl && lg && stale(plAge) && stale(lgAge)) {
+    return '⚠️ الفيدين مش محدّثين — الدوري الإنجليزي ' + fmt(pl) + '، وباقي الدوريات ' + fmt(lg);
+  }
+  if (pl && stale(plAge)) {
+    return '🟢 مباشر — باقي الدوريات آخر قراءة ' + fmt(lg) + ' · الدوري الإنجليزي آخر تحديث ' + fmt(pl);
+  }
+  if (lg && stale(lgAge)) {
+    return '🟢 مباشر — الدوري الإنجليزي آخر قراءة ' + fmt(pl) + ' · باقي الدوريات آخر تحديث ' + fmt(lg);
+  }
+  const newest = [pl, lg].filter(Boolean).sort().pop() || '';
+  return newest ? '🟢 مباشر من الفيد — آخر قراءة ' + fmt(newest) : '🟢 مباشر من الفيد';
+}
+
 async function loadLiveFeeds() {
   try {
     const live = await fetchLiveFeeds();
@@ -426,9 +462,7 @@ async function loadLiveFeeds() {
     renderMatches();
     if (typeof renderHomeMatches === 'function') renderHomeMatches();
     if (typeof renderFeaturedMatch === 'function') renderFeaturedMatch();
-    liveNote(live.stamp
-      ? '🟢 مباشر من الفيد — آخر قراءة ' + live.stamp.replace('T', ' ').replace('Z', ' UTC')
-      : '🟢 مباشر من الفيد');
+    liveNote(liveLine(live.stamps));
   } catch (e) {
     liveNote('⚠️ مش لحظي — دي آخر نسخة محفوظة على الصفحة، والفيد مش مقروء دلوقتي');
     if (window.console) console.warn('live feeds unreadable:', e && e.message);
