@@ -177,6 +177,13 @@ they render as empty boxes. Noto Sans Arabic carries the whole set and is the fa
 punctuation; Latin (the EDGE wordmark) is DejaVu. Check the rendered PNG, never the string in the
 code, and refuse to render if a character is missing from the face that will draw it.
 
+**An em dash is the one that keeps coming back.** `—` is not in Kufi either, and a label written
+«أبها — آخر الجدول» stops the draw (2 January: ten of a fifty-one-beat film carried one, and the
+cards were rendered before the voice arrived only because the film was rehearsed card by card).
+The writer's rule, so nobody spends a build on it: **no `—`, `:` or `;` in any card field.** Use «،»
+between two ideas, or split them into two fields — `context` beside a number, two `lines` in a
+pattern — because a dash is a sentence that was not decided.
+
 ## Numbers
 
 Every figure on a card must also be spoken in the script, in the same form. `card_numbers.py` reads
