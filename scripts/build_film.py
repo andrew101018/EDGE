@@ -18,6 +18,7 @@ import loudness
 import rules_gate
 import render as R
 import crosspost
+import short as shortcut
 import vertical as V
 
 # 30, not 25. At 90 BPM one beat is exactly 20 frames at 30 fps and 16.667 frames at 25, so at 25 the
@@ -721,13 +722,13 @@ def emit_crosspost(master, vpath):
     """
     tag = crosspost.tag_of(master)
     try:
-        info = crosspost.cut(master, tag, vertical=vpath)
+        info = shortcut.build(master, vpath, tag=tag)
     except SystemExit as e:
         raise SystemExit("%s\nthe master is built and kept at %s, and the film does not schedule until "
-                         "crosspost_%s.mp4 exists: python3 scripts/crosspost.py %s --vertical %s"
+                         "short_%s.mp4 exists: python3 scripts/short.py %s --vertical %s"
                          % (e, master, tag, master, vpath))
-    print("   crosspost %s: %.1fs from %ss, %s" % (info["crosspost"], info["seconds"], info["start"],
-                                                   info["shape"]))
+    print("   short %s: %.1fs from %ss (beats %s), %s" % (info["file"], info["seconds"], info["start"],
+                                                          info["beats"], info["shape"]))
     return info
 
 

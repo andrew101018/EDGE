@@ -113,7 +113,7 @@ def rms_windows(path, seconds):
 
 
 def cut(master, tag, out_dir=None, vertical=None, seconds=45.0, start=None, quiet=False,
-        crop_master=False):
+        crop_master=False, out_name=None):
     total = duration(master)
     if total < MIN_S:
         raise SystemExit("crosspost: %s is %.1fs, and the clip is %d-%ds - there is no clip to cut from a "
@@ -138,7 +138,8 @@ def cut(master, tag, out_dir=None, vertical=None, seconds=45.0, start=None, quie
     start = max(0.0, min(float(start), max(0.0, total - seconds)))
 
     out_dir = out_dir or os.path.dirname(os.path.abspath(master))
-    out = os.path.join(out_dir, "crosspost_%s.mp4" % tag)
+    os.makedirs(out_dir, exist_ok=True)
+    out = os.path.join(out_dir, (out_name or "crosspost_%s.mp4") % tag)
     # 9:16 from whatever we are given: cover the frame, then crop the middle. A true vertical source is
     # already 9:16, so the chain is exact for it and a crop for the master.
     vf = ("scale=1080:1920:force_original_aspect_ratio=increase,"
@@ -169,7 +170,7 @@ def cut(master, tag, out_dir=None, vertical=None, seconds=45.0, start=None, quie
     if problems:
         raise SystemExit("crosspost: %s would not pass the release gate: it %s" % (out, "; ".join(problems)))
 
-    info = {"crosspost": out, "tag": tag, "start": round(start, 2), "seconds": round(d, 2),
+    info = {"file": out, "crosspost": out, "tag": tag, "start": round(start, 2), "seconds": round(d, 2),
             "shape": "%dx%d" % (w, h), "size": os.path.getsize(out),
             "sha256": hashlib.sha256(open(out, "rb").read()).hexdigest(),
             "source": "vertical" if source != master else "master (cropped to 9:16, captions sliced)"}

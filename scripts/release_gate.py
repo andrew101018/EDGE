@@ -34,7 +34,8 @@ REQUIRED = {
         "720p": dict(match=r"720.*\.mp4$", check="video", note="the 720p upload copy"),
         "srt": dict(match=r"\.srt$", check="srt", note="the subtitles"),
         "thumb": dict(match=r"(thumb|card).*\.(jpg|jpeg|png)$", check="image", note="the thumbnail card"),
-        "crosspost": dict(match=r"crosspost.*\.mp4$", check="clip", note="the 30-60s vertical cross-post clip"),
+        "crosspost": dict(match=r"(crosspost|short)_.*\.mp4$", check="clip",
+                          note="the 30-60s vertical cross-post clip: crosspost_<tag>.mp4 or the beat-cut short_<tag>.mp4"),
     },
     "reel": {
         "master": dict(match=r"\.mp4$", check="video", note="the reel"),
@@ -44,7 +45,8 @@ REQUIRED = {
         "720p": dict(match=r"720.*\.mp4$", check="video", note="the 720p upload copy"),
         "srt": dict(match=r"\.srt$", check="srt", note="the subtitles"),
         "thumb": dict(match=r"(thumb|card).*\.(jpg|jpeg|png)$", check="image", note="the thumbnail card"),
-        "crosspost": dict(match=r"crosspost.*\.mp4$", check="clip", note="the 30-60s vertical cross-post clip"),
+        "crosspost": dict(match=r"(crosspost|short)_.*\.mp4$", check="clip",
+                          note="the 30-60s vertical cross-post clip: crosspost_<tag>.mp4 or the beat-cut short_<tag>.mp4"),
     },
 }
 
@@ -438,6 +440,12 @@ def selftest():
     _clip(d, 12, "1080x1920")
     code, out = run(d)
     cases.append(("crosspost 12s", code != 0 and "30-60s" in out, ""))
+
+    d = os.path.join(root, "short-instead-of-clip")
+    shutil.copytree(base, d)
+    os.replace(os.path.join(d, "crosspost_20270102.mp4"), os.path.join(d, "short_20270102.mp4"))
+    code, out = run(d)
+    cases.append(("short instead of clip", code == 0 and "short_20270102.mp4" in out, ""))
 
     d = os.path.join(root, "split")
     shutil.copytree(base, d)

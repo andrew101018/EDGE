@@ -735,3 +735,42 @@ What follows, for every file this line shares with another lane:
 - **The mutation job is what caught it.** `build-contract` was green on the file that had lost the guard and
   only the mutation run (a deliberate defect seeded against the guards) turned red. A guard suite that has
   never been mutated is a suite that cannot tell "absent" from "passing".
+
+## The native short has a cutter, and "strongest" is a number (2 January 2027)
+
+The native cross-post for a film longer than three minutes is a **short**, not a downscaled master: a 720p
+at 170 kbps is a file to store, not a thing to watch. That decision left a hole nobody had filled - the
+film lane's `make_short.py` is zero bytes and is not in this repo at all - so a film could pass every gate
+and still ship with no native cross-post. `scripts/short.py` is the cutter.
+
+```
+python3 scripts/short.py master_20270102.mp4 --vertical vertical_20270102.mp4 --tag edge-daily-20270102
+python3 scripts/short.py master_20270102.mp4 --explain     # the window it would pick, and why
+```
+
+It writes `short_<tag>.mp4` (vertical 1080x1920, 30-60 s, faststart) and the build calls it in `_main()`
+after the vertical cut, so a build that makes a master makes the short. **The gate accepts either name**:
+`crosspost_<tag>.mp4` or `short_<tag>.mp4`, one required artifact with two accepted names, because the short
+is the same thing done better. The beat-cut short is what the build emits.
+
+### How "the strongest" is decided
+
+A score has to be a number someone else can recompute, so this is the whole rule:
+
+1. **Candidate windows are beat boundaries.** The build writes `master_<tag>.json` with every beat's start
+   and duration; a window runs from one beat's start to another beat's end, so the short opens on a card and
+   closes on a card, never mid-sentence and never on half a caption. Windows outside 30-60 s are dropped.
+2. **The score is measured loudness.** Mean RMS of the film's own audio in 1-second bins, over each
+   candidate window, read from the same vertical cut the short is taken from. Loudest wins; the runner-up is
+   printed beside it so a near-tie is visible instead of hidden.
+3. **No marks, no claim.** Without `master_<tag>.json` there are no beat boundaries, so it falls back to the
+   loudest 45 s window and says `"selection": "loudest window (no marks)"`. It never claims to have cut on
+   beats it could not read.
+
+Measured on the real film `20270101` (51 beats, 368.7 s, 187 candidate windows): the pick was **start
+128.01 s, 47.37 s, beats 17-23**, score **3539.1** against a runner-up of **3537.0** - a near-tie, which is
+why the runner-up is printed. The first frame of the short is beat 17's card complete with its caption, and
+the last frame is beat 23's card complete with its caption; both were looked at, not inferred.
+
+`--start` and `--seconds` override the choice for the day the measurement and the editor disagree, and the
+JSON records `"chosen by hand"` so the log never confuses a decision with a measurement.
