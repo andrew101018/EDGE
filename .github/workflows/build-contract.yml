@@ -14,6 +14,7 @@ on:
       - "scripts/vertical.py"
       - "scripts/loudness.py"
       - "scripts/preflight.py"
+      - "scripts/rejoin_parts.py"
       - "scripts/tests/**"
       - "shared/**"
       - "assets/**"
@@ -61,3 +62,9 @@ jobs:
 
       - name: build one film through the real build path, and run the eleven contracts
         run: python3 scripts/tests/ci_fixture.py
+
+      - name: the parts join's own tests (a split film is the film, or it is refused)
+        # A release asset stops at 25 MiB, so the film arrives in parts. This runs the join's own tests
+        # on real bytes: numeric order, a hole, a wrong sha256, a missing MANIFEST.txt. Written after a
+        # gate nobody ran turned out to be no gate.
+        run: python3 scripts/tests/test_rejoin_parts.py

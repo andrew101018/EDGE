@@ -88,8 +88,23 @@ jobs:
       PRUNE_DELETE: ${{ inputs.prune_delete }}
     steps:
       - uses: actions/checkout@v4
+      - name: Join split parts when the film is on the release in pieces
+        # A release asset upload stops at 25 MiB, so a 50 MB master arrives as X.part1, X.part2, ... .
+        # This joins them in NUMERIC order (part2 before part10) and refuses the result unless the
+        # sha256 MANIFEST.txt names for X matches. A joined file nobody proved is worse than no file:
+        # YouTube accepts it and the film is silently cut. It writes joined=false and exits 0 when X
+        # itself is on the release, and the step below then runs exactly as it did before - a release
+        # that was never split must not behave differently because a join step exists.
+        id: rejoin
+        if: ${{ inputs.asset_names == '' && (inputs.mode == 'upload' || inputs.mode == 'probe' || inputs.mode == 'join') }}
+        run: |
+          set -e
+          PROBE=""
+          if [ "$MODE" = "probe" ]; then PROBE="--probe"; fi
+          python3 scripts/rejoin_parts.py --repo "$GITHUB_REPOSITORY" --tag "$REL" --want "$ASSET" \
+            --out video.mp4 --expect-sha256 "$EXP_SHA" --expect-bytes "$EXP_BYTES" $PROBE
       - name: Download asset
-        if: ${{ inputs.mode == 'upload' || inputs.mode == 'probe' || inputs.mode == 'join' }}
+        if: ${{ steps.rejoin.outputs.joined != 'true' && (inputs.mode == 'upload' || inputs.mode == 'probe' || inputs.mode == 'join') }}
         run: |
           python3 - <<'PY2'
           import json, os, hashlib, urllib.request
