@@ -155,8 +155,14 @@ jobs:
             feed=${rest%%:*}
             wf=${rest##*:}
             [ -s "$feed" ] || continue
-            concl=$(gh run list --workflow "$wf" --limit 1 --json conclusion --jq '.[0].conclusion // "unknown"' 2>/dev/null || echo unknown)
-            out=$(python3 scripts/chain_watch.py --feed "$feed" --chain "$chain" --workflow "$wf" --last-conclusion "$concl" --dispatch 2>&1) || true
+            # status as well as conclusion: a run that is still pending or in progress is already
+            # the answer to an old feed, and dispatching over it cancels the run that would have
+            # refreshed the feed. On 2 January 2027 that loop fired pl-tsdb every 20-30 seconds and
+            # the feed never moved.
+            state=$(gh run list --workflow "$wf" --limit 1 --json status,conclusion --jq '.[0] | "\(.status)/\(.conclusion // "unknown")"' 2>/dev/null || echo "unknown/unknown")
+            st=${state%%/*}
+            concl=${state##*/}
+            out=$(python3 scripts/chain_watch.py --feed "$feed" --chain "$chain" --workflow "$wf" --last-conclusion "$concl" --last-status "$st" --dispatch 2>&1) || true
             echo "$out"
             case "$out" in
               *action=dispatched*|*action=dispatch-failed*) echo "$out" >> /tmp/watch/dispatched.log ;;
