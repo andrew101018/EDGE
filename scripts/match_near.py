@@ -23,6 +23,7 @@ Prints exactly one line, starting with yes or no:
     yes live Leeds v Everton (state=in)
     yes soon Arsenal v Ipswich (kickoff in 37 min)
     no fresh feed 42s old, under the 210s floor
+    no feeds unreadable for 5 consecutive runs, chain stopped re-arming
     no nothing within two hours
 """
 import argparse
@@ -31,6 +32,7 @@ import json
 import sys
 
 WINDOW_MINUTES = 120
+FAIL_OPEN_CEILING = 5
 
 
 def now_utc():
@@ -92,6 +94,8 @@ def main(argv):
                         help="feed JSON files carrying generated_at; the freshest one paces the chain")
     parser.add_argument("--min-feed-age", type=int, default=0,
                         help="do not re-arm when the freshest feed is younger than this many seconds")
+    parser.add_argument("--missing-count", type=int, default=0,
+                        help="how many runs in a row could not read the feeds; at the ceiling the chain stops")
     args = parser.parse_args(argv)
 
     now = now_utc()
@@ -111,7 +115,15 @@ def main(argv):
     if args.min_feed_age and args.feeds:
         freshest = newest_feed_age(args.feeds, now)
         if freshest is None:
-            print("yes %s (feed age unknown, so the floor cannot apply)" % reason)
+            # Fail open on purpose - a floor that silently stops the scores is the worse bug - but
+            # only for so long. A permanent fail-open is an outage in disguise: the hop goes back to
+            # one run every twenty seconds and the only trace is a line nobody reads.
+            if args.missing_count >= FAIL_OPEN_CEILING:
+                print("no feeds unreadable for %d consecutive runs, chain stopped re-arming"
+                      % args.missing_count)
+                return 0
+            print("yes %s (feeds unreadable, run %d of %d before the chain stops re-arming)"
+                  % (reason, args.missing_count, FAIL_OPEN_CEILING))
             return 0
         age, path = freshest
         if age < args.min_feed_age:
