@@ -67,6 +67,37 @@ class Manifest(unittest.TestCase):
         whole, per_part = rp.parse_manifest("c" * 64 + "\n", "master.mp4", [])
         self.assertEqual((whole, per_part), ("c" * 64, {}))
 
+    def test_the_release_s_own_manifest_shape_is_read(self):
+        # Copied from the MANIFEST.txt on edge-daily-20270101, which is written for a person to read.
+        text = """edge-daily-20270101 - assets. Two films are split because the uploader refuses a file over 25 MiB.
+
+master_20270101.mp4  ->  3 parts
+  master_20270101.mp4.part1      20971520 bytes  sha256 087da9978fd81c43aa716fbb41143a76e522f94aa4742ad7b00ec058e3e35d06
+  master_20270101.mp4.part2      20971520 bytes  sha256 d7221ba4d21ab40dc3094d7a68837fecfd6934064dfba111c61ad3051996a76b
+  master_20270101.mp4.part3       8336899 bytes  sha256 529f7ecc8e45f35d6d01bec21a7274d3341352e4c7e24f886698ac41cafd37bd
+  join:  cat master_20270101.mp4.part1 master_20270101.mp4.part2 master_20270101.mp4.part3 > master_20270101.mp4
+  joined 50279939 bytes  sha256 b88d691d2bab4eb46617819f88b1b4696727b929412aa42bbdf84de1581029f6
+
+vertical_20270101.mp4  ->  3 parts
+  vertical_20270101.mp4.part1    20971520 bytes  sha256 822df8f05b7122afb684422091b14bf27eb4c94b1d4ceec4cfb44fffcf728595
+  joined 55058225 bytes  sha256 9c7f93c3123455be46a9340d3f05d1a61b1177b298a028d2ac66dec93644d10d
+
+whole files:
+  master_20270101.json                          14445 bytes  sha256 85f9e3858fd159a4b6bc579b40401f025ffd41d4f7ba6726d1956ac80791ee5a
+"""
+        parts = ["master_20270101.mp4.part%d" % n for n in (1, 2, 3)]
+        whole, per_part = rp.parse_manifest(text, "master_20270101.mp4", parts)
+        self.assertEqual(whole, "b88d691d2bab4eb46617819f88b1b4696727b929412aa42bbdf84de1581029f6")
+        self.assertEqual(per_part["master_20270101.mp4.part1"],
+                         "087da9978fd81c43aa716fbb41143a76e522f94aa4742ad7b00ec058e3e35d06")
+
+    def test_each_film_in_the_manifest_keeps_its_own_joined_sha(self):
+        # The vertical's "joined" line must not be read as the master's, which is the bug this shape invites.
+        text = ("vertical_20270101.mp4  ->  3 parts\n"
+                "  joined 55058225 bytes  sha256 9c7f93c3123455be46a9340d3f05d1a61b1177b298a028d2ac66dec93644d10d\n")
+        whole, _ = rp.parse_manifest(text, "master_20270101.mp4", [])
+        self.assertIsNone(whole)
+
     def test_a_manifest_that_never_names_the_film_has_no_entry(self):
         whole, _ = rp.parse_manifest("%s  other.mp4\n" % ("d" * 64), "master.mp4", [])
         self.assertIsNone(whole)
