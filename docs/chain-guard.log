@@ -33,3 +33,5 @@ the commit that restored it (`14c38df`).
 2027-01-02T09:34:03Z chain=seriea-tsdb age=96m next_kickoff=2027-01-02T11:30:00Z why=stale action=dispatched workflow=seriea-tsdb.yml
 2027-01-02T09:34:27Z chain=pl-tsdb age=111m next_kickoff=2027-01-02T12:30:00Z why=stale action=dispatched workflow=pl-tsdb.yml
 2027-01-02T09:34:30Z chain=seriea-tsdb age=96m next_kickoff=2027-01-02T11:30:00Z why=stale action=dispatched workflow=seriea-tsdb.yml
+2027-01-02T09:35:15Z chain=pl-tsdb age=112m next_kickoff=2027-01-02T12:30:00Z why=stale action=dispatched workflow=pl-tsdb.yml
+2027-01-02T09:35:17Z chain=seriea-tsdb age=97m next_kickoff=2027-01-02T11:30:00Z why=stale action=dispatched workflow=seriea-tsdb.yml
