@@ -173,7 +173,10 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             cat /tmp/watch/dispatched.log >> docs/chain-guard.log
             git add docs/chain-guard.log
-            git diff --cached --quiet || git commit -m "chain-guard: a chain was stale or its last run failed, dispatched"
+            # [skip ci]: a log line is not a reason to rebuild the site. Every push to main cancels the
+            # Pages deployment that is still building, and this workflow writes here every minute - so
+            # without this the site's HTML and JS stop publishing while the data keeps moving.
+            git diff --cached --quiet || git commit -m "chain-guard: a chain was stale or its last run failed, dispatched [skip ci]"
             for i in 1 2 3; do
               git fetch origin main && git rebase origin/main || exit 0
               if git push; then break; fi
