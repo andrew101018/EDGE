@@ -4,16 +4,20 @@ on:
   workflow_dispatch:
     inputs:
       text:
-        description: "Arabic caption text (use \n for new lines)"
+        description: "Arabic caption text. Real newlines and literal \\n both work."
         required: true
       photo_url:
-        description: "Optional public image URL; empty posts text only"
+        description: "Optional public image URL; empty posts text only. The image is downloaded and uploaded as a file, never handed to Telegram as a URL."
         required: false
         default: ""
       pin:
         description: "Pin the post to the top of the channel (true/false)"
         required: false
         default: "true"
+      verify_prefix:
+        description: "Public channel prefix used to read the post back (default https://t.me/edgefootballplatform)"
+        required: false
+        default: "https://t.me/edgefootballplatform"
 
 permissions: {}
 
@@ -21,27 +25,52 @@ jobs:
   tg-lineup:
     runs-on: ubuntu-latest
     steps:
-      - name: Send and pin
+      - name: Send, verify, then pin
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHANNEL_ID: ${{ secrets.TELEGRAM_CHANNEL_ID }}
           POST_TEXT: ${{ inputs.text }}
           PHOTO_URL: ${{ inputs.photo_url }}
           DO_PIN: ${{ inputs.pin }}
+          VERIFY_PREFIX: ${{ inputs.verify_prefix }}
         run: |
-          set -e
+          set -euo pipefail
           API="https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}"
+
+          # Normalise the caption: literal backslash-n becomes a real newline,
+          # and any real newline the form preserved stays a newline. One pass,
+          # so a caption is never flattened onto a single line.
+          python3 - <<'PY' > /tmp/caption.txt
+          import os
+          t = os.environ.get("POST_TEXT", "")
+          t = t.replace("\\r\\n", "\n").replace("\\n", "\n").replace("\r\n", "\n").replace("\r", "\n")
+          print(t, end="")
+          PY
+          CAPTION="$(cat /tmp/caption.txt)"
+          echo "caption_lines=$(printf '%s' "$CAPTION" | wc -l)"
+          echo "caption_len=$(printf '%s' "$CAPTION" | wc -c)"
+
           PREV=true
-          if [ "$(printf '%s' "$POST_TEXT" | grep -o http | wc -l)" -le 1 ]; then PREV=false; fi
+          if [ "$(printf '%s' "$CAPTION" | grep -o http | wc -l)" -le 1 ]; then PREV=false; fi
+
           if [ -n "$PHOTO_URL" ]; then
+            # Download first. Handing Telegram a URL it cannot fetch was the
+            # defect that silently produced a text-only post on 2 Jan.
+            curl -sSL --max-time 60 -o /tmp/card.bin "$PHOTO_URL"
+            SZ=$(wc -c < /tmp/card.bin)
+            echo "photo_bytes=${SZ}"
+            if [ "$SZ" -lt 1000 ]; then
+              echo "::error title=TG_LINEUP_PHOTO_DOWNLOAD_FAILED::bytes=${SZ} url=${PHOTO_URL}"
+              exit 1
+            fi
             code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/sendPhoto" \
-              --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
-              --data-urlencode "photo=${PHOTO_URL}" \
-              --data-urlencode "caption=$(printf '%b' "$POST_TEXT")")
+              -F "chat_id=${TELEGRAM_CHANNEL_ID}" \
+              -F "photo=@/tmp/card.bin" \
+              -F "caption=${CAPTION}")
           else
             code=$(curl -s -o /tmp/r.json -w "%{http_code}" -X POST "${API}/sendMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
-              --data-urlencode "text=$(printf '%b' "$POST_TEXT")" \
+              --data-urlencode "text=${CAPTION}" \
               -d "disable_web_page_preview=${PREV}")
           fi
           echo "http=$code"
@@ -53,6 +82,31 @@ jobs:
             python3 -c "import json;r=json.load(open('/tmp/r.json'));print('::error title=TG_LINEUP_FAILED::http=%s code=%s %s' % ('"$code"', r.get('error_code'), r.get('description')))"
             exit 1
           fi
+
+          # READ THE POST BACK. A green run is not a publication: the message
+          # must answer on the public channel at the id the API returned, and
+          # the page must carry the caption. Fails the run otherwise.
+          URL="${VERIFY_PREFIX}/${MID}"
+          vcode=$(curl -sS -o /tmp/v.html -w "%{http_code}" --max-time 45 "${URL}?embed=1")
+          echo "verify_http=${vcode} url=${URL}?embed=1"
+          if [ "$vcode" != "200" ]; then
+            echo "::error title=TG_LINEUP_NOT_PUBLIC::message ${MID} did not answer at ${URL} (http ${vcode})"
+            exit 1
+          fi
+          python3 - "$MID" <<'PY'
+          import html, os, re, sys
+          mid = sys.argv[1]
+          page = open("/tmp/v.html", encoding="utf-8", errors="replace").read()
+          text = html.unescape(re.sub(r"<[^>]+>", " ", page))
+          text = re.sub(r"\s+", " ", text)
+          cap = re.sub(r"\s+", " ", open("/tmp/caption.txt", encoding="utf-8").read()).strip()
+          probe = cap[:40] if len(cap) >= 40 else cap
+          if probe and probe not in text:
+              print(f"::error title=TG_LINEUP_CAPTION_MISMATCH::message {mid} answered but the caption was not found on the page")
+              sys.exit(1)
+          print(f"verified message {mid} on the public channel with its caption")
+          PY
+
           if [ "$DO_PIN" = "true" ] && [ -n "$MID" ]; then
             pcode=$(curl -s -o /tmp/p.json -w "%{http_code}" -X POST "${API}/pinChatMessage" \
               --data-urlencode "chat_id=${TELEGRAM_CHANNEL_ID}" \
