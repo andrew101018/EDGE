@@ -20,6 +20,10 @@ _TASHKEEL = dict.fromkeys([c for c in range(0x0610, 0x061B)] + [c for c in range
 
 _BOXES = []
 
+# Box-to-box clearance a pair of caption lines has to keep. Line height is 1.50 of the type size for
+# this reason (1.34 touched on 28 December); this is the number the check enforces on the drawn boxes.
+CAPTION_MIN_GAP = 1.0
+
 
 def _box(name, bb, container=None):
     """Record one drawn element's bounding box. `container` names the element it may sit inside, and
@@ -30,6 +34,7 @@ def _box(name, bb, container=None):
 
 def check_layout(where=""):
     bad = []
+    tight = []
     for i in range(len(_BOXES)):
         for j in range(i + 1, len(_BOXES)):
             n1, b1, c1 = _BOXES[i]
@@ -37,13 +42,38 @@ def check_layout(where=""):
             if c1 == n2 or c2 == n1:
                 continue
             if c1 is not None and c1 == c2:
-                continue  # siblings inside the same container: two caption lines in one band
+                # Siblings may share a container, but two caption lines in the same band may not touch.
+                # On 28 December four frames were approved by eye and every one of them was a caption
+                # that happened to draw on one line; the band drew two lines on every beat and two of
+                # those overlapped by 3 px with five more touching. A single-line frame cannot show it,
+                # so the pair is measured box to box here and the gap is what has to hold.
+                if n1.startswith("caption") and n2.startswith("caption"):
+                    gap = b2[1] - b1[3] if b2[1] >= b1[1] else b1[1] - b2[3]
+                    if gap < CAPTION_MIN_GAP:
+                        tight.append((n1, b1, n2, b2, gap))
+                continue
             if b1[2] <= b2[0] or b2[2] <= b1[0] or b1[3] <= b2[1] or b2[3] <= b1[1]:
                 continue
             bad.append((n1, b1, n2, b2))
-    if bad:
+    # A box that names a container has to sit inside it. The band is the one that shipped broken:
+    # a caption line can be inside the frame and still sit on the band's edge or above it, which is
+    # what a viewer saw on 28 December while every frame-level check passed.
+    inside = {n: b for (n, b, c) in _BOXES if c is None}
+    out = []
+    for (n, b, c) in _BOXES:
+        if c is None or c not in inside:
+            continue
+        cb = inside[c]
+        if b[0] < cb[0] - 0.5 or b[1] < cb[1] - 0.5 or b[2] > cb[2] + 0.5 or b[3] > cb[3] + 0.5:
+            out.append((n, b, c, cb))
+    if bad or tight or out:
         lines = ["%s %s intersects %s %s" % (a, tuple(round(v) for v in b), c, tuple(round(v) for v in d))
                  for a, b, c, d in bad]
+        lines += ["%s %s touches %s %s (gap %.1f px, floor %.1f)"
+                  % (a, tuple(round(v) for v in b), c, tuple(round(v) for v in d), g, CAPTION_MIN_GAP)
+                  for a, b, c, d, g in tight]
+        lines += ["%s %s is not inside its %s %s"
+                  % (n, tuple(round(v) for v in b), c, tuple(round(v) for v in cb)) for n, b, c, cb in out]
         raise SystemExit("layout failure on %s:\n  %s" % (where or "card", "\n  ".join(lines)))
 
 
@@ -133,12 +163,24 @@ def fit(text, path, size, maxw, rtl=True):
         size -= 2
     return F(path, size)
 
+# What the renderer actually did to the last photograph, so the build can record a decision instead of
+# typing one in. The UCL build fell back to `wide` in silence twice; nothing in the marks could show it
+# because the field was written as a constant. This dict is the measurement the build reads.
+_CROP = None
+CROP_UPSCALE_LIMIT = 2.0     # a photograph blown up past this to cover the frame has no subject left
+
+
 def photo_bg(im, path, blur=1.2, scrim=200):
     """A real photograph, cover-cropped, blurred a touch, with a scrim so the type still reads."""
+    global _CROP
     if not os.path.exists(path):
         raise SystemExit("photo file missing: %s" % path)
     ph = Image.open(path).convert("RGB")
-    s_ = max(W / ph.width, H / ph.height)
+    pw, phh = ph.size
+    s_ = max(W / pw, H / phh)
+    _CROP = {"mode": "cover" if s_ <= CROP_UPSCALE_LIMIT else "fit",
+             "photo": [pw, phh], "frame": [W, H], "upscale": round(s_, 3),
+             "defaulted": s_ > CROP_UPSCALE_LIMIT}
     ph = ph.resize((int(ph.width * s_ + 0.5), int(ph.height * s_ + 0.5)), Image.LANCZOS)
     x = (ph.width - W) // 2
     y = (ph.height - H) // 2
