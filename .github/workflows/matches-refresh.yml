@@ -72,9 +72,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          git fetch --depth 1 origin live 2>/dev/null || true
+          # -f, always: both live branches are force-pushed on every write, so a plain fetch is
+          # rejected as non-fast-forward and FETCH_HEAD keeps the OLD commit - with no error and no
+          # sign of it. On 2 January that made the chain guard read a two-hour-old leagues snapshot,
+          # call the chain stale, and dispatch it every twenty seconds: the whole loop, from a fetch
+          # that quietly returned yesterday's file.
+          git fetch -f --depth 1 origin live 2>/dev/null || true
           git show FETCH_HEAD:pl-tsdb.json > /tmp/near-pl.json 2>/dev/null || true
-          git fetch --depth 1 origin live-leagues 2>/dev/null || true
+          git fetch -f --depth 1 origin live-leagues 2>/dev/null || true
           git show FETCH_HEAD:leagues-tsdb.json > /tmp/near-leagues.json 2>/dev/null || true
           # THE FAIL-OPEN CEILING (Main, 2 January 2027). Failing open keeps the scores live, but
           # open for ever is an outage in disguise: the hop returns to one run every twenty seconds
