@@ -37,9 +37,13 @@ on:
         required: false
         default: "private"
       mode:
-        description: "upload, check or probe (check runs the completeness test and stops before any upload; probe lists the release and reads the asset)"
+        description: "upload, check, probe or reschedule (check runs the completeness test and stops before any upload; probe lists the release and reads the asset; reschedule moves publishAt on a video that already exists and never creates a second one)"
         required: false
         default: "upload"
+      video_id:
+        description: "existing YouTube video id, required by mode=reschedule"
+        required: false
+        default: ""
       source:
         description: "public or draft (draft fetches the asset through the API with the run token)"
         required: false
@@ -84,6 +88,7 @@ jobs:
       PRIV: ${{ inputs.privacy }}
       PUB_AT: ${{ inputs.publish_at }}
       THUMB: ${{ inputs.thumbnail_url }}
+      VIDEO_ID: ${{ inputs.video_id }}
       REDUCED: ${{ inputs.reduced_release }}
       PRUNE_DELETE: ${{ inputs.prune_delete }}
     steps:
@@ -264,6 +269,99 @@ jobs:
           items = d.get("items") or []
           print("CHECK_OK channel=%s" % (items[0]["snippet"]["title"] if items else "none"))
           PY3
+      - name: Reschedule an existing video (mode=reschedule)
+        # Moving a film's slot must not create a second film. This mode reads the video that already
+        # exists, changes ONE field (status.publishAt) and puts the whole status back, because a status
+        # PUT replaces the object: sending publishAt alone would clear embeddable, publicStatsViewable
+        # and containsSyntheticMedia. Then it reads the video back and fails by name when the slot is
+        # not what was asked for, or when a field it did not touch came back missing.
+        if: ${{ inputs.mode == 'reschedule' }}
+        run: |
+          python3 - <<'PYRS'
+          import os, json, time, urllib.request, urllib.parse, urllib.error
+          vid = (os.environ.get("VIDEO_ID") or "").strip()
+          pub = (os.environ.get("PUB_AT") or "").strip()
+          if not vid or not pub:
+              print("RESCHEDULE_FAIL video_id=%r publish_at=%r (both are required)" % (vid, pub))
+              raise SystemExit(1)
+          raw = os.environ["YOUTUBE_TOKEN"].strip()
+          blob = json.loads(raw) if raw.startswith("{") else {"refresh_token": raw}
+          body = urllib.parse.urlencode({"client_id": blob["client_id"], "client_secret": blob["client_secret"],
+                                         "refresh_token": blob["refresh_token"],
+                                         "grant_type": "refresh_token"}).encode()
+          with urllib.request.urlopen(urllib.request.Request(
+                  "https://oauth2.googleapis.com/token", data=body,
+                  headers={"Content-Type": "application/x-www-form-urlencoded"}), timeout=60) as r:
+              access = json.loads(r.read().decode())["access_token"]
+
+          def read_video(v):
+              u = "https://www.googleapis.com/youtube/v3/videos?part=status,snippet&id=" + v
+              req = urllib.request.Request(u, headers={"Authorization": "Bearer " + access})
+              try:
+                  with urllib.request.urlopen(req, timeout=60) as r:
+                      d = json.loads(r.read().decode())
+              except urllib.error.HTTPError as e:
+                  print("RESCHEDULE_FAIL read_http=%s body=%s" % (e.code, e.read().decode()[:200]))
+                  raise SystemExit(1)
+              items = d.get("items") or []
+              if not items:
+                  print("RESCHEDULE_FAIL video_not_found id=%s" % v)
+                  raise SystemExit(1)
+              return items[0]
+
+          it = read_video(vid)
+          before = it.get("status") or {}
+          print("RESCHEDULE_BEFORE id=%s title=%s privacy=%s publishAt=%s"
+                % (vid, (it.get("snippet") or {}).get("title"),
+                   before.get("privacyStatus"), before.get("publishAt")))
+          if before.get("privacyStatus") != "private":
+              print("RESCHEDULE_FAIL not_private id=%s privacy=%s (only a private film can be re-slotted)"
+                    % (vid, before.get("privacyStatus")))
+              raise SystemExit(1)
+          send = dict(before)
+          send["publishAt"] = pub
+          send["privacyStatus"] = "private"
+          req = urllib.request.Request("https://www.googleapis.com/youtube/v3/videos?part=status",
+                                       data=json.dumps({"id": vid, "status": send}).encode(), method="PUT",
+                                       headers={"Authorization": "Bearer " + access,
+                                                "Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              echo = (json.loads(r.read().decode()) or {}).get("status") or {}
+          print("RESCHEDULE_ECHO privacy=%s publishAt=%s embeddable=%s publicStatsViewable=%s"
+                % (echo.get("privacyStatus"), echo.get("publishAt"),
+                   echo.get("embeddable"), echo.get("publicStatsViewable")))
+          after = (read_video(vid).get("status") or {})
+          got = (after.get("publishAt") or "").replace(".000Z", "Z")
+          want = pub.replace(".000Z", "Z")
+          if got != want or after.get("privacyStatus") != "private":
+              print("RESCHEDULE_MISMATCH id=%s wanted=%s got=%s privacy=%s"
+                    % (vid, want, got, after.get("privacyStatus")))
+              raise SystemExit(1)
+          lost = [k for k in ("embeddable", "publicStatsViewable")
+                  if before.get(k) is True and after.get(k) is not True]
+          if lost:
+              print("RESCHEDULE_LOST_FIELDS id=%s fields=%s" % (vid, ",".join(lost)))
+              raise SystemExit(1)
+          print("RESCHEDULED video_id=%s publishAt=%s" % (vid, got))
+          # The scheduled record is what later checkers read, so a moved slot has to land in it.
+          # A record that still says the old time is worse than no record: it reads as confirmed.
+          try:
+              rec = json.load(open("media/yt-scheduled.json", encoding="utf-8"))
+          except Exception:
+              rec = None
+          if rec is not None:
+              hit = False
+              for row in rec.get("scheduled", []):
+                  if row.get("id") == vid:
+                      row["publishAt"] = got
+                      row["rescheduled_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+                      hit = True
+              if hit:
+                  json.dump(rec, open("media/yt-scheduled.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+                  print("RESCHEDULE_RECORDED %s %s" % (vid, got))
+              else:
+                  print("RESCHEDULE_NOT_IN_RECORD %s (nothing to update)" % vid)
+          PYRS
       - name: Assert description links resolve
         if: ${{ inputs.mode == 'upload' }}
         run: |
