@@ -20,7 +20,18 @@ import render as R
 import crosspost
 import vertical as V
 
-FPS = 25
+# 30, not 25. At 90 BPM one beat is exactly 20 frames at 30 fps and 16.667 frames at 25, so at 25 the
+# grid is unreachable: each part has to round to a whole frame and the cuts drift 13.3 ms per beat.
+# Measured on 31 December's film: 106.7 ms off the grid by beat 16. 30 fps removes the constraint
+# instead of making the edit obey it.
+#
+# This line was reverted on 1 January by a delete-and-re-upload of this file (7a37d07a, 46dbff36)
+# that restored a copy from before cb1c720a. The cut-grid gate in scripts/tests/test_build_contract.py
+# cannot pass at 25 fps, so the revert made every build of the line fail its own gate. It was reverted
+# the same way again on 2 January (58e1177, "Replace scripts/build_film.py"), and that upload took the
+# crop record with it: the build contract went red on main at 18d6b886 with "the build records no crop
+# decision". A whole-file upload from a stale local copy is how a guard disappears without a diff.
+FPS = 30
 CRF = 20
 PAD = 0.45
 SILENT_MIN = 4.0
@@ -297,7 +308,30 @@ def part(beat, i, workdir, mod=R, ep=None, total_beats=None):
     return out, d
 
 
-HOLD_EPS = 0.5   # mean abs difference of 0-255 between the first and last frame of a held card
+HOLD_LIMITS = {24: 0.5, 25: 0.5, 30: 1.0}   # card-rules.md: the stillness limit, per frame rate
+
+
+def hold_eps(fps=None):
+    """The stillness limit for a held card, read from the table in card-rules.md.
+
+    The limit is an encoder noise floor measured per frame rate: the same still opening read 0.034 at
+    25 fps and 0.59 at 30 fps, seventeen times the noise for the same picture, while a card that
+    really pushes read 15.7. A rate the table does not carry is refused rather than approximated -
+    the nearest row would be a guess dressed as a measurement, and 24 fps (the film lanes' rate) is
+    in the table precisely so nobody has to guess it.
+    """
+    rate = float(FPS if fps is None else fps)
+    # exact rows only: 23.976 is not 24, and rounding it to the 24 row would be the nearest-number
+    # guess this table exists to stop.
+    key = next((k for k in HOLD_LIMITS if abs(k - rate) < 1e-6), None)
+    if key is None:
+        raise SystemExit("fps not measured: the film is %.3f fps and card-rules.md carries limits for %s. "
+                         "Measure the noise floor on a still card at that rate, add the row, and rebuild."
+                         % (rate, ", ".join(str(k) for k in sorted(HOLD_LIMITS))))
+    return HOLD_LIMITS[key]
+
+
+HOLD_EPS = hold_eps()   # mean abs difference of 0-255 between the first and last frame of a held card
 
 
 def frame_diff(path):
@@ -364,9 +398,11 @@ def hold_guard(part_path, beat, i):
     if i != 1 and card != "opening":
         return
     d = frame_diff(part_path)
-    if d > HOLD_EPS:
-        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f) - "
-                         "the opening is a still, and a move here breaks card-rules.md" % (i, card, d, HOLD_EPS))
+    eps = hold_eps()
+    if d > eps:
+        raise SystemExit("beat %02d %s is not held: first and last frames differ by %.2f (limit %.2f at "
+                         "%d fps) - the opening is a still, and a move here breaks card-rules.md"
+                         % (i, card, d, eps, FPS))
     print("   beat %02d %s held still (frame difference %.3f)" % (i, card, d))
 
 
@@ -471,6 +507,26 @@ def duration_gate(master, parts, tolerance=0.25):
           % (got, len(parts), want, tolerance))
 
 
+def crop_record(mod, beat):
+    """The crop this beat actually got, read from the renderer, never typed in here.
+
+    A build that writes `crop_defaulted: false` as a constant cannot answer "did a crop fall back to a
+    default in silence?" - the UCL build answered it twice with a field nobody could audit. So the
+    renderer records what it did with the photograph (`render._CROP`: the photo's size, the frame, the
+    upscale it needed, whether it had to fall back) and this reads it. A photo beat with no recorded
+    decision is defaulted by definition: an unmeasured crop is the defect, not the exception.
+    """
+    args = beat.get("args") or {}
+    is_photo = bool(args.get("photo") or args.get("path"))
+    base = {"crop": "vertical" if mod is not R else "wide", "crop_defaulted": False}
+    if not is_photo:
+        return base
+    d = getattr(mod, "_CROP", None)
+    if not d:
+        return {"crop": "unknown", "crop_defaulted": True}
+    return {"crop": d.get("mode") or "unknown", "crop_defaulted": bool(d.get("defaulted"))}
+
+
 def build(ep, master, mod=R, only=None, work=None, reuse=False):
     """Assemble the film, or a range of its beats, into a work directory that outlives one call.
 
@@ -546,8 +602,8 @@ def build(ep, master, mod=R, only=None, work=None, reuse=False):
             boxes = {name: list(bb) for name, bb, _ in getattr(mod, "_BOXES", [])}
             json.dump(boxes, open(side, "w"), ensure_ascii=False)
         marks.append({"beat": i, "card": b["card"], "start": round(total, 2), "dur": round(d, 2),
-                      "crop": "vertical" if mod is not R else "wide",
-                      "crop_defaulted": False,
+                      "crop": crop_record(mod, b)["crop"],
+                      "crop_defaulted": crop_record(mod, b)["crop_defaulted"],
                       "bar": {"count": boxes.get("bar_count"), "rule": boxes.get("bar_rule")}})
         total += d
     if only:
