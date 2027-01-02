@@ -1,0 +1,57 @@
+name: Guard mutation (a guard that does not guard is the defect)
+
+# build-contract.yml proves the contracts pass. That is half the question. The other half is whether
+# they bite: a test whose guard was quietly removed still passes while the tree still looks right, and
+# a guard bypassed from somewhere else - another module, a flag, a workflow - never runs its check at
+# all. So this removes one guard at a time and requires the build to go red naming the test that should
+# have caught it. A mutated tree that still passes is a failed run here, not a warning.
+#
+# It runs when the guards themselves change, and once a week, and not on every push: two extra minutes
+# on a run nobody touched is how people stop shipping. The mutation happens on the runner's own copy of
+# the tree and every file is put back; nothing is pushed and main is never touched.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/render.py"
+      - "scripts/build_film.py"
+      - "scripts/tests/test_build_contract.py"
+      - "scripts/tests/mutation_check.py"
+      - ".github/workflows/guard-mutation.yml"
+  schedule:
+    - cron: "20 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ffmpeg, ffprobe and the fonts the cards are drawn with
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-extra fonts-liberation
+          ffmpeg -version | head -1
+          for f in /usr/share/fonts/truetype/noto/NotoKufiArabic-Medium.ttf \
+                   /usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf \
+                   /usr/share/fonts/truetype/noto/NotoSansArabic-SemiBold.ttf \
+                   /usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf; do
+            if [ -f "$f" ]; then echo "FONT OK $f"; else echo "FONT MISSING $f"; MISSING=1; fi
+          done
+          if [ "${MISSING:-0}" = "1" ]; then echo "the card renderer cannot draw without these"; exit 1; fi
+
+      - name: python dependencies
+        run: |
+          python3 -m pip install --quiet --upgrade pip
+          python3 -m pip install --quiet pillow numpy
+
+      - name: take each guard out, and require the run to fail naming it
+        # Red means the guard is real. Red also means the guard moved and this check no longer knows
+        # where it is: a check that cannot find the guard has stopped checking it.
+        run: python3 scripts/tests/mutation_check.py
