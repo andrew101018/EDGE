@@ -430,7 +430,7 @@ jobs:
           check_digits((os.environ.get("DESC") or "").replace("\\n", "\n"), "the description")
           print("DIGITS_WESTERN title and description")
           PYD
-      - name: Refuse an incomplete film (no reduced cross-post copy)
+      - name: Refuse an incomplete film (no reduced copy beside the master)
         # Runs BEFORE the upload. It used to run after, so a missing 720p turned a
         # finished, scheduled, irreversible upload into a red run: on 27 Dec the film
         # went up correctly and the run still failed on this check. Now a missing copy
@@ -479,6 +479,12 @@ jobs:
           def reduced(ns):
               return [n for n in ns if n.lower() == "reel.mp4" or n.lower().endswith("_720p.mp4")]
 
+          def clip(ns):
+              # The cross-post clip is the other way a film can satisfy this step (2 Jan). A film with
+              # crosspost_<tag>.mp4 but no 720p copy is not "incomplete" any more: the clip IS the thing
+              # the cross-post lane posts. Requiring both would stop a film that is ready to ship.
+              return [n for n in ns if n.lower().startswith("crosspost") and n.lower().endswith(".mp4")]
+
           if not rel:
               raise SystemExit("NO_RELEASE_GIVEN the run needs release_tag")
           rel_names = names(rel)
@@ -491,12 +497,34 @@ jobs:
               except Exception as e:
                   print("REDUCED_RELEASE_UNREADABLE %s %s" % (red, e))
           if not hit:
-              print("INCOMPLETE_FILM no reduced cross-post copy beside the master")
+              got_clip = clip(rel_names)
+              if got_clip:
+                  print("REDUCED_COPY absent, cross-post clip present: %s" % ",".join(got_clip))
+                  print("INCOMPLETE_FILM satisfied by the clip alone: reduced copy is optional when "
+                        "crosspost_<tag>.mp4 is on the release")
+                  raise SystemExit(0)
+          if not hit:
+              print("INCOMPLETE_FILM no reduced copy (reel.mp4 or *_720p.mp4) beside the master")
               print("looked for reel.mp4 or *_720p.mp4 on release %s%s" % (rel, (" and on " + red) if red else " only"))
               print("build it with make_deliverables.py <master>.mp4 720, put it in the film's draft release as reel.mp4, and pass that release as reduced_release")
+              print("the cross-post clip is a separate door above this one: release_gate.py --only crosspost")
               raise SystemExit(1)
           print("REDUCED_COPY ok=%s" % ",".join(hit))
           PYP
+      - name: The film ships with its cross-post clip (the scheduling door)
+        # 2 January 2027: a film was scheduled for 20:00 with no cross-post clip anywhere, in any of
+        # the last thirty releases. The step below looked for the reduced copy and was green, so the
+        # film would have gone out on YouTube and nowhere else. The rule lives in release_gate.py and
+        # this door runs it: no crosspost_<tag>.mp4, no upload, no schedule, and the run is red with the
+        # film named. mode=check runs this alone, before anything is uploaded.
+        if: ${{ inputs.mode == 'upload' || inputs.mode == 'check' }}
+        env:
+          REL: ${{ inputs.release_tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          test -f scripts/release_gate.py || { echo "NO_GATE scripts/release_gate.py is missing from this branch"; exit 1; }
+          python3 scripts/release_gate.py --from-api "$REL" --kind film --only crosspost
       - name: Upload
         if: ${{ inputs.mode == 'upload' }}
         run: |

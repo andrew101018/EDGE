@@ -242,9 +242,20 @@ def split_master(names):
     return "%s.part1..%d (split: not checked as one file)" % (stem, len(nums)), problems
 
 
-def audit(names, kind):
-    """names: the file names a release carries. Returns (rows, missing)."""
+def audit(names, kind, only=None):
+    """names: the file names a release carries. Returns (rows, missing).
+
+    only: audit just these roles. The scheduling door in yt-upload-film.yml asks for the cross-post
+    clip alone, because the 720p copy may legitimately live on another release (reduced_release) and a
+    full audit there would refuse a film that is complete.
+    """
     spec = REQUIRED[kind]
+    if only:
+        unknown = [r for r in only if r not in spec]
+        if unknown:
+            raise SystemExit("release gate: no role %s in kind %s (roles: %s)"
+                             % (", ".join(unknown), kind, ", ".join(spec)))
+        spec = {r: spec[r] for r in only}
     rows, missing = [], []
     for role, rule in spec.items():
         found = [n for n in names if re.search(rule["match"], n, re.I)]
@@ -267,9 +278,9 @@ def audit(names, kind):
     return rows, missing
 
 
-def audit_dir(path, kind):
+def audit_dir(path, kind, only=None):
     names = sorted(os.listdir(path))
-    rows, missing = audit(names, kind)
+    rows, missing = audit(names, kind, only)
     for role, name, problems in rows:
         if name == "-":
             continue
@@ -291,10 +302,47 @@ def audit_dir(path, kind):
     return rows, missing
 
 
+def _gh(path):
+    """A GitHub API read. A token in the environment (the workflow's GH_TOKEN) is used when present,
+    because the film's release is a DRAFT when the scheduling door runs and an unauthenticated read
+    cannot see a draft at all."""
+    req = urllib.request.Request("https://api.github.com" + path)
+    tok = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if tok:
+        req.add_header("Authorization", "Bearer " + tok)
+    req.add_header("Accept", "application/vnd.github+json")
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
 def audit_api(tag):
-    url = "https://api.github.com/repos/%s/releases/tags/%s" % (REPO, tag)
-    with urllib.request.urlopen(url, timeout=30) as r:
-        d = json.load(r)
+    """What a release carries, by tag. Falls back to listing releases and matching tag_name or name,
+    which is the only way to find a draft release (2 January: the door runs before the upload, so the
+    release it checks is a draft)."""
+    try:
+        d = _gh("/repos/%s/releases/tags/%s" % (REPO, tag))
+    except Exception as first:
+        d = None
+        page = 1
+        while page <= 10:
+            try:
+                batch = _gh("/repos/%s/releases?per_page=100&page=%d" % (REPO, page))
+            except Exception:
+                raise SystemExit("release gate: cannot read %s on %s (%s), and the release list is "
+                                 "unreadable too - the film cannot be checked, so it does not schedule"
+                                 % (tag, REPO, first))
+            if not batch:
+                break
+            for rel in batch:
+                if (rel.get("tag_name") or "") == tag or (rel.get("name") or "") == tag:
+                    d = rel
+                    break
+            if d or len(batch) < 100:
+                break
+            page += 1
+        if d is None:
+            raise SystemExit("release gate: no release with tag or name %r on %s - the film has no "
+                             "release to check, so it does not schedule" % (tag, REPO))
     return [a["name"] for a in d.get("assets", [])], d
 
 
@@ -434,6 +482,8 @@ def main(argv):
                     help="the film's own duration: a master that disagrees is a different film")
     ap.add_argument("--expect-sha256", metavar="HEX",
                     help="the film's own sha256: a master that disagrees is a different film")
+    ap.add_argument("--only", action="append", metavar="ROLE",
+                    help="audit only this role (repeatable): the scheduling door asks for crosspost alone")
     ap.add_argument("--selftest", action="store_true",
                     help="seed one defect per asset and require the gate to fail on each")
     ap.add_argument("--fix-faststart", action="store_true",
@@ -466,7 +516,7 @@ def main(argv):
         return 1 if bad else 0
     if a.from_api:
         names, d = audit_api(a.from_api)
-        rows, missing = audit(names, a.kind)
+        rows, missing = audit(names, a.kind, a.only)
         # the API can say what a release carries, not whether the bytes are usable
         return report(rows, missing, "%s (%s, %d assets)" % (a.from_api, d.get("published_at"), len(names)))
     if not a.dir:
@@ -485,7 +535,7 @@ def main(argv):
                     print("  remuxed  %-34s moov now before mdat" % name)
                 else:
                     print("  REMUX FAILED %s" % name)
-    rows, missing = audit_dir(a.dir, a.kind)
+    rows, missing = audit_dir(a.dir, a.kind, a.only)
     # the film's identity, when the caller knows it: read from the flags, or from <master>.json beside
     # the master, which is what the build writes.
     expect = {"duration": a.expect_duration, "sha256": a.expect_sha256}
