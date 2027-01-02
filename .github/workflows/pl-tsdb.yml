@@ -178,6 +178,10 @@ jobs:
           if ! python3 scripts/chain_guard.py pl-tsdb.yml; then echo "chain has failed three times in a row; not heartbeating"; exit 1; fi
           if python3 scripts/chain_guard.py pl-tsdb.yml --in-flight; then echo "another run is already in flight; not heartbeating"; exit 0; fi
           sleep "$wait"
+          # the sleep can last half an hour, and anything dispatched while it slept is already the
+          # next hop: dispatching over it cancels it (2 January 2027, pl-tsdb #1276 cancelled by
+          # #1277 for exactly this reason), so the check is repeated on the way out, not only on the way in
+          if python3 scripts/chain_guard.py pl-tsdb.yml --in-flight; then echo "a run was dispatched while this one slept; not dispatching another"; exit 0; fi
           for i in 1 2 3; do
             if gh workflow run pl-tsdb.yml --repo "$GITHUB_REPOSITORY" --ref main -f test_chain=false; then echo "heartbeat dispatched"; exit 0; fi
             echo "heartbeat dispatch attempt $i failed"; sleep $((i * 5))
