@@ -403,8 +403,22 @@ async function fetchLiveFeeds() {
   return { blocks: blocks, stamp: (pl && pl.generated_at) || (lg && lg.generated_at) || '' };
 }
 
+/* its own element: the note under the strip is rewritten by other code, and a line that says the
+   numbers are live has to be a line nothing else owns */
+function liveNote(text) {
+  let n = document.getElementById('liveFeedNote');
+  if (!n) {
+    n = document.createElement('div');
+    n.id = 'liveFeedNote';
+    n.style.cssText = 'font-size:.78em;color:#ffb454;margin:4px 2px 2px;text-align:right;';
+    const host = document.getElementById('homeMatches');
+    if (!host || !host.parentNode) return;
+    host.parentNode.insertBefore(n, host.nextSibling);
+  }
+  n.textContent = text;
+}
+
 async function loadLiveFeeds() {
-  const el = function () { return document.getElementById('homeMatchesUpdate'); };
   try {
     const live = await fetchLiveFeeds();
     MATCHES = live.blocks;
@@ -412,9 +426,11 @@ async function loadLiveFeeds() {
     renderMatches();
     if (typeof renderHomeMatches === 'function') renderHomeMatches();
     if (typeof renderFeaturedMatch === 'function') renderFeaturedMatch();
-    if (el() && live.stamp) el().textContent = 'تحديث لحظي — آخر قراءة للفيد ' + live.stamp.replace('T', ' ').replace('Z', 'Z');
+    liveNote(live.stamp
+      ? '🟢 مباشر من الفيد — آخر قراءة ' + live.stamp.replace('T', ' ').replace('Z', ' UTC')
+      : '🟢 مباشر من الفيد');
   } catch (e) {
-    if (el()) el().textContent = '⚠️ مش لحظي — آخر نسخة محفوظة على الصفحة، والفيد مش مقروء دلوقتي';
+    liveNote('⚠️ مش لحظي — دي آخر نسخة محفوظة على الصفحة، والفيد مش مقروء دلوقتي');
     if (window.console) console.warn('live feeds unreadable:', e && e.message);
   }
 }
