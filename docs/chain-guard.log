@@ -107,3 +107,4 @@ the commit that restored it (`14c38df`).
 2027-01-02T10:20:08Z chain=leagues-tsdb age=142m next_kickoff=2027-01-02T13:00:00Z why=stale action=dispatched workflow=leagues-tsdb.yml
 2027-01-02T10:20:35Z chain=leagues-tsdb age=142m next_kickoff=2027-01-02T13:00:00Z why=stale action=dispatched workflow=leagues-tsdb.yml
 2027-01-02T10:21:15Z chain=leagues-tsdb age=143m next_kickoff=2027-01-02T13:00:00Z why=stale action=dispatched workflow=leagues-tsdb.yml
+2027-01-02T10:21:37Z chain=leagues-tsdb age=143m next_kickoff=2027-01-02T13:00:00Z why=stale action=dispatched workflow=leagues-tsdb.yml
