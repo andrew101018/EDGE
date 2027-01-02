@@ -463,6 +463,10 @@ async function loadLiveFeeds() {
     if (typeof renderHomeMatches === 'function') renderHomeMatches();
     if (typeof renderFeaturedMatch === 'function') renderFeaturedMatch();
     liveNote(liveLine(live.stamps));
+    /* the freshest stamp the strip is reading right now, for the one warning line beside it: the
+       warning has to measure the same source the strip does, or the page contradicts itself */
+    window._liveFeedStamp = [live.stamps.pl, live.stamps.lg].filter(Boolean).sort().pop() || '';
+    if (typeof renderFreshness === 'function') renderFreshness();
   } catch (e) {
     liveNote('⚠️ مش لحظي — دي آخر نسخة محفوظة على الصفحة، والفيد مش مقروء دلوقتي');
     if (window.console) console.warn('live feeds unreadable:', e && e.message);
