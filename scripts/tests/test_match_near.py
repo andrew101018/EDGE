@@ -131,6 +131,21 @@ class FeedFloor(Base):
         line = self.capture(data, "--feeds", broken, "--min-feed-age", "210")
         self.assertTrue(line.startswith("yes"), line)
 
+    def test_unreadable_feeds_keep_the_chain_alive_at_first(self):
+        data = site_data([{"state": "in", "home": "Leeds", "away": "Everton", "date": iso(-10)}])
+        broken = os.path.join(self.dir, "broken-feed.json")
+        open(broken, "w").write("nope")
+        line = self.capture(data, "--feeds", broken, "--min-feed-age", "210", "--missing-count", "2")
+        self.assertTrue(line.startswith("yes"), line)
+        self.assertIn("run 2 of 5", line)
+
+    def test_five_unreadable_runs_in_a_row_stop_the_chain(self):
+        data = site_data([{"state": "in", "home": "Leeds", "away": "Everton", "date": iso(-10)}])
+        broken = os.path.join(self.dir, "broken-feed.json")
+        open(broken, "w").write("nope")
+        line = self.capture(data, "--feeds", broken, "--min-feed-age", "210", "--missing-count", "5")
+        self.assertEqual(line, "no feeds unreadable for 5 consecutive runs, chain stopped re-arming")
+
     def test_without_the_floor_the_old_behaviour_is_kept(self):
         data = site_data([{"state": "in", "home": "Leeds", "away": "Everton", "date": iso(-10)}])
         line = self.capture(data, "--feeds", self.feeds(0))
