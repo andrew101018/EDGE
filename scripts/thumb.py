@@ -5,7 +5,7 @@ The rules live in this file, not in a checklist somebody has to remember:
 
   * a photograph is mandatory - there is no card-only path and no fallback
   * white type, soft shadow, no outline
-  * gold is the only accent colour
+  * the brand orange (#ff8a1f) is the only accent colour
   * at most three hook lines, at most eight words a line
   * the type goes where the picture is quiet: the frame is scored over a grid
     of regions at type scale and the block is placed in the quietest one,
@@ -33,7 +33,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageSta
 
 W, H = 1280, 720
 PREVIEW = (320, 180)
-GOLD = (233, 185, 73)
+ACCENT = (255, 138, 31)   # #ff8a1f, the site's brand orange; it was gold (233, 185, 73) until 2 January 2027
 WHITE = (255, 255, 255)
 
 MAX_HOOK_LINES = 3
@@ -238,7 +238,7 @@ def draw_text_block(im, kicker, lines, allow_thin=False):
     d = ImageDraw.Draw(out)
     cursor = y
     if kicker:
-        d.text((right, cursor), kicker, font=kicker_font, fill=GOLD + (255,),
+        d.text((right, cursor), kicker, font=kicker_font, fill=ACCENT + (255,),
                anchor="ra", direction="rtl", language="ar")
         cursor += kicker_h
     for line, h in zip(lines, heights):
@@ -252,7 +252,7 @@ def draw_text_block(im, kicker, lines, allow_thin=False):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--photo", required=True, help="photograph to build the cover on")
-    ap.add_argument("--kicker", default="", help="short gold line above the hook")
+    ap.add_argument("--kicker", default="", help="short orange line above the hook")
     ap.add_argument("--line", action="append", default=[],
                     help="hook line, repeat up to three times")
     ap.add_argument("--out", required=True, help="output cover path")
